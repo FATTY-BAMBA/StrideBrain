@@ -71,6 +71,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         <IdentityFrame
           locale={locale}
           mode={mode}
+          year={new Date().getFullYear()}
           standalone={children}
           workspace={
             <WorkspaceShell

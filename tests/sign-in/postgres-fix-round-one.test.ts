@@ -399,3 +399,74 @@ suite("round one sign-in persistence boundary", () => {
     }
   });
 });
+
+suite("round three assignment capability persistence", () => {
+  it("invite/update ignore Viewer flags and a later Project manager promotion cannot revive them", async () => {
+    const db = getPrismaClient();
+    const app = new ChangePeople(new PrismaPeople(db));
+    const job = await db.project.findFirstOrThrow({
+      where: { organizationId: owner.organizationId },
+    });
+    const assignments = [{ projectId: job.id, canReadActuals: true, canCreateAction: true }];
+    const result = await app.execute(
+      { ...owner, requestId: randomUUID() },
+      { ...invite(), assignments },
+    );
+    if (result.kind !== "SUCCESS") throw new Error("invite");
+    const read = () =>
+      db.projectAssignment.findFirstOrThrow({ where: { membershipId: result.membershipId } });
+    expect(await read()).toMatchObject({ canReadActuals: false, canCreateAction: false });
+    expect(
+      (
+        await app.execute(
+          { ...owner, requestId: randomUUID() },
+          {
+            operation: "update",
+            membershipId: result.membershipId,
+            name: "Synthetic Person",
+            role: "VIEWER",
+            assignments,
+            idempotencyKey: randomUUID(),
+          },
+        )
+      ).kind,
+    ).toBe("SUCCESS");
+    expect(await read()).toMatchObject({ canReadActuals: false, canCreateAction: false });
+    expect(
+      (
+        await app.execute(
+          { ...owner, requestId: randomUUID() },
+          {
+            operation: "role",
+            membershipId: result.membershipId,
+            role: "PROJECT_MANAGER_ESTIMATOR",
+            idempotencyKey: randomUUID(),
+          },
+        )
+      ).kind,
+    ).toBe("SUCCESS");
+    expect(await read()).toMatchObject({ canReadActuals: false, canCreateAction: false });
+    await app.execute(
+      { ...owner, requestId: randomUUID() },
+      {
+        operation: "update",
+        membershipId: result.membershipId,
+        name: "Synthetic Person",
+        role: "FINANCIAL_REVIEWER",
+        assignments,
+        idempotencyKey: randomUUID(),
+      },
+    );
+    expect(await read()).toMatchObject({ canReadActuals: true, canCreateAction: true });
+    await app.execute(
+      { ...owner, requestId: randomUUID() },
+      {
+        operation: "role",
+        membershipId: result.membershipId,
+        role: "VIEWER",
+        idempotencyKey: randomUUID(),
+      },
+    );
+    expect(await read()).toMatchObject({ canReadActuals: false, canCreateAction: false });
+  });
+});

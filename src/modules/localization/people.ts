@@ -32,6 +32,7 @@ export function peopleCopy(locale: Locale) {
         self: "You cannot deactivate yourself.",
         duplicate: "This person is already in this firm.",
         mailFailed: "The invitation is saved, but the email was not sent. Choose Send again.",
+        noJobs: "No job selected yet. This person will see no jobs after signing in.",
         allJobs: "Owners can open every job.",
       }
     : {
@@ -63,6 +64,7 @@ export function peopleCopy(locale: Locale) {
         self: "您無法停用自己。",
         duplicate: "此成員已在公司名單中。",
         mailFailed: "邀請已儲存，但邀請信沒有寄出。請按「再次寄送」。",
+        noJobs: "還沒選專案。這位成員登入後看不到任何專案。",
         allJobs: "管理員可開啟所有專案。",
       };
 }
@@ -107,7 +109,7 @@ export function peopleConfirmation(
   return operation === "deactivate"
     ? locale === "en"
       ? `Deactivate ${name}? They lose access at once. What they created stays.`
-      : `停用${name}？他將立即無法登入，已建立的資料會保留。`
+      : `停用${name}？停用後將立即無法登入，已建立的資料會保留。`
     : locale === "en"
       ? `Cancel the invitation to ${name}?`
       : `取消對${name}的邀請？`;

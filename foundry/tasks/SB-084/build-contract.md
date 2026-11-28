@@ -29,13 +29,13 @@ firm-local day using the shared atomic counter. People is RowList plus native di
 name, role and job access have one transactional save. Confirm serious actions by name,
 hide self-deactivation, derive role sentences from capabilities, show firm switching only
 for multiple firms. Standalone identity pages retain visible language links and cap at
-the form-width token. Google authority and screen copy remain provisional for Director
-confirmation. No paid evaluation or hosted changes.
+the form-width token. Google authority is confirmed (28 November); earlier screen copy remains pending where not confirmed. No paid evaluation or hosted changes.
 
 Fix round 2 (owner-authored review 7237737479): use the specified Paper-sheet identity
 frame for sign-in, no-access and choose-firm; two replacing sign-in steps with Field/Notice,
 segmented language switch, mode-both-only test strip, phone layout and scoped Google
 branding assets/tokens. Preserve all existing strings, neutral copy, requests, limits and
-timings. Shadow, replaceable brand mark and every new copy-table string are provisional
-pending Product Director confirmation. Verify locally, run full check and CI, capture the
+timings. Shadow, replaceable brand mark and the round-2 strings were confirmed on 28 November, subject to the two English owner-wording replacements in round 3. Verify locally, run full check and CI, capture the
 requested bilingual state matrix, report on the same draft PR, then stop. No hosted work.
+
+Fix round 3 (7241467162): align address control; surface step-two errors; server-owned footer year; nonblocking no-job warning; role-capability filtered and sanitized assignment flags; neutral Chinese deactivation copy; per-control busy labels; English owner terminology. Warning and owner wording remain provisional. No hosted work.

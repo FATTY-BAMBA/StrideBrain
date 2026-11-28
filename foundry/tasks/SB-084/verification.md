@@ -1,12 +1,12 @@
 # Verification — SB-084
 
-Current evidence is in the 28 November fix round 2 section below. Earlier partial reports are historical. No hosted changes or paid evaluation.
+Current evidence is in the 29 November fix round 3 section below. Earlier partial reports are historical. No hosted changes or paid evaluation.
 
 ## Decisions awaiting the Product Director
 
 - Reviewer comment 7227915416: application-owned per-email rate-limit guard, its listed
   conditions, and example refusal copy are provisional.
-- Issue #84 copy remains provisional except the confirmed 驗證碼 wording.
+- Earlier issue #84 copy remains pending where not confirmed; round-2 strings and Google mailbox authority were confirmed on 28 November. Round-3 no-job warning and English owner wording await confirmation.
 
 Session duration is confirmed: 30 days from sign-in, without activity extension.
 
@@ -304,8 +304,7 @@ viewport; long People lists are full-page images.
 ### Outstanding / not verified
 
 - Hosted acceptance is waiting for the Product Director; PR #85 remains draft.
-- Review 7231731273 item 4 (Google mailbox authority) and items 7–13 copy are provisional,
-  awaiting Product Director confirmation before merge, alongside earlier provisional decisions.
+- Google mailbox authority (7231731273 item 4) was confirmed on 28 November in 7241467162. Earlier copy decisions remain pending except those expressly confirmed there.
 - No hosted Google/Resend sign-in or real inbox deliverability, Vercel patch install,
   platform maximum-duration/forwarding-header behavior, physical-phone OTP suggestions,
   or hosted workflow/database/settings changes were exercised.
@@ -366,7 +365,8 @@ v1 remains unchanged. Lock geometry is from Lucide 0.468.0 under its existing li
 ### Provisional and not verified
 
 The sheet shadow, placeholder brand mark and **all ten new copy-table strings** from
-7237737479 await Product Director confirmation before merge. Earlier provisional points
+7237737479 were confirmed on 28 November in 7241467162, subject to the two English
+owner-wording replacements in round 3. Earlier provisional points
 remain listed above. No hosted work, provider sign-in, production verification or physical
 phone testing. Hosted acceptance waits for the Product Director. No paid evaluation and
 no Test site workflow. PR #85 stays draft.
@@ -402,3 +402,67 @@ acceptance or real-provider delivery. Screenshot data is synthetic.
 | No access | [Image](screenshots/round-2/en-no-access-1280.png) | [Image](screenshots/round-2/en-no-access-390.png) | [Image](screenshots/round-2/zh-TW-no-access-1280.png) | [Image](screenshots/round-2/zh-TW-no-access-390.png) |
 | Choose firm | [Image](screenshots/round-2/en-choose-firm-1280.png) | [Image](screenshots/round-2/en-choose-firm-390.png) | [Image](screenshots/round-2/zh-TW-choose-firm-1280.png) | [Image](screenshots/round-2/zh-TW-choose-firm-390.png) |
 | Step 1, real mode | [Image](screenshots/round-2/en-real-step-1-1280.png) | [Image](screenshots/round-2/en-real-step-1-390.png) | [Image](screenshots/round-2/zh-TW-real-step-1-1280.png) | [Image](screenshots/round-2/zh-TW-real-step-1-390.png) |
+
+## 29 November — fix round 3, review 7241467162
+
+Verified the review's actual author as FATTY-BAMBA. Product Director confirmations on
+28 November: Paper (including shadow) is for quotes and standalone sign-in sheets only;
+the single-component placeholder mark ships; the ten round-2 strings stand except the
+two English owner replacements below; Google sign-in accepts Gmail/Google Workspace only.
+These points are no longer provisional. The **new no-job warning and English owner wording**
+are provisional, awaiting Product Director confirmation before merge.
+
+Hosted pass 1 on 923adac is **reported by the reviewer**, not performed by this agent:
+People list/dialogs/deactivate/reactivate worked in both languages; audit payloads held
+membershipId only. Hosted local fonts/G loaded; uninvited neutral flow, wrong-code error
+and focus changes worked without user/account/session creation. Hosted phone width was
+not checked; Product Director's own Google and OTP sign-ins remain pending after this round.
+
+Implemented all eight items: zero inline padding for the address-row change-email control;
+step-two 4xx/INVALID errors attach to code; server passes the footer year; non-owner empty
+job lists start open with a nonblocking warning; per-job flags derive from roleBundle and
+are cleared in the client and sanitized transactionally on invite/update/access/role changes;
+neutral Chinese deactivation confirmation; only the pressed person-dialog control gets a
+busy label; the two English sign-in sentences use owner.
+
+| Role | Actual costs option | Action creation option |
+| --- | --- | --- |
+| Owner | No per-job controls; all jobs | No per-job controls; all jobs |
+| Project manager | No | Yes |
+| Finance | Yes | Yes |
+| Viewer | No | No |
+
+No hosted work or paid evaluation. Hosted acceptance and real provider sign-ins await the
+Product Director; PR stays draft. Local checks and screenshots are recorded below.
+
+### Round 3 local verification
+
+Regression coverage includes a Viewer invite and update with both submitted flags true,
+then promotion to Project manager: persisted flags remain false. Finance can save both;
+a later Viewer role change clears both. UI tests exercise warning removal, role-specific
+controls, clearing flags on role changes, reactivation busy wording, silent resend/INVALID
+errors, and a supplied footer year different from the browser's year. Existing denial tests
+remain in the full suite. The first local full run exposed a duplicate request ID in the
+new test setup; the test now models separate mutations with distinct request IDs.
+
+### Round 3 screenshots
+
+Local production build, disposable synthetic database and fake local mail, no provider
+network. Five requested states in both languages at 1280 and 390. The edit-dialog fixtures
+have exactly one assigned job. No action on the hosted site was performed.
+
+| Screen | English 1280 | English 390 | 繁中 1280 | 繁中 390 |
+| --- | --- | --- | --- | --- |
+| Step 2 address row | [Image](screenshots/round-3/en-step-2-1280.png) | [Image](screenshots/round-3/en-step-2-390.png) | [Image](screenshots/round-3/zh-TW-step-2-1280.png) | [Image](screenshots/round-3/zh-TW-step-2-390.png) |
+| Invite opens with no jobs | [Image](screenshots/round-3/en-invite-1280.png) | [Image](screenshots/round-3/en-invite-390.png) | [Image](screenshots/round-3/zh-TW-invite-1280.png) | [Image](screenshots/round-3/zh-TW-invite-390.png) |
+| Viewer, one job | [Image](screenshots/round-3/en-viewer-1280.png) | [Image](screenshots/round-3/en-viewer-390.png) | [Image](screenshots/round-3/zh-TW-viewer-1280.png) | [Image](screenshots/round-3/zh-TW-viewer-390.png) |
+| Project manager, one job | [Image](screenshots/round-3/en-project-manager-1280.png) | [Image](screenshots/round-3/en-project-manager-390.png) | [Image](screenshots/round-3/zh-TW-project-manager-1280.png) | [Image](screenshots/round-3/zh-TW-project-manager-390.png) |
+| Deactivate confirmation | [Image](screenshots/round-3/en-deactivate-1280.png) | [Image](screenshots/round-3/en-deactivate-390.png) | [Image](screenshots/round-3/zh-TW-deactivate-1280.png) | [Image](screenshots/round-3/zh-TW-deactivate-390.png) |
+
+Final local `npm run check`: **223 files / 2,134 tests pass**, production build passes.
+Format, design-token gate, TypeScript and lint pass (zero errors; existing prisma.config.ts
+warning). Local browser checks pass for both languages at 1280/390: no page or dialog
+horizontal overflow; zero address-button inline padding; empty job list open with warning;
+assigned Viewer has no optional flags; assigned Project manager has only action creation;
+Chinese confirmation uses the specified neutral sentence. All 20 screenshots were captured.
+New-head CI result is recorded in the Builder PR report. No hosted work or paid evaluation.

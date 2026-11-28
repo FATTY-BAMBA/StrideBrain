@@ -1,3 +1,4 @@
+import { roleBundle } from "@/modules/runtime-context/capabilities";
 import type { Role, RuntimeContext } from "@/modules/runtime-context/contracts";
 import { normalizeSignInEmail } from "@/modules/sign-in/domain/policy";
 export const PEOPLE_ROLES: readonly Role[] = [
@@ -96,4 +97,24 @@ export function parsePeopleChange(value: unknown): PeopleChange | null {
     ...data,
     ...(data.email ? { email: normalizeSignInEmail(data.email)! } : {}),
   } as PeopleChange;
+}
+
+/** Per-job grants cannot make a capability absent from the selected role live later. */
+export function assignmentOptions(role: Role) {
+  const capabilities = roleBundle(role);
+  return {
+    canReadActuals: capabilities.has("commercial:actual-read"),
+    canCreateAction: capabilities.has("action:internal-review:create"),
+  };
+}
+export function assignmentsForRole(
+  role: Role,
+  assignments: NonNullable<PeopleChange["assignments"]>,
+) {
+  const allowed = assignmentOptions(role);
+  return assignments.map((a) => ({
+    ...a,
+    canReadActuals: allowed.canReadActuals && a.canReadActuals,
+    canCreateAction: allowed.canCreateAction && a.canCreateAction,
+  }));
 }

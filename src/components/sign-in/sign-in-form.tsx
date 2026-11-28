@@ -78,7 +78,9 @@ export function SignInForm({
             : response.status >= 500 || control === "google"
               ? "unavailable"
               : result?.code === "INVALID" || path === "email-otp/send-verification-otp"
-                ? "email"
+                ? sent
+                  ? "code"
+                  : "email"
                 : "code",
         );
         return;

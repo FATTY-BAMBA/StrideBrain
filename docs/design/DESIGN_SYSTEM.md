@@ -96,7 +96,7 @@ The following is the v1 token table. The CSS file is authoritative. Legacy token
 
 Type roles: display 32/1.3/700 is reserved for the Home greeting; page title 24/1.4/700; section heading 18/1.5/700; lead 17/1.5/600; body 15/1.6/400; table/document 14/1.6/400; caption 13/1.5/400. Use only weights 400, 600 and 700. No new text is smaller than 13px. Use Inter first, then Noto Sans TC, then system Chinese fonts.
 
-Space steps are 4, 8, 12, 16, 24, 32, 40 and 48px. Radius roles are none (0, for flat rows), cell (6px), control (10px), ask (12px) and pill (999px). Control heights are cell 32px, chip 36px, default 44px and ask 56px. The shadow belongs to the quote document and provisionally the standalone identity sheet (review 7237737479), not record tables or the workspace shell. Layout dimensions have named tokens too; they are not extra spacing steps. The shared page container uses `--page-width` (1120px), centred and capped at the available width. The shell retains `--content-width` (1500px) for older page bodies.
+Space steps are 4, 8, 12, 16, 24, 32, 40 and 48px. Radius roles are none (0, for flat rows), cell (6px), control (10px), ask (12px) and pill (999px). Control heights are cell 32px, chip 36px, default 44px and ask 56px. The shadow belongs to the quote document and the standalone identity sheet (confirmed in review 7241467162), not record tables or the workspace shell. Layout dimensions have named tokens too; they are not extra spacing steps. The shared page container uses `--page-width` (1120px), centred and capped at the available width. The shell retains `--content-width` (1500px) for older page bodies.
 
 ## Shared components
 
@@ -127,7 +127,7 @@ Settings diagnostic timing details use a closed disclosure, with durations in on
 
 Paper and navigation Tabs:
 
-- **Paper** (`src/components/ui/paper.tsx`): document surface in canvas over surface-subtle, line-strong border and the sole document shadow. Use table/document typography, space tokens, and internal scrolling when necessary. Do not use Paper as a card around lists.
+- **Paper** (`src/components/ui/paper.tsx`): document surface in canvas over surface-subtle, line-strong border and the sole document shadow. Use table/document typography, space tokens, and internal scrolling when necessary. Paper is only for quotes and standalone identity sheets. Do not use Paper as a card around lists.
 - **Tabs** (`src/components/ui/tabs.tsx`): labelled links for navigation, or real buttons with the tab keyboard/ARIA pattern for in-page panels. Active text and the 2px rule use ink; other labels use muted. Never identify selection by colour alone.
 - **SectionHeading**: h2 in the section type role with a full-width 2px ink rule, separated by token space. Optional adjacent actions remain secondary/quiet.
 
@@ -194,8 +194,7 @@ provisional pending Product Director confirmation.
 
 Sign-in, no-access and choose-firm share Paper on a full-height surface-subtle page,
 with a top brand/language bar and copyright footer. Paper's existing shadow is the single
-source; the identity sheet inherits it. The shadow and replaceable BrandMark are provisional
-pending Product Director confirmation. Sheet body uses text-body, not Paper's table text.
+source; the identity sheet inherits it. The shadow and replaceable BrandMark are confirmed by the Product Director (28 November). Sheet body uses text-body, not Paper's table text.
 The segmented language switch is scoped to this frame; workspace navigation is unchanged.
 At 600px and below the page is canvas, sheet border/shadow disappear, content aligns at
 the top and the test strip/footer follow at the bottom. No fixed-height clipping.
@@ -211,3 +210,5 @@ mark gap, unmodified 20px standard-colour G and 4px rectangular radius. Its heig
 control-default (44px). These values have named `--google-*` tokens; the rest of the app
 keeps weights 400/600/700. The asset/font source and licences are in public/brand/google
 and public/fonts/v2. No font or script is fetched from another host in the browser.
+
+People dialogs open job access and warn when a non-owner has no jobs selected; this never blocks saving. Per-job actual-cost and action options follow the shared role capability table, and role changes clear unusable flags. The no-job warning and revised English owner wording from review 7241467162 remain provisional.

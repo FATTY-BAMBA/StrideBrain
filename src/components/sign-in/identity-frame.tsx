@@ -13,11 +13,13 @@ import styles from "./sign-in.module.css";
 export function IdentityFrame({
   locale,
   mode,
+  year,
   standalone,
   workspace,
 }: {
   locale: Locale;
   mode: SignInMode;
+  year: number;
   standalone: ReactNode;
   workspace: ReactNode;
 }) {
@@ -46,7 +48,7 @@ export function IdentityFrame({
           </div>
         )}
       </main>
-      <footer className={styles.identityFooter}>© {new Date().getFullYear()} PrimeStride AI</footer>
+      <footer className={styles.identityFooter}>© {year} PrimeStride AI</footer>
     </div>
   );
 }

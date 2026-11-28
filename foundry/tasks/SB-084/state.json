@@ -1,7 +1,7 @@
 {
   "issue": 84,
   "status": "awaiting_review_and_hosted_acceptance",
-  "step": "A-F and fix rounds 1–2 locally verified; hosted acceptance awaits Product Director",
+  "step": "Fix round 3 locally verified; CI result in Builder report; hosted acceptance awaits Product Director",
   "pullRequest": 85,
   "hostedAcceptance": "waiting_for_product_director",
   "provisionalDecisions": [
@@ -9,8 +9,16 @@
     7228243025,
     7230432439,
     7231731273,
-    7237737479
+    7241467162
   ],
   "paidEvaluation": "not_applicable",
-  "fixRound": 2
+  "fixRound": 3,
+  "confirmedDecisions": {
+    "7241467162": [
+      "Paper shadow",
+      "placeholder mark",
+      "round-2 copy except owner wording",
+      "Google mailbox authority"
+    ]
+  }
 }

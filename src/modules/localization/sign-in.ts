@@ -7,7 +7,7 @@ const en = {
   codeHint: "Enter the 6 digits from the email.",
   codeTitle: "Enter your code",
   invitedOnly:
-    "Only people invited by their company can sign in. No invitation yet? Ask your firm's administrator.",
+    "Only people invited by their company can sign in. No invitation yet? Ask your firm's owner.",
   emailHint: "We'll email a 6-digit code to this address. No password needed.",
   emailPlaceholder: "name@example.com",
   caption: "For invited team members",
@@ -29,7 +29,7 @@ const en = {
   invalid: "This code cannot be used. Check it or request a new one.",
   limited: "Too many tries. Please try again later.",
   unavailable: "Sign-in is unavailable. Please try again.",
-  noAccess: "This account has no firm it can open. Please contact your firm's administrator.",
+  noAccess: "This account has no firm it can open. Please contact your firm's owner.",
   logout: "Sign out",
   sample: "Sign in as a sample person",
   firms: "Choose a firm",

@@ -1,3 +1,4 @@
+import { assignmentOptions, assignmentsForRole } from "@/modules/people/domain/policy";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../../../.generated/prisma/client";
 import { resolveCapabilities, isCapability } from "@/modules/runtime-context/capabilities";
@@ -244,6 +245,16 @@ export class PrismaPeople implements PeopleRepositoryPort {
         return { kind: "INVALID" };
       if (input.operation === "role" || input.operation === "update")
         await tx.membership.update({ where: { id: target.id }, data: { role: input.role! } });
+      if (input.operation === "role") {
+        const allowed = assignmentOptions(input.role!);
+        await tx.projectAssignment.updateMany({
+          where: { organizationId: context.organizationId, membershipId: target.id },
+          data: {
+            ...(!allowed.canReadActuals ? { canReadActuals: false } : {}),
+            ...(!allowed.canCreateAction ? { canCreateAction: false } : {}),
+          },
+        });
+      }
       if (input.operation === "update")
         await tx.person.updateMany({
           // An unchanged name from either language must not overwrite its other-language spelling.
@@ -270,7 +281,10 @@ export class PrismaPeople implements PeopleRepositoryPort {
         });
         if (input.assignments?.length)
           await tx.projectAssignment.createMany({
-            data: input.assignments.map((a) => ({
+            data: assignmentsForRole(
+              input.operation === "update" ? input.role! : target.role,
+              input.assignments,
+            ).map((a) => ({
               id: randomUUID(),
               organizationId: context.organizationId,
               membershipId: target!.id,

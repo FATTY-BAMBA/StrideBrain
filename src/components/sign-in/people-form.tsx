@@ -2,7 +2,12 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { changePerson } from "@/app/[locale]/settings/people/actions";
-import { PEOPLE_ROLES, type PeopleChange } from "@/modules/people/domain/policy";
+import {
+  PEOPLE_ROLES,
+  assignmentOptions,
+  assignmentsForRole,
+  type PeopleChange,
+} from "@/modules/people/domain/policy";
 import type { Locale } from "@/modules/localization/config";
 import type { Role } from "@/modules/runtime-context/contracts";
 import {
@@ -16,6 +21,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { RowList, RecordRow } from "@/components/ui/row-list";
 import { PageHeader } from "@/components/ui/page-header";
 import ui from "@/components/ui/ui.module.css";
+import { Notice } from "@/components/ui/notice";
 import { Button } from "@/components/ui/button";
 import styles from "./sign-in.module.css";
 export type PersonRow = {
@@ -45,9 +51,14 @@ export function PeopleForm({
   const router = useRouter();
   const [confirmation, setConfirmation] = useState<"deactivate" | "cancel" | null>(null);
   const [role, setRole] = useState<Role>(person?.role ?? "VIEWER");
-  const [busy, setBusy] = useState(false);
+  const [active, setActive] = useState<PeopleChange["operation"] | null>(null);
+  const busy = active !== null;
+  const options = assignmentOptions(role);
   const [message, setMessage] = useState("");
-  const [assignments, setAssignments] = useState(person?.assignments ?? []);
+  const [assignments, setAssignments] = useState(
+    assignmentsForRole(person?.role ?? "VIEWER", person?.assignments ?? []),
+  );
+  const [jobsOpen, setJobsOpen] = useState(assignments.length === 0);
   const pending = useRef(false);
   const retry = useRef<{ body: string; key: string } | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -57,7 +68,7 @@ export function PeopleForm({
     pending.current = true;
     const body = JSON.stringify(input);
     if (retry.current?.body !== body) retry.current = { body, key: crypto.randomUUID() };
-    setBusy(true);
+    setActive(input.operation);
     setMessage("");
     try {
       const result = await changePerson({ ...input, idempotencyKey: retry.current.key });
@@ -89,7 +100,7 @@ export function PeopleForm({
       setMessage(c.failed);
     } finally {
       pending.current = false;
-      setBusy(false);
+      setActive(null);
     }
   }
   return (
@@ -177,7 +188,11 @@ export function PeopleForm({
                 hint={roleDescription(locale, role)}
                 value={role}
                 disabled={busy}
-                onChange={(e) => setRole(e.target.value as Role)}
+                onChange={(e) => {
+                  const nextRole = e.target.value as Role;
+                  setRole(nextRole);
+                  setAssignments((current) => assignmentsForRole(nextRole, current));
+                }}
               >
                 {PEOPLE_ROLES.map((r) => (
                   <option key={r} value={r}>
@@ -188,84 +203,94 @@ export function PeopleForm({
               {role === "ORGANIZATION_ADMIN" ? (
                 <p>{c.allJobs}</p>
               ) : (
-                <details>
-                  <summary>
-                    {c.jobs} ({assignments.length})
-                  </summary>
-                  <fieldset className={styles.jobs} disabled={busy}>
-                    <legend>{c.jobs}</legend>
-                    {jobs.map((job) => {
-                      const assigned = assignments.find((a) => a.projectId === job.id);
-                      return (
-                        <div className={styles.job} key={job.id}>
-                          <label>
-                            <input
-                              type="checkbox"
-                              checked={Boolean(assigned)}
-                              onChange={(e) =>
-                                setAssignments((current) =>
-                                  e.target.checked
-                                    ? [
-                                        ...current,
-                                        {
-                                          projectId: job.id,
-                                          canReadActuals: false,
-                                          canCreateAction: false,
-                                        },
-                                      ]
-                                    : current.filter((a) => a.projectId !== job.id),
-                                )
-                              }
-                            />
-                            {job.name}
-                          </label>
-                          {assigned && (
-                            <>
-                              <label>
-                                <input
-                                  type="checkbox"
-                                  aria-label={`${job.name} · ${c.actuals}`}
-                                  checked={assigned.canReadActuals}
-                                  onChange={(e) =>
-                                    setAssignments((current) =>
-                                      current.map((a) =>
-                                        a.projectId === job.id
-                                          ? { ...a, canReadActuals: e.target.checked }
-                                          : a,
-                                      ),
-                                    )
-                                  }
-                                />
-                                {c.actuals}
-                              </label>
-                              <label>
-                                <input
-                                  type="checkbox"
-                                  aria-label={`${job.name} · ${c.action}`}
-                                  checked={assigned.canCreateAction}
-                                  onChange={(e) =>
-                                    setAssignments((current) =>
-                                      current.map((a) =>
-                                        a.projectId === job.id
-                                          ? { ...a, canCreateAction: e.target.checked }
-                                          : a,
-                                      ),
-                                    )
-                                  }
-                                />
-                                {c.action}
-                              </label>
-                            </>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </fieldset>
-                </details>
+                <>
+                  {assignments.length === 0 && <Notice tone="warning">{c.noJobs}</Notice>}
+                  <details
+                    open={jobsOpen || assignments.length === 0}
+                    onToggle={(e) => setJobsOpen(e.currentTarget.open)}
+                  >
+                    <summary>
+                      {c.jobs} ({assignments.length})
+                    </summary>
+                    <fieldset className={styles.jobs} disabled={busy}>
+                      <legend>{c.jobs}</legend>
+                      {jobs.map((job) => {
+                        const assigned = assignments.find((a) => a.projectId === job.id);
+                        return (
+                          <div className={styles.job} key={job.id}>
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={Boolean(assigned)}
+                                onChange={(e) =>
+                                  setAssignments((current) =>
+                                    e.target.checked
+                                      ? [
+                                          ...current,
+                                          {
+                                            projectId: job.id,
+                                            canReadActuals: false,
+                                            canCreateAction: false,
+                                          },
+                                        ]
+                                      : current.filter((a) => a.projectId !== job.id),
+                                  )
+                                }
+                              />
+                              {job.name}
+                            </label>
+                            {assigned && (
+                              <>
+                                {options.canReadActuals && (
+                                  <label>
+                                    <input
+                                      type="checkbox"
+                                      aria-label={`${job.name} · ${c.actuals}`}
+                                      checked={assigned.canReadActuals}
+                                      onChange={(e) =>
+                                        setAssignments((current) =>
+                                          current.map((a) =>
+                                            a.projectId === job.id
+                                              ? { ...a, canReadActuals: e.target.checked }
+                                              : a,
+                                          ),
+                                        )
+                                      }
+                                    />
+                                    {c.actuals}
+                                  </label>
+                                )}
+                                {options.canCreateAction && (
+                                  <label>
+                                    <input
+                                      type="checkbox"
+                                      aria-label={`${job.name} · ${c.action}`}
+                                      checked={assigned.canCreateAction}
+                                      onChange={(e) =>
+                                        setAssignments((current) =>
+                                          current.map((a) =>
+                                            a.projectId === job.id
+                                              ? { ...a, canCreateAction: e.target.checked }
+                                              : a,
+                                          ),
+                                        )
+                                      }
+                                    />
+                                    {c.action}
+                                  </label>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </fieldset>
+                  </details>
+                </>
               )}
               <div className={styles.actions}>
                 <Button type="submit" variant="primary" disabled={busy}>
-                  {busy ? c.busy : person ? c.save : c.invite}
+                  {active === "update" || active === "invite" ? c.busy : person ? c.save : c.invite}
                 </Button>
                 <Button disabled={busy} onClick={onClose}>
                   {c.close}
@@ -279,7 +304,7 @@ export function PeopleForm({
                     disabled={busy}
                     onClick={() => void send({ operation: "resend", membershipId: person.id })}
                   >
-                    {c.resend}
+                    {active === "resend" ? c.busy : c.resend}
                   </Button>
                 )}
                 {!own &&
@@ -306,7 +331,7 @@ export function PeopleForm({
                         void send({ operation: "reactivate", membershipId: person.id })
                       }
                     >
-                      {c.reactivate}
+                      {active === "reactivate" ? c.busy : c.reactivate}
                     </Button>
                   ))}
               </div>

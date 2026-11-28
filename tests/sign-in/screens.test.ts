@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/app/[locale]/settings/people/actions", () => ({ changePerson: mocks.change }));
-import { PeopleList, type PersonRow } from "@/components/sign-in/people-form";
+import { PeopleForm, PeopleList, type PersonRow } from "@/components/sign-in/people-form";
 import { SignInForm } from "@/components/sign-in/sign-in-form";
 import { IdentityFrame } from "@/components/sign-in/identity-frame";
 import { WorkspaceShell } from "@/components/shell/workspace-shell";
@@ -158,6 +158,7 @@ it.each(["en", "zh-TW"] as const)(
       mocks.path = `/${locale}/${path}`;
       const text = renderToStaticMarkup(
         createElement(IdentityFrame, {
+          year: 2026,
           locale,
           mode: "both",
           standalone: createElement("form", null, "Sign in"),
@@ -221,6 +222,85 @@ it("shows invalid-email copy, allows changing address after sending, and routes 
         .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
     );
     expect(mocks.push).toHaveBeenCalledWith("/en/no-access");
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+it.each(["en", "zh-TW"] as const)(
+  "warns about empty job access and derives/clears role options in %s",
+  async (locale) => {
+    const c = (await import("@/modules/localization/people")).peopleCopy(locale);
+    const { host, root } = await mount(
+      createElement(PeopleForm, {
+        locale,
+        jobs: [{ id: "job", name: "Sample job" }],
+        own: false,
+        onClose: () => {},
+      }),
+    );
+    try {
+      expect(host.querySelector("details")?.open).toBe(true);
+      expect(host.textContent).toContain(c.noJobs);
+      await act(async () =>
+        host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click(),
+      );
+      expect(host.textContent).not.toContain(c.noJobs);
+      expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
+      const select = host.querySelector("select")!;
+      const choose = async (value: string) =>
+        act(async () => {
+          select.value = value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      await choose("FINANCIAL_REVIEWER");
+      expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(3);
+      await act(async () => {
+        host
+          .querySelector<HTMLInputElement>(`input[aria-label="Sample job · ${c.actuals}"]`)!
+          .click();
+        host
+          .querySelector<HTMLInputElement>(`input[aria-label="Sample job · ${c.action}"]`)!
+          .click();
+      });
+      await choose("VIEWER");
+      await choose("PROJECT_MANAGER_ESTIMATOR");
+      expect(host.querySelector(`input[aria-label="Sample job · ${c.actuals}"]`)).toBeNull();
+      expect(
+        host.querySelector<HTMLInputElement>(`input[aria-label="Sample job · ${c.action}"]`)!
+          .checked,
+      ).toBe(false);
+      await choose("ORGANIZATION_ADMIN");
+      expect(host.textContent).not.toContain(c.noJobs);
+      expect(host.querySelector("details")).toBeNull();
+    } finally {
+      await act(async () => root.unmount());
+    }
+  },
+);
+it("reactivation changes only the pressed control's busy label", async () => {
+  let finish!: (value: string) => void;
+  mocks.change.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const { host, root } = await mount(
+    createElement(PeopleForm, {
+      locale: "en",
+      person: { ...person, active: false },
+      jobs: [],
+      own: false,
+      onClose: () => {},
+    }),
+  );
+  try {
+    expect(host.querySelector("details")?.open).toBe(true);
+    await act(async () => button(host, "Reactivate").click());
+    expect(button(host, "Save").disabled).toBe(true);
+    expect(button(host, "Saving…").disabled).toBe(true);
+    await act(async () => finish("SUCCESS"));
   } finally {
     await act(async () => root.unmount());
   }

@@ -42,6 +42,7 @@ it.each(["en", "zh-TW"] as const)(
         const host = document.createElement("div");
         host.innerHTML = renderToStaticMarkup(
           createElement(IdentityFrame, {
+            year: 2037,
             locale,
             mode,
             standalone: "Contents",
@@ -62,6 +63,7 @@ it.each(["en", "zh-TW"] as const)(
         expect(nav.querySelector("svg")).toBeNull();
         expect(nav.textContent).not.toContain("/");
         expect(host.querySelector("article")).not.toBeNull();
+        expect(host.querySelector("footer")?.textContent).toBe("© 2037 PrimeStride AI");
       }
   },
 );
@@ -197,3 +199,36 @@ it("query errors follow the new page language without resetting the form", async
     await act(async () => root.unmount());
   }
 });
+
+it.each(["entry", "resend"])(
+  "shows otherwise silent step-two %s errors under the code field",
+  async (control) => {
+    vi.useFakeTimers();
+    const fetch = vi.fn(async () => Response.json({ success: true }));
+    vi.stubGlobal("fetch", fetch);
+    const { host, root } = await mount();
+    try {
+      await submit(host);
+      fetch.mockResolvedValue(Response.json({ code: "INVALID" }, { status: 400 }));
+      if (control === "resend") {
+        for (let n = 0; n < 60; n++) await act(async () => vi.advanceTimersByTime(1000));
+        await act(async () =>
+          [...host.querySelectorAll("button")].find((b) => b.textContent === "Send again")!.click(),
+        );
+      } else {
+        const input = host.querySelector<HTMLInputElement>("#sign-in-code")!;
+        await act(async () => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+            input,
+            "123456",
+          );
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      }
+      expect(host.querySelector("#sign-in-code-error")?.textContent).toBe(signInCopy("en").invalid);
+      expect(host.querySelector("#sign-in-code")?.getAttribute("aria-invalid")).toBe("true");
+    } finally {
+      await act(async () => root.unmount());
+    }
+  },
+);

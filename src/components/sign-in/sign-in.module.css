@@ -322,3 +322,7 @@
     padding-top: var(--space-24);
   }
 }
+
+.addressRow button {
+  padding-inline: 0;
+}

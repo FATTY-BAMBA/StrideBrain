@@ -74,7 +74,7 @@ gets no session and goes to no-access; no logout is offered without a session.
 
 Google also requires verified email and either gmail.com/googlemail.com or a non-empty
 Google `hd` claim. Other Google accounts use an email code instead. This authority rule
-is provisional pending the Product Director (review 7231731273).
+was confirmed by the Product Director on 28 November (review 7241467162).
 
 AuthUser stores verified email and provider name/image if supplied. AuthAccount stores
 provider/user identifiers; hooks null access/refresh/ID tokens and related expiry/scope.
