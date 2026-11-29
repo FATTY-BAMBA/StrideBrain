@@ -1,6 +1,6 @@
 # Verification — SB-084
 
-Current evidence is in the 29 November fix round 3 section below. Earlier partial reports are historical. No hosted changes or paid evaluation.
+Current evidence is in the 29 November fix round 4 section below. Earlier partial reports are historical. No hosted changes or paid evaluation.
 
 ## Decisions awaiting the Product Director
 
@@ -466,3 +466,95 @@ horizontal overflow; zero address-button inline padding; empty job list open wit
 assigned Viewer has no optional flags; assigned Project manager has only action creation;
 Chinese confirmation uses the specified neutral sentence. All 20 screenshots were captured.
 New-head CI result is recorded in the Builder PR report. No hosted work or paid evaluation.
+
+## 29 November — fix round 4, review 7252330211
+
+Verified the review's author is FATTY-BAMBA. All new wording and layout are **provisional,
+awaiting Product Director confirmation before merge**. This round is explicitly authorized.
+
+Reviewer-reported hosted pass on 9bfd2e9: invitation/code emails reached the Director's
+Gmail inbox after the hosted key was corrected; Google joined the membership with an
+id-only audit, no provider token and exactly 30-day session; OTP worked and was consumed;
+sign-out removed the session; Project manager saw five assigned jobs and got 404 for an
+unassigned job and People. This is reviewer evidence, not agent-hosted testing.
+
+Implemented items 1–7: page-level result Notices and resend actions; warning badge on
+unsent invitations; fixed dialog title/actions around a scrollable body; initial assignments
+first, open jobs then collapsed COMPLETE jobs; bilingual search above eight jobs; persistent
+selection counts; top error/reload or focused duplicate email error; ended-session redirect;
+bounded mail diagnostics and HTML/text templates; no new-session IP/user-agent storage.
+
+### Item 4 — other forms (read-only inspection)
+
+- New job and stage actions return unavailable for missing context and failed for caught
+  server failures; their useActionState forms do not implement the new People-specific
+  expired-session redirect or stale-call reload notice.
+- Client details and firm-list settings return UNAVAILABLE without context; client action
+  calls in transitions lack a local rejected-call catch, so thrown transport/stale-action
+  errors can reach the nearest React error boundary.
+- Quote draft/issue, site address and firm details similarly return UNAVAILABLE (or null
+  for some reads) without context. Several server paths catch failures as unavailable,
+  while client mutation transitions generally have no dedicated stale-call reload UI.
+  PDF download separately catches errors and displays unavailable.
+- Protected page navigation still uses requirePageIdentity, which redirects an ended
+  real session. No other form was changed in this round. This is code inspection, not
+  a claim that every failure combination was clicked through.
+
+People now gets a distinct SIGNED_OUT outcome and navigates to the page-language sign-in
+with returnTo=/[locale]/settings/people. Rejected calls and UNAVAILABLE show the provisional
+stale notice/reload; only INVALID retains the input-rejection sentence.
+
+### Item 7 — session minimization
+
+No application reader uses session IP/user-agent; rate limits inspect request headers.
+The existing session-create hook returns both fields as null, including on new Google/OTP
+sessions. Existing nullable columns need no schema change. No old/hosted rows were rewritten.
+The local OTP integration sends synthetic IP/browser headers and asserts both stored fields
+are null, while preserving session, invitation, code and access checks.
+
+### Email and privacy
+
+Resend failures log one JSON line with kind, HTTP status and bounded provider name, or
+no-response timeout/network; no addresses, subjects, bodies, key or provider message.
+Tests assert exact safe log fields. Templates use one token-mirroring literal palette,
+inline styles, a 560px table column (including Outlook conditional wrapper), no remote
+assets/tracking, escaped firm/inviter/role values, and unchanged subjects. Code requires
+exactly six ASCII digits. Text follows HTML content order. Code mail intentionally contains
+no firm/inviter fields. Operations documentation cites Resend's own error reference.
+
+No hosted work, Test site workflow or paid evaluation. Hosted acceptance of this round
+and actual new-template Gmail/Outlook rendering remain for the Product Director. Browser
+email renders below are local Chromium evidence, not actual inbox/client compatibility.
+
+### Round 4 screenshots and mail artifacts
+
+Local Playwright uses a disposable synthetic database with 40 jobs (two open, 38 completed)
+and fake local mail. The job-picker screenshot scrolls only the dialog body so search,
+completed grouping and the fixed action bar can be inspected. Search is exercised using
+the other language's name. The stale screenshot uses an aborted local action request;
+ended-session behavior deletes only the disposable local session. No production data.
+
+| Screen | English 1280 | English 390 | 繁中 1280 | 繁中 390 |
+| --- | --- | --- | --- | --- |
+| Sent notice | [Image](screenshots/round-4/en-sent-1280.png) | [Image](screenshots/round-4/en-sent-390.png) | [Image](screenshots/round-4/zh-TW-sent-1280.png) | [Image](screenshots/round-4/zh-TW-sent-390.png) |
+| Failed-mail warning | [Image](screenshots/round-4/en-warning-1280.png) | [Image](screenshots/round-4/en-warning-390.png) | [Image](screenshots/round-4/zh-TW-warning-1280.png) | [Image](screenshots/round-4/zh-TW-warning-390.png) |
+| Invited row with warning badge and resend | [Image](screenshots/round-4/en-invited-row-1280.png) | [Image](screenshots/round-4/en-invited-row-390.png) | [Image](screenshots/round-4/zh-TW-invited-row-1280.png) | [Image](screenshots/round-4/zh-TW-invited-row-390.png) |
+| Forty-job invite dialog | [Image](screenshots/round-4/en-forty-jobs-1280.png) | [Image](screenshots/round-4/en-forty-jobs-390.png) | [Image](screenshots/round-4/zh-TW-forty-jobs-1280.png) | [Image](screenshots/round-4/zh-TW-forty-jobs-390.png) |
+| Completed-job search | [Image](screenshots/round-4/en-completed-search-1280.png) | [Image](screenshots/round-4/en-completed-search-390.png) | [Image](screenshots/round-4/zh-TW-completed-search-1280.png) | [Image](screenshots/round-4/zh-TW-completed-search-390.png) |
+| Duplicate email field error | [Image](screenshots/round-4/en-duplicate-1280.png) | [Image](screenshots/round-4/en-duplicate-390.png) | [Image](screenshots/round-4/zh-TW-duplicate-1280.png) | [Image](screenshots/round-4/zh-TW-duplicate-390.png) |
+| Out-of-date / connection error | [Image](screenshots/round-4/en-stale-1280.png) | [Image](screenshots/round-4/en-stale-390.png) | [Image](screenshots/round-4/zh-TW-stale-1280.png) | [Image](screenshots/round-4/zh-TW-stale-390.png) |
+
+| Email | English 600 | English 360 | 繁中 600 | 繁中 360 |
+| --- | --- | --- | --- | --- |
+| Invitation | [Image](screenshots/round-4/en-invitation-email-600.png) | [Image](screenshots/round-4/en-invitation-email-360.png) | [Image](screenshots/round-4/zh-TW-invitation-email-600.png) | [Image](screenshots/round-4/zh-TW-invitation-email-360.png) |
+| Code | [Image](screenshots/round-4/en-code-email-600.png) | [Image](screenshots/round-4/en-code-email-360.png) | [Image](screenshots/round-4/zh-TW-code-email-600.png) | [Image](screenshots/round-4/zh-TW-code-email-360.png) |
+
+HTML and text artifacts are in [emails](emails). The Builder report also pastes all four text parts.
+
+Final `npm run check`: **225 files / 2,143 tests pass**, production build passes. Format,
+design-token gate, TypeScript and lint pass (zero errors; existing prisma.config.ts warning).
+Local browser passes in both languages: saved/failed-mail notices, invited row warning and
+resend (including immediate rate-limit response), 40-job ordering/search, fixed action bar,
+duplicate focus, stale reload notice, and actual ended-session returnTo. No horizontal
+overflow at 1280/390. Both emails rendered locally at 600/360. Thirty-six screenshots
+and four HTML/text pairs are committed. CI result is in the Builder report.

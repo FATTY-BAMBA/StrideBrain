@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   path: "/en/sign-in",
   push: vi.fn(),
   refresh: vi.fn(),
-  change: vi.fn(async () => "SUCCESS"),
+  change: vi.fn(async () => ({ kind: "SUCCESS" })),
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.path,
@@ -240,7 +240,7 @@ it.each(["en", "zh-TW"] as const)(
       }),
     );
     try {
-      expect(host.querySelector("details")?.open).toBe(true);
+      expect(host.querySelector("fieldset")).not.toBeNull();
       expect(host.textContent).toContain(c.noJobs);
       await act(async () =>
         host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click(),
@@ -279,7 +279,7 @@ it.each(["en", "zh-TW"] as const)(
   },
 );
 it("reactivation changes only the pressed control's busy label", async () => {
-  let finish!: (value: string) => void;
+  let finish!: (value: { kind: string }) => void;
   mocks.change.mockImplementationOnce(
     () =>
       new Promise((resolve) => {
@@ -296,11 +296,130 @@ it("reactivation changes only the pressed control's busy label", async () => {
     }),
   );
   try {
-    expect(host.querySelector("details")?.open).toBe(true);
+    expect(host.querySelector("fieldset")).not.toBeNull();
     await act(async () => button(host, "Reactivate").click());
     expect(button(host, "Save").disabled).toBe(true);
     expect(button(host, "Saving…").disabled).toBe(true);
-    await act(async () => finish("SUCCESS"));
+    await act(async () => finish({ kind: "SUCCESS" }));
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+it.each(["SUCCESS", "MAIL_FAILED"])(
+  "closes a saved invitation and puts %s on the page with row resend",
+  async (kind) => {
+    mocks.change.mockResolvedValueOnce({ kind, membershipId: "invited" } as { kind: string });
+    const { host, root } = await mount(
+      createElement(PeopleList, {
+        locale: "en",
+        people: [
+          {
+            ...person,
+            id: "invited",
+            invitationStatus: "INVITED",
+            invitationEmailStatus: "FAILED",
+          },
+        ],
+        jobs: [],
+        actorMembershipId: "owner",
+      }),
+    );
+    try {
+      expect(host.querySelector("li")?.textContent).toContain("Invitation email not sent");
+      expect(host.querySelector("li")?.textContent).toContain("Send again");
+      await act(async () => button(host, "Invite person").click());
+      await act(async () =>
+        host
+          .querySelector("form")!
+          .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+      );
+      expect(host.querySelector("dialog")).toBeNull();
+      const notice = host.querySelector('[role="status"]')!;
+      expect(notice.textContent).toContain(
+        kind === "SUCCESS"
+          ? "The invitation email has been sent."
+          : "but the invitation email was not sent.",
+      );
+      if (kind === "MAIL_FAILED")
+        expect(notice.querySelector("button")?.textContent).toBe("Send again");
+    } finally {
+      await act(async () => root.unmount());
+    }
+  },
+);
+it("puts duplicate under the email, focuses it, and puts stale failures above the form fields", async () => {
+  const { host, root } = await mount(
+    createElement(PeopleForm, { locale: "en", jobs: [], own: false, onClose: () => {} }),
+  );
+  try {
+    mocks.change.mockResolvedValueOnce({ kind: "DUPLICATE" });
+    await act(async () =>
+      host
+        .querySelector("form")!
+        .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+    );
+    expect(document.activeElement?.id).toBe("person-email");
+    expect(host.querySelector("#person-email-error")?.textContent).toContain(
+      "already on the People list",
+    );
+    mocks.change.mockRejectedValueOnce(new Error("Connection lost"));
+    await act(async () =>
+      host
+        .querySelector("form")!
+        .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+    );
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain(
+      "This page is out of date or the connection dropped.",
+    );
+    expect(button(host, "Reload")).toBeDefined();
+    expect(
+      host.querySelector('[role="alert"]')?.parentElement?.firstElementChild?.getAttribute("role"),
+    ).toBe("alert");
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+it("keeps opening assignments first, never reorders on ticks, and searches completed jobs in either language", async () => {
+  const jobs = Array.from({ length: 40 }, (_, i) => ({
+    id: `job-${i}`,
+    name: `Job ${i}`,
+    nameEn: `Job ${i}`,
+    nameZhTw: `專案${i}`,
+    stage: i >= 20 ? "COMPLETE" : "DESIGN",
+  }));
+  const { host, root } = await mount(
+    createElement(PeopleForm, {
+      locale: "en",
+      person: {
+        ...person,
+        assignments: [{ projectId: "job-35", canReadActuals: false, canCreateAction: false }],
+      },
+      jobs,
+      own: false,
+      onClose: () => {},
+    }),
+  );
+  try {
+    expect(host.querySelector("fieldset label")?.textContent).toBe("Job 35");
+    expect(host.querySelector("details")?.open).toBe(false);
+    const before = [...host.querySelectorAll("fieldset label")].map((l) => l.textContent);
+    await act(async () =>
+      host.querySelectorAll<HTMLInputElement>('fieldset input[type="checkbox"]')[2]!.click(),
+    );
+    expect([...host.querySelectorAll("fieldset label")].map((l) => l.textContent)).toEqual(before);
+    const input = host.querySelector<HTMLInputElement>("#job-search")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+        input,
+        "專案29",
+      );
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(host.querySelector("details")?.open).toBe(true);
+    expect([...host.querySelectorAll("fieldset label")].map((l) => l.textContent)).toEqual([
+      "Job 29",
+    ]);
   } finally {
     await act(async () => root.unmount());
   }

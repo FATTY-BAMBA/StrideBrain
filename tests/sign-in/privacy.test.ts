@@ -21,7 +21,8 @@ it("keeps sign-in addresses out of logging, usage and model plumbing", () => {
   ];
   for (const file of files) {
     const text = readFileSync(file, "utf8");
-    expect(text, file).not.toMatch(/console\.(log|info|warn|error|debug)\s*\(/);
+    if (!file.endsWith("resend-mail.ts"))
+      expect(text, file).not.toMatch(/console\.(log|info|warn|error|debug)\s*\(/);
     expect(text, file).not.toMatch(/assistantUsage|modelRequest|gemini|generateContent/);
   }
   expect(readFileSync("src/lib/server/better-auth.ts", "utf8")).toContain(
@@ -31,9 +32,15 @@ it("keeps sign-in addresses out of logging, usage and model plumbing", () => {
 it("keeps mail templates simple, bilingual and free of tracking or job facts", () => {
   for (const locale of ["en", "zh-TW"] as const) {
     const code = codeMail(locale, "123456");
-    expect(code.text.startsWith("123456")).toBe(true);
+    expect(code.text).toContain("\n\n123456\n\n");
     expect(code.subject).toContain("123456");
-    const notice = invitationMail(locale, "Synthetic Firm", "https://signin.example.invalid");
+    const notice = invitationMail(
+      locale,
+      "Synthetic Firm",
+      "https://signin.example.invalid",
+      "Synthetic Owner",
+      "Viewer",
+    );
     expect(notice.html).toContain(`https://signin.example.invalid/${locale}/sign-in`);
     for (const mail of [code, notice])
       expect(mail.html).not.toMatch(/<img|pixel|utm_|projectKey|clientId/);

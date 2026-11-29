@@ -1,4 +1,4 @@
-import type { RuntimeContext } from "@/modules/runtime-context/contracts";
+import type { RuntimeContext, Role } from "@/modules/runtime-context/contracts";
 import type { PeopleChange } from "@/modules/people/domain/policy";
 export type PeopleOutcome =
   | { kind: "SUCCESS"; membershipId: string; sendInvitation: boolean }
@@ -8,7 +8,13 @@ export interface PeopleRepositoryPort {
   invitation(
     context: RuntimeContext,
     membershipId: string,
-  ): Promise<{ email: string; locale: "en" | "zh-TW"; firm: string } | null>;
+  ): Promise<{
+    email: string;
+    locale: "en" | "zh-TW";
+    firm: string;
+    inviter: string;
+    role: Role;
+  } | null>;
   recordDelivery(
     context: RuntimeContext,
     membershipId: string,

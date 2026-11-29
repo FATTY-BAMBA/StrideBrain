@@ -4,9 +4,9 @@ import { createPeopleServices } from "@/lib/server/people-services";
 export async function changePerson(value: unknown) {
   try {
     const context = await resolveServerRuntimeContext();
-    if (!context) return "DENIED";
-    return await createPeopleServices().change.execute(context, value);
+    if (!context) return { kind: "SIGNED_OUT" };
+    return await createPeopleServices().change.executeResult(context, value);
   } catch {
-    return "UNAVAILABLE";
+    return { kind: "UNAVAILABLE" };
   }
 }

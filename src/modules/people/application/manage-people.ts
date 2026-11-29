@@ -1,3 +1,4 @@
+import { roleLabel } from "@/modules/localization/people";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { canManagePeople, parsePeopleChange } from "@/modules/people/domain/policy";
 import type { PeopleRepositoryPort } from "@/repositories/ports/people";
@@ -15,9 +16,15 @@ export class ManagePeople {
     private readonly settings: { secret: string; origin: string },
   ) {}
   async execute(context: RuntimeContext, value: unknown) {
-    if (!canManagePeople(context)) return "DENIED";
+    return (await this.executeResult(context, value)).kind;
+  }
+  async executeResult(
+    context: RuntimeContext,
+    value: unknown,
+  ): Promise<{ kind: string; membershipId?: string }> {
+    if (!canManagePeople(context)) return { kind: "DENIED" };
     const input = parsePeopleChange(value);
-    if (!input) return "INVALID";
+    if (!input) return { kind: "INVALID" };
     if (
       input.operation === "invite" &&
       !(await this.counter.consume(
@@ -29,19 +36,20 @@ export class ManagePeople {
         EMAIL_LIMITS.organizationInvitation,
       ))
     )
-      return "ORGANIZATION_LIMITED";
+      return { kind: "ORGANIZATION_LIMITED" };
     if (input.operation === "resend") {
-      if (!(await this.repository.invitation(context, input.membershipId!))) return "DENIED";
+      if (!(await this.repository.invitation(context, input.membershipId!)))
+        return { kind: "DENIED" };
       if (
         !(await this.counter.consume(
           signInCounterKey(this.settings.secret, "invitation", input.membershipId!),
           EMAIL_LIMITS.invitation,
         ))
       )
-        return "LIMITED";
+        return { kind: "LIMITED" };
     }
     const result = await this.repository.change(context, input);
-    if (result.kind !== "SUCCESS" || !result.sendInvitation) return result.kind;
+    if (result.kind !== "SUCCESS" || !result.sendInvitation) return result;
     // Initial send starts the same resend budget; no immediate repeat after a timeout.
     if (
       input.operation === "invite" &&
@@ -50,14 +58,21 @@ export class ManagePeople {
         EMAIL_LIMITS.invitation,
       ))
     )
-      return "LIMITED";
+      return { kind: "LIMITED" };
     const invitation = await this.repository.invitation(context, result.membershipId);
     let sent = false;
     if (invitation) {
       try {
         await this.mail.send({
+          kind: "invitation",
           to: invitation.email,
-          ...invitationMail(invitation.locale, invitation.firm, this.settings.origin),
+          ...invitationMail(
+            invitation.locale,
+            invitation.firm,
+            this.settings.origin,
+            invitation.inviter,
+            roleLabel(invitation.locale, invitation.role),
+          ),
         });
         sent = true;
       } catch {
@@ -65,6 +80,6 @@ export class ManagePeople {
       }
     }
     await this.repository.recordDelivery(context, result.membershipId, input.idempotencyKey, sent);
-    return sent ? "SUCCESS" : "MAIL_FAILED";
+    return { kind: sent ? "SUCCESS" : "MAIL_FAILED", membershipId: result.membershipId };
   }
 }

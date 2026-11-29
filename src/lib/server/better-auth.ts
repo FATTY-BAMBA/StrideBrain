@@ -140,6 +140,7 @@ export function createRealAuth(
         create: {
           before: async (session) => {
             await requireKnownUser(session.userId);
+            return { data: { ...session, ipAddress: null, userAgent: null } };
           },
           after: async (session) => {
             await identity.acceptInvitations(session.userId);
@@ -161,7 +162,7 @@ export function createRealAuth(
           schedule(async () => {
             try {
               if (await identity.eligible(email))
-                await mail.send({ to: email, ...codeMail(locale, otp) });
+                await mail.send({ kind: "code", to: email, ...codeMail(locale, otp) });
             } catch {
               /* No address/provider response is logged; the neutral resend flow remains available. */
             }

@@ -14,7 +14,13 @@ export default async function People({ params }: { params: Promise<{ locale: str
   if (!context) notFound();
   const data = await createPeopleServices().read(context);
   if (!data) notFound();
-  const jobs = data.jobs.map((j) => ({ id: j.id, name: locale === "en" ? j.nameEn : j.nameZhTw }));
+  const jobs = data.jobs.map((j) => ({
+    id: j.id,
+    name: locale === "en" ? j.nameEn : j.nameZhTw,
+    nameEn: j.nameEn,
+    nameZhTw: j.nameZhTw,
+    stage: j.stage,
+  }));
   return (
     <section className={styles.page}>
       <PeopleList

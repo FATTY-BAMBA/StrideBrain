@@ -30,7 +30,7 @@ export class PrismaPeople implements PeopleRepositoryPort {
       }),
       this.db.project.findMany({
         where: { organizationId: context.organizationId },
-        select: { id: true, nameEn: true, nameZhTw: true },
+        select: { id: true, nameEn: true, nameZhTw: true, stage: true },
         orderBy: { businessKey: "asc" },
       }),
     ]);
@@ -49,7 +49,14 @@ export class PrismaPeople implements PeopleRepositoryPort {
     });
     if (!row?.person.email) return null;
     const locale: "en" | "zh-TW" = row.organization.primaryLocale === "en" ? "en" : "zh-TW";
+    const actor = await this.db.membership.findFirst({
+      where: { id: context.membershipId, organizationId: context.organizationId },
+      include: { person: true },
+    });
+    if (!actor) return null;
     return {
+      inviter: locale === "en" ? actor.person.nameEn : actor.person.nameZhTw,
+      role: row.role,
       email: row.person.email,
       locale,
       firm: locale === "en" ? row.organization.nameEn : row.organization.nameZhTw,

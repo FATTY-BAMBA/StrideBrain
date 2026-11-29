@@ -134,6 +134,8 @@ suite("real sign-in PostgreSQL boundary", () => {
     const headers = new Headers({
       origin: env.STRIDEBRAIN_APP_ORIGIN,
       "x-stridebrain-sign-in-locale": "zh-TW",
+      "user-agent": "Synthetic browser",
+      "x-forwarded-for": "192.0.2.84",
     });
     await auth.api.sendVerificationOTP({ headers, body: { email: input.email, type: "sign-in" } });
     await auth.api.sendVerificationOTP({
@@ -143,7 +145,7 @@ suite("real sign-in PostgreSQL boundary", () => {
     expect(messages).toHaveLength(0);
     for (const work of scheduled.splice(0)) await work();
     expect(messages).toHaveLength(1);
-    const code = messages[0]!.text.slice(0, 6);
+    const code = messages[0]!.text.match(/^\d{6}$/m)![0];
     expect(code).toMatch(/^\d{6}$/);
     expect(messages[0]!.subject).toContain("驗證碼");
     const stored = await db.authVerification.findMany();
@@ -165,6 +167,9 @@ suite("real sign-in PostgreSQL boundary", () => {
     ).rejects.toBeDefined();
     const signedIn = await auth.api.getSession({ headers: new Headers({ cookie }) });
     expect(signedIn).not.toBeNull();
+    expect(
+      await db.authSession.findUniqueOrThrow({ where: { id: signedIn!.session.id } }),
+    ).toMatchObject({ ipAddress: null, userAgent: null });
     const session = { ...signedIn!.session, emailVerified: signedIn!.user.emailVerified };
     const identity = new PrismaRealIdentity(db);
     expect((await identity.resolve(session))?.role).toBe("VIEWER");
@@ -270,7 +275,7 @@ suite("OTP expiry, attempts and fake Google callback", () => {
       },
       mail: {
         send: async (m) => {
-          code = m.text.slice(0, 6);
+          code = m.text.match(/^\d{6}$/m)![0];
         },
       },
     });
@@ -311,7 +316,7 @@ suite("OTP expiry, attempts and fake Google callback", () => {
       },
       mail: {
         send: async (m) => {
-          otp = m.text.slice(0, 6);
+          otp = m.text.match(/^\d{6}$/m)![0];
         },
       },
     });

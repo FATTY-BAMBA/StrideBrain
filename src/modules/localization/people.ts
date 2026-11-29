@@ -5,6 +5,23 @@ export function peopleCopy(locale: Locale) {
   return locale === "en"
     ? {
         title: "People",
+        invitedSent: "Invited {name}. The invitation email has been sent.",
+        invitedFailed: "Invited {name}, but the invitation email was not sent.",
+        resent: "The invitation email was sent to {name} again.",
+        resendFailed: "The invitation email was not sent. Please try again later.",
+        savedName: "Saved the changes to {name}.",
+        deactivatedName: "{name} is deactivated.",
+        reactivatedName: "{name} is active again.",
+        cancelledName: "The invitation to {name} is cancelled.",
+        duplicateEmail:
+          "This email is already on the People list. Close this window and find the person there.",
+        stale: "This page is out of date or the connection dropped. Reload and try again.",
+        reload: "Reload",
+        searchJobs: "Search jobs",
+        selectedJobs: "{n} jobs selected",
+        completedJobs: "Completed ({n})",
+        noMatch: "No job matches.",
+
         mailNotSent: "Invitation email not sent",
         directSignIn: "They can also go straight to the sign-in page and use this email.",
         name: "Name",
@@ -37,6 +54,22 @@ export function peopleCopy(locale: Locale) {
       }
     : {
         title: "成員",
+        invitedSent: "已邀請 {name}，邀請信已寄出。",
+        invitedFailed: "已邀請 {name}，但邀請信沒有寄出。",
+        resent: "邀請信已再次寄給 {name}。",
+        resendFailed: "邀請信沒有寄出，請稍後再試。",
+        savedName: "已儲存 {name} 的變更。",
+        deactivatedName: "已停用 {name}。",
+        reactivatedName: "已重新啟用 {name}。",
+        cancelledName: "已取消對 {name} 的邀請。",
+        duplicateEmail: "這個信箱已在成員名單中。請關閉視窗，在名單上找到這位成員。",
+        stale: "頁面已更新或連線中斷。請重新整理後再試一次。",
+        reload: "重新整理",
+        searchJobs: "搜尋專案",
+        selectedJobs: "已選 {n} 個專案",
+        completedJobs: "已結案（{n}）",
+        noMatch: "找不到符合的專案。",
+
         mailNotSent: "邀請信未寄出",
         directSignIn: "對方也可以直接到登入頁，用這個信箱登入。",
         name: "姓名",

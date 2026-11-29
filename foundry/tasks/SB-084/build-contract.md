@@ -39,3 +39,10 @@ timings. Shadow, replaceable brand mark and the round-2 strings were confirmed o
 requested bilingual state matrix, report on the same draft PR, then stop. No hosted work.
 
 Fix round 3 (7241467162): align address control; surface step-two errors; server-owned footer year; nonblocking no-job warning; role-capability filtered and sanitized assignment flags; neutral Chinese deactivation copy; per-control busy labels; English owner terminology. Warning and owner wording remain provisional. No hosted work.
+
+Fix round 4 (7252330211): saved results belong to page Notices; invited rows expose resend
+and failed-mail badge. Fixed title/actions surround a scrolling dialog body with stable
+job ordering, bilingual search and completed grouping. Ended sessions return to sign-in;
+stale calls expose reload. Mail diagnostics contain only safe provider metadata; bilingual
+HTML/text mail carries product styling and invitation actor/role. New sessions store no
+IP/user-agent. No schema, hosted or paid work. All new copy/layout is provisional.

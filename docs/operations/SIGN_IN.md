@@ -147,3 +147,34 @@ Licence record: better-auth 1.7.28, @better-auth/core 1.7.28 (modified),
 @better-auth/prisma-adapter 1.7.28 and patch-package 8.0.1 are MIT. Retain their package
 licences. No Resend SDK is added. Audit results and verified/unverified acceptance are
 in `foundry/tasks/SB-084/verification.md`.
+
+## When an email does not arrive
+
+Check the structured `mail_send_failed` server log. It contains only `kind` (`invitation`
+or `code`), `status`, and `type`; never recipient, subject, body, key, or provider message.
+A provider response without a safe type identifier has `type: null`. No response records
+`status: null` with `timeout` or `network`. Check connectivity and provider availability.
+
+From [Resend's error reference](https://resend.com/docs/api-reference/errors), checked 29 November:
+
+| Status | Meaning / check |
+| --- | --- |
+| 400 | Invalid request or key format; check configuration and request fields. |
+| 401 | Missing, invalid or inactive key; check the sending key. |
+| 403 | Restricted/suspended key, permission, or unverified sender domain; check key status and verified domain. |
+| 404 / 405 | Wrong endpoint or method; investigate the adapter. |
+| 409 | Conflicting/in-progress request; retry later; check idempotency when applicable. |
+| 422 | Missing/invalid parameters; check sender and request fields. |
+| 429 | Rate or daily/monthly quota limit; inspect the type, wait for reset or review quota. |
+| 500 / 503 | Provider/application/DNS availability; check provider status and retry later. |
+
+Exact settings: `STRIDEBRAIN_RESEND_API_KEY`, `STRIDEBRAIN_MAIL_FROM`,
+`STRIDEBRAIN_MAIL_REPLY_TO`, and `STRIDEBRAIN_APP_ORIGIN` (email link origin).
+Sender format: `StrideBrain <hello@mail.primestrideai.com>`; its domain must be verified
+in the same provider account as the sending key. A changed setting needs a new deployment.
+The Product Director/operator makes hosted changes; agents do not. A failed invitation
+remains saved: use its row's Send again action rather than inviting the person again.
+Provider acceptance is not proof of inbox delivery; check provider delivery history and spam.
+
+New session rows deliberately store neither IP address nor user-agent. No application
+reader uses them; request limits inspect the request directly. No schema change is needed.

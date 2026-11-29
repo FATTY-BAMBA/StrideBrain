@@ -212,3 +212,15 @@ keeps weights 400/600/700. The asset/font source and licences are in public/bran
 and public/fonts/v2. No font or script is fetched from another host in the browser.
 
 People dialogs open job access and warn when a non-owner has no jobs selected; this never blocks saving. Per-job actual-cost and action options follow the shared role capability table, and role changes clear unusable flags. The no-job warning and revised English owner wording from review 7241467162 remain provisional.
+
+## People invitation flow — review 7252330211 (provisional)
+
+Saved changes close the dialog and leave one status Notice below PageHeader. Failed mail
+is a saved invitation with a warning and resend action, also available on each invited row.
+Unsent mail is a warning badge. Dialog title/actions stay fixed; only the body scrolls,
+within viewport minus space-24 top/bottom. The action bar uses a line hairline and wraps;
+danger action sits at its far end. Opening assignments stay first, then open jobs, then
+COMPLETE jobs in a collapsed group. More than eight jobs enables bilingual name search;
+matching completed jobs expand automatically. Count and no-job warning follow selections.
+Errors are top-of-body Notices with reload for stale/connection failures; duplicates belong
+to the email Field and receive focus. All new layout/copy awaits Product Director approval.
