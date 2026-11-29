@@ -19,6 +19,7 @@ it.each(["en", "zh-TW"] as const)("renders escaped branded invitation and code i
   expect(mail.html).not.toContain('Owner <&"');
   const code = codeMail(locale, "123456");
   for (const m of [mail, code]) {
+    expect(m.html).toContain(`lang="${locale === "zh-TW" ? "zh-Hant" : "en"}"`);
     expect(m.html).toContain("max-width:560px");
     expect(m.html).toContain('role="presentation"');
     expect(m.html).not.toMatch(/<img|<script|<link|tracking|utm_/);

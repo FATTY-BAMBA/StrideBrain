@@ -1,6 +1,6 @@
 # Verification — SB-084
 
-Current evidence is in the 29 November fix round 4 section below. Earlier partial reports are historical. No hosted changes or paid evaluation.
+Current evidence includes the round 4 completion (items 8–10) below. Earlier partial reports are historical. No hosted changes or paid evaluation.
 
 ## Decisions awaiting the Product Director
 
@@ -558,3 +558,37 @@ resend (including immediate rate-limit response), 40-job ordering/search, fixed 
 duplicate focus, stale reload notice, and actual ended-session returnTo. No horizontal
 overflow at 1280/390. Both emails rendered locally at 600/360. Thirty-six screenshots
 and four HTML/text pairs are committed. CI result is in the Builder report.
+
+## Round 4 completion — items 8–10, reviews 7252720252 / 7252360278
+
+Verified both comments' actual author as FATTY-BAMBA. Items 1–7 remain accepted at d4807b7;
+these three items complete the same round. No hosted work or paid evaluation.
+
+- A bare STRIDEBRAIN_MAIL_FROM becomes StrideBrain <address>; a valid full Name <address>
+  stays byte-for-byte unchanged. Invalid settings fail with the variable name, never its
+  value. STRIDEBRAIN_MAIL_REPLY_TO accepts one plain address only. Regression inputs also
+  cover multiple recipients, malformed domains, extra text and header control characters.
+- Job access has one visible heading; its fieldset legend remains screen-reader-only.
+  The fieldset border/padding is removed and the existing layout gap separates the list.
+- Both email templates emit lang="en" or lang="zh-Hant". Updated HTML artifacts include
+  the language; text and visible mail design do not change.
+
+Four focused sender cases:
+
+1. sender case 1: bare address is sent as StrideBrain <address>
+2. sender case 2: full Name <address> is preserved exactly
+3. sender case 3: invalid sender fails naming only STRIDEBRAIN_MAIL_FROM
+4. reply-to case 4: one plain address only; invalid values name only STRIDEBRAIN_MAIL_REPLY_TO
+
+Screenshots: [English 1280](screenshots/round-4-finish/en-jobs-1280.png) ·
+[繁中 1280](screenshots/round-4-finish/zh-TW-jobs-1280.png).
+Hosted acceptance remains with the Product Director; PR #85 stays draft.
+
+Completion checks: `npm run check` passes **226 files / 2,147 tests**, including build,
+format, design tokens and TypeScript. Lint has zero errors and the existing prisma.config.ts
+warning. The four sender cases above all pass (verbose focused output). Local browser
+checks confirm the actual mail adapter receives StrideBrain <sender@example.invalid>,
+the fieldset border is 0px, the legend uses absolute positioning plus inset(50%) clipping,
+and neither language overflows at 1280. Both screenshots were visually inspected.
+Updated HTML artifacts carry the language attributes. New-head CI is in the Builder report.
+No hosted mail delivery or screen-reader audio testing was performed.

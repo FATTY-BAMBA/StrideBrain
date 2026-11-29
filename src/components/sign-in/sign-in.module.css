@@ -31,8 +31,8 @@
   display: grid;
   gap: var(--space-16);
   min-width: 0;
-  padding: var(--space-16);
-  border: var(--rule-hairline) solid var(--line-control);
+  padding: 0;
+  border: 0;
 }
 .job {
   display: grid;

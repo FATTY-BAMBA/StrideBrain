@@ -1,7 +1,7 @@
 {
   "issue": 84,
   "status": "awaiting_review_and_hosted_acceptance",
-  "step": "Fix round 4 locally verified; CI result in Builder report; hosted acceptance awaits Product Director",
+  "step": "Round 4 items 1–10 locally verified; CI result in Builder report; hosted acceptance awaits Product Director",
   "pullRequest": 85,
   "hostedAcceptance": "waiting_for_product_director",
   "provisionalDecisions": [

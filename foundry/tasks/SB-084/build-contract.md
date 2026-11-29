@@ -46,3 +46,8 @@ job ordering, bilingual search and completed grouping. Ended sessions return to 
 stale calls expose reload. Mail diagnostics contain only safe provider metadata; bilingual
 HTML/text mail carries product styling and invitation actor/role. New sessions store no
 IP/user-agent. No schema, hosted or paid work. All new copy/layout is provisional.
+
+Round 4 completion (7252720252 / 7252360278): normalize bare sender addresses to the
+StrideBrain display name, preserve valid full senders, reject invalid sender/reply-to
+settings without printing values; keep the job legend screen-reader-only and remove
+the fieldset border; declare en/zh-Hant on both mail HTML documents. No hosted work.

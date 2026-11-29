@@ -361,7 +361,7 @@ export function PeopleForm({
                     />
                   )}
                   <fieldset className={styles.jobs} disabled={busy}>
-                    <legend>{c.jobs}</legend>
+                    <legend className={ui.srOnly}>{c.jobs}</legend>
                     {first.map(jobRow)}
                     {open.map(jobRow)}
                     {completed.length > 0 && (

@@ -170,6 +170,10 @@ From [Resend's error reference](https://resend.com/docs/api-reference/errors), c
 
 Exact settings: `STRIDEBRAIN_RESEND_API_KEY`, `STRIDEBRAIN_MAIL_FROM`,
 `STRIDEBRAIN_MAIL_REPLY_TO`, and `STRIDEBRAIN_APP_ORIGIN` (email link origin).
+A bare address in `STRIDEBRAIN_MAIL_FROM` is sent as `StrideBrain <address>`. A valid
+`Name <address>` is preserved exactly. Any other value fails real sign-in settings with
+an error naming `STRIDEBRAIN_MAIL_FROM`, never its value. `STRIDEBRAIN_MAIL_REPLY_TO`
+must be one plain address; invalid values likewise report only that variable name.
 Sender format: `StrideBrain <hello@mail.primestrideai.com>`; its domain must be verified
 in the same provider account as the sending key. A changed setting needs a new deployment.
 The Product Director/operator makes hosted changes; agents do not. A failed invitation
