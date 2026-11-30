@@ -1,0 +1,25 @@
+{
+  "issue": 84,
+  "status": "awaiting_review_and_hosted_acceptance",
+  "step": "Round 4 items 1–10 locally verified; CI result in Builder report; hosted acceptance awaits Product Director",
+  "pullRequest": 85,
+  "hostedAcceptance": "waiting_for_product_director",
+  "provisionalDecisions": [
+    7227915416,
+    7228243025,
+    7230432439,
+    7231731273,
+    7241467162,
+    7252330211
+  ],
+  "paidEvaluation": "not_applicable",
+  "fixRound": 4,
+  "confirmedDecisions": {
+    "7241467162": [
+      "Paper shadow",
+      "placeholder mark",
+      "round-2 copy except owner wording",
+      "Google mailbox authority"
+    ]
+  }
+}

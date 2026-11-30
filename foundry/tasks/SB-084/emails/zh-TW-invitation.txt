@@ -1,0 +1,13 @@
+範例公司 邀請您加入 StrideBrain
+
+範例管理員 邀請您以「專案經理」的身分加入 範例公司。
+
+請用這個信箱登入。您會收到 6 位數驗證碼，不需要密碼；Gmail 或 Google Workspace 信箱也可以直接用 Google 登入。
+
+登入 StrideBrain
+
+按鈕打不開的話，請把這個網址貼到瀏覽器：
+
+https://signin.example.invalid/zh-TW/sign-in
+
+這封信是 範例公司 透過 StrideBrain 寄出的。如果您不認識這家公司，可以忽略這封信。

@@ -1,0 +1,12 @@
+"use server";
+import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
+import { createPeopleServices } from "@/lib/server/people-services";
+export async function changePerson(value: unknown) {
+  try {
+    const context = await resolveServerRuntimeContext();
+    if (!context) return { kind: "SIGNED_OUT" };
+    return await createPeopleServices().change.executeResult(context, value);
+  } catch {
+    return { kind: "UNAVAILABLE" };
+  }
+}
