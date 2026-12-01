@@ -253,6 +253,7 @@ pgDescribe("Stage9 real PostgreSQL selection lineage and populated upgrade", () 
     const database = getPrismaClient();
     // Reproduce the pre-0009 writer: same immutable snapshot/decisions, claims without the new owner column.
     const legacy: PrismaEconomicsEnrichmentDatabase = {
+      project: { findMany: async () => [] },
       economicsEnrichmentRun: { findFirst: async () => null },
       $transaction: (work) =>
         database.$transaction(async (tx) =>

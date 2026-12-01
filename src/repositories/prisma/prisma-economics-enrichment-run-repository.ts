@@ -1,3 +1,4 @@
+import { canReadSavedProjects, type SavedResultProjectReader } from "./saved-result-access";
 import { sha256 } from "@/modules/comparisons/application/fingerprints";
 import { decimalFromString, decimalToString } from "@/modules/finance/fixed-decimal";
 import { AuthorizationService } from "@/modules/authorization/authorization-service";
@@ -35,7 +36,7 @@ type PrismaEconomicsTransaction = {
   };
 };
 
-export type PrismaEconomicsEnrichmentDatabase = {
+export type PrismaEconomicsEnrichmentDatabase = SavedResultProjectReader & {
   $transaction<T>(work: (transaction: PrismaEconomicsTransaction) => Promise<T>): Promise<T>;
   economicsEnrichmentRun: {
     findFirst(args: unknown): Promise<EnrichmentReadRow | null>;
@@ -243,6 +244,21 @@ export class PrismaEconomicsEnrichmentRunRepository implements EconomicsEnrichme
 
     const result = resultFromSnapshot(row.resultSnapshot);
     if (!result) return null;
+    if (
+      !(await canReadSavedProjects(
+        this.database,
+        context,
+        [...result.selectedProjectKeys, ...result.supplierOffers.map((offer) => offer.projectKey)],
+        row.accessScope === "FULL_ACTUAL"
+          ? ["QUOTE", "FORECAST", "ACTUAL"]
+          : row.accessScope === "QUOTE_AND_FORECAST"
+            ? ["QUOTE", "FORECAST"]
+            : row.accessScope === "QUOTE_ONLY"
+              ? ["QUOTE"]
+              : [],
+      ))
+    )
+      return null;
     if (result.evidenceBundles.length > 0 && !context.capabilities.has("evidence:read"))
       return null;
     const needsIdentity = result.claims.some(

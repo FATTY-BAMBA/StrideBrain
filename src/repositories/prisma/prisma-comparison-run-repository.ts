@@ -1,3 +1,4 @@
+import { canReadSavedProjects, type SavedResultProjectReader } from "./saved-result-access";
 import { sha256 } from "@/modules/comparisons/application/fingerprints";
 import {
   SIMILARITY_POLICY_VERSION,
@@ -26,7 +27,7 @@ type PrismaComparisonTransaction = {
   };
 };
 
-export type PrismaComparisonRunDatabase = {
+export type PrismaComparisonRunDatabase = SavedResultProjectReader & {
   $transaction<T>(work: (transaction: PrismaComparisonTransaction) => Promise<T>): Promise<T>;
   comparisonRun: {
     findFirst(args: unknown): Promise<ComparisonRunReadRow | null>;
@@ -208,6 +209,19 @@ export class PrismaComparisonRunRepository implements ComparisonRunRepositoryPor
 
     const decision = this.authorization.canRunComparison(context, row.activeProjectId);
     if (!decision.allowed) return null;
-    return resultFromSnapshot(row.resultSnapshot);
+    const result = resultFromSnapshot(row.resultSnapshot);
+    if (
+      !result ||
+      !(await canReadSavedProjects(this.database, context, [
+        ...result.matches.map((match) => match.project.projectKey),
+        ...result.broaderMatches.map((match) => match.project.projectKey),
+        ...result.defaultSelectedProjectKeys,
+        ...[...result.matches, ...result.broaderMatches].flatMap(
+          (match) => match.equivalentWithinTwoPoints,
+        ),
+      ]))
+    )
+      return null;
+    return result;
   }
 }
