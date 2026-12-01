@@ -1500,6 +1500,112 @@ describePostgres("Stage 8 independent PostgreSQL invariants", () => {
     }
   }, 30_000);
 
+  it.each(["AuthSession", "AuthUser", "IdentityLink"] as const)(
+    "real confirmation locks %s through the AFTER_ACTION checkpoint; earlier deletion denies",
+    async (table) => {
+      const demo = await actor();
+      const userId = randomUUID(),
+        sessionId = randomUUID(),
+        linkId = randomUUID();
+      await database.authUser.create({
+        data: {
+          id: userId,
+          name: "Synthetic real actor",
+          email: `${userId}@example.invalid`,
+          emailVerified: true,
+        },
+      });
+      await database.authSession.create({
+        data: {
+          id: sessionId,
+          token: randomUUID(),
+          userId,
+          expiresAt: new Date(Date.now() + 3600000),
+          selectedMembershipId: demo.context.membershipId,
+        },
+      });
+      await database.identityLink.create({
+        data: {
+          id: linkId,
+          organizationId: ORG,
+          personId: demo.context.userId,
+          authUserId: userId,
+        },
+      });
+      const real: Actor = {
+        ...demo,
+        context: { ...demo.context, identityKind: "real", sessionId },
+      };
+      const fixture = await prepared(real);
+      const entered = deferred(),
+        release = deferred();
+      const services = createInternalReviewServices({
+        checkpoint: async (step) => {
+          if (step === "AFTER_ACTION") {
+            entered.resolve();
+            await release.promise;
+          }
+        },
+      });
+      const confirmation = services.confirm(fresh(real.context), command(fixture.proposal));
+      // Fail promptly rather than hang if the real path cannot reach the checkpoint.
+      await Promise.race([
+        entered.promise,
+        confirmation.then((result) => {
+          throw new Error(`CHECKPOINT_NOT_REACHED_${result.kind}`);
+        }),
+      ]);
+      const writer = new PrismaClient({
+        adapter: new PrismaPg({ connectionString: testDatabaseUrl }),
+      });
+      const id = table === "AuthSession" ? sessionId : table === "AuthUser" ? userId : linkId;
+      let deleted = false;
+      const mutation = writer
+        .$executeRawUnsafe(`DELETE FROM "${table}" WHERE id=$1`, id)
+        .then(() => {
+          deleted = true;
+        });
+      try {
+        await expect
+          .poll(
+            async () => {
+              const rows = await administrator.$queryRawUnsafe<Array<{ count: number }>>(
+                `SELECT count(*)::int count FROM pg_stat_activity WHERE datname=$1 AND wait_event_type='Lock' AND query LIKE $2`,
+                testDatabaseName,
+                `DELETE FROM "${table}"%`,
+              );
+              return rows[0]!.count;
+            },
+            { timeout: 2000, interval: 25 },
+          )
+          .toBeGreaterThan(0);
+        expect(deleted).toBe(false);
+        release.resolve();
+        expect((await confirmation).kind).toBe("CREATED");
+        await mutation;
+        const before = await counts();
+        // Reusing the session after deletion cannot write, even for an existing receipt.
+        expect(
+          (
+            await createInternalReviewServices().confirm(
+              fresh(real.context),
+              command(fixture.proposal),
+            )
+          ).kind,
+        ).toBe("ACTION_NOT_AUTHORIZED");
+        expect(await counts()).toEqual(before);
+      } finally {
+        release.resolve();
+        await confirmation;
+        await mutation;
+        await writer.$disconnect();
+        await database.identityLink.deleteMany({ where: { id: linkId } });
+        await database.authUser.deleteMany({ where: { id: userId } });
+      }
+    },
+    30000,
+  );
+
   it("reconstructs the successful audit and protects action, proposal and receipt invariants in SQL", async () => {
     const fixture = await prepared();
     const request = fresh(fixture.actor.context);

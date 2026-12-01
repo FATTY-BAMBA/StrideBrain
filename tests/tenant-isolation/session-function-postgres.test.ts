@@ -165,6 +165,9 @@ suite("restricted session function", () => {
       await admin.query(
         "CREATE FUNCTION public.isolation_negative_control() RETURNS boolean LANGUAGE sql SECURITY DEFINER AS 'SELECT true'",
       );
+      await admin.query(
+        "GRANT EXECUTE ON FUNCTION public.isolation_negative_control() TO stridebrain_app",
+      );
       const extra = await admin.query(
         `SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.prosecdef AND has_function_privilege('stridebrain_app',p.oid,'EXECUTE')`,
       );

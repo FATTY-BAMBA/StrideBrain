@@ -140,6 +140,14 @@ suite("private quote routes through a running Next HTTP server", () => {
             signal: AbortSignal.timeout(60_000),
           });
           const html = await response.text();
+          for (const foreign of [
+            "PRJ-NORTH-001",
+            "PRJ-NORTH-002",
+            "Restricted Flagship",
+            "Northern Showroom",
+            "北境展示店",
+          ])
+            expect(html, `${role} ${path}`).not.toContain(foreign);
           // This route denies the Viewer; it is not a page that role may open.
           if (role === "viewer" && path.endsWith("/quotes/prices")) {
             expect(html).not.toMatch(/NT\$[0-9]/);
@@ -207,6 +215,60 @@ suite("private quote routes through a running Next HTTP server", () => {
         ).not.toContain(key);
       }
   });
+  it("foreign quote documents and comparison API inputs match missing ids", async () => {
+    const foreign = await getPrismaClient().quoteVersion.findFirstOrThrow({
+      where: { organizationId: "org_northern" },
+    });
+    const job = await getPrismaClient().project.findFirstOrThrow({
+      where: { organizationId: "org_northern" },
+    });
+    for (const locale of ["en", "zh-TW"]) {
+      for (const method of ["GET", "POST"]) {
+        const responses = [];
+        for (const key of [job.businessKey, "MISSING-JOB"]) {
+          const r = await fetch(`${origin}/api/projects/${key}/quote-comparison?locale=${locale}`, {
+            method,
+            headers: { cookie: ownerCookie, origin },
+          });
+          responses.push({ status: r.status, body: await r.text() });
+        }
+        expect(responses[0]).toEqual(responses[1]);
+        expect(responses[0]!.status).toBe(404);
+      }
+      const documents = [];
+      for (const id of [foreign.id, "missing-version"]) {
+        const r = await fetch(`${origin}/api/quotes/${id}/pdf?locale=${locale}`, {
+          headers: { cookie: ownerCookie },
+        });
+        documents.push({ status: r.status, body: await r.text() });
+      }
+      expect(documents[0]).toEqual(documents[1]);
+      expect(documents[0]!.status).toBe(404);
+      const suggestions = [];
+      for (const key of [job.businessKey, "MISSING-JOB"]) {
+        const r = await fetch(`${origin}/api/quotes/prices`, {
+          method: "POST",
+          headers: {
+            cookie: ownerCookie,
+            origin,
+            "content-type": "application/json",
+            "x-stridebrain-price-read": "1",
+          },
+          body: JSON.stringify({
+            locale,
+            mode: "SUGGEST",
+            search: "stone",
+            unit: "",
+            page: 1,
+            projectKey: key,
+          }),
+        });
+        suggestions.push({ status: r.status, body: await r.text() });
+      }
+      expect(suggestions[0]).toEqual(suggestions[1]);
+      expect(suggestions[0]!.status).toBe(404);
+    }
+  }, 90000);
   const comparison = (cookie = ownerCookie, body?: string) =>
     fetch(`${origin}/api/projects/${projectKey}/quote-comparison?locale=zh-TW`, {
       method: "POST",
