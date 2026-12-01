@@ -34,3 +34,12 @@ Pure loaders can share a single firm-bound read-only transaction. The first stat
 Existing explicit-transaction loaders remain outside: Quote draft/issue/history, price lists, Home closed-job economics and internal-review actions/checks. The job workspace's pure read finishes before its internal-review action read starts. See SB-087 verification for the exact boundaries and tests.
 
 The revised provisional timing gate still fails five flows after reducing round trips. Work stops there. Private-data mode, saved-result authorization and the remaining acceptance tests are not complete; do not deploy this draft.
+
+
+## Application read units (fix round 2)
+
+The application depends on ReadUnitPort; the server composition root implements it with the firm read unit. Home groups all open-desk reads in one unit, then loads closed-job lessons in their existing independent RepeatableRead transaction. The job workspace groups pure reads and finishes before internal-review reads. Explicit isolation/timeout transactions never join.
+
+The request-cached shell loader shares firm lists and the own-account read. If that unit fails, it ends before each read retries independently, preserving account/identity when lists fail and lists/identity when account fails. Nested pure reads reuse an existing same-firm unit.
+
+The once-only round-2 series compares main, 60db2d4 and this implementation. Home improved; five other flows measured slower than 60db2d4, triggering the instructed stop. See foundry/tasks/SB-087/verification.md and its transaction inventory. The remaining delivery sequence is incomplete.

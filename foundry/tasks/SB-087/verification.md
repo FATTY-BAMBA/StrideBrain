@@ -116,3 +116,38 @@ Round trips decreased for every flow versus f568e4f, but five medians still exce
 ### Still pending
 
 TENANT_PRIVATE and seed/reload/evaluation guards; saved-comparison rule; exhaustive remaining item-6 coverage; real-confirmation checkpoint ordering with identity deletion; Supabase-shaped non-superuser migrate-deploy and explicit anon/authenticated tests; final operator verification; hosted acceptance. The direct session-function checks from the previous step still pass, but they are not a substitute for those pending checks. CI for the new commit is pending when this report is posted. Keep draft; do not deploy this partial work.
+
+
+## Fix round 2 — reviewer 7323285069
+
+Owner authorship verified. The timing rule supersedes round 1: compare once with 60db2d4 and stop only for a slower flow or an issue security gate. It remains provisional, awaiting Product Director confirmation. **Five flows measured slower, so work stopped before the remaining delivery sequence.**
+
+### Changes and verified behavior
+
+- Added the application `ReadUnitPort`, implemented by the composition root with the firm read unit. Home now groups settings, jobs, decision sources, compared ids and saved findings in one unit. Closed-job lessons remain outside it in the existing RepeatableRead transaction, with their own unavailable state. The regression asserts every open read is inside exactly one unit and a closed-job failure retains the open desk.
+- The pure job loader calls the same port. Internal review stays outside, after the pure unit. No isolation-level or timeout transaction joins a unit.
+- Firm lists and the own-account read now share a request-cached shell loader/unit. If that unit fails it ends; the two independent reads recover in separate units. Tests prove persistent catalog failure retains identity/account and account failure retains identity/catalog. Localization and own-account authorization remain in the existing use case. This is read recovery, not a test or timing retry.
+- Assistant tool structure is unchanged; pure nested loaders reuse the tool unit through the port. Existing explicit-transaction tool paths stay outside, as documented in round 1.
+- Grants, policies, session-locking function, money, model instruction, evaluation oracle and pass marks are unchanged. No wider grant or security exception was needed.
+- `npm run check` passes: **234 files, 2,188 tests, zero skipped**, plus format/design/lint/typecheck and the normal production build. Existing prisma.config.ts lint warning only. Node 24.22.3, local disposable PostgreSQL, VITEST_MAX_WORKERS=2. The full suite includes the free deterministic evaluation replay; no paid evaluation ran.
+
+### One timing series and required stop
+
+Same six flows and response-completion method as round 1. Clean main/ec2dfb5 and 60db2d4 production builds, then the checked page-unit build, all on the same machine and retained disposable database/final local schema. Five warm-ups and 20 samples per flow, median from the middle two, nearest-rank p95. No concurrent tests/builds during measurement. Main uses its original connection; both PR builds use the restricted logins. Assistant uses the same intercepted deterministic provider. Only this single series was run; the gate was not relaxed or retried.
+
+The external local harness now records each transaction's statement types and table names, not SQL parameters or values. [Every observed new-head transaction and its trips](evidence/fix-round-2/transactions.md) is listed separately; sanitized per-sample traces and timings are alongside it. The final asynchronous assistant timing write continues beyond the measured response boundary, so its full completed trip count is explicitly unverified.
+
+| Flow | Main median / p95 | 60db2d4 median / p95 | New median / p95 | Trips main → 60db2d4 → new | New vs 60db2d4 |
+|---|---:|---:|---:|---|---|
+| Home | 37.39 / 43.94 | 53.37 / 60.25 | 50.22 / 62.17 | 51 → 76 → 64 | -3.15 ms — PASS |
+| Projects | 13.16 / 14.39 | 19.72 / 22.21 | 20.42 / 29.02 | 18 → 27 → 24 | +0.71 ms — STOP |
+| Job | 26.52 / 32.85 | 43.41 / 46.55 | 44.27 / 48.31 | 58 → 86 → 83 | +0.86 ms — STOP |
+| Quote | 32.55 / 36.29 | 36.78 / 40.01 | 39.86 / 43.45 | 74 → 88 → 85 | +3.08 ms — STOP |
+| People | 11.64 / 12.22 | 17.19 / 20.68 | 19.47 / 34.57 | 21 → 30 → 27 | +2.28 ms — STOP |
+| Assistant turn (scripted provider, no external request) | 93.92 / 99.38 | 128.91 / 137.67 | 129.25 / 139.77 | 92–93 → 171–173 → 173–176 | +0.34 ms — STOP |
+
+Home improved. Projects, Job, Quote, People and Assistant measured slower than 60db2d4, so implementation stopped as instructed. The small differences are reported as measured, without claiming they establish a causal performance regression or dismissing them as noise. In particular, the assistant trip range increased; the shared shell loader now reads the account whenever runtime context resolves, including the action path. No further optimization or delivery work followed the measurement.
+
+### Not completed / not verified
+
+TENANT_PRIVATE mode and seed/reload/evaluation guards, saved-result access rule, exhaustive remaining item-6 tests, real-confirmation checkpoint ordering, Supabase-shaped non-superuser migrate-deploy/API-role tests, final operator verification and hosted acceptance remain pending. CI for this new commit is pending at report time. Provisional timing and earlier foundation decisions await the Product Director. No hosted work, paid evaluation or wider grants. PR remains draft and is not ready to deploy or merge.

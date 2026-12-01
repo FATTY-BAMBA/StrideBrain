@@ -36,3 +36,39 @@ it("uses only supported persistent locale values, with no identity or authority 
     "stridebrain_locale=en; Path=/; Max-Age=31536000; SameSite=Lax; Secure",
   );
 });
+
+import { LoadWorkspaceContext } from "@/modules/runtime-context/load-workspace-context";
+import type { ReadUnitPort } from "@/repositories/ports/read-unit";
+it("shares the shell unit and recovers each independent result after its failure", async () => {
+  let units = 0;
+  const reads: ReadUnitPort = {
+    async run(_context, work) {
+      units++;
+      return work();
+    },
+  };
+  const account = {
+    membershipId: context.membershipId,
+    organizationId: context.organizationId,
+    personId: context.userId,
+    person: { nameEn: "Member", nameZhTw: "成員" },
+    organization: { nameEn: "Firm", nameZhTw: "公司" },
+  };
+  const lists = { read: vi.fn().mockResolvedValue(context.firmLists) };
+  const accounts = { getOwnAccount: vi.fn().mockResolvedValue(account) };
+  const loader = new LoadWorkspaceContext(lists, accounts, reads);
+  expect((await loader.execute(context)).account).toEqual(account);
+  expect(units).toBe(1);
+  lists.read.mockRejectedValue(Error("catalog unavailable"));
+  const noLists = await loader.execute(context);
+  expect(noLists.context.organizationId).toBe(context.organizationId);
+  expect(noLists.context.firmLists).toBeUndefined();
+  expect(noLists.account).toEqual(account);
+  expect(units).toBe(4);
+  lists.read.mockResolvedValue(context.firmLists);
+  accounts.getOwnAccount.mockRejectedValue(Error("account unavailable"));
+  const noAccount = await loader.execute(context);
+  expect(noAccount.context.firmLists).toEqual(context.firmLists);
+  expect(noAccount.account).toBeNull();
+  expect(units).toBe(7);
+});

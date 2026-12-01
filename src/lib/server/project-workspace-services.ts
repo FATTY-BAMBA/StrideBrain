@@ -1,5 +1,5 @@
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
-import { getFirmPrismaClient, readLoader } from "@/lib/server/prisma";
+import { getFirmPrismaClient, readLoader, runFirmReads } from "@/lib/server/prisma";
 import { createInternalReviewServices } from "@/lib/server/internal-review-services";
 import { GetProjectWorkspace } from "@/modules/projects/application/get-project-workspace";
 import { ListAuthorizedProjects } from "@/modules/projects/application/list-authorized-projects";
@@ -35,12 +35,13 @@ export function createProjectWorkspaceService(
   includeActions = true,
 ): Pick<GetProjectWorkspace, "execute"> {
   const database = getFirmPrismaClient(context) as unknown as ProjectWorkspaceDatabase;
-  const reads = readLoader(
-    context,
-    new GetProjectWorkspace(
-      new PrismaProjectRepository(database),
-      new PrismaProjectWorkspaceRepository(database),
-    ),
+  const reads = new GetProjectWorkspace(
+    new PrismaProjectRepository(database),
+    new PrismaProjectWorkspaceRepository(database),
+    undefined,
+    undefined,
+    undefined,
+    { run: runFirmReads },
   );
   return {
     async execute(actor, projectKey) {

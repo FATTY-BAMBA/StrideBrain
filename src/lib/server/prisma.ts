@@ -34,6 +34,16 @@ export async function withFirmReadUnit<T>(
     return result;
   });
 }
+/** Implementation of the application read port; nested pure loaders reuse a unit. */
+export function runFirmReads<T>(context: RuntimeContext, work: () => Promise<T>): Promise<T> {
+  const unit = readUnits.getStore();
+  if (!unit) return withFirmReadUnit(context, work);
+  if (unit.firm !== context.organizationId) {
+    unit.failed = true;
+    throw new Error("READ_UNIT_FIRM_MISMATCH");
+  }
+  return work();
+}
 /** Nested pure loaders share the existing unit; they never start a transaction. */
 export function readLoader<T extends object>(
   context: RuntimeContext,

@@ -9,12 +9,12 @@
     "second-firm fixture and initial failing tests",
     "roles, policies and firm-bound client (partial acceptance coverage)"
   ],
-  "stopReason": "Five of six flows exceed reviewer 7319689323 revised median gate despite fewer round trips",
+  "stopReason": "Five flows measured slower than 60db2d4 in the single round-2 timing series",
   "remainingDeliverySteps": [
     "data mode",
     "saved comparison access",
     "remaining isolation coverage and final docs"
   ],
-  "fixRound": 1,
+  "fixRound": 2,
   "timingDecision": "provisional, awaiting Product Director"
 }

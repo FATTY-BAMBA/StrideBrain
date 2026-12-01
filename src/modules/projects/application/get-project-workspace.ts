@@ -1,3 +1,4 @@
+import { directReads, type ReadUnitPort } from "@/repositories/ports/read-unit";
 import { projectLocationLabel } from "@/modules/localization/project-context";
 import { areaInFirmUnit, areaUnitLabel } from "@/modules/firm-lists/domain/area-unit";
 import { categoryLabel } from "@/modules/localization/jobs";
@@ -276,9 +277,16 @@ export class GetProjectWorkspace {
     private readonly authorizedActions?: Readonly<{
       list(context: RuntimeContext, projectKey: string): Promise<readonly ProjectActionRecord[]>;
     }>,
+    private readonly reads: ReadUnitPort = directReads,
   ) {}
 
-  async execute(context: RuntimeContext, projectKey: string): Promise<ProjectWorkspaceOutcome> {
+  execute(context: RuntimeContext, projectKey: string): Promise<ProjectWorkspaceOutcome> {
+    return this.reads.run(context, () => this.load(context, projectKey));
+  }
+  private async load(
+    context: RuntimeContext,
+    projectKey: string,
+  ): Promise<ProjectWorkspaceOutcome> {
     const lists = context.firmLists;
     if (!lists)
       return {

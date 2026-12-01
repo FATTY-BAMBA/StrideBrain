@@ -440,3 +440,47 @@ it("adds no comparison hint to Draft quote or Awaiting client", async () => {
   expect(result.kind === "AVAILABLE" && result.decisions).toHaveLength(2);
   expect(JSON.stringify(result)).not.toContain("comparisonHint");
 });
+
+it("groups every open-desk read in one unit and keeps closed-job failure outside it", async () => {
+  const f = setup();
+  let active = false,
+    units = 0;
+  for (const key of [
+    "readHomeSettings",
+    "listReadableProjects",
+    "listDecisionSources",
+    "listComparedProjectIds",
+  ] as const) {
+    const original = f.repository[key].getMockImplementation()!;
+    f.repository[key].mockImplementation((...args: never[]) => {
+      expect(active, key).toBe(true);
+      return original(...args);
+    });
+  }
+  const original = f.comparisons.execute.getMockImplementation()!;
+  f.comparisons.execute.mockImplementation((...args: never[]) => {
+    expect(active).toBe(true);
+    return original(...args);
+  });
+  f.repository.listClosedJobs.mockImplementation(async () => {
+    expect(active).toBe(false);
+    throw Error("closed unavailable");
+  });
+  const service = new GetHomeDesk(f.repository, f.comparisons, undefined, undefined, undefined, {
+    async run(_context, reads) {
+      units++;
+      active = true;
+      try {
+        return await reads();
+      } finally {
+        active = false;
+      }
+    },
+  });
+  const result = await service.execute(context);
+  expect(units).toBe(1);
+  expect(result.kind).toBe("AVAILABLE");
+  if (result.kind !== "AVAILABLE") throw Error("required");
+  expect(result.projects).toHaveLength(2);
+  expect(result.closedJobsUnavailable).toBe(true);
+});

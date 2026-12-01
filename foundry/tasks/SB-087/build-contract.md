@@ -25,3 +25,11 @@ add the exact privilege-set test, init-plan policy expressions, read-only loader
 units, and reusable lazy operations with catch/finally. Existing explicit
 transactions and writes stay outside units. No broader grants; stop if needed.
 This timing decision remains provisional, awaiting the Product Director.
+
+Reviewer 7323285069 (fix round 2) supersedes the earlier timing limits. Measure
+main, 60db2d4 and this round once; stop only if a flow is slower than 60db2d4,
+or an issue security gate trips. Remaining cost is provisionally accepted after
+this round, awaiting Product Director confirmation. Report every transaction
+and its trips. Home's open-desk reads use one application read port; closed
+lessons retain their own transaction. Shell reads may share with independent
+failure recovery. Existing isolation/timeout transactions never join a unit.
