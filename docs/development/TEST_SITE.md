@@ -98,7 +98,7 @@ The application accepts sign-in only at the exact address in `STRIDEBRAIN_APP_OR
 
 These are accepted for a synthetic test site and must not carry over to a real tenant. They belong to the Production Foundation issue (#42).
 
-- The application connects as the database owner. The pilot uses a restricted login, and production must too.
+- Before #87 acceptance, the pinned deployment still connects as the database owner. #87 requires the two restricted runtime logins described below.
 - Database connections are encrypted, but the server certificate is not verified against the Supabase certificate authority.
 - Sign-in uses a shared invitation and four allowlisted synthetic sample people. It is test-site sign-in only and is replaced by #42. Other-organization and empty-firm behavior remain covered by automated tests and local browser evidence.
 - The invitation window is longer than the pilot's because the site sits behind Vercel sign-in.
@@ -131,9 +131,9 @@ Click through the issue #84 acceptance list, including Gmail/Yahoo奇摩/HiNet o
 delivery, both languages at 390px, next-click deactivation and job removal, and signed-out
 return to a job. Hosted acceptance remains waiting for the Product Director.
 
-## Pending #87: separate runtime logins
+## #87: separate runtime logins — Product Director acceptance
 
-Do not deploy the incomplete #87 draft. When its acceptance blockers are resolved,
+Keep #87 draft until review and Product Director hosted acceptance. After review,
 the Product Director applies the migration using the owner connection, then runs
 `prisma/operator/create-runtime-logins.sql` in psql and chooses the two login names
 and passwords privately. The script creates environment-specific logins, not group
@@ -147,3 +147,10 @@ If either is refused, or Better Auth needs an additional table, stop and report;
 do not widen grants. The session-check function remains owned by the migration
 principal and must read its three tables under forced RLS. Hosted verification is
 waiting for the Product Director; agents do not run these steps.
+
+
+Keep the test site's public environment at `preview` and data mode at `DEMO_SYNTHETIC` with `both` sign-in modes. Real testers may open only synthetic firms here. Production requires `TENANT_PRIVATE` and `real`; provisioning production remains outside #87. Seed, reset/reload and paid evaluation refuse private mode or any database containing a private firm. The operator preflight also refuses runtime connections that cannot see every firm's classification.
+
+The migration principal must own the schema objects, be able to manage the group roles, and read under FORCE RLS (the reviewed shape is non-superuser with CREATEROLE and BYPASSRLS). The local test covers that shape and PostgreSQL API-role privileges; it does not prove hosted role creation, pooler behavior or PostgREST configuration. Verify the exact runtime grants and both login paths before accepting. API-role denial must be checked with the project's public key; check all public tables and the six fixed-search-path functions with Supabase's security checker. Never give the runtime roles BYPASSRLS, owner membership, or extra sign-in-table grants to solve a failure.
+
+The existing SOURCE_LOCKS still coordinate reviews across the whole database. Their cross-firm write contention needs the separate follow-up identified by the reviewer before a second real firm. The current shared shell loader's extra account reads are also recorded for final review, not changed in this continuation.

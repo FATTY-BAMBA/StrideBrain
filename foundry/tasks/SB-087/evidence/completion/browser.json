@@ -1,0 +1,41 @@
+{
+  "screens": [
+    {
+      "role": "owner",
+      "locale": "en",
+      "path": "projects",
+      "status": 200,
+      "foreignContent": false,
+      "screenshot": "owner-en-projects-1440.png"
+    },
+    {
+      "role": "viewer",
+      "locale": "zh-TW",
+      "path": "projects",
+      "status": 200,
+      "foreignContent": false,
+      "screenshot": "viewer-zh-TW-projects-390.png"
+    },
+    {
+      "role": "owner",
+      "locale": "zh-TW",
+      "path": "projects/PRJ-NORTH-002",
+      "status": 404,
+      "foreignContent": false,
+      "screenshot": "owner-zh-TW-foreign-refusal-1440.png"
+    }
+  ],
+  "notFound": [
+    {
+      "kind": "foreign",
+      "status": 404,
+      "medianMs": 21.33237500000041
+    },
+    {
+      "kind": "missing",
+      "status": 404,
+      "medianMs": 20.294541500000378
+    }
+  ],
+  "sameVisibleBody": true
+}

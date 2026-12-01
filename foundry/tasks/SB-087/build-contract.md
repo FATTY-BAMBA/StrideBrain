@@ -33,3 +33,8 @@ this round, awaiting Product Director confirmation. Report every transaction
 and its trips. Home's open-desk reads use one application read port; closed
 lessons retain their own transaction. Shell reads may share with independent
 failure recovery. Existing isolation/timeout transactions never join a unit.
+
+Reviewer 7324041658 lifts the stop; this continuation is not a fix round. Finish
+the delivery sequence with one final timing table, without stopping on timing.
+Security gates remain in force. The existing shell/account grouping is explicitly
+left for final review. Timing acceptance remains provisional before merge.

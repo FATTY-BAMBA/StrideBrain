@@ -1,6 +1,6 @@
 # Company data separation
 
-Work in progress for #87. Do not deploy this draft as a completed production foundation.
+Implemented for local review in #87. Hosted acceptance is waiting for the Product Director; keep the pull request in draft.
 
 The application retains capability, assignment and organization filters. A second barrier uses PostgreSQL forced row-level security: business rows match the transaction-local `stridebrain.organization_id`; unset or empty settings expose no rows. The firm-bound Prisma factory accepts a trusted RuntimeContext, never a request field, and starts each operation, callback transaction or batch transaction by setting that firm locally. No transaction surrounds an external model or mail call.
 
@@ -10,7 +10,7 @@ Two independently authenticated logins belong to NOLOGIN group roles. `stridebra
 
 `public.stridebrain_session_is_live(text,text,text)` is the sole SECURITY DEFINER function executable by the business group. It is owned by the principal applying the migration. It uses static, schema-qualified SQL, a fixed search path, the database clock and the transaction's firm setting. It returns only a boolean and holds SHARE row locks on the matched session, user and identity link until the calling business transaction ends. PUBLIC and the identity group have no execution privilege. The application has no direct privilege on any of the five Auth tables.
 
-The local migration principal is a superuser, so it can read those three tables under FORCE RLS. A hosted migration principal must likewise be able to read them under forced RLS; this has not been tested on the hosted pooler. A principal without the required access makes the function return false rather than authorize. Do not widen runtime grants to solve an operator setup failure.
+The ordinary local fixture principal is a superuser. A separate local migrate-deploy test uses a non-superuser owner with CREATEROLE and BYPASSRLS, matching the reviewed operator shape. A hosted migration principal must likewise be able to read them under forced RLS; this has not been tested on the hosted pooler. A principal without the required access makes the function return false rather than authorize. Do not widen runtime grants to solve an operator setup failure.
 
 The pre-existing SOURCE_LOCKS remain unchanged. These SHARE table locks still block other firms' writes during review. The reviewer calls for a separate issue before a second real firm. No TRUNCATE or MAINTAIN privileges were added.
 
@@ -24,7 +24,7 @@ Give private records organizationId and a compound id/organizationId key. Add fo
 
 With the local database administration connection in DATABASE_URL, run `npx vitest run tests/tenant-isolation`. The harness creates isolated databases and ephemeral restricted logins; production composition roots use those logins, while fixture setup uses a separate test-only owner client. The same setup applies to `npm run check`. No hosted database is involved.
 
-Further #87 acceptance coverage, private-data mode and saved-result authorization remain pending at this delivery step.
+The test inventory and precise verification limits are recorded in foundry/tasks/SB-087/verification.md.
 
 
 ## Read units (fix round 1)
@@ -33,7 +33,7 @@ Pure loaders can share a single firm-bound read-only transaction. The first stat
 
 Existing explicit-transaction loaders remain outside: Quote draft/issue/history, price lists, Home closed-job economics and internal-review actions/checks. The job workspace's pure read finishes before its internal-review action read starts. See SB-087 verification for the exact boundaries and tests.
 
-The revised provisional timing gate still fails five flows after reducing round trips. Work stops there. Private-data mode, saved-result authorization and the remaining acceptance tests are not complete; do not deploy this draft.
+Reviewer 7324041658 lifts the timing stop. Remaining timing overhead is accepted provisionally for this issue; timing is recorded, not used as another implementation gate.
 
 
 ## Application read units (fix round 2)
@@ -42,4 +42,17 @@ The application depends on ReadUnitPort; the server composition root implements 
 
 The request-cached shell loader shares firm lists and the own-account read. If that unit fails, it ends before each read retries independently, preserving account/identity when lists fail and lists/identity when account fails. Nested pure reads reuse an existing same-firm unit.
 
-The once-only round-2 series compares main, 60db2d4 and this implementation. Home improved; five other flows measured slower than 60db2d4, triggering the instructed stop. See foundry/tasks/SB-087/verification.md and its transaction inventory. The remaining delivery sequence is incomplete.
+The earlier timing series and transaction inventory remain in SB-087 verification. The shared shell loader also loads the account on action/route context resolution. Reviewer 7324041658 explicitly defers separating it until final review; this continuation leaves it unchanged.
+
+
+## Environment and saved results
+
+The startup configuration accepts only DEMO_SYNTHETIC outside production. Production requires TENANT_PRIVATE and real sign-in. Identity resolution and firm selection filter by the environment classification; a selected firm of the wrong classification yields no firm. A sample-person session never opens private mode. The workspace notice is rendered only for a synthetic session. Per-firm AI stays off by default.
+
+Seed/reset and evaluation entry points perform a fail-closed operator preflight. A restricted runtime login cannot prove that there is no private firm, so it is refused. Every fixture SQL transaction also holds an Organization lock and refuses any TENANT_PRIVATE firm, including firms outside the two named fixtures. The Test site workflow checks before migration/reload. No hosted workflow was run by the builder.
+
+Saved structural results re-resolve all saved past-job references, including broader/equivalent selections. Saved economics checks each selected job and supplier-offer job against its recorded commercial scope; lack of evidence capability also refuses evidence-bearing results. Deleted, missing, foreign or newly unreadable jobs make the result unavailable. Current access follows the existing history policy: published comparison-library records are readable within the firm, private history requires its existing role/assignment rules. Home retains its additional permission/source freshness checks and never reruns ranking or economics to read a result.
+
+## Public API privileges
+
+The forward API-privilege migration revokes PUBLIC function execution, including its global default. Revoking only anon/authenticated was insufficient because they inherited PUBLIC access. Existing effective runtime function permissions are retained explicitly; no runtime grant is widened. The local non-superuser migrate-deploy test creates Supabase-style API-role defaults first, then verifies that existing objects and newly created probes grant no API access. This is a local PostgreSQL simulation, not a hosted PostgREST or pooler test.

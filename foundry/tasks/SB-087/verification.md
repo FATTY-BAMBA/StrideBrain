@@ -1,4 +1,61 @@
-# Verification — stopped at the timing gate
+# Verification — delivery sequence completed locally; draft awaiting review
+
+Continuation authorized by [owner comment 7324041658](https://github.com/FATTY-BAMBA/StrideBrain/pull/89#issuecomment-7324041658), not another fix round. The timing stop is lifted. This section supersedes the historical stopped/incomplete reports below. No security gate tripped in the completed local checks. No paid evaluation, external model request, hosted deployment, migration, seed or settings change was made.
+
+## What changed in the remaining delivery steps
+
+- Data mode is validated at startup: private requires production plus real sign-in; production requires private. Identity choices and selected memberships must match the environment classification. Sample-person sessions cannot open private firms. The shell renders the sample notice only for synthetic sessions.
+- Seed/reset/evaluation entry points refuse private mode, any private firm, or an operator connection unable to inspect all firms. Every canonical seed SQL also locks Organization and refuses a private firm. The Test site workflow has the same preflight before migration/reload; it was edited, never dispatched.
+- Saved comparison and economics reads check all referenced past jobs against current access and the saved commercial scope. Home consumes those readers without rerunning ranking or economics. Existing synthetic/approved historical-library policy is preserved; private history still requires the existing role/assignment permission.
+- Added a forward migration removing PUBLIC function execution inherited by API roles, including future functions. Runtime execution of the six existing functions is explicitly preserved. Earlier migration files are unchanged.
+- Added catalogue-derived foreign insert/update checks, repository/tool/action/HTTP isolation coverage, real-session confirmation ordering, and an actual offline `prisma migrate deploy` check under a local non-superuser migration principal with a Supabase-shaped privilege set. Updated architecture, operator and test instructions.
+- `SignInCounter` remains on the identity connection for both invitation and sign-in limits. The business connection gets no sign-in-table access. The operator login-creation SQL remains a separate manual step with private password prompts.
+
+## Verified
+
+- **`npm run check` passed: 240 files, 2,203 tests, zero skipped**, plus format/design checks, lint, typecheck and production build. Node 24.22.3, disposable local PostgreSQL, two Vitest workers. Existing prisma.config.ts lint warning remains; zero lint errors. Runtime services and HTTP application use separate restricted logins; fixture/migration setup uses the local operator.
+- After that run, stronger assertions for a selected wrong-classification membership and unchanged saved-library assignment grants passed separately (2 and 12 tests). No production implementation changed after the full check.
+- All 46 firm tables reject foreign inserts and own-row changes to a foreign firm; existing foreign rows cannot be updated. This catalogue-derived RLS-only test uses a guarded disposable worker and unconditional rollback. Business CHECK constraints/triggers are temporarily disabled inside that rollback-only transaction to isolate RLS; ordinary feature tests retain them. Existing catalogue reads, empty-setting denial, unsafe DDL/role denial, unfiltered queries and concurrent firm-setting isolation remain passing.
+- New port/tool checks cover workspace, comparisons, evidence, clients, site addresses, Home, people, price suggestions, account/catalog lists, and quote/review transaction reads. Valid server-action inputs for foreign stage, quote and client targets return the same unavailable result as missing targets. Existing feature tests retain role and cross-firm write denials. The matrix is not a generated exhaustive enumeration of every low-level port method; some receipt/evidence/review-key negative cases use absent keys, while its project/client/quote/comparison targets are actual second-firm records.
+- Owner/Viewer HTTP screen sweep passes in both languages with no second-firm values; foreign/missing job tabs and client pages have matching not-found responses. Quote PDF, quote-comparison GET/POST and price-suggestion API responses match missing ids. Local browser screenshots cover owner English at 1440px, Viewer zh-TW at 390px, and an owner foreign-job refusal. Browser foreign/missing pages both return 404 with identical visible text (local medians 21.33/20.29 ms); API tests compare response bodies directly.
+- Real confirmation locks the session/user/link after SOURCE_LOCKS: a concurrent identity deletion waits until confirmation commits; a later confirmation is refused and writes nothing. Existing grants were not widened.
+- Actual cached, offline Prisma migrate deploy passes as a local non-superuser migration principal. All public tables including migration metadata have forced RLS. Simulated anon/authenticated roles have no table/function privileges, including newly created probes; direct reads are refused. This exposed inherited PUBLIC function execution, now removed by the forward migration.
+- Actual production-server startup refuses production+synthetic and preview+private. Private shell notice behavior is covered by component rendering; all canonical seed SQL refuses a private firm. Evaluation guards run before provider construction. The ordinary suite's deterministic assistant checks made no paid calls.
+
+## Final timing table
+
+Same Mac, same retained disposable database, clean production builds of main ec2dfb5 and the completed implementation. Five warm-ups plus 20 samples per flow, no concurrent build/test work. Median averages the two middle samples; p95 is nearest-rank 19/20. Pages measure loopback response completion. Assistant uses a scripted intercepted provider and measures the Home action; no provider latency is included. Main uses its original owner connection; completed code uses the two restricted runtime connections. Session/usage rows accumulate. Trips include transaction setup/control and identity reads.
+
+| Flow | Main median ms | Completed median ms | Main p95 ms | Completed p95 ms | Main trips | Completed trips |
+|---|---:|---:|---:|---:|---:|---:|
+| Home | 39.19 | 47.41 | 45.04 | 51.79 | 51 | 64 |
+| Projects | 13.31 | 19.48 | 15.44 | 39.30 | 18 | 24 |
+| Job | 25.84 | 43.45 | 30.78 | 46.72 | 58 | 83 |
+| Quote | 31.75 | 39.34 | 35.22 | 42.07 | 74 | 85 |
+| People | 12.13 | 18.65 | 14.71 | 20.15 | 21 | 27 |
+| Assistant turn (scripted provider, no external request) | 93.25 | 127.33 | 107.67 | 135.29 | 92–93 | 173–176 |
+
+[Main raw samples and deduplicated transaction traces](evidence/completion/timing-main.json) · [Completed samples and traces](evidence/completion/timing-completed.json). Each distinct trace includes its sample count; SQL parameters and connection settings are omitted. Earlier measurements remain below for history, not additional final gates.
+
+## Local screenshots
+
+![Owner English projects, 1440px](evidence/completion/owner-en-projects-1440.png)
+![Viewer zh-TW projects, 390px](evidence/completion/viewer-zh-TW-projects-390.png)
+![Foreign job refusal, owner zh-TW](evidence/completion/owner-zh-TW-foreign-refusal-1440.png)
+
+[Browser checks](evidence/completion/browser.json) · [Startup checks](evidence/completion/startup.json).
+
+## Not verified / awaiting Product Director
+
+- **Hosted acceptance remains waiting for the Product Director; keep PR #89 draft.** Actual Supabase transaction-pooler custom-login behavior, hosted migration-owner privileges, security advisor/PostgREST with a public key, Google/code sign-in and hosted owner/manager/Viewer flows were not exercised. The local Supabase-shaped check is not a hosted substitute.
+- No production/private customer environment was created or tested; private-mode checks use synthetic local fixtures. No real data was sent to a model. No paid evaluation was run or needed for this database boundary work.
+- Issue defaults, the approved session function and remaining timing cost are provisional, awaiting Product Director confirmation before merge. Per comment 7324041658, the shared shell/account loader is intentionally retained for final review; no further timing optimization was attempted.
+- SOURCE_LOCKS still uses table-wide SHARE locks and can block another firm's writes. Follow-up remains necessary before a second real firm.
+- The manual operator login-creation script was reviewed but not executed against a hosted project. Credentials are never committed or included in evidence.
+
+---
+
+# Earlier delivery reports (historical)
 
 Base: ec2dfb5010cbaf92c09639fe9949406bfcd826ea. Read issue #87 and verified the
 actual repository-owner authorship of comments 7317164293 and 7318224012.

@@ -1,20 +1,18 @@
 {
   "issue": 87,
-  "status": "blocked-by-timing-gate",
+  "status": "delivery-complete-awaiting-review",
   "branch": "build/sb-087-company-data-separation",
   "base": "ec2dfb5",
   "hostedAcceptance": "waiting for Product Director",
   "paidEvaluation": "not authorized",
   "completedDeliverySteps": [
     "second-firm fixture and initial failing tests",
-    "roles, policies and firm-bound client (partial acceptance coverage)"
-  ],
-  "stopReason": "Five flows measured slower than 60db2d4 in the single round-2 timing series",
-  "remainingDeliverySteps": [
-    "data mode",
+    "roles, policies and firm-bound client",
+    "data mode and seed/reload/evaluation guards",
     "saved comparison access",
-    "remaining isolation coverage and final docs"
+    "isolation checks, final timing and operator documents"
   ],
+  "remainingDeliverySteps": [],
   "fixRound": 2,
-  "timingDecision": "provisional, awaiting Product Director"
+  "timingDecision": "stop lifted by 7324041658; remaining cost provisional, awaiting Product Director"
 }
