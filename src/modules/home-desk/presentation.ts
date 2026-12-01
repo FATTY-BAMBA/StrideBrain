@@ -1,3 +1,4 @@
+import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
 import type { FirmWorkCategory } from "@/modules/firm-lists/domain/contracts";
 import { formatMoney } from "@/modules/finance/format-money";
 import { comparisonHref } from "@/modules/comparison-experience/route-state";
@@ -34,9 +35,13 @@ export function decisionPresentation(
   categories: readonly FirmWorkCategory[],
 ) {
   const copy = homeDeskCopy(locale);
+  const hasFinding =
+    !!item.claim &&
+    isVisibleFinding(item.claim) &&
+    ["REVIEW_QUOTE", "ISSUE_QUOTE"].includes(item.kind);
   return {
     sentence:
-      ["REVIEW_QUOTE", "ISSUE_QUOTE"].includes(item.kind) && item.claim
+      hasFinding && item.claim
         ? claimFindingText(item.claim, locale, categories)
         : item.kind === "ISSUE_QUOTE"
           ? copy.issue
@@ -57,7 +62,11 @@ export function decisionPresentation(
           ? copy.oneMoreFinding
           : copy.moreFindings.replace("{count}", String(item.additionalFindingCount))
         : null,
-    label: item.kind === "AWAITING_CLIENT" && item.canAccept ? copy.accept : copy[item.kind],
+    label: hasFinding
+      ? copy.REVIEW_QUOTE
+      : item.kind === "AWAITING_CLIENT" && item.canAccept
+        ? copy.accept
+        : copy[item.kind],
     href: ["DRAFT_QUOTE", "ISSUE_QUOTE", "AWAITING_CLIENT"].includes(item.kind)
       ? `/${locale}/projects/${encodeURIComponent(item.project.businessKey)}/quote`
       : item.kind === "ISSUE_QUOTE"

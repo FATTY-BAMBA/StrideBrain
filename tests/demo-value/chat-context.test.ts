@@ -77,6 +77,10 @@ const projects = [
 
 const desk: HomeDesk = {
   catalog: seededFirmLists,
+  today: "2026-12-01",
+  assistantEnabled: true,
+  canReadQuote: true,
+  examples: [],
   kind: "AVAILABLE",
   projects,
   canCreate: false,

@@ -1,3 +1,4 @@
+import { assistantConfigured } from "@/lib/server/assistant-availability";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { notFound, redirect } from "next/navigation";
 import { HomeDeskScreen } from "@/components/home-desk/home-desk";
@@ -32,6 +33,7 @@ export default async function Page({
     <HomeDeskScreen
       locale={locale}
       outcome={outcome}
+      assistantConfigured={assistantConfigured()}
       canDraftJob={await jobDraftAvailable(identity)}
       requestedProject={typeof requested === "string" ? requested : undefined}
     />

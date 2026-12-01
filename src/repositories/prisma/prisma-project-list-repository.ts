@@ -21,6 +21,7 @@ export type PrismaProjectListReader = {
         nameZhTw: true;
         status: true;
         stage: true;
+        aiExcluded: true;
       };
     }): Promise<ProjectListRecord[]>;
   };
@@ -52,6 +53,7 @@ export class PrismaProjectListRepository implements ProjectListRepositoryPort {
         nameZhTw: true,
         status: true,
         stage: true,
+        aiExcluded: true,
       },
     });
   }

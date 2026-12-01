@@ -1,0 +1,210 @@
+[
+  {
+    "scenario": "owner-home",
+    "locale": "zh-TW",
+    "width": 1440,
+    "fontBytes": 735224,
+    "overflow": false,
+    "height": 1326,
+    "firstDecision": 452.6875,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "owner-answer",
+    "locale": "zh-TW",
+    "width": 1440,
+    "fontBytes": 735224,
+    "overflow": false,
+    "height": 1731,
+    "firstDecision": 855.75,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "all-decisions",
+    "locale": "zh-TW",
+    "width": 1440,
+    "fontBytes": 0,
+    "overflow": false,
+    "height": 900,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "viewer-home",
+    "locale": "zh-TW",
+    "width": 1440,
+    "fontBytes": 735224,
+    "overflow": false,
+    "height": 900,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "owner-home",
+    "locale": "zh-TW",
+    "width": 390,
+    "fontBytes": 662680,
+    "overflow": false,
+    "height": 2293,
+    "firstDecision": 647.875,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "owner-answer",
+    "locale": "zh-TW",
+    "width": 390,
+    "fontBytes": 662680,
+    "overflow": false,
+    "height": 2626,
+    "firstDecision": 980.4375,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "all-decisions",
+    "locale": "zh-TW",
+    "width": 390,
+    "fontBytes": 72544,
+    "overflow": false,
+    "height": 1051,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "viewer-home",
+    "locale": "zh-TW",
+    "width": 390,
+    "fontBytes": 589116,
+    "overflow": false,
+    "height": 900,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "owner-home",
+    "locale": "en",
+    "width": 1440,
+    "fontBytes": 244108,
+    "overflow": false,
+    "height": 1465,
+    "firstDecision": 504.6875,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "owner-answer",
+    "locale": "en",
+    "width": 1440,
+    "fontBytes": 244108,
+    "overflow": false,
+    "height": 1818,
+    "firstDecision": 855.75,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "all-decisions",
+    "locale": "en",
+    "width": 1440,
+    "fontBytes": 72544,
+    "overflow": false,
+    "height": 900,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "viewer-home",
+    "locale": "en",
+    "width": 1440,
+    "fontBytes": 170544,
+    "overflow": false,
+    "height": 900,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "owner-home",
+    "locale": "en",
+    "width": 390,
+    "fontBytes": 122296,
+    "overflow": false,
+    "height": 2434,
+    "firstDecision": 671.125,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "owner-answer",
+    "locale": "en",
+    "width": 390,
+    "fontBytes": 122296,
+    "overflow": false,
+    "height": 2766,
+    "firstDecision": 1003.9375,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "all-decisions",
+    "locale": "en",
+    "width": 390,
+    "fontBytes": 72544,
+    "overflow": false,
+    "height": 1168,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "viewer-home",
+    "locale": "en",
+    "width": 390,
+    "fontBytes": 48732,
+    "overflow": false,
+    "height": 900,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "empty-firm",
+    "locale": "zh-TW",
+    "width": 1440,
+    "fontBytes": 735224,
+    "overflow": false,
+    "height": 900,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "empty-firm",
+    "locale": "zh-TW",
+    "width": 390,
+    "fontBytes": 503908,
+    "overflow": false,
+    "height": 900,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "empty-firm",
+    "locale": "en",
+    "width": 1440,
+    "fontBytes": 170544,
+    "overflow": false,
+    "height": 900,
+    "small": [],
+    "buttons": []
+  },
+  {
+    "scenario": "empty-firm",
+    "locale": "en",
+    "width": 390,
+    "fontBytes": 48732,
+    "overflow": false,
+    "height": 900,
+    "small": [],
+    "buttons": []
+  }
+]

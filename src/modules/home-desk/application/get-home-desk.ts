@@ -1,3 +1,5 @@
+import { calendarDate } from "@/modules/localization/calendar-date";
+import { homeExamples } from "./home-examples";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 import { AuthorizationService } from "@/modules/authorization/authorization-service";
 import {
@@ -34,6 +36,10 @@ export type HomeDecision = Readonly<{
 }>;
 export type HomeDesk = Readonly<{
   catalog: FirmLists;
+  today: string;
+  assistantEnabled: boolean;
+  canReadQuote: boolean;
+  examples: readonly string[];
   kind: "AVAILABLE";
   projects: readonly ProjectEntryDTO[];
   canCreate: boolean;
@@ -73,7 +79,10 @@ export class GetHomeDesk {
     if (!context.capabilities.has("project:read") || !context.firmLists)
       return { kind: "UNAVAILABLE" };
     let records;
+    let settings;
     try {
+      settings = await this.repository.readHomeSettings(context);
+      if (!settings) return { kind: "UNAVAILABLE" };
       records = (await this.repository.listReadableProjects(context)).filter(
         (row) =>
           row.organizationId === context.organizationId &&
@@ -95,6 +104,7 @@ export class GetHomeDesk {
     let decisionsUnavailable = false;
     let closedJobsUnavailable = false;
     const now = this.clock();
+    const today = calendarDate(now, settings.timezone);
     const active = records.filter((row) => row.status === "ACTIVE");
     try {
       const proposals = await this.repository.listDecisionSources(
@@ -252,9 +262,7 @@ export class GetHomeDesk {
           this.authorization.canReadCommercial(context, row.id, "ACTUAL").allowed &&
           this.authorization.canReadEvidence(context, row.id).allowed;
         const lesson =
-          authorized && row.financials
-            ? this.economics.calculate(row.financials, now.toISOString().slice(0, 10))
-            : null;
+          authorized && row.financials ? this.economics.calculate(row.financials, today) : null;
         closedJobs.push({
           project: entry(row),
           lesson,
@@ -271,8 +279,12 @@ export class GetHomeDesk {
         a.project.businessKey.localeCompare(b.project.businessKey) ||
         a.key.localeCompare(b.key),
     );
-    return {
+    const desk: HomeDesk = {
       kind: "AVAILABLE",
+      today,
+      assistantEnabled: settings.assistantEnabled,
+      canReadQuote: context.capabilities.has("quote:read"),
+      examples: [],
       catalog: context.firmLists,
       projects,
       canCreate: context.capabilities.has("project:create"),
@@ -291,6 +303,14 @@ export class GetHomeDesk {
       decisionsUnavailable,
       closedJobsUnavailable,
       closedJobs,
+    };
+    return {
+      ...desk,
+      examples: homeExamples(
+        desk,
+        context,
+        new Set(records.filter((row) => row.aiExcluded).map((row) => row.businessKey)),
+      ),
     };
   }
 }

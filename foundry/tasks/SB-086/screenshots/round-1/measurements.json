@@ -1,0 +1,54 @@
+[
+  {
+    "locale": "zh-TW",
+    "width": 1440,
+    "overflow": false,
+    "height": 1326,
+    "firstDecision": 452.6875,
+    "autoSizing": true,
+    "resize": "none",
+    "small": 0,
+    "shortButtons": 0,
+    "ownerFindingLabelAndDestination": true,
+    "jobContextWithoutExamples": true
+  },
+  {
+    "locale": "zh-TW",
+    "width": 390,
+    "overflow": false,
+    "height": 2293,
+    "firstDecision": 647.875,
+    "autoSizing": true,
+    "resize": "none",
+    "small": 0,
+    "shortButtons": 0,
+    "ownerFindingLabelAndDestination": true,
+    "jobContextWithoutExamples": true
+  },
+  {
+    "locale": "en",
+    "width": 1440,
+    "overflow": false,
+    "height": 1465,
+    "firstDecision": 504.6875,
+    "autoSizing": true,
+    "resize": "none",
+    "small": 0,
+    "shortButtons": 0,
+    "ownerFindingLabelAndDestination": true,
+    "jobContextWithoutExamples": true
+  },
+  {
+    "locale": "en",
+    "width": 390,
+    "overflow": false,
+    "height": 2434,
+    "firstDecision": 671.125,
+    "autoSizing": true,
+    "resize": "none",
+    "small": 0,
+    "shortButtons": 0,
+    "ownerFindingLabelAndDestination": true,
+    "jobContextWithoutExamples": true
+  }
+]

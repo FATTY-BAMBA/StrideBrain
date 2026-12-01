@@ -285,3 +285,117 @@
   border: 0;
   background: transparent;
 }
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.homeChat {
+  border-color: var(--line-strong);
+  border-radius: var(--radius-ask);
+  padding: var(--space-24);
+  gap: var(--space-12);
+  min-width: 0;
+}
+.homeChat .chatThread:empty {
+  display: none;
+}
+.homeChat .chatComposer {
+  gap: var(--space-12);
+  align-items: start;
+}
+.homeChat .chatComposer textarea {
+  min-height: var(--control-ask);
+  border-radius: var(--radius-ask);
+  padding: var(--space-12);
+  field-sizing: content;
+}
+.homeChat .composerButtons {
+  display: flex;
+  gap: var(--space-8);
+}
+.homeChat .chatComposer button {
+  min-height: var(--control-ask);
+  padding: var(--space-8) var(--space-16);
+  background: var(--canvas);
+  border: var(--rule-hairline) solid var(--line-control);
+  color: var(--ink);
+  font-weight: var(--weight-lead);
+}
+.homeChat .chatComposer button:first-child {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.homeChat .chatComposer button:first-child:hover {
+  background: var(--accent-strong);
+}
+.homeChat .chatComposer button:hover {
+  background: var(--accent-soft);
+}
+.examples {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.examples > span {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+.examples .followUps {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.examples .followUps li {
+  min-width: 0;
+  max-width: 100%;
+}
+.examples .followUps button {
+  min-height: var(--control-default);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+@media (max-width: 599px) {
+  .homeChat {
+    padding: var(--space-16);
+  }
+  .homeChat .chatComposer {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .homeChat .twoButtons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .homeChat .twoButtons .composerButtons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .homeChat .twoButtons button {
+    min-height: var(--control-default);
+    padding: var(--space-8);
+  }
+  .examples .followUps li:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+.homeChat small {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+.homeChat .chatLabel {
+  font-weight: var(--weight-lead);
+}
+
+@supports (field-sizing: content) {
+  .homeChat .chatComposer textarea {
+    resize: none;
+  }
+}

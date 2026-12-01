@@ -60,6 +60,10 @@ function fixture(count = 7): HomeDesk {
   }));
   return {
     catalog: seededFirmLists,
+    today: "2026-12-01",
+    assistantEnabled: true,
+    canReadQuote: true,
+    examples: [],
     kind: "AVAILABLE",
     projects,
     canCreate: true,
@@ -110,7 +114,7 @@ it.each(["en", "zh-TW"] as const)(
     expect(host.querySelector('input[name="projectKey"]')).toBeNull();
     expect(host.querySelector("textarea")?.getAttribute("rows")).toBe("1");
     expect(host.querySelector("textarea")?.getAttribute("placeholder")).toBe(
-      locale === "en" ? "Have we renovated a flagship store before?" : "我們以前做過旗艦店整修嗎？",
+      locale === "en" ? "Ask about jobs, quotes or past prices" : "問問專案、報價，或以前的價格",
     );
     expect(host.querySelector('button[type="submit"]')?.textContent).toBe(
       locale === "en" ? "Ask" : "提問",
@@ -398,7 +402,7 @@ it.each(["en", "zh-TW"] as const)(
       );
       const gap = host.querySelector(`[data-direction="${direction}"]`)!;
       expect(gap.textContent).toBe(locale === "en" ? expectedEn : expectedZh);
-      expect(gap.nextElementSibling?.textContent).toBe(
+      expect(gap.nextElementSibling?.nextElementSibling?.textContent).toBe(
         closedLessonText(lesson, locale, seededFirmLists.workCategories),
       );
       expect(host.textContent).not.toMatch(/margin|毛利/i);

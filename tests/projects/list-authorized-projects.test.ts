@@ -173,6 +173,7 @@ describe("Prisma project navigation query", () => {
         nameZhTw: true,
         status: true,
         stage: true,
+        aiExcluded: true,
       },
     });
   });
