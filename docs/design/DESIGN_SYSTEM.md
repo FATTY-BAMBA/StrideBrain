@@ -235,8 +235,11 @@ below, only on Home. SectionHeading's optional rule=false removes the strong div
 Home's three headings use it. Decision headings include a neutral item-count badge.
 
 The one primary button on Home is Ask / 提問. New job is outline only here. Decision
-links use the plain button style. Only REVIEW_QUOTE rows carrying a finding may use
-strong: ink fill/border, on-accent text, neutral-ink hover. Issue quote never uses strong.
+links use the plain button style unless the row shows a visible finding. Every such row
+says Review quote / 審查報價 and uses strong: ink fill/border, on-accent text, neutral-ink
+hover. Its destination stays unchanged, including the quote page for ISSUE_QUOTE rows.
+The dark button never says Issue quote / 核發報價. This revised rule from review
+7301002084 is provisional pending Product Director confirmation.
 Finding rows carry a warning-soft/warning-ink Needs attention tag. The Home-only stage
 strip retains the same links and uses caption labels, title-size tabular counts and
 hairline-separated wrapping cells. Projects keeps its existing stage navigation.
@@ -251,3 +254,6 @@ layout and copy decisions await the Product Director as recorded in SB-086 verif
 Home lesson rows use compact space-8 block padding, space-4 body gaps and space-4
 FactsList row padding. On phones a decision's text uses the full row width and its
 action follows below; no narrow text column is forced beside the action.
+
+Home opened for one job has no firm-wide examples. The Home textarea hides its manual
+resize handle only where field-sizing: content is supported; otherwise it remains vertically resizable.

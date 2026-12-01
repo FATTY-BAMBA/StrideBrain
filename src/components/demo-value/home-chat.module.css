@@ -393,3 +393,9 @@
 .homeChat .chatLabel {
   font-weight: var(--weight-lead);
 }
+
+@supports (field-sizing: content) {
+  .homeChat .chatComposer textarea {
+    resize: none;
+  }
+}

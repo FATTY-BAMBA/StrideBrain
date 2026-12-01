@@ -1,3 +1,4 @@
+import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
 import type { HomeDesk } from "./get-home-desk";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { maySuggestFollowUp } from "@/modules/assistant/domain/follow-ups";
@@ -17,6 +18,7 @@ export function homeExamples(
       (row) =>
         (row.kind === "REVIEW_QUOTE" || row.kind === "ISSUE_QUOTE") &&
         row.claim &&
+        isVisibleFinding(row.claim) &&
         !excluded.has(row.project.businessKey) &&
         desk.projects.some((job) => job.businessKey === row.project.businessKey),
     );

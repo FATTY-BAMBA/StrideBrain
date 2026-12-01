@@ -108,7 +108,7 @@ for (const locale of ["en", "zh-TW"] as const) {
       expect(homeExamples({ ...d, assistantEnabled: false }, context, new Set())).toEqual([]);
     });
   }
-  it(`${locale}: finding tags and strong only for review finding; DOM order`, () => {
+  it(`${locale}: visible finding tags and strong for review and owner issue rows; DOM order`, () => {
     const d = { ...desk(), closedJobs: [] };
     d.decisions = [
       ...d.decisions,
@@ -118,7 +118,11 @@ for (const locale of ["en", "zh-TW"] as const) {
     const host = document.createElement("div");
     host.innerHTML = renderToStaticMarkup(createElement(DecisionList, { locale, desk: d }));
     expect(host.querySelectorAll('[class*="attention"]').length).toBe(2);
-    expect(host.querySelectorAll('a[class*="strong"]').length).toBe(1);
+    expect(host.querySelectorAll('a[class*="strong"]').length).toBe(2);
+    const ownerAction = host.querySelectorAll("li")[2]!.querySelector("a")!;
+    expect(ownerAction.textContent).toBe(locale === "en" ? "Review quote →" : "審查報價 →");
+    expect(ownerAction.getAttribute("href")).toBe(`/${locale}/projects/JOB-A/quote`);
+    expect(ownerAction.className).toContain("strong");
     host.innerHTML = renderToStaticMarkup(createElement(HomeDeskScreen, { locale, outcome: d }));
     expect(Array.from(host.querySelectorAll("h1, label, h2")).map((n) => n.textContent)).toEqual(
       locale === "en"
@@ -137,6 +141,69 @@ for (const locale of ["en", "zh-TW"] as const) {
             "從結案專案學到的經驗",
           ],
     );
+  });
+  it(`${locale}: a non-visible claim has no finding tag, dark action or named example`, () => {
+    const d: HomeDesk = {
+      ...desk(),
+      closedJobs: [],
+      decisions: [
+        {
+          key: "issue",
+          kind: "ISSUE_QUOTE",
+          project,
+          claim: { ...claim, value: { direction: "ALIGNED", variancePercent: "0.0" } },
+        },
+      ],
+    };
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(createElement(DecisionList, { locale, desk: d }));
+    expect(host.querySelector('[class*="attention"]')).toBeNull();
+    expect(host.querySelector('a[class*="strong"]')).toBeNull();
+    expect(host.querySelector("a")?.textContent).toBe(
+      locale === "en" ? "Issue quote →" : "核發報價 →",
+    );
+    expect(host.querySelector("p")?.textContent).toBe(
+      locale === "en"
+        ? "The saved draft is ready to prepare for issue."
+        : "草稿已儲存，可準備核發。",
+    );
+    const examples = homeExamples(
+      d,
+      jobContext({
+        locale,
+        role: "ORGANIZATION_ADMIN",
+        capabilities: roleBundle("ORGANIZATION_ADMIN"),
+      }),
+      new Set(),
+    );
+    expect(examples.some((text) => text.includes(project.name))).toBe(false);
+  });
+  it(`${locale}: job-specific Home passes its project but no firm-wide examples`, () => {
+    const d = { ...desk(), closedJobs: [], examples: ["Which jobs are in progress now?"] };
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(
+      createElement(HomeDeskScreen, {
+        locale,
+        outcome: d,
+        assistantConfigured: true,
+        requestedProject: project.businessKey,
+      }),
+    );
+    expect(host.querySelector('input[name="projectKey"]')?.getAttribute("value")).toBe(
+      project.businessKey,
+    );
+    expect(
+      host.querySelector('ul[aria-label="Example questions"], ul[aria-label="範例問題"]'),
+    ).toBeNull();
+    expect(host.querySelector("textarea")?.getAttribute("placeholder")).toBe(
+      locale === "en" ? "What is this job's quote status?" : "這個專案的報價狀態如何？",
+    );
+    host.innerHTML = renderToStaticMarkup(
+      createElement(HomeDeskScreen, { locale, outcome: d, assistantConfigured: true }),
+    );
+    expect(
+      host.querySelector('ul[aria-label="Example questions"], ul[aria-label="範例問題"]'),
+    ).not.toBeNull();
   });
 }
 it.each([

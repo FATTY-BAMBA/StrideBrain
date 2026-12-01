@@ -1,4 +1,34 @@
-# SB-086 verification — 1 December 2026
+# SB-086 verification — fix round 1, 1 December 2026
+
+## Fix round 1 — reviewer comment 7301002084
+
+All four items implemented on the same draft PR. The owner-authored review accepts the existing layout, compact lessons, stage cells and 1,465px English desktop height.
+
+- Visible findings now label both REVIEW_QUOTE and ISSUE_QUOTE actions **Review quote / 審查報價** and use strong. The owner ISSUE_QUOTE destination remains the quote page. Rows without a visible finding retain the original label and plain action.
+- DecisionList tags/actions, decisionPresentation and homeExamples use isVisibleFinding. A non-visible claim falls back to the ordinary row sentence and produces no tag, dark button or finding example.
+- Home resolves its readable requested project once and passes no examples when that projectKey is present. Job placeholders/context remain unchanged.
+- Only Home's textarea uses resize:none inside @supports(field-sizing:content); the base resize:vertical fallback and the job panel remain unchanged.
+
+### Round 1 verification
+
+- npm run check: **PASS — 227 files, 2,166 tests, zero skipped**, including the existing authorization and database suites; format, design, lint, types and production build passed. The existing prisma.config.ts lint warning remains.
+- Focused tests: 42 passed. Bilingual cases verify the owner's action label/class/unchanged destination, a non-visible claim, and requested-project Home with no examples (ordinary Home retains them).
+- Four refreshed local production-build screenshots in screenshots/round-1. Browser checks verify the owner finding action in both languages at both widths, its unchanged quote destination, no examples with ?project=PRJ-ACTIVE-003, no overflow, no text below 13px, no button/link-button below 44px, and computed resize:none in a browser supporting automatic sizing.
+- First-decision top at 390px: **647.875px zh-TW / 671.125px en**, both below 700px. Desktop heights remain 1,326px / 1,465px.
+- The initial screenshot script used innerText, which adds a flex-layout line break between label and arrow. It was corrected to compare textContent; application code and expected labels did not change.
+
+| Owner Home | 1440 | 390 |
+| --- | --- | --- |
+| zh-TW | [Screenshot](screenshots/round-1/zh-TW-owner-home-1440.png) | [Screenshot](screenshots/round-1/zh-TW-owner-home-390.png) |
+| en | [Screenshot](screenshots/round-1/en-owner-home-1440.png) | [Screenshot](screenshots/round-1/en-owner-home-390.png) |
+
+**Provisional:** the revised all-visible-findings Review quote/strong rule is authorized for building by review 7301002084 and awaits Product Director confirmation before merge.
+
+**Not verified/performed:** hosted acceptance, live-model answers, paid evaluation, hosted changes or #87 work. No manual test on a browser lacking field-sizing support; its existing vertical-resize base rule is retained. The Product Director still owns test-site acceptance; PR stays draft.
+
+## Initial build evidence (before fix round 1)
+
+The original report below describes 6b1eb92. Its ISSUE_QUOTE plain-button rule is superseded by the round 1 rule above; original screenshots are retained as historical evidence.
 
 Built from main `d105d0f`, on `build/sb-086-home-v2`, draft PR #88.
 

@@ -1,3 +1,4 @@
+import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
 import { homeContext, homeItemCount, homeV2Copy } from "@/modules/localization/home-v2";
 import { formatMoney } from "@/modules/finance/format-money";
 import Link from "next/link";
@@ -43,7 +44,9 @@ export function DecisionList({
           {items.map((item) => {
             const view = decisionPresentation(item, locale, desk.catalog.workCategories);
             const hasFinding =
-              !!item.claim && (item.kind === "REVIEW_QUOTE" || item.kind === "ISSUE_QUOTE");
+              !!item.claim &&
+              isVisibleFinding(item.claim) &&
+              (item.kind === "REVIEW_QUOTE" || item.kind === "ISSUE_QUOTE");
             return (
               <RecordRow
                 key={item.key}
@@ -59,7 +62,7 @@ export function DecisionList({
                 }
                 action={
                   <Link
-                    className={`${ui.button} ${item.kind === "REVIEW_QUOTE" && item.claim ? ui.strong : ""}`}
+                    className={`${ui.button} ${hasFinding ? ui.strong : ""}`}
                     href={view.href as Route}
                   >
                     {view.label}
@@ -129,6 +132,9 @@ export function HomeDeskScreen({
       </section>
     );
   const desk = outcome;
+  const projectKey = requestedProject
+    ? desk.projects.find((job) => job.businessKey === requestedProject)?.businessKey
+    : undefined;
   if (complete)
     return (
       <section className={styles.page}>
@@ -175,14 +181,11 @@ export function HomeDeskScreen({
             locale={locale}
             variant="home"
             canReadQuote={desk.canReadQuote}
-            examples={assistantConfigured && desk.assistantEnabled ? desk.examples : []}
-            canDraftJob={desk.canCreate && canDraftJob}
-            projectKey={
-              (requestedProject
-                ? desk.projects.find((job) => job.businessKey === requestedProject)
-                : undefined
-              )?.businessKey
+            examples={
+              !projectKey && assistantConfigured && desk.assistantEnabled ? desk.examples : []
             }
+            canDraftJob={desk.canCreate && canDraftJob}
+            projectKey={projectKey}
           />
           <div className={styles.columns}>
             <section className={styles.section} aria-labelledby="needs-title">
