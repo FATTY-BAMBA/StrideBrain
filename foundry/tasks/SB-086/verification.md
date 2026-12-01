@@ -12,6 +12,7 @@ All four items implemented on the same draft PR. The owner-authored review accep
 ### Round 1 verification
 
 - npm run check: **PASS — 227 files, 2,166 tests, zero skipped**, including the existing authorization and database suites; format, design, lint, types and production build passed. The existing prisma.config.ts lint warning remains.
+- CI run [46579197088](https://github.com/FATTY-BAMBA/StrideBrain/actions/runs/46579197088) on b55fdad passed migrations, repeatable fixtures and the complete check. The separate `npm audit --omit=dev --audit-level=high` step failed: cross-spawn 7.0.0–7.0.6 is reported critical (GHSA-ghv9-86vm-4v8m); two moderate Vitest/mocker advisories were also listed. Dependency manifests and lockfile are unchanged from main. This four-item fix round does not change dependencies or weaken the audit gate; overall CI is not green.
 - Focused tests: 42 passed. Bilingual cases verify the owner's action label/class/unchanged destination, a non-visible claim, and requested-project Home with no examples (ordinary Home retains them).
 - Four refreshed local production-build screenshots in screenshots/round-1. Browser checks verify the owner finding action in both languages at both widths, its unchanged quote destination, no examples with ?project=PRJ-ACTIVE-003, no overflow, no text below 13px, no button/link-button below 44px, and computed resize:none in a browser supporting automatic sizing.
 - First-decision top at 390px: **647.875px zh-TW / 671.125px en**, both below 700px. Desktop heights remain 1,326px / 1,465px.
