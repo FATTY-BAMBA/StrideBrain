@@ -1,3 +1,4 @@
+import { assertOutsideFirmReadUnit } from "@/lib/server/read-unit-scope";
 import { answerParameters } from "../domain/fact-answers";
 import "server-only";
 import { AssistantModelError } from "../domain/model-error";
@@ -60,6 +61,7 @@ export class GeminiAssistantModel implements AssistantModelPort, JobDraftModelPo
     private readonly request: typeof fetch = fetch,
   ) {}
   async draftJob(input: Parameters<JobDraftModelPort["draftJob"]>[0]) {
+    assertOutsideFirmReadUnit();
     let knownUsage: TokenUsage | undefined;
     try {
       const response = await this.request(
@@ -145,6 +147,7 @@ export class GeminiAssistantModel implements AssistantModelPort, JobDraftModelPo
     }
   }
   async generate(input: Parameters<AssistantModelPort["generate"]>[0]): Promise<ModelReply> {
+    assertOutsideFirmReadUnit();
     let knownUsage: TokenUsage | undefined;
     let responseReceived = false;
     try {

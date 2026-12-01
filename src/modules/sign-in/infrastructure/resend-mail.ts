@@ -1,3 +1,4 @@
+import { assertOutsideFirmReadUnit } from "@/lib/server/read-unit-scope";
 import type { SignInMailPort, SignInMessage } from "@/repositories/ports/sign-in-mail";
 export class ResendSignInMail implements SignInMailPort {
   constructor(
@@ -6,6 +7,7 @@ export class ResendSignInMail implements SignInMailPort {
     private readonly replyTo: string,
   ) {}
   async send({ kind, ...message }: SignInMessage) {
+    assertOutsideFirmReadUnit();
     let response: Response;
     try {
       response = await fetch("https://api.resend.com/emails", {

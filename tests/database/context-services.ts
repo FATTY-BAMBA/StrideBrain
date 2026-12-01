@@ -24,6 +24,13 @@ import { createQuoteIssueServices as realcreateQuoteIssueServices } from "@/lib/
 function deferred<T>(factory: (context: RuntimeContext) => T, path: PropertyKey[] = []): T {
   return new Proxy(() => {}, {
     get(_target, key) {
+      if (key === "bind")
+        return (_receiver: unknown, ...preset: unknown[]) =>
+          (...args: unknown[]) =>
+            Reflect.apply(deferred(factory, path) as (...values: unknown[]) => unknown, undefined, [
+              ...preset,
+              ...args,
+            ]);
       if (!path.length && key === "config") return assistantConfig(process.env);
       return deferred(factory, [...path, key]);
     },

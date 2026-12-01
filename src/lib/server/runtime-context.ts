@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { getDemoSessionSecret } from "@/lib/env/demo-session-secret";
 import { getServerEnvironment } from "@/lib/env/server-env";
 import { getIdentityPrismaClient } from "./identity-prisma";
-import { getFirmPrismaClient } from "@/lib/server/prisma";
+import { getFirmPrismaClient, readLoader } from "@/lib/server/prisma";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { readCookieValue } from "@/modules/runtime-context/session-cookie";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
@@ -27,7 +27,11 @@ export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContex
     const real = await realIdentityState();
     if (real) {
       if (!real.context) return null;
-      const firmLists = await new PrismaFirmListsRepository(getFirmPrismaClient(real.context))
+      const firmLists = await readLoader(
+        real.context,
+        new PrismaFirmListsRepository(getFirmPrismaClient(real.context)),
+        ["read"],
+      )
         .read(real.context)
         .catch(() => null);
       return Object.freeze({ ...real.context, firmLists: firmLists ?? undefined });
@@ -50,7 +54,11 @@ export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContex
   const context = await identity.resolve(request);
   if (!context) return null;
   // A catalog failure leaves identity available; dependent features return their unavailable state.
-  const firmLists = await new PrismaFirmListsRepository(getFirmPrismaClient(context))
+  const firmLists = await readLoader(
+    context,
+    new PrismaFirmListsRepository(getFirmPrismaClient(context)),
+    ["read"],
+  )
     .read(context)
     .catch(() => null);
   return Object.freeze({ ...context, firmLists: firmLists ?? undefined });

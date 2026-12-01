@@ -4,7 +4,7 @@ Work in progress for #87. Do not deploy this draft as a completed production fou
 
 The application retains capability, assignment and organization filters. A second barrier uses PostgreSQL forced row-level security: business rows match the transaction-local `stridebrain.organization_id`; unset or empty settings expose no rows. The firm-bound Prisma factory accepts a trusted RuntimeContext, never a request field, and starts each operation, callback transaction or batch transaction by setting that firm locally. No transaction surrounds an external model or mail call.
 
-Two independently authenticated logins belong to NOLOGIN group roles. `stridebrain_app` has business CRUD and no Auth table access. `stridebrain_identity` handles Better Auth and identity resolution, with access only to identity tables and insert-only AuditEvent. SignInCounter belongs to the identity role because both sign-in and invitation throttles need the same counter; invitation business reads/writes still use the application role. Migrations and fixtures continue to use the operator connection. Runtime factories reject owner, superuser, bypass-RLS and mixed app/identity role connections.
+Two independently authenticated logins belong to NOLOGIN group roles. `stridebrain_app` has business CRUD and no Auth table access; Organization is SELECT/UPDATE only. `stridebrain_identity` handles Better Auth and identity resolution: CRUD on the five Auth tables and SignInCounter; SELECT only on Organization, Person, capability grants and project assignments; SELECT plus invitationStatus/joinedAt/updatedAt column updates on Membership; SELECT/INSERT on IdentityLink; SELECT/INSERT/UPDATE on DemoSession; insert-only AuditEvent. No IdentityLink UPDATE was needed for the existing empty-update upsert. SignInCounter belongs to the identity role because both sign-in and invitation throttles need the same counter; invitation business reads/writes still use the application role. Migrations and fixtures continue to use the operator connection. Runtime factories reject owner, superuser, bypass-RLS and mixed app/identity role connections.
 
 ## Commit-time session check
 
@@ -25,3 +25,12 @@ Give private records organizationId and a compound id/organizationId key. Add fo
 With the local database administration connection in DATABASE_URL, run `npx vitest run tests/tenant-isolation`. The harness creates isolated databases and ephemeral restricted logins; production composition roots use those logins, while fixture setup uses a separate test-only owner client. The same setup applies to `npm run check`. No hosted database is involved.
 
 Further #87 acceptance coverage, private-data mode and saved-result authorization remain pending at this delivery step.
+
+
+## Read units (fix round 1)
+
+Pure loaders can share a single firm-bound read-only transaction. The first statement sets both the firm and transaction_read_only. Default transaction timeouts remain; nested transactions/units are refused and a caught database failure still invalidates the unit. Lazy operations support catch/finally and execute once. Provider/mail adapters refuse calls inside a unit. Pure nested loaders reuse it; this is never a request-wide or assistant-turn-wide transaction.
+
+Existing explicit-transaction loaders remain outside: Quote draft/issue/history, price lists, Home closed-job economics and internal-review actions/checks. The job workspace's pure read finishes before its internal-review action read starts. See SB-087 verification for the exact boundaries and tests.
+
+The revised provisional timing gate still fails five flows after reducing round trips. Work stops there. Private-data mode, saved-result authorization and the remaining acceptance tests are not complete; do not deploy this draft.

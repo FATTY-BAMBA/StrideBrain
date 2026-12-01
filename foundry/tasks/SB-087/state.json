@@ -9,10 +9,12 @@
     "second-firm fixture and initial failing tests",
     "roles, policies and firm-bound client (partial acceptance coverage)"
   ],
-  "stopReason": "Four page medians exceed the issue 20 percent growth gate",
+  "stopReason": "Five of six flows exceed reviewer 7319689323 revised median gate despite fewer round trips",
   "remainingDeliverySteps": [
     "data mode",
     "saved comparison access",
     "remaining isolation coverage and final docs"
-  ]
+  ],
+  "fixRound": 1,
+  "timingDecision": "provisional, awaiting Product Director"
 }

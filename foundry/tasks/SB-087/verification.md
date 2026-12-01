@@ -68,3 +68,51 @@ Home, Projects, Job and People exceed the 20% page-median limit. Implementation 
 - CI for the newly pushed implementation: pending at report time.
 
 Draft PR #89 is not ready for hosted acceptance or merge. Provisional decisions remain awaiting the Product Director. No paid evaluation and no hosted changes. Stopping and reporting under the issue's mandatory timing rule.
+
+
+## Fix round 1 — reviewer 7319689323
+
+Verified comment ownership (`FATTY-BAMBA`) and read the issue again. The revised timing rule is provisional, awaiting the Product Director before merge. **Stopped again at that gate; the remaining delivery sequence is not implemented.**
+
+### Review changes
+
+1. Added read-only units with the transaction-local firm and read-only setting in the same first SQL statement, retaining default Prisma transaction timeouts. Units reject nested transactions and firm mismatches, and database errors fail the whole unit even when a loader catches them. The Gemini generation/draft and Resend ports reject a call from a unit before network activity. Pure nested loaders reuse the current unit without starting a transaction. Unit tests cover the same transaction id, refused writes, nested units/transactions, swallowed database errors and provider/mail refusal.
+
+   Applied units to firm-list reads during runtime resolution, workspace account, project lists, the pure job workspace read, People, pure Home repository loaders and saved findings, and pure assistant tool/subject/access-check loaders. The job page loads internal-review actions after its pure unit ends. The assistant's overview-only workspace loader does not request internal-review actions because that tool does not expose them.
+
+   **Kept outside units:** the existing explicit transactions for Quote draft and Quote issue reads (the Quote page's two loaders), quoted-history reads, price-list reads, Home closed-job economics, and internal-review actions/availability/confirmation. Consequently the assistant's quote-status, category-price-range, item-price, awaiting-client and closed-job tools retain those explicit-transaction paths rather than wrapping them in a unit. All writes, auditing, model generation and mail stay outside units. No request-wide or assistant-turn-wide transaction was added.
+
+2. Forward migration narrows identity grants: Organization/Person/grants/assignments SELECT only; Membership SELECT and UPDATE only on invitationStatus/joinedAt/updatedAt; IdentityLink SELECT/INSERT without UPDATE or DELETE; DemoSession SELECT/INSERT/UPDATE. Auth tables, counter and insert-only audit retain their intended actions. The real identity adapter's invitation acceptance, existing-link empty upsert, firm selection and context resolution pass using the actual restricted identity login. No wider grant was needed.
+3. Business Organization grants are SELECT/UPDATE only. INSERT/DELETE revoked.
+4. Catalogue allowlist compares all public table/view ACL actions, explicit column ACL actions and effective function EXECUTE (including PUBLIC inheritance) against a literal expected list for both group roles. Direct destructive/role-changing statements are refused. An added or missing privilege changes the comparison.
+5. Forward migration changes firm policies to scalar subqueries, preserving NULL for no firm. Existing no-firm tests pass.
+6. Lazy operations now implement then/catch/finally, cache one execution and reuse it for subsequent awaits. Regression tests pass. The older test-only deferred service adapter now implements bind correctly so it does not bind a factory to a proxy rather than the eventual RuntimeContext. No evaluation oracle/case/expectation was changed.
+
+### Checks
+
+- `npm run check` **passes: 234 files, 2,186 tests, zero skipped**, format, design, lint, typecheck and normal Turbopack production build. Existing prisma.config.ts lint warning only; no lint error. Node 24.22.3, local PostgreSQL, VITEST_MAX_WORKERS=2.
+- Free deterministic replay passes all 118 cases in each of three rounds; no provider evaluation. The initial full run caught the deferred bind problem; after correcting it, focused replay and a fresh full check pass.
+- No hosted work, paid evaluation, wider grant, changed instruction text, or changed pass mark.
+
+### Revised timing gate — failed, stop
+
+All three versions use the same retained disposable local database and final local schema (including the forward grant/policy migration), the same machine, actor, loopback routes and production Turbopack builds. Main and f568e4f were built from clean exported commits; the new profile is the tested read-unit implementation. This isolates the code/connection-path comparison on one database; it is a new baseline series, not a replay of the earlier timing numbers. Main uses its original owner connection; both PR profiles use restricted runtime logins. No check/build ran during timing. Each flow: five warm-ups then 20 measured samples, mean of middle two for median, nearest-rank p95. Raw times and count samples are committed under evidence/fix-round-1/.
+
+The local harness counts `pg.Client.query` invocations in each server, including BEGIN, firm setup, business statements and COMMIT/ROLLBACK. Counter endpoints run only in the external local harness, not production code; they perform no database query. Counts cover the complete HTTP page response or assistant server-action response, including common shell reads and usage writes. Assistant uses the same intercepted deterministic provider, no external request; its count varies slightly with background usage completion. The reset/read endpoints are outside measured latency. The session/usage records generated by runs remain in that one disposable database during the series.
+
+Gate: new median <= main median + max(main median × 20%, 5 ms). All times below are ms.
+
+| Flow | Main median / p95 | f568e4f median / p95 | New median / p95 | Trips main → f568e4f → new | Median limit | Gate |
+|---|---:|---:|---:|---|---:|---|
+| Home | 37.06 / 44.43 | 55.98 / 74.80 | 52.48 / 59.34 | 51 → 97 → 76 | 44.47 | FAIL |
+| Projects | 13.04 / 14.95 | 19.29 / 21.43 | 19.41 / 21.93 | 18 → 42 → 27 | 18.04 | FAIL |
+| Job | 26.15 / 30.19 | 42.10 / 49.98 | 42.21 / 47.00 | 58 → 122 → 86 | 31.38 | FAIL |
+| Quote | 32.43 / 37.13 | 37.85 / 42.17 | 37.31 / 40.31 | 74 → 103 → 88 | 38.92 | PASS |
+| People | 13.24 / 22.92 | 17.48 / 20.00 | 19.42 / 26.77 | 21 → 48 → 30 | 18.24 | FAIL |
+| Assistant turn (scripted provider, no external request) | 94.58 / 98.89 | 129.50 / 142.58 | 128.54 / 135.19 | 92–93 → 189–191 → 170–173 | 113.50 | FAIL |
+
+Round trips decreased for every flow versus f568e4f, but five medians still exceed the revised limits. No timing retry, gate relaxation or further implementation followed that result. These observations do not establish a single cause of the remaining latency.
+
+### Still pending
+
+TENANT_PRIVATE and seed/reload/evaluation guards; saved-comparison rule; exhaustive remaining item-6 coverage; real-confirmation checkpoint ordering with identity deletion; Supabase-shaped non-superuser migrate-deploy and explicit anon/authenticated tests; final operator verification; hosted acceptance. The direct session-function checks from the previous step still pass, but they are not a substitute for those pending checks. CI for the new commit is pending when this report is posted. Keep draft; do not deploy this partial work.

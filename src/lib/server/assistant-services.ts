@@ -1,7 +1,7 @@
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { createPriceListService } from "./price-list-services";
 import "server-only";
-import { getFirmPrismaClient } from "./prisma";
+import { getFirmPrismaClient, readLoader } from "./prisma";
 import {
   createProjectListService,
   createProjectWorkspaceService,
@@ -25,7 +25,7 @@ export function createAssistantServices(context: RuntimeContext) {
   const tools = new AssistantReadTools(
     {
       projects: createProjectListService(context),
-      workspace: createProjectWorkspaceService(context),
+      workspace: createProjectWorkspaceService(context, false),
       quote: new GetQuoteIssue(new PrismaQuoteIssueRepository(db)),
       comparison: createComparisonServices(context).getHomeComparison,
       history: new GetQuotedHistory(new PrismaQuoteDraftRepository(db)),
@@ -34,6 +34,24 @@ export function createAssistantServices(context: RuntimeContext) {
     },
     repository,
   );
+  const readTools = readLoader(context, tools, ["execute", "resolveSubjects", "canSend"]);
+  // Quote readers own explicit transactions. Do not nest them in a read unit.
+  const toolBoundary = new Proxy(readTools, {
+    get(target, key) {
+      if (key === "execute")
+        return (actor: RuntimeContext, call: Parameters<typeof tools.execute>[1]) =>
+          [
+            "get_quote_status",
+            "get_comparison_category_price_ranges",
+            "list_awaiting_client",
+            "get_closed_job_lessons",
+            "get_price_list_item_last_prices",
+          ].includes(call.name)
+            ? tools.execute(actor, call)
+            : target.execute(actor, call);
+      return Reflect.get(target, key);
+    },
+  });
   const model =
     process.env.STRIDEBRAIN_GEMINI_API_KEY && config.enabled
       ? new GeminiAssistantModel(process.env.STRIDEBRAIN_GEMINI_API_KEY, config.model)
@@ -41,8 +59,8 @@ export function createAssistantServices(context: RuntimeContext) {
   return {
     config,
     repository,
-    tools,
-    ask: new AskAssistant(model, config, repository, tools),
+    tools: toolBoundary,
+    ask: new AskAssistant(model, config, repository, toolBoundary),
     control: new SetAssistantControl(repository),
   };
 }

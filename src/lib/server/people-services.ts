@@ -1,6 +1,6 @@
 import { getIdentityPrismaClient } from "./identity-prisma";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
-import { getFirmPrismaClient } from "./prisma";
+import { getFirmPrismaClient, readLoader } from "./prisma";
 import { PrismaPeople } from "@/repositories/prisma/prisma-people";
 import { PrismaSignInCounter } from "@/repositories/prisma/prisma-sign-in-counter";
 import { realSignInSettings } from "@/lib/env/sign-in";
@@ -11,7 +11,7 @@ export function createPeopleServices(context: RuntimeContext) {
     db = getFirmPrismaClient(context);
   const repository = new PrismaPeople(db);
   return {
-    read: repository.read.bind(repository),
+    read: readLoader(context, repository, ["read"]).read.bind(repository),
     change: new ManagePeople(
       repository,
       new PrismaSignInCounter(getIdentityPrismaClient()),

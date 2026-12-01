@@ -16,4 +16,12 @@ inside the existing business transaction after SOURCE_LOCKS. The function reads
 its firm from the transaction setting and locks only the relevant session, user
 and identity-link rows. No direct app privileges on sign-in tables. No two-connection
 lock, no precheck substitute, no widening grants to satisfy SOURCE_LOCKS. Stop and
-report if these constraints cannot be met or a page median increases over 20%.
+report if these constraints cannot be met.
+
+Reviewer 7319689323 (fix round 1) revises the provisional timing gate: each of the
+six flows must be within max(20% of main median, 5 ms) of its main median. Record
+database round trips for main, f568e4f and the new head. First tighten grants,
+add the exact privilege-set test, init-plan policy expressions, read-only loader
+units, and reusable lazy operations with catch/finally. Existing explicit
+transactions and writes stay outside units. No broader grants; stop if needed.
+This timing decision remains provisional, awaiting the Product Director.
