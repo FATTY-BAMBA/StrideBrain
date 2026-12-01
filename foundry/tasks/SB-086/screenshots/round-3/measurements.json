@@ -1,0 +1,230 @@
+[
+  {
+    "role": "owner",
+    "locale": "zh-TW",
+    "width": 1440,
+    "overflow": false,
+    "height": 1326,
+    "firstDecision": 452.6875,
+    "cells": [
+      {
+        "label": "詢問",
+        "count": "1",
+        "top": 450.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "報價",
+        "count": "2",
+        "top": 450.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "確認",
+        "count": "1",
+        "top": 450.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "施工",
+        "count": "2",
+        "top": 450.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "結案",
+        "count": "24",
+        "top": 450.84375,
+        "padding": "12px"
+      }
+    ],
+    "stripWidth": 360,
+    "examples": [
+      "進行中設計專案03 的報價和過往專案差在哪裡？",
+      "結案專案的實際成本比報價高還是低？",
+      "哪些專案在報價階段？"
+    ],
+    "errors": []
+  },
+  {
+    "role": "owner",
+    "locale": "zh-TW",
+    "width": 390,
+    "overflow": false,
+    "height": 2314,
+    "firstDecision": 668.375,
+    "cells": [
+      {
+        "label": "詢問",
+        "count": "1",
+        "top": 1462.46875,
+        "padding": "8px"
+      },
+      {
+        "label": "報價",
+        "count": "2",
+        "top": 1462.46875,
+        "padding": "8px"
+      },
+      {
+        "label": "確認",
+        "count": "1",
+        "top": 1462.46875,
+        "padding": "8px"
+      },
+      {
+        "label": "施工",
+        "count": "2",
+        "top": 1462.46875,
+        "padding": "8px"
+      },
+      {
+        "label": "結案",
+        "count": "24",
+        "top": 1462.46875,
+        "padding": "8px"
+      }
+    ],
+    "stripWidth": 358,
+    "examples": [
+      "進行中設計專案03 的報價和過往專案差在哪裡？",
+      "結案專案的實際成本比報價高還是低？"
+    ],
+    "errors": []
+  },
+  {
+    "role": "owner",
+    "locale": "en",
+    "width": 1440,
+    "overflow": false,
+    "height": 1378,
+    "firstDecision": 504.6875,
+    "cells": [
+      {
+        "label": "Inquiry",
+        "count": "1",
+        "top": 502.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "Quote",
+        "count": "2",
+        "top": 502.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "Confirmed",
+        "count": "1",
+        "top": 502.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "Work",
+        "count": "2",
+        "top": 502.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "Closed",
+        "count": "24",
+        "top": 502.84375,
+        "padding": "12px"
+      }
+    ],
+    "stripWidth": 360,
+    "examples": [
+      "How does the quote for Active Design Project 03 differ from past jobs?",
+      "Were actual costs above or below the quotes on closed jobs?",
+      "Which jobs are in the Quote stage?"
+    ],
+    "errors": []
+  },
+  {
+    "role": "owner",
+    "locale": "en",
+    "width": 390,
+    "overflow": false,
+    "height": 2454,
+    "firstDecision": 691.625,
+    "cells": [
+      {
+        "label": "Inquiry",
+        "count": "1",
+        "top": 1602.484375,
+        "padding": "8px"
+      },
+      {
+        "label": "Quote",
+        "count": "2",
+        "top": 1602.484375,
+        "padding": "8px"
+      },
+      {
+        "label": "Confirmed",
+        "count": "1",
+        "top": 1602.484375,
+        "padding": "8px"
+      },
+      {
+        "label": "Work",
+        "count": "2",
+        "top": 1602.484375,
+        "padding": "8px"
+      },
+      {
+        "label": "Closed",
+        "count": "24",
+        "top": 1602.484375,
+        "padding": "8px"
+      }
+    ],
+    "stripWidth": 358,
+    "examples": [
+      "How does the quote for Active Design Project 03 differ from past jobs?",
+      "Were actual costs above or below the quotes on closed jobs?"
+    ],
+    "errors": []
+  },
+  {
+    "role": "viewer",
+    "locale": "zh-TW",
+    "width": 1440,
+    "overflow": false,
+    "height": 900,
+    "cells": [
+      {
+        "label": "詢問",
+        "count": "0",
+        "top": 394.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "報價",
+        "count": "2",
+        "top": 394.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "確認",
+        "count": "0",
+        "top": 394.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "施工",
+        "count": "0",
+        "top": 394.84375,
+        "padding": "12px"
+      },
+      {
+        "label": "結案",
+        "count": "0",
+        "top": 394.84375,
+        "padding": "12px"
+      }
+    ],
+    "stripWidth": 360,
+    "examples": [],
+    "errors": []
+  }
+]

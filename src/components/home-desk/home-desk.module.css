@@ -103,7 +103,7 @@
   gap: var(--space-4);
   border: none;
   background: var(--canvas);
-  padding: var(--space-12) var(--space-16);
+  padding: var(--space-12);
   min-height: var(--control-default);
 }
 .strip span {

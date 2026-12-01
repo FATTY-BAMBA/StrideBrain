@@ -1,4 +1,66 @@
-# SB-086 verification — fix round 1, 1 December 2026
+# SB-086 verification — fix round 3, 1 December 2026
+
+## Fix round 3 — reviewer comment 7315686412
+
+Owner-authored review reports hosted acceptance at d2ccd68 in both languages and
+requests two changes. This round changes only example selection/copy and Home strip
+padding. The assistant's single-stage list limitation stays out of scope.
+
+- Examples now try awaiting-client, visible finding, closed-job lessons, then one
+  stage; keep the first three permitted questions (two below 600px).
+- Stage selection counts only this reader's already-authorized projects, ignores
+  closed groups, sorts by count descending then stage order, and tries each finished
+  localized question against maySuggestFollowUp. No open/permitted group means none.
+  Labels come from the same stageGroups definition as the strip. Both general
+  “in progress” strings are removed. Other conditions, exclusions and 280-character
+  bound remain unchanged. No extra database lookup or provider call.
+- Home strip cells have space-12 on every side from 600px up; the phone space-8
+  padding and wrapping remain.
+
+**Provisional:** the new order and single-stage example rule may be built on under
+comment 7315686412 but await Product Director confirmation before merge. The earlier
+round-1 button rule remains recorded as provisional.
+
+### Round 3 verification
+
+- Focused Home v2 tests: 21 passed, including both languages, role permissions,
+  example order/conditions, most jobs, earlier-stage tie, gate-refused stage fallback,
+  no permitted stage and no open jobs.
+- Two full runs at default local concurrency each passed 2,167 tests with one existing
+  assistant empty-awaiting test timing out at its unchanged 5-second limit. The
+  14-test file passed independently in 4.19 seconds. A full run with the supported
+  VITEST_MAX_WORKERS=2 environment setting checks for local resource contention.
+  No timeout, assertion, retry setting or CI configuration was changed.
+- Final `npm run check`: PASS with `VITEST_MAX_WORKERS=2`, 227 files / 2,168 tests,
+  zero skipped, then production build. Format, design tokens, lint and types passed;
+  the existing prisma.config.ts lint warning remains. CI uses its unchanged defaults.
+- Five local production-build Playwright screenshots below were visually reviewed.
+  No page overflow or browser page errors. All five stage cells share one top coordinate
+  in the 360px rail at 1440, including English; computed padding is 12px on every side.
+  At 390, padding remains 8px, only two examples are visible, and all stage cells fit.
+  Owner examples are finding, lessons, Quote stage (no awaiting row in this local
+  fixture); the Viewer has only Quote-stage jobs, so the capability gate correctly
+  suppresses that example and no amounts appear. Browser checks confirm these facts.
+- First-decision top at 390: 668.375px zh-TW / 691.625px en (both below 700px).
+  Exact measurements are in screenshots/round-3/measurements.json.
+- Local synthetic sessions, real local database reads and rendering; no model request
+  was submitted. The local server blocks external provider requests.
+
+| Scenario | 1440 | 390 |
+| --- | --- | --- |
+| Owner zh-TW | [Screenshot](screenshots/round-3/zh-TW-owner-home-1440.png) | [Screenshot](screenshots/round-3/zh-TW-owner-home-390.png) |
+| Owner en | [Screenshot](screenshots/round-3/en-owner-home-1440.png) | [Screenshot](screenshots/round-3/en-owner-home-390.png) |
+| Viewer zh-TW | [Screenshot](screenshots/round-3/zh-TW-viewer-home-1440.png) | Not requested |
+- Hosted testing of these new changes, live-model quality and paid evaluation were
+  not performed. No hosted changes or #87 work. Keep PR draft for Product Director
+  acceptance. The hosted results above describe d2ccd68, not this new revision.
+
+## Fix round 2 evidence
+
+Lockfile-only d2ccd68 updates cross-spawn 7.0.6 to 7.1.2. Local check (2,166 tests)
+and production audit passed, and [CI 46602716219](https://github.com/FATTY-BAMBA/StrideBrain/actions/runs/46602716219)
+is green. [Builder report](https://github.com/FATTY-BAMBA/StrideBrain/pull/88#issuecomment-7305362421)
+records the exact diff and dependency tree. The round-1 failed audit below is historical.
 
 ## Fix round 1 — reviewer comment 7301002084
 

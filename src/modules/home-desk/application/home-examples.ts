@@ -2,6 +2,7 @@ import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
 import type { HomeDesk } from "./get-home-desk";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { maySuggestFollowUp } from "@/modules/assistant/domain/follow-ups";
+import { stageGroups, inStageGroup } from "@/modules/projects/domain/stage-groups";
 import { homeV2Copy } from "@/modules/localization/home-v2";
 
 /** Uses only the authorized rows already assembled for this reader. */
@@ -22,15 +23,25 @@ export function homeExamples(
         !excluded.has(row.project.businessKey) &&
         desk.projects.some((job) => job.businessKey === row.project.businessKey),
     );
+  const allowed = (text: string): boolean =>
+    text.length <= 280 && maySuggestFollowUp(text, context.capabilities);
+  const stage = stageGroups
+    .filter((group) => group.key !== "closed")
+    .map((group, order) => ({
+      group,
+      order,
+      count: desk.projects.filter((job) => inStageGroup(job.stage, group.key)).length,
+    }))
+    .filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count || a.order - b.order)
+    .map(({ group }) => copy.stage.replace("{stage}", group[context.locale]))
+    .find(allowed);
   return [
-    desk.projects.some((job) => job.stage !== "COMPLETE") ? copy.general : null,
-    finding ? copy.finding.replace("{job}", () => finding.project.name) : null,
     desk.decisions.some((row) => row.kind === "AWAITING_CLIENT") ? copy.awaiting : null,
+    finding ? copy.finding.replace("{job}", () => finding.project.name) : null,
     desk.closedJobs.some((row) => row.lesson) ? copy.lessons : null,
+    stage,
   ]
-    .filter(
-      (text): text is string =>
-        !!text && text.length <= 280 && maySuggestFollowUp(text, context.capabilities),
-    )
+    .filter((text): text is string => !!text && allowed(text))
     .slice(0, 3);
 }

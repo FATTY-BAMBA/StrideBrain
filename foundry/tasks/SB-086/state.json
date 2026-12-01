@@ -3,10 +3,10 @@
   "status": "implemented-awaiting-review",
   "branch": "build/sb-086-home-v2",
   "pullRequest": 88,
-  "checks": "npm run check passed: 227 files, 2166 tests",
+  "checks": "npm run check passed: 227 files, 2168 tests; local VITEST_MAX_WORKERS=2",
   "hostedAcceptance": "waiting for Product Director",
   "paidEvaluation": "not run; not authorized",
   "nextIssue": "87 not started",
-  "fixRound": 1,
-  "reviewComment": 7301002084
+  "fixRound": 3,
+  "reviewComment": 7315686412
 }

@@ -257,3 +257,12 @@ action follows below; no narrow text column is forced beside the action.
 
 Home opened for one job has no firm-wide examples. The Home textarea hides its manual
 resize handle only where field-sizing: content is supported; otherwise it remains vertically resizable.
+
+SB-086 review round 3 (provisional, awaiting Product Director confirmation): Home
+examples are awaiting-client, visible finding, closed-job lesson, then one stage,
+keeping the first three permitted questions (two below 600px). The stage question
+uses the strip's localized group label: among non-closed groups with readable jobs,
+try greatest job count first, earlier stage on a tie, until maySuggestFollowUp
+allows the finished question. No open job or no permitted stage means no stage
+example. The general “in progress” example is removed. Home strip cells use space-12
+padding on all sides from 600px up; below that they retain space-8. Narrow rails may wrap.

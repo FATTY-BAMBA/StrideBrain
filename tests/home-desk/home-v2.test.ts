@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { seededFirmLists } from "@/fixtures/firm-lists";
-import { homeContext } from "@/modules/localization/home-v2";
+import { homeV2Copy, homeContext } from "@/modules/localization/home-v2";
 import { homeExamples } from "@/modules/home-desk/application/home-examples";
 import { GetHomeDesk, type HomeDesk } from "@/modules/home-desk/application/get-home-desk";
 import { ClosedJobEconomicsService } from "@/modules/economics/domain/closed-job-economics-service";
@@ -89,25 +89,82 @@ for (const locale of ["en", "zh-TW"] as const) {
       const context = jobContext({ locale, role, capabilities: roleBundle(role) });
       const d = desk();
       const all = homeExamples(d, context, new Set());
-      expect(all[0]).toBe(
-        locale === "en" ? "Which jobs are in progress now?" : "目前有哪些進行中的專案？",
+      const copy = homeV2Copy(locale);
+      expect(all).toEqual(
+        role === "VIEWER"
+          ? []
+          : [
+              copy.awaiting,
+              copy.finding.replace("{job}", "Job A"),
+              ...(context.capabilities.has("commercial:actual-read")
+                ? [copy.lessons]
+                : [copy.stage.replace("{stage}", locale === "en" ? "Quote" : "報價")]),
+            ],
       );
-      expect(all.length).toBe(role === "VIEWER" ? 1 : 3);
-      expect(all.some((text) => text.includes("Job A"))).toBe(role !== "VIEWER");
       const excluded = homeExamples(d, context, new Set(["JOB-A"]));
       expect(excluded.join()).not.toContain("Job A");
       expect(excluded.some((text) => /actual costs|實際成本/.test(text))).toBe(
         context.capabilities.has("commercial:actual-read"),
       );
-      expect(homeExamples({ ...d, decisions: [], closedJobs: [] }, context, new Set())).toEqual([
-        all[0],
-      ]);
+      expect(homeExamples({ ...d, decisions: [], closedJobs: [] }, context, new Set())).toEqual(
+        role === "VIEWER"
+          ? []
+          : [copy.stage.replace("{stage}", locale === "en" ? "Quote" : "報價")],
+      );
       expect(
         homeExamples({ ...d, projects: [], decisions: [], closedJobs: [] }, context, new Set()),
       ).toEqual([]);
       expect(homeExamples({ ...d, assistantEnabled: false }, context, new Set())).toEqual([]);
     });
   }
+  it(`${locale}: stage chooses most jobs, earlier ties, permitted fallback and no closed jobs`, () => {
+    const context = jobContext({ locale, capabilities: roleBundle("ORGANIZATION_ADMIN") });
+    const quote = locale === "en" ? "Quote" : "報價";
+    const inquiry = locale === "en" ? "Inquiry" : "詢問";
+    const work = locale === "en" ? "Work" : "施工";
+    const example = (label: string) => homeV2Copy(locale).stage.replace("{stage}", label);
+    const d: HomeDesk = {
+      ...desk(),
+      decisions: [],
+      closedJobs: [],
+      projects: [
+        project,
+        { ...project, businessKey: "B" },
+        { ...project, businessKey: "C", stage: "DESIGN" },
+        ...Array.from({ length: 5 }, (_, i) => ({
+          ...project,
+          businessKey: `closed-${i}`,
+          stage: "COMPLETE" as const,
+        })),
+      ],
+    };
+    expect(homeExamples(d, context, new Set())).toEqual([example(quote)]);
+    const tied = {
+      ...d,
+      projects: [...d.projects, { ...project, businessKey: "D", stage: "DISCOVERY" as const }],
+    };
+    expect(homeExamples(tied, context, new Set())).toEqual([example(inquiry)]);
+    const viewer = { ...context, capabilities: roleBundle("VIEWER") };
+    expect(homeExamples(d, viewer, new Set())).toEqual([example(inquiry)]);
+    expect(homeExamples({ ...d, projects: [project] }, viewer, new Set())).toEqual([]);
+    expect(
+      homeExamples({ ...d, projects: [{ ...project, stage: "COMPLETE" }] }, context, new Set()),
+    ).toEqual([]);
+    expect(
+      homeExamples(
+        {
+          ...d,
+          projects: [
+            { ...project, stage: "CONSTRUCTION" },
+            { ...project, businessKey: "E", stage: "HANDOVER" },
+            project,
+          ],
+        },
+        context,
+        new Set(),
+      ),
+    ).toEqual([example(work)]);
+  });
   it(`${locale}: visible finding tags and strong for review and owner issue rows; DOM order`, () => {
     const d = { ...desk(), closedJobs: [] };
     d.decisions = [
@@ -179,7 +236,7 @@ for (const locale of ["en", "zh-TW"] as const) {
     expect(examples.some((text) => text.includes(project.name))).toBe(false);
   });
   it(`${locale}: job-specific Home passes its project but no firm-wide examples`, () => {
-    const d = { ...desk(), closedJobs: [], examples: ["Which jobs are in progress now?"] };
+    const d = { ...desk(), closedJobs: [], examples: ["Which jobs are in the Quote stage?"] };
     const host = document.createElement("div");
     host.innerHTML = renderToStaticMarkup(
       createElement(HomeDeskScreen, {
@@ -259,13 +316,13 @@ it("example submits the same action; clearing is local, resets history and resto
       createElement(HomeChat, {
         locale: "en",
         variant: "home",
-        examples: ["Which jobs are in progress now?"],
+        examples: ["Which jobs are in the Quote stage?"],
       }),
     ),
   );
   await act(async () => (host.querySelector("ul button") as HTMLButtonElement).click());
   expect(calls.ask).toHaveBeenCalledTimes(1);
-  expect(calls.ask.mock.calls[0]![1].get("message")).toBe("Which jobs are in progress now?");
+  expect(calls.ask.mock.calls[0]![1].get("message")).toBe("Which jobs are in the Quote stage?");
   expect(host.textContent).toContain("Saved answer");
   await act(async () =>
     Array.from(host.querySelectorAll("button"))

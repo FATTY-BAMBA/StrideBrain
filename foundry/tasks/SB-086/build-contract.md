@@ -13,3 +13,12 @@ finding says Review quote and uses strong, including owner ISSUE_QUOTE rows whos
 quote-page destination stays unchanged. This decision is provisional pending the
 Product Director. isVisibleFinding supplies the shared predicate; job-specific Home
 has no examples; supported automatic sizing removes only Home's resize handle.
+
+## Review round 3 amendment
+
+Owner-authored comment 7315686412 replaces the general example with a single-stage
+question, after awaiting/finding/lessons. Choose the largest non-closed readable
+stage group, earlier on ties, trying the next if the capability gate rejects it.
+Keep the first three permitted examples, two on phones. This example rule remains
+provisional pending Product Director confirmation. Strip cells use space-12 padding
+from 600px up, retaining wrapping and phone space-8 padding.
