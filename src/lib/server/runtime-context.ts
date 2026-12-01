@@ -45,7 +45,12 @@ const resolveIdentity = cache(async (): Promise<RuntimeContext | null> => {
 
   const database = getIdentityPrismaClient() as unknown as PrismaDemoSessionDatabase;
   const repository = new PrismaDemoSessionRepository(database);
-  const identity = new SignedDemoIdentityContext(repository, getDemoSessionSecret());
+  const identity = new SignedDemoIdentityContext(
+    repository,
+    getDemoSessionSecret(),
+    undefined,
+    getServerEnvironment().dataMode,
+  );
   const context = await identity.resolve(request);
   if (!context) return null;
   return context;

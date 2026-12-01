@@ -1,5 +1,12 @@
 -- Extend the existing second fictional firm; never use either firm's private data.
 BEGIN;
+LOCK TABLE "Organization" IN SHARE MODE;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM "Organization" WHERE "dataClassification"='TENANT_PRIVATE') THEN
+    RAISE EXCEPTION 'SYNTHETIC_FIXTURE_RESET_REFUSED';
+  END IF;
+END $$;
+
 INSERT INTO "Project"
 SELECT (jsonb_populate_record(NULL::"Project", to_jsonb(p) || jsonb_build_object(
   'id','prj_northern_active','businessKey','PRJ-NORTH-002','nameEn','Northern Showroom',

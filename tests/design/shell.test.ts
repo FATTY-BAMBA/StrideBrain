@@ -56,3 +56,17 @@ it("marks settings in the account area and supports a named standalone icon", ()
   expect(icon).toContain('stroke-width="1.6"');
   expect(icon).toContain('width="18"');
 });
+
+it.each(["en", "zh-TW"] as const)(
+  "shows the sample notice only for a synthetic session in %s",
+  async (locale) => {
+    const { WorkspaceShell } = await import("@/components/shell/workspace-shell");
+    const catalog = getCatalog(locale);
+    for (const dataMode of ["DEMO_SYNTHETIC", "TENANT_PRIVATE", undefined] as const) {
+      const html = renderToStaticMarkup(
+        WorkspaceShell({ locale, catalog, dataMode, children: "Content" }),
+      );
+      expect(html.includes(catalog["app.demoStatus"])).toBe(dataMode === "DEMO_SYNTHETIC");
+    }
+  },
+);

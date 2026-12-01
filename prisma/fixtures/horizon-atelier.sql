@@ -1,4 +1,11 @@
 BEGIN;
+LOCK TABLE "Organization" IN ACCESS EXCLUSIVE MODE;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM "Organization" WHERE "dataClassification"='TENANT_PRIVATE') THEN
+    RAISE EXCEPTION 'SYNTHETIC_FIXTURE_RESET_REFUSED';
+  END IF;
+END $$;
+
 
 -- Operator-only reset of the two named fictional tenants. Stop the isolated
 -- preview before reseeding. Organization is locked first, matching Stage 8's

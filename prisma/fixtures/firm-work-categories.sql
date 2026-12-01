@@ -1,3 +1,11 @@
+BEGIN;
+LOCK TABLE "Organization" IN SHARE MODE;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM "Organization" WHERE "dataClassification"='TENANT_PRIVATE') THEN
+    RAISE EXCEPTION 'SYNTHETIC_FIXTURE_RESET_REFUSED';
+  END IF;
+END $$;
+
 -- Synthetic fixtures insert organizations after migrations. No starter-firm API is provided.
 INSERT INTO "FirmWorkCategory" (id,"organizationId",key,"nameEn","nameZhTw","sortOrder",active,"scopeSelectable",aliases,"pricedUnderId","updatedAt")
 SELECT md5(o.id||':work-category:'||v.key),o.id,v.key,v.en,v.zh,v.position,v.active,v.key <> 'DEMOLITION_CEILING',v.aliases,
@@ -26,3 +34,5 @@ FROM (
  UNION SELECT "organizationId","categoryId" FROM "Supplier"
  UNION SELECT "organizationId","categoryId" FROM "Material"
 ) q ON CONFLICT ("organizationId",key) DO NOTHING;
+
+COMMIT;

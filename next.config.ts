@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 import { MAX_QUOTE_ISSUE_TOKEN_LENGTH } from "./src/modules/quote-issue/domain/contracts";
 
-import { signInMode } from "./src/modules/sign-in/domain/policy";
-signInMode(process.env);
+import { parseServerEnvironment } from "./src/lib/env/server-env";
+parseServerEnvironment(process.env);
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

@@ -75,6 +75,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           standalone={children}
           workspace={
             <WorkspaceShell
+              dataMode={context?.dataMode}
               realSignIn={Boolean(identity)}
               canSwitchFirm={(identity?.choices.length ?? 0) > 1}
               canReadClients={context?.capabilities.has("client:read") ?? false}

@@ -166,3 +166,29 @@ describe("SignedDemoIdentityContext", () => {
     expect(repository.findByTokenHash).toHaveBeenCalledTimes(2);
   });
 });
+
+it("never opens a demo session in private mode or a non-synthetic firm", async () => {
+  const issued = issueSignedSessionToken(SECRET);
+  for (const classification of [
+    "TENANT_PRIVATE",
+    "PUBLIC_REFERENCE",
+    "TENANT_RESTRICTED",
+  ] as const) {
+    const repo = repositoryReturning(
+      record(issued.tokenHash, issued.sessionId, {
+        organizationDataClassification: classification,
+      }),
+    );
+    expect(
+      await new SignedDemoIdentityContext(repo, SECRET, () => NOW).resolve(
+        requestFor(issued.token),
+      ),
+    ).toBeNull();
+  }
+  const repo = repositoryReturning(record(issued.tokenHash, issued.sessionId));
+  expect(
+    await new SignedDemoIdentityContext(repo, SECRET, () => NOW, "TENANT_PRIVATE").resolve(
+      requestFor(issued.token),
+    ),
+  ).toBeNull();
+});

@@ -17,6 +17,7 @@ import type { WorkspaceAccount } from "@/modules/runtime-context/get-workspace-a
 import { homeDeskCopy } from "@/modules/localization/home-desk";
 
 type WorkspaceShellProps = {
+  dataMode?: "DEMO_SYNTHETIC" | "TENANT_PRIVATE" | undefined;
   realSignIn?: boolean;
   canSwitchFirm?: boolean;
   locale: Locale;
@@ -28,6 +29,7 @@ type WorkspaceShellProps = {
 
 export function WorkspaceShell({
   locale,
+  dataMode,
   realSignIn = false,
   canSwitchFirm = false,
   catalog,
@@ -106,9 +108,11 @@ export function WorkspaceShell({
       </MobileMenu>
 
       <div className={styles.column}>
-        <header className={styles.topbar}>
-          <span>{catalog["app.demoStatus"]}</span>
-        </header>
+        {dataMode === "DEMO_SYNTHETIC" && (
+          <header className={styles.topbar}>
+            <span>{catalog["app.demoStatus"]}</span>
+          </header>
+        )}
 
         <main className={styles.main} id="main-content" tabIndex={-1}>
           {children}
