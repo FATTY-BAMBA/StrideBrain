@@ -107,7 +107,7 @@ export class PrismaRealIdentity implements RealIdentityRepositoryPort {
         where: { id: current.id },
         data: { selectedMembershipId: member.id },
       });
-      await tx.auditEvent.create({
+      await tx.auditEvent.createMany({
         data: {
           id: randomUUID(),
           organizationId: member.organizationId,
@@ -170,7 +170,7 @@ export class PrismaRealIdentity implements RealIdentityRepositoryPort {
             data: { invitationStatus: "JOINED", joinedAt: new Date() },
           });
           if (changed.count)
-            await tx.auditEvent.create({
+            await tx.auditEvent.createMany({
               data: {
                 id: randomUUID(),
                 organizationId: person.organizationId,

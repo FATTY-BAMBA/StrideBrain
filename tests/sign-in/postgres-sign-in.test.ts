@@ -1,6 +1,6 @@
 import { createSign, generateKeyPairSync, randomUUID } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { PrismaSignInCounter } from "@/repositories/prisma/prisma-sign-in-counter";
 import { createRealAuth } from "@/lib/server/better-auth";
 import { PrismaPeople } from "@/repositories/prisma/prisma-people";
@@ -8,7 +8,10 @@ import { ChangePeople } from "@/modules/people/application/change-people";
 import { PrismaRealIdentity } from "@/repositories/prisma/prisma-real-identity";
 import { roleBundle } from "@/modules/runtime-context/capabilities";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 const owner: RuntimeContext = {
   requestId: "sign-in-test",
   organizationId: "org_horizon",

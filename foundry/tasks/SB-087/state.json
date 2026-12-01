@@ -1,8 +1,18 @@
 {
   "issue": 87,
-  "status": "in-progress",
+  "status": "blocked-by-timing-gate",
   "branch": "build/sb-087-company-data-separation",
   "base": "ec2dfb5",
   "hostedAcceptance": "waiting for Product Director",
-  "paidEvaluation": "not authorized"
+  "paidEvaluation": "not authorized",
+  "completedDeliverySteps": [
+    "second-firm fixture and initial failing tests",
+    "roles, policies and firm-bound client (partial acceptance coverage)"
+  ],
+  "stopReason": "Four page medians exceed the issue 20 percent growth gate",
+  "remainingDeliverySteps": [
+    "data mode",
+    "saved comparison access",
+    "remaining isolation coverage and final docs"
+  ]
 }

@@ -6,9 +6,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Prisma } from "../../.generated/prisma/client";
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { createInternalReviewServices } from "@/lib/server/internal-review-services";
-import { getPrismaClient, disconnectPrismaClientForTests } from "@/lib/server/prisma";
+import { createComparisonServices } from "../database/context-services";
+import { createInternalReviewServices } from "../database/context-services";
+import { getPrismaClient, disconnectPrismaClientForTests } from "../database/owner-prisma";
 import { DemoSessionService } from "@/modules/runtime-context/demo-session-service";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
@@ -38,7 +38,7 @@ import {
   parseComparisonRouteSearch,
 } from "@/modules/comparison-experience/route-state";
 
-const baseUrl = process.env.DATABASE_URL;
+const baseUrl = process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL;
 const pgDescribe = baseUrl ? describe.sequential : describe.skip;
 const SECRET = "stage9-lineage-regression-only-signing-secret-32-bytes";
 const PROJECT = "PRJ-XINYI-026";
@@ -186,7 +186,9 @@ async function verifyLineage(result: Stage5EconomicsResult, selected: readonly s
 pgDescribe("Stage9 real PostgreSQL selection lineage and populated upgrade", () => {
   beforeAll(async () => {
     await resetWorkerDatabase(true);
-    sql = new Client({ connectionString: process.env.DATABASE_URL });
+    sql = new Client({
+      connectionString: process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL,
+    });
     await sql.connect();
     for (const dir of readdirSync("prisma/migrations")
       .filter((x) => /^000[1-8]_/.test(x))
@@ -236,6 +238,10 @@ pgDescribe("Stage9 real PostgreSQL selection lineage and populated upgrade", () 
       "20261124151000_quote_document_line_invariants",
       "20261125150000_firm_client_types",
       "20261125151000_project_cities",
+      "20261125080000_price_list_read_model",
+      "20261128000100_real_sign_in",
+      "20261128000200_invitation_email_status",
+      "20261202090000_company_isolation",
     ])
       await sql.query(readFileSync(`prisma/migrations/${independent}/migration.sql`, "utf8"));
     context = await actor("membership_horizon_mei");

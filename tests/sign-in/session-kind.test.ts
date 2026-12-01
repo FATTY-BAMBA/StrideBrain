@@ -13,8 +13,8 @@ const f = vi.hoisted(() => ({
       }),
   ),
 }));
-vi.mock("@/lib/server/prisma", () => ({
-  getPrismaClient: () => ({ demoSession: { updateMany: f.revoke } }),
+vi.mock("@/lib/server/identity-prisma", () => ({
+  getIdentityPrismaClient: () => ({ demoSession: { updateMany: f.revoke } }),
 }));
 vi.mock("@/lib/server/better-auth", () => ({
   getRealAuth: () => ({ api: { signOut: f.signOut } }),

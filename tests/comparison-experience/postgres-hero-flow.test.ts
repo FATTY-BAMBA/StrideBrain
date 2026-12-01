@@ -2,8 +2,8 @@ import { withFirmLists } from "../firm-lists/with-firm-lists";
 import { seededFirmLists } from "@/fixtures/firm-lists";
 import { describe, expect, it } from "vitest";
 
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { createComparisonServices } from "../database/context-services";
+import { getPrismaClient } from "../database/owner-prisma";
 import { buildComparisonExperience } from "@/modules/comparison-experience/build-comparison-experience";
 import { DemoSessionService } from "@/modules/runtime-context/demo-session-service";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
@@ -12,7 +12,9 @@ import {
   type PrismaDemoSessionDatabase,
 } from "@/repositories/prisma/prisma-demo-session-repository";
 
-const DATABASE_AVAILABLE = Boolean(process.env.DATABASE_URL);
+const DATABASE_AVAILABLE = Boolean(
+  process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL,
+);
 const describeDatabase = DATABASE_AVAILABLE ? describe : describe.skip;
 const SIGNING_SECRET = "stage6-integration-session-secret-at-least-32-bytes";
 const HERO_PIPELINE_BUDGET_MS = 5_000;

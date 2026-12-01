@@ -8,7 +8,7 @@ export async function updateClientAction(locale: unknown, input: unknown) {
     return { kind: "UNAVAILABLE" } as const;
   const context = await resolveServerRuntimeContext();
   if (!context) return { kind: "UNAVAILABLE" } as const;
-  const result = await createClientServices().update.execute({ ...context, locale }, input);
+  const result = await createClientServices(context).update.execute({ ...context, locale }, input);
   if (result.kind === "SAVED") {
     revalidatePath(`/${locale}/clients`);
     revalidatePath(`/${locale}/clients/${result.businessKey}`);

@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { getGooglePublicKey } from "@better-auth/core/social-providers";
 import { createRealAuth } from "@/lib/server/better-auth";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { guardedAuthHandler } from "@/modules/sign-in/application/auth-handler";
 import { signInCopy } from "@/modules/localization/sign-in";
 
@@ -29,7 +29,9 @@ it("loads the patched core build through the Google provider's relative import",
   expect(helper).toContain("timeout: options?.timeout ?? (options?.signal ? undefined : 10_000)");
 });
 
-(process.env.DATABASE_URL ? describe : describe.skip)("stalled Google callback", () => {
+((process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+  ? describe
+  : describe.skip)("stalled Google callback", () => {
   it.each([
     ["token", "en"],
     ["certs", "zh-TW"],

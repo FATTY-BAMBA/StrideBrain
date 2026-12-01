@@ -12,10 +12,10 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaClient } from "../../.generated/prisma/client";
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { createInternalReviewServices } from "@/lib/server/internal-review-services";
-import { disconnectPrismaClientForTests, getPrismaClient } from "@/lib/server/prisma";
-import { createProjectWorkspaceService } from "@/lib/server/project-workspace-services";
+import { createComparisonServices } from "../database/context-services";
+import { createInternalReviewServices } from "../database/context-services";
+import { disconnectPrismaClientForTests, getPrismaClient } from "../database/owner-prisma";
+import { createProjectWorkspaceService } from "../database/context-services";
 import type {
   ConfirmInternalReviewInput,
   ProposedActionDTO,
@@ -33,7 +33,7 @@ import {
 import { PrismaInternalReviewRepository } from "@/repositories/prisma/prisma-internal-review-repository";
 import type { InternalReviewTransaction } from "@/repositories/ports/internal-review-repository";
 
-const databaseUrl = process.env.DATABASE_URL;
+const databaseUrl = process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL;
 const describePostgres = databaseUrl ? describe.sequential : describe.skip;
 const SECRET = "independent-stage8-test-session-signing-secret-32-bytes";
 const PROJECT = "PRJ-XINYI-026";
@@ -198,7 +198,7 @@ async function counts() {
     Array<{ actions: number; audits: number; receipts: number; consumed: number }>
   >(`SELECT
     (SELECT count(*)::int FROM "Action") AS actions,
-    (SELECT count(*)::int FROM "AuditEvent") AS audits,
+    (SELECT count(*)::int FROM "AuditEvent" WHERE "organizationId"='org_horizon') AS audits,
     (SELECT count(*)::int FROM "InternalReviewReceipt") AS receipts,
     (SELECT count(*)::int FROM "ProposedAction" WHERE status = 'CONFIRMED') AS consumed`);
   return result[0]!;
@@ -285,7 +285,7 @@ describePostgres("Stage 8 independent PostgreSQL invariants", () => {
     testDatabaseUrl = databaseUrl;
     await disconnectPrismaClientForTests();
     const instrumented = new PrismaClient({
-      adapter: new PrismaPg({ connectionString: testDatabaseUrl }),
+      adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
       log: [{ emit: "event", level: "query" }],
     });
     instrumented.$on("query", (event) => {

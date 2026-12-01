@@ -2,7 +2,7 @@ import { betterAuth, APIError } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { after } from "next/server";
-import { getPrismaClient } from "./prisma";
+import { getIdentityPrismaClient } from "./identity-prisma";
 import { realSignInSettings } from "@/lib/env/sign-in";
 import { PrismaRealIdentity } from "@/repositories/prisma/prisma-real-identity";
 import { ResendSignInMail } from "@/modules/sign-in/infrastructure/resend-mail";
@@ -174,5 +174,5 @@ export function createRealAuth(
 }
 let instance: ReturnType<typeof createRealAuth> | undefined;
 export function getRealAuth() {
-  return (instance ??= createRealAuth(getPrismaClient(), process.env));
+  return (instance ??= createRealAuth(getIdentityPrismaClient(), process.env));
 }

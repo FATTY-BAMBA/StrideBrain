@@ -26,10 +26,14 @@ const recorded = JSON.parse(
     }[];
   };
 };
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 let db: Awaited<ReturnType<typeof assistantDatabase>>;
 beforeAll(async () => {
-  if (process.env.DATABASE_URL) db = await assistantDatabase();
+  if (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    db = await assistantDatabase();
 }, 30000);
 afterAll(async () => {
   await db?.close();

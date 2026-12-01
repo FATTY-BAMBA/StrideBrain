@@ -41,8 +41,8 @@ async function respond(request: Request, params: Params, action: "READ" | "RUN")
     // Next's HTTP adapter supplies a stream even for a zero-byte POST.
     if (await hasBodyBytes(request)) return unavailable();
     const { projectKey } = await params.params;
-    const comparisons = createComparisonServices(),
-      quote = createQuoteDraftServices();
+    const comparisons = createComparisonServices(context),
+      quote = createQuoteDraftServices(context);
     const outcome = await new QuoteComparisonService(
       quote.read,
       comparisons.getHomeComparison,

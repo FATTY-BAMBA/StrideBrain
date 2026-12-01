@@ -40,7 +40,7 @@ export async function POST(request: Request): Promise<Response> {
         { status: 400, headers },
       );
     }
-    const outcome = await createInternalReviewServices().prepare(context, input);
+    const outcome = await createInternalReviewServices(context).prepare(context, input);
     return Response.json(outcome, { headers });
   } catch {
     traceInternalReviewAttempt({ requestId, outcome: "PROPOSAL_FAILED" });

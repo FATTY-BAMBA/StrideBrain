@@ -13,7 +13,7 @@ export default async function DecisionsPage({ params }: { params: Promise<{ loca
   const identity = await resolveServerRuntimeContext().catch(() => null);
   if (!identity && previewSessionOrigin(process.env)) redirect(`/${locale}/preview`);
   const outcome = identity
-    ? await createHomeDeskService().execute({ ...identity, locale })
+    ? await createHomeDeskService(identity).execute({ ...identity, locale })
     : { kind: "UNAVAILABLE" as const };
   return <HomeDeskScreen locale={locale} outcome={outcome} complete />;
 }

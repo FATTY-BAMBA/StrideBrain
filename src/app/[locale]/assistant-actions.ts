@@ -12,7 +12,7 @@ export async function setAssistantControlAction(
   try {
     const context = await resolveServerRuntimeContext();
     if (!context) return { kind: "UNAVAILABLE" };
-    const result = await createAssistantControlServices().control.execute(
+    const result = await createAssistantControlServices(context).control.execute(
       { ...context, locale },
       raw,
     );

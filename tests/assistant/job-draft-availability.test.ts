@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const boundary = vi.hoisted(() => ({ enabled: vi.fn() }));
-vi.mock("@/lib/server/prisma", () => ({ getPrismaClient: () => ({}) }));
+vi.mock("@/lib/server/prisma", () => ({ getFirmPrismaClient: () => ({}) }));
 vi.mock("@/repositories/prisma/prisma-assistant-repository", () => ({
   PrismaAssistantRepository: class {
     enabled = boundary.enabled;

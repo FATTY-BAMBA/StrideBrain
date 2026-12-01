@@ -2,10 +2,10 @@ import { it, expect, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "./database-fixture";
 import { createAssistantServices } from "@/lib/server/assistant-services";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { AskAssistant } from "@/modules/assistant/application/ask-assistant";
 import { FakeAssistantModel } from "./fake-model";
-(process.env.DATABASE_URL ? it : it.skip)(
+((process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL) ? it : it.skip)(
   "allows a readable phase-two name but refuses an unreadable longer or separate name after final validation",
   async () => {
     const db = await assistantDatabase();
@@ -32,7 +32,7 @@ import { FakeAssistantModel } from "./fake-model";
           ] as const) {
             await client.project.update({ where: { id: ids[0]! }, data: { nameZhTw: readable } });
             await client.project.update({ where: { id: ids[1]! }, data: { nameZhTw: unreadable } });
-            const real = createAssistantServices();
+            const real = createAssistantServices(context);
             const guard = vi.spyOn(real.repository, "questionMentionsUnreadableJob");
             const usage = { inputTokens: 0, outputTokens: 0 };
             const fake = new FakeAssistantModel([

@@ -1,14 +1,15 @@
+import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import "server-only";
-import { getPrismaClient } from "./prisma";
+import { getFirmPrismaClient } from "./prisma";
 import {
   GetFirmListSettings,
   ChangeFirmList,
 } from "@/modules/firm-lists/application/manage-firm-lists";
 import { PrismaFirmListsRepository } from "@/repositories/prisma/prisma-firm-lists-repository";
 import { PrismaFirmListsWriteRepository } from "@/repositories/prisma/prisma-firm-lists-write-repository";
-export function createFirmListServices() {
+export function createFirmListServices(context: RuntimeContext) {
   return {
-    get: new GetFirmListSettings(new PrismaFirmListsRepository(getPrismaClient())),
-    change: new ChangeFirmList(new PrismaFirmListsWriteRepository(getPrismaClient())),
+    get: new GetFirmListSettings(new PrismaFirmListsRepository(getFirmPrismaClient(context))),
+    change: new ChangeFirmList(new PrismaFirmListsWriteRepository(getFirmPrismaClient(context))),
   };
 }

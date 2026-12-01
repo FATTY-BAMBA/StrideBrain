@@ -3,18 +3,26 @@ import { Client } from "pg";
 import {
   cloneDatabase,
   databaseUrl,
+  restrictedDatabaseUrl,
   ownedName,
   removeDatabase,
   workerName,
   type DatabaseRun,
 } from "./lifecycle";
 
-type CachedPrisma = typeof globalThis & { __stridebrainPrisma?: { $disconnect(): Promise<void> } };
+type CachedPrisma = typeof globalThis &
+  Record<string, { $disconnect(): Promise<void> } | undefined>;
 export async function disconnectWorkerPrisma() {
-  const global = globalThis as CachedPrisma,
-    prisma = global.__stridebrainPrisma;
-  delete global.__stridebrainPrisma;
-  await prisma?.$disconnect();
+  const global = globalThis as CachedPrisma;
+  for (const key of [
+    "__stridebrainPrisma",
+    "__stridebrainOwnerPrisma",
+    "__stridebrainIdentityPrisma",
+  ]) {
+    const prisma = global[key];
+    delete global[key];
+    await prisma?.$disconnect();
+  }
 }
 export function workerRun(): DatabaseRun | undefined {
   const encoded = process.env.STRIDEBRAIN_TEST_DATABASE_RUN;
@@ -30,7 +38,9 @@ export async function resetWorkerDatabase(empty = false): Promise<void> {
   await disconnectWorkerPrisma();
   const name = workerDatabaseName(run);
   await cloneDatabase(run, name, empty ? "template0" : run.template);
-  process.env.DATABASE_URL = databaseUrl(run, name);
+  process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL = databaseUrl(run, name);
+  process.env.DATABASE_URL = restrictedDatabaseUrl(run, name, "app");
+  process.env.STRIDEBRAIN_IDENTITY_DATABASE_URL = restrictedDatabaseUrl(run, name, "identity");
 }
 /** Only nested synthetic scenarios need snapshots; test SQL always uses the same worker name. */
 const scopes: { sql: Client; snapshot: string | undefined }[] = [];

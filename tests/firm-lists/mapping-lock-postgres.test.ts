@@ -1,10 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { assistantDatabase } from "../assistant/database-fixture";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { PrismaFirmListsRepository } from "@/repositories/prisma/prisma-firm-lists-repository";
 import { PrismaFirmListsWriteRepository } from "@/repositories/prisma/prisma-firm-lists-write-repository";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("pricing mapping becomes immutable on first use", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

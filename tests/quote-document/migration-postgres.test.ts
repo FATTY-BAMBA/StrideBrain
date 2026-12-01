@@ -3,7 +3,10 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { resetWorkerDatabase } from "../database/worker";
 import { fixturePaths } from "../database/lifecycle";
-const suite = process.env.DATABASE_URL ? describe.sequential : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe.sequential
+    : describe.skip;
 const migration = "20261124150000_quote_document_sections";
 let sql: Client;
 let original: unknown;
@@ -25,7 +28,9 @@ const existingRows = async () => ({
 suite("SB-065 populated document migration", () => {
   beforeAll(async () => {
     await resetWorkerDatabase(true);
-    sql = new Client({ connectionString: process.env.DATABASE_URL });
+    sql = new Client({
+      connectionString: process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL,
+    });
     await sql.connect();
     for (const name of readdirSync("prisma/migrations")
       .filter((name) => name < migration)

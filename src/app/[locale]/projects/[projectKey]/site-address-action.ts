@@ -12,7 +12,7 @@ export async function saveSiteAddressAction(
     if (!isSupportedLocale(locale)) return { kind: "UNAVAILABLE" };
     const context = await resolveServerRuntimeContext();
     if (!context) return { kind: "UNAVAILABLE" };
-    const result = await createProjectWriteServices().siteAddress.update(context, input);
+    const result = await createProjectWriteServices(context).siteAddress.update(context, input);
     if (result.kind === "UPDATED") revalidatePath(`/${locale}/projects`, "layout");
     return result;
   } catch {

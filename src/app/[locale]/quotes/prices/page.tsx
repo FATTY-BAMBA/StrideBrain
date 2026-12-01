@@ -36,7 +36,7 @@ export default async function PricesPage({
         ? Number(search.page)
         : 0;
   const term = search.search ?? "";
-  const result = await createPriceListService().execute(
+  const result = await createPriceListService(context).execute(
     { ...context, locale },
     { mode: "LIST", search: term, unit: "", page, projectKey: null },
   );

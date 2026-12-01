@@ -130,3 +130,20 @@ erases tenant links/invitations; real testers must be invited again after a rese
 Click through the issue #84 acceptance list, including Gmail/Yahoo奇摩/HiNet or Outlook
 delivery, both languages at 390px, next-click deactivation and job removal, and signed-out
 return to a job. Hosted acceptance remains waiting for the Product Director.
+
+## Pending #87: separate runtime logins
+
+Do not deploy the incomplete #87 draft. When its acceptance blockers are resolved,
+the Product Director applies the migration using the owner connection, then runs
+`prisma/operator/create-runtime-logins.sql` in psql and chooses the two login names
+and passwords privately. The script creates environment-specific logins, not group
+roles; the migration creates the groups. Keep the migration/seed workflow connection
+as the owner. Set the application `DATABASE_URL` to the application login and
+`STRIDEBRAIN_IDENTITY_DATABASE_URL` to the identity login. Neither runtime login may
+be the owner, superuser, bypass RLS or belong to both groups.
+
+Verify both custom logins through the actual transaction pooler before acceptance.
+If either is refused, or Better Auth needs an additional table, stop and report;
+do not widen grants. The session-check function remains owned by the migration
+principal and must read its three tables under forced RLS. Hosted verification is
+waiting for the Product Director; agents do not run these steps.

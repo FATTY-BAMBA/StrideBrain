@@ -5,11 +5,11 @@ import { assistantConfig } from "@/modules/assistant/infrastructure/config";
 import { GeminiAssistantModel } from "@/modules/assistant/infrastructure/gemini-model";
 import { PrismaAssistantRepository } from "@/repositories/prisma/prisma-assistant-repository";
 import { PrismaProjectWriteRepository } from "@/repositories/prisma/prisma-project-write-repository";
-import { getPrismaClient } from "./prisma";
+import { getFirmPrismaClient } from "./prisma";
 import { assistantConfigured } from "./assistant-availability";
 
-export function createJobDraftService() {
-  const db = getPrismaClient(),
+export function createJobDraftService(context: RuntimeContext) {
+  const db = getFirmPrismaClient(context),
     config = assistantConfig(process.env);
   const model =
     config.enabled && process.env.STRIDEBRAIN_GEMINI_API_KEY
@@ -32,7 +32,7 @@ export async function jobDraftAvailable(context: RuntimeContext | null): Promise
   try {
     return (
       assistantConfig(process.env).enabled &&
-      (await new PrismaAssistantRepository(getPrismaClient()).enabled(context))
+      (await new PrismaAssistantRepository(getFirmPrismaClient(context)).enabled(context))
     );
   } catch {
     return false;

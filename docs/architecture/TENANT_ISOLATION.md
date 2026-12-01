@@ -1,0 +1,27 @@
+# Company data separation
+
+Work in progress for #87. Do not deploy this draft as a completed production foundation.
+
+The application retains capability, assignment and organization filters. A second barrier uses PostgreSQL forced row-level security: business rows match the transaction-local `stridebrain.organization_id`; unset or empty settings expose no rows. The firm-bound Prisma factory accepts a trusted RuntimeContext, never a request field, and starts each operation, callback transaction or batch transaction by setting that firm locally. No transaction surrounds an external model or mail call.
+
+Two independently authenticated logins belong to NOLOGIN group roles. `stridebrain_app` has business CRUD and no Auth table access. `stridebrain_identity` handles Better Auth and identity resolution, with access only to identity tables and insert-only AuditEvent. SignInCounter belongs to the identity role because both sign-in and invitation throttles need the same counter; invitation business reads/writes still use the application role. Migrations and fixtures continue to use the operator connection. Runtime factories reject owner, superuser, bypass-RLS and mixed app/identity role connections.
+
+## Commit-time session check
+
+`public.stridebrain_session_is_live(text,text,text)` is the sole SECURITY DEFINER function executable by the business group. It is owned by the principal applying the migration. It uses static, schema-qualified SQL, a fixed search path, the database clock and the transaction's firm setting. It returns only a boolean and holds SHARE row locks on the matched session, user and identity link until the calling business transaction ends. PUBLIC and the identity group have no execution privilege. The application has no direct privilege on any of the five Auth tables.
+
+The local migration principal is a superuser, so it can read those three tables under FORCE RLS. A hosted migration principal must likewise be able to read them under forced RLS; this has not been tested on the hosted pooler. A principal without the required access makes the function return false rather than authorize. Do not widen runtime grants to solve an operator setup failure.
+
+The pre-existing SOURCE_LOCKS remain unchanged. These SHARE table locks still block other firms' writes during review. The reviewer calls for a separate issue before a second real firm. No TRUNCATE or MAINTAIN privileges were added.
+
+The reviewer’s function decision and the issue's defaults remain provisional, awaiting the Product Director before merge.
+
+## Adding a table
+
+Give private records organizationId and a compound id/organizationId key. Add forced RLS, matching USING and WITH CHECK policies, and explicit runtime grants in a forward migration. Never grant identity access to business data. Check views as security-invoker reads. Test unfiltered reads, foreign writes and the no-firm case as a restricted login, not the owner.
+
+## Local tests
+
+With the local database administration connection in DATABASE_URL, run `npx vitest run tests/tenant-isolation`. The harness creates isolated databases and ephemeral restricted logins; production composition roots use those logins, while fixture setup uses a separate test-only owner client. The same setup applies to `npm run check`. No hosted database is involved.
+
+Further #87 acceptance coverage, private-data mode and saved-result authorization remain pending at this delivery step.

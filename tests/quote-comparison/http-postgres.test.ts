@@ -8,14 +8,17 @@ vi.mock("server-only", () => ({}));
 import { workerRun } from "../database/worker";
 import { assistantDatabase } from "../assistant/database-fixture";
 import { issuedPrice, priceItem, priceJob, priceServices } from "../price-list/fixtures";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { DemoSessionService } from "@/modules/runtime-context/demo-session-service";
 import {
   PrismaDemoSessionRepository,
   type PrismaDemoSessionDatabase,
 } from "@/repositories/prisma/prisma-demo-session-repository";
 
-const suite = process.env.DATABASE_URL ? describe.sequential : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe.sequential
+    : describe.skip;
 suite("private quote routes through a running Next HTTP server", () => {
   let server: ChildProcess | undefined;
   let origin: string;
@@ -78,6 +81,7 @@ suite("private quote routes through a running Next HTTP server", () => {
           NODE_ENV: "development",
           NEXT_TELEMETRY_DISABLED: "1",
           DATABASE_URL: process.env.DATABASE_URL,
+          STRIDEBRAIN_IDENTITY_DATABASE_URL: process.env.STRIDEBRAIN_IDENTITY_DATABASE_URL,
           STRIDEBRAIN_DATA_MODE: "DEMO_SYNTHETIC",
           NEXT_PUBLIC_STRIDEBRAIN_ENV: "preview",
           STRIDEBRAIN_AI_ENABLED: "false",

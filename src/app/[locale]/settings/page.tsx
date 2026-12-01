@@ -24,11 +24,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   const catalog = getCatalog(locale);
   const context = await resolveServerRuntimeContext();
   const firm = context
-    ? await createQuoteIssueServices()
+    ? await createQuoteIssueServices(context)
         .firm.execute({ ...context, locale })
         .catch(() => null)
     : null;
-  const lists = context ? await createFirmListServices().get.execute(context) : null;
+  const lists = context ? await createFirmListServices(context).get.execute(context) : null;
   const sections =
     locale === "en" ? ["Team & access", "Data connections"] : ["團隊與存取權限", "資料連結"];
   return (

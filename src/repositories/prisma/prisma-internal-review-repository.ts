@@ -218,23 +218,9 @@ class Transaction implements InternalReviewTransaction {
   async refreshActor(seed: RuntimeContext, now: Date): Promise<ActorRecord | null> {
     if (!seed.sessionId) return null;
     if (seed.identityKind === "real") {
-      await this.database.$executeRawUnsafe(
-        'LOCK TABLE "AuthSession", "AuthUser", "IdentityLink" IN SHARE MODE',
-      );
-      const real = await this.database.authSession.findFirst({
-        where: {
-          id: seed.sessionId,
-          expiresAt: { gt: now },
-          createdAt: { gt: new Date(now.getTime() - 30 * 86400_000) },
-          user: {
-            emailVerified: true,
-            identityLinks: { some: { organizationId: seed.organizationId, personId: seed.userId } },
-          },
-        },
-      });
-      if (real) {
-        if (real.selectedMembershipId && real.selectedMembershipId !== seed.membershipId)
-          return null;
+      const rows = await this.database.$queryRaw<{ live: boolean }[]>`
+        SELECT public.stridebrain_session_is_live(${seed.sessionId}, ${seed.userId}, ${seed.membershipId}) AS live`;
+      if (rows[0]?.live) {
         const membership = await this.database.membership.findFirst({
           where: {
             id: seed.membershipId,

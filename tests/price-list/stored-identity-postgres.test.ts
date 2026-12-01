@@ -4,7 +4,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "../assistant/database-fixture";
 import { priceJob, issuedPrice, priceItem, priceServices } from "./fixtures";
-const suite = process.env.DATABASE_URL ? describe.sequential : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe.sequential
+    : describe.skip;
 suite("stored price identity and invoker security", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   let versionId: string;

@@ -3,16 +3,19 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "../assistant/database-fixture";
-import { getPrismaClient } from "@/lib/server/prisma";
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { createHomeDeskService } from "@/lib/server/home-desk-services";
+import { getPrismaClient } from "../database/owner-prisma";
+import { createComparisonServices } from "../database/context-services";
+import { createHomeDeskService } from "../database/context-services";
 import { QuoteComparisonService } from "@/modules/quote-comparison/application/quote-comparison";
 import { GetQuoteDraft } from "@/modules/quote-draft/application/get-quote-draft";
 import { PrepareQuoteDraft } from "@/modules/quote-draft/application/prepare-quote-draft";
 import { SignedDraftPreparationCodec } from "@/modules/quote-draft/application/preparation-codec";
 import { PrismaQuoteDraftRepository } from "@/repositories/prisma/prisma-quote-draft-repository";
 import { taiwanCityKey } from "@/modules/projects/domain/taiwan-cities";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("SB-073 kept-data city migration and saved comparisons", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { assistantDatabase } from "../assistant/database-fixture";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { PrismaFirmListsRepository } from "@/repositories/prisma/prisma-firm-lists-repository";
 import { PrismaFirmListsWriteRepository } from "@/repositories/prisma/prisma-firm-lists-write-repository";
 import {
@@ -12,7 +12,10 @@ import { GetFirmLists } from "@/modules/firm-lists/application/get-firm-lists";
 import type { FirmListChange } from "@/modules/firm-lists/domain/list-change";
 import { roleBundle } from "@/modules/runtime-context/capabilities";
 
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("tenant-owned lists", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

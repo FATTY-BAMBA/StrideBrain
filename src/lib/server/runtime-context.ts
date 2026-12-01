@@ -5,7 +5,8 @@ import { headers } from "next/headers";
 
 import { getDemoSessionSecret } from "@/lib/env/demo-session-secret";
 import { getServerEnvironment } from "@/lib/env/server-env";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getIdentityPrismaClient } from "./identity-prisma";
+import { getFirmPrismaClient } from "@/lib/server/prisma";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { readCookieValue } from "@/modules/runtime-context/session-cookie";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
@@ -26,7 +27,7 @@ export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContex
     const real = await realIdentityState();
     if (real) {
       if (!real.context) return null;
-      const firmLists = await new PrismaFirmListsRepository(getPrismaClient())
+      const firmLists = await new PrismaFirmListsRepository(getFirmPrismaClient(real.context))
         .read(real.context)
         .catch(() => null);
       return Object.freeze({ ...real.context, firmLists: firmLists ?? undefined });
@@ -43,13 +44,13 @@ export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContex
   );
   if (!readCookieValue(request)) return null;
 
-  const database = getPrismaClient() as unknown as PrismaDemoSessionDatabase;
+  const database = getIdentityPrismaClient() as unknown as PrismaDemoSessionDatabase;
   const repository = new PrismaDemoSessionRepository(database);
   const identity = new SignedDemoIdentityContext(repository, getDemoSessionSecret());
   const context = await identity.resolve(request);
   if (!context) return null;
   // A catalog failure leaves identity available; dependent features return their unavailable state.
-  const firmLists = await new PrismaFirmListsRepository(getPrismaClient())
+  const firmLists = await new PrismaFirmListsRepository(getFirmPrismaClient(context))
     .read(context)
     .catch(() => null);
   return Object.freeze({ ...context, firmLists: firmLists ?? undefined });

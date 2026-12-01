@@ -1,18 +1,18 @@
 import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "./database-fixture";
-import { createAssistantServices } from "@/lib/server/assistant-services";
+import { createAssistantServices } from "../database/context-services";
 import {
   createProjectListService,
   createProjectWorkspaceService,
-} from "@/lib/server/project-workspace-services";
-import { createHomeDeskService } from "@/lib/server/home-desk-services";
-import { createComparisonServices } from "@/lib/server/comparison-services";
+} from "../database/context-services";
+import { createHomeDeskService } from "../database/context-services";
+import { createComparisonServices } from "../database/context-services";
 import { GetQuoteIssue } from "@/modules/quote-issue/application/issue-services";
 import { PrismaQuoteIssueRepository } from "@/repositories/prisma/prisma-quote-issue-repository";
 import { GetQuotedHistory } from "@/modules/quote-draft/application/get-quoted-history";
 import { PrismaQuoteDraftRepository } from "@/repositories/prisma/prisma-quote-draft-repository";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { projectStageLabel, categoryLabel } from "@/modules/localization/jobs";
 import { cityLabel } from "@/modules/projects/domain/taiwan-cities";
 import { stageGroups, inStageGroup } from "@/modules/projects/domain/stage-groups";
@@ -24,10 +24,13 @@ import { claimFindingText } from "@/modules/economics/presentation/claim-finding
 import { AnswerFactRegistry } from "@/modules/assistant/domain/fact-answers";
 import { modelFacts } from "@/modules/assistant/domain/redaction";
 import { prepareEvaluation } from "./evaluation-fixture";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 let db: Awaited<ReturnType<typeof assistantDatabase>>;
 beforeAll(async () => {
-  if (process.env.DATABASE_URL) {
+  if (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL) {
     db = await assistantDatabase();
     await prepareEvaluation(db);
   }

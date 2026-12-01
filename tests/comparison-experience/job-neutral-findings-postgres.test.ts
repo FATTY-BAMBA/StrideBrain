@@ -3,9 +3,9 @@ import { withFirmLists } from "../firm-lists/with-firm-lists";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
 import { randomUUID } from "node:crypto";
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { createProjectWorkspaceService } from "@/lib/server/project-workspace-services";
-import { getPrismaClient, disconnectPrismaClientForTests } from "@/lib/server/prisma";
+import { createComparisonServices } from "../database/context-services";
+import { createProjectWorkspaceService } from "../database/context-services";
+import { getPrismaClient, disconnectPrismaClientForTests } from "../database/owner-prisma";
 import { DemoSessionService } from "@/modules/runtime-context/demo-session-service";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
 import {
@@ -13,13 +13,18 @@ import {
   type PrismaDemoSessionDatabase,
 } from "@/repositories/prisma/prisma-demo-session-repository";
 import { buildComparisonExperience } from "@/modules/comparison-experience/build-comparison-experience";
-import { createHomeDeskService } from "@/lib/server/home-desk-services";
+import { createHomeDeskService } from "../database/context-services";
 import { decisionPresentation } from "@/modules/home-desk/presentation";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 let sql: Client;
 beforeAll(async () => {
-  if (!process.env.DATABASE_URL) return;
-  sql = new Client({ connectionString: process.env.DATABASE_URL });
+  if (!(process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)) return;
+  sql = new Client({
+    connectionString: process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL,
+  });
   await sql.connect();
 });
 afterAll(async () => {
@@ -183,8 +188,8 @@ suite("job-specific findings from PostgreSQL", () => {
   }, 20000);
 });
 
-import { createInternalReviewServices } from "@/lib/server/internal-review-services";
-import { createProjectWriteServices } from "@/lib/server/project-write-services";
+import { createInternalReviewServices } from "../database/context-services";
+import { createProjectWriteServices } from "../database/context-services";
 import { jobInput } from "../projects/job-fixture";
 
 suite("job-neutral review outcomes", () => {

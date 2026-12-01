@@ -56,12 +56,18 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
   const context = await resolveServerRuntimeContext();
 
   const workspace = context
-    ? await createProjectWorkspaceService().execute({ ...context, locale: rawLocale }, projectKey)
+    ? await createProjectWorkspaceService(context).execute(
+        { ...context, locale: rawLocale },
+        projectKey,
+      )
     : null;
   const closed =
     workspace?.kind === "AVAILABLE" && workspace.workspace.project.stage === "COMPLETE";
   if (closed && context && !route.comparisonRunId) {
-    const saved = await createComparisonServices().getHomeComparison.execute(context, projectKey);
+    const saved = await createComparisonServices(context).getHomeComparison.execute(
+      context,
+      projectKey,
+    );
     if (saved?.kind === "AVAILABLE")
       redirect(
         comparisonHref(rawLocale, projectKey, {
@@ -103,7 +109,7 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
           return <ComparisonStart closed={closed} locale={rawLocale} projectKey={projectKey} />;
         }
 
-        const services = createComparisonServices();
+        const services = createComparisonServices(context);
         const structural = await services.getComparison.execute(context, route.comparisonRunId);
         if (structural.kind !== "COMPLETE") {
           return (
@@ -188,7 +194,7 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
               )
             : Object.freeze({ kind: "UNAVAILABLE" as const, requestId: context.requestId });
         }
-        const actionServices = createInternalReviewServices();
+        const actionServices = createInternalReviewServices(context);
         const [availability, prepared, receipt] = await Promise.all([
           economics && freshness.state === "CURRENT"
             ? actionServices.availability(context, projectKey, {

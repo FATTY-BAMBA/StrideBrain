@@ -34,7 +34,7 @@ import {
   type PrismaProjectListReader,
 } from "@/repositories/prisma/prisma-project-list-repository";
 
-const originalURL = process.env.DATABASE_URL;
+const originalURL = process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL;
 let database: PrismaClient;
 const postgres = originalURL ? describe.sequential : describe.skip;
 const secret = "synthetic-sb041-test-signing-secret-only";

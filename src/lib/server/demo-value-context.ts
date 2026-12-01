@@ -24,17 +24,20 @@ export async function loadDemoValueContext(
     const identity = await resolveServerRuntimeContext();
     if (!identity) return { projects: [], workspace: null };
     const context = { ...identity, locale };
-    const list = await createProjectListService().execute(context);
+    const list = await createProjectListService(context).execute(context);
     if (list.kind !== "AVAILABLE") return { projects: [], workspace: null };
     const project = requestedProject
       ? list.projects.find((item) => item.businessKey === requestedProject)
       : (list.projects.find((item) => item.active) ?? list.projects[0]);
     if (!project) return { projects: list.projects, workspace: null };
-    const result = await createProjectWorkspaceService().execute(context, project.businessKey);
+    const result = await createProjectWorkspaceService(context).execute(
+      context,
+      project.businessKey,
+    );
     let intelligence: HomeComparisonOutcome | null = null;
     if (result.kind === "AVAILABLE") {
       try {
-        intelligence = await createComparisonServices().getHomeComparison.execute(
+        intelligence = await createComparisonServices(context).getHomeComparison.execute(
           context,
           result.workspace.project.businessKey,
         );

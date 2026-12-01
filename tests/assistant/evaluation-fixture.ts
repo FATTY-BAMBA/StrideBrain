@@ -1,7 +1,7 @@
 import { priceJob, issuedPrice, priceItem } from "../price-list/fixtures";
 import { randomUUID } from "node:crypto";
-import { getPrismaClient } from "@/lib/server/prisma";
-import { createComparisonServices } from "@/lib/server/comparison-services";
+import { getPrismaClient } from "../database/owner-prisma";
+import { createComparisonServices } from "../database/context-services";
 import {
   PrepareQuoteIssue,
   IssueQuote,

@@ -8,8 +8,8 @@ import type {
   AssistantSource,
   ToolCall,
 } from "@/modules/assistant/domain/contracts";
-import { createAssistantServices } from "@/lib/server/assistant-services";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { createAssistantServices } from "../database/context-services";
+import { getPrismaClient } from "../database/owner-prisma";
 import { FakeAssistantModel } from "./fake-model";
 import {
   evaluateAnswer,

@@ -2,14 +2,18 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "../assistant/database-fixture";
-import { createComparisonServices } from "@/lib/server/comparison-services";
+import { createComparisonServices } from "../database/context-services";
 import { claimFindingText } from "@/modules/economics/presentation/claim-findings";
 
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 const baselineFile = "foundry/tasks/SB-066/evidence/seeded-comparison-before.json";
 let db: Awaited<ReturnType<typeof assistantDatabase>>;
 beforeAll(async () => {
-  if (process.env.DATABASE_URL) db = await assistantDatabase();
+  if (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    db = await assistantDatabase();
 }, 30000);
 afterAll(async () => {
   await db?.close();

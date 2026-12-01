@@ -36,7 +36,7 @@ export default async function ProjectsPage({
   try {
     const identity = await resolveServerRuntimeContext();
     if (identity) {
-      outcome = await createProjectListService().execute({ ...identity, locale });
+      outcome = await createProjectListService(identity).execute({ ...identity, locale });
       const readable = identity.capabilities.has("project:read");
       canCreate = readable && identity.capabilities.has("project:create");
       canUpdate = readable && identity.capabilities.has("project:update");

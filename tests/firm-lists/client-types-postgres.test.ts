@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { assistantDatabase } from "../assistant/database-fixture";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { PrismaFirmListsRepository } from "@/repositories/prisma/prisma-firm-lists-repository";
 import { PrismaFirmListsWriteRepository } from "@/repositories/prisma/prisma-firm-lists-write-repository";
 import { PrismaClientRepository } from "@/repositories/prisma/prisma-client-repository";
@@ -14,11 +14,14 @@ import {
   type UpdateClientInput,
 } from "@/modules/clients/domain/client-input";
 import { validateFirmListChange } from "@/modules/firm-lists/domain/list-change";
-import { createProjectWriteServices } from "@/lib/server/project-write-services";
-import { createProjectWorkspaceService } from "@/lib/server/project-workspace-services";
+import { createProjectWriteServices } from "../database/context-services";
+import { createProjectWorkspaceService } from "../database/context-services";
 import { jobInput } from "../projects/job-fixture";
 
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("SB-073 client types", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

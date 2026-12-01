@@ -1,4 +1,5 @@
-import { getPrismaClient } from "./prisma";
+import type { RuntimeContext } from "@/modules/runtime-context/contracts";
+import { getFirmPrismaClient } from "./prisma";
 import { getDemoSessionSecret } from "@/lib/env/demo-session-secret";
 import { PrismaQuoteDraftRepository } from "@/repositories/prisma/prisma-quote-draft-repository";
 import { SignedDraftPreparationCodec } from "@/modules/quote-draft/application/preparation-codec";
@@ -7,8 +8,8 @@ import { SaveQuoteDraft } from "@/modules/quote-draft/application/save-quote-dra
 import { GetQuoteDraft } from "@/modules/quote-draft/application/get-quote-draft";
 import { GetQuoteDraftEvidence } from "@/modules/quote-draft/application/get-quote-draft-evidence";
 import { PreviewQuoteTotals } from "@/modules/quote-draft/application/preview-quote-totals";
-export function createQuoteDraftServices() {
-  const repository = new PrismaQuoteDraftRepository(getPrismaClient());
+export function createQuoteDraftServices(context: RuntimeContext) {
+  const repository = new PrismaQuoteDraftRepository(getFirmPrismaClient(context));
   // The configured server signing secret is reused with a separate MAC domain.
   const codec = new SignedDraftPreparationCodec(getDemoSessionSecret());
   return {

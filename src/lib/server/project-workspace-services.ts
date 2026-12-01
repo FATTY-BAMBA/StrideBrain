@@ -1,4 +1,5 @@
-import { getPrismaClient } from "@/lib/server/prisma";
+import type { RuntimeContext } from "@/modules/runtime-context/contracts";
+import { getFirmPrismaClient } from "@/lib/server/prisma";
 import { createInternalReviewServices } from "@/lib/server/internal-review-services";
 import { GetProjectWorkspace } from "@/modules/projects/application/get-project-workspace";
 import { ListAuthorizedProjects } from "@/modules/projects/application/list-authorized-projects";
@@ -17,15 +18,17 @@ import {
 
 type ProjectWorkspaceDatabase = PrismaProjectReader & PrismaProjectWorkspaceDatabase;
 
-export function createProjectListService(): ListAuthorizedProjects {
+export function createProjectListService(context: RuntimeContext): ListAuthorizedProjects {
   return new ListAuthorizedProjects(
-    new PrismaProjectListRepository(getPrismaClient() as unknown as PrismaProjectListReader),
+    new PrismaProjectListRepository(
+      getFirmPrismaClient(context) as unknown as PrismaProjectListReader,
+    ),
   );
 }
 
 /** Creates the Stage 3 project workspace use case from server-only adapters. */
-export function createProjectWorkspaceService(): GetProjectWorkspace {
-  const database = getPrismaClient() as unknown as ProjectWorkspaceDatabase;
+export function createProjectWorkspaceService(context: RuntimeContext): GetProjectWorkspace {
+  const database = getFirmPrismaClient(context) as unknown as ProjectWorkspaceDatabase;
   return new GetProjectWorkspace(
     new PrismaProjectRepository(database),
     new PrismaProjectWorkspaceRepository(database),
@@ -33,7 +36,7 @@ export function createProjectWorkspaceService(): GetProjectWorkspace {
     undefined,
     {
       async list(context, projectKey) {
-        const result = await createInternalReviewServices().listProjectActions(
+        const result = await createInternalReviewServices(context).listProjectActions(
           context,
           projectKey,
           context.locale,

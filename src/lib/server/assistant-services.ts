@@ -1,6 +1,7 @@
+import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { createPriceListService } from "./price-list-services";
 import "server-only";
-import { getPrismaClient } from "./prisma";
+import { getFirmPrismaClient } from "./prisma";
 import {
   createProjectListService,
   createProjectWorkspaceService,
@@ -17,19 +18,19 @@ import { AskAssistant } from "@/modules/assistant/application/ask-assistant";
 import { SetAssistantControl } from "@/modules/assistant/application/controls";
 import { assistantConfig } from "@/modules/assistant/infrastructure/config";
 import { GeminiAssistantModel } from "@/modules/assistant/infrastructure/gemini-model";
-export function createAssistantServices() {
-  const db = getPrismaClient(),
+export function createAssistantServices(context: RuntimeContext) {
+  const db = getFirmPrismaClient(context),
     repository = new PrismaAssistantRepository(db),
     config = assistantConfig(process.env);
   const tools = new AssistantReadTools(
     {
-      projects: createProjectListService(),
-      workspace: createProjectWorkspaceService(),
+      projects: createProjectListService(context),
+      workspace: createProjectWorkspaceService(context),
       quote: new GetQuoteIssue(new PrismaQuoteIssueRepository(db)),
-      comparison: createComparisonServices().getHomeComparison,
+      comparison: createComparisonServices(context).getHomeComparison,
       history: new GetQuotedHistory(new PrismaQuoteDraftRepository(db)),
-      home: createHomeDeskService(),
-      prices: createPriceListService(),
+      home: createHomeDeskService(context),
+      prices: createPriceListService(context),
     },
     repository,
   );
@@ -46,7 +47,7 @@ export function createAssistantServices() {
   };
 }
 
-export function createAssistantControlServices() {
-  const repository = new PrismaAssistantRepository(getPrismaClient());
+export function createAssistantControlServices(context: RuntimeContext) {
+  const repository = new PrismaAssistantRepository(getFirmPrismaClient(context));
   return { repository, control: new SetAssistantControl(repository) };
 }

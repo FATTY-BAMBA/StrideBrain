@@ -3,7 +3,7 @@ import { BetterAuthIdentityContext } from "@/modules/runtime-context/better-auth
 import { cache } from "react";
 import { headers } from "next/headers";
 import { getRealAuth } from "./better-auth";
-import { getPrismaClient } from "./prisma";
+import { getIdentityPrismaClient } from "./identity-prisma";
 import { PrismaRealIdentity } from "@/repositories/prisma/prisma-real-identity";
 export const realIdentityState = cache(async () => {
   const result = await getRealAuth().api.getSession({ headers: await headers() });
@@ -13,7 +13,7 @@ export const realIdentityState = cache(async () => {
     result.session.createdAt.getTime() + 30 * 86400_000 <= Date.now()
   )
     return null;
-  const repository = new PrismaRealIdentity(getPrismaClient());
+  const repository = new PrismaRealIdentity(getIdentityPrismaClient());
   const session = {
     id: result.session.id,
     userId: result.user.id,
@@ -31,5 +31,5 @@ export const realIdentityState = cache(async () => {
 });
 
 export async function selectRealFirm(session: VerifiedSession, membershipId: string) {
-  return new PrismaRealIdentity(getPrismaClient()).selectFirm(session, membershipId);
+  return new PrismaRealIdentity(getIdentityPrismaClient()).selectFirm(session, membershipId);
 }
