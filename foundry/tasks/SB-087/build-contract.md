@@ -38,3 +38,9 @@ Reviewer 7324041658 lifts the stop; this continuation is not a fix round. Finish
 the delivery sequence with one final timing table, without stopping on timing.
 Security gates remain in force. The existing shell/account grouping is explicitly
 left for final review. Timing acceptance remains provisional before merge.
+
+Reviewer 7328570826 (fix round 3) requests only: restore identity/lists context
+resolution and layout-only account reads, removing the combined loader/retries;
+make every addressed port-sweep target an owner-verified existing second-firm row,
+including quote receipt and review proposal/action/receipt. No timing rerun, paid
+evaluation or hosted work. Prior timing acceptance remains provisional.

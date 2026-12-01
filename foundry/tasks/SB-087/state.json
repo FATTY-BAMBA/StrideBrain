@@ -1,6 +1,6 @@
 {
   "issue": 87,
-  "status": "delivery-complete-awaiting-review",
+  "status": "fix-round-3-awaiting-review",
   "branch": "build/sb-087-company-data-separation",
   "base": "ec2dfb5",
   "hostedAcceptance": "waiting for Product Director",
@@ -13,6 +13,6 @@
     "isolation checks, final timing and operator documents"
   ],
   "remainingDeliverySteps": [],
-  "fixRound": 2,
+  "fixRound": 3,
   "timingDecision": "stop lifted by 7324041658; remaining cost provisional, awaiting Product Director"
 }

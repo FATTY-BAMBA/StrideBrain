@@ -45,4 +45,35 @@ INSERT INTO "ComparisonFactor" SELECT (jsonb_populate_record(NULL::"ComparisonFa
 INSERT INTO "ComparisonFactor" SELECT (jsonb_populate_record(NULL::"ComparisonFactor", '{"id": "cmpfactor_4aa1e619e7e506d72b029ddc342d", "organizationId": "org_northern", "comparisonCandidateId": "cmpcand_421c561c64ece6c604ece7203b92", "factorKey": "SUBTYPE", "state": "KNOWN", "weight": "15.0000", "normalizedValue": "1.0000", "contribution": "15.0000", "explanation": {"code": "subtype.compatibility", "state": "KNOWN"}, "evidenceReferenceIds": [], "createdAt": "2026-12-01T08:54:09.401Z"}'::jsonb)).* ON CONFLICT (id) DO NOTHING;
 INSERT INTO "ComparisonFactor" SELECT (jsonb_populate_record(NULL::"ComparisonFactor", '{"id": "cmpfactor_1436cfe9dc5fd1b444517ada0f3a", "organizationId": "org_northern", "comparisonCandidateId": "cmpcand_421c561c64ece6c604ece7203b92", "factorKey": "SUPPLIER_OVERLAP", "state": "UNKNOWN", "weight": "5.0000", "normalizedValue": null, "contribution": null, "explanation": {"code": "supplier_overlap.unknown", "state": "UNKNOWN"}, "evidenceReferenceIds": [], "createdAt": "2026-12-01T08:54:09.401Z"}'::jsonb)).* ON CONFLICT (id) DO NOTHING;
 INSERT INTO "AuditEvent" SELECT (jsonb_populate_record(NULL::"AuditEvent", '{"id": "audit_84d43098f5e178f5552dff0c635c", "organizationId": "org_northern", "actorMembershipId": "membership_northern_owner", "comparisonRunId": "cmprun_07324075-9529-4a47-a31b-3338c319e160", "proposedActionId": null, "actionId": null, "eventType": "COMPARISON_COMPLETED", "requestId": "2d704597-a8ee-43aa-9ab6-f91fa92b9370", "payload": {"projectId": "prj_northern_active", "comparisonRunId": "cmprun_07324075-9529-4a47-a31b-3338c319e160"}, "result": "COMPLETED", "createdAt": "2026-12-01T08:54:09.383Z", "idempotencyKey": null}'::jsonb)).* ON CONFLICT (id) DO NOTHING;
+-- Addressable synthetic records for cross-firm port checks, with real lineage.
+INSERT INTO "EvidenceReference" (id,"organizationId","subjectType","subjectId",locator,"claimKey","authorityState")
+VALUES ('evidence_northern','org_northern','PROJECT','prj_northern_active','{}','ISOLATION_PRIMARY','HUMAN_REVIEWED'),
+('evidence_northern_other','org_northern','PROJECT','prj_northern_active','{}','ISOLATION_OTHER','HUMAN_REVIEWED')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO "EvidenceConflict" (id,"organizationId","conflictKey","primaryEvidenceId","conflictingEvidenceId",status,"updatedAt")
+VALUES ('conflict_northern','org_northern','NORTHERN-CONFLICT','evidence_northern','evidence_northern_other','OPEN',NOW())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO "EconomicsEnrichmentRun" (id,"organizationId","comparisonRunId","activeProjectId",status,"accessScope","authorityPolicyVersion","calculationVersion","inputFingerprint","sourceFingerprint","permissionFingerprint","structuralResultFingerprint")
+SELECT 'economics_northern','org_northern',id,"activeProjectId",'COMPLETED','STRUCTURAL_ONLY','SYNTHETIC-ISOLATION','SYNTHETIC-ISOLATION',repeat('a',64),repeat('b',64),repeat('c',64),repeat('d',64)
+FROM "ComparisonRun" WHERE id='cmprun_07324075-9529-4a47-a31b-3338c319e160'
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO "ProposedAction" (id,"organizationId","projectId","comparisonRunId",type,status,title,rationale,"evidenceReferenceIds","policyVersion","createdBy","expiresAt","updatedAt","businessKey","enrichmentRunId","preparedByMembershipId","preparationKey","confirmationKey","snapshotVersion","contentSnapshot","consumedAt")
+SELECT 'proposal_northern','org_northern',"activeProjectId",id,'INTERNAL_REVIEW','CONFIRMED','Review Northern cabinet','Synthetic isolation fixture',ARRAY['evidence_northern'],'INTERNAL-REVIEW-ACTION-1.0','SYSTEM',NOW()+interval '1 day',NOW(),'NORTHERN-PROPOSAL','economics_northern','membership_northern_owner',repeat('a',64),'00000000-0000-4000-8000-000000000087','internal-review-proposal-snapshot.v1','{"version":"internal-review-proposal-snapshot.v1"}',NOW()
+FROM "ComparisonRun" WHERE id='cmprun_07324075-9529-4a47-a31b-3338c319e160'
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO "Action" (id,"organizationId","projectId","comparisonRunId","proposedActionId",type,title,rationale,status,"evidenceReferenceIds","createdByUserId","updatedAt","businessKey","enrichmentRunId","createdByMembershipId","snapshotVersion","contentSnapshot","evidenceSnapshot")
+SELECT 'action_northern','org_northern',"projectId","comparisonRunId",id,'INTERNAL_REVIEW',title,rationale,'OPEN',"evidenceReferenceIds",'person_northern_owner',NOW(),'NORTHERN-ACTION','economics_northern','membership_northern_owner','internal-review-action-snapshot.v1','{"version":"internal-review-action-snapshot.v1"}','{"version":"internal-review-evidence-snapshot.v1"}'
+FROM "ProposedAction" WHERE id='proposal_northern'
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO "InternalReviewReceipt" (id,"organizationId","projectId","proposedActionId","actionId","comparisonRunId","enrichmentRunId","actorMembershipId","idempotencyKey","payloadFingerprint")
+SELECT 'receipt_northern','org_northern',"projectId","proposedActionId",id,"comparisonRunId","enrichmentRunId","createdByMembershipId",'00000000-0000-4000-8000-000000000087',repeat('e',64)
+FROM "Action" WHERE id='action_northern'
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO "AuditEvent" (id,"organizationId","actorMembershipId","eventType","requestId","idempotencyKey",payload,result)
+VALUES ('quote_receipt_northern','org_northern','membership_northern_owner','QUOTE_REVISED','synthetic-isolation','00000000-0000-4000-8000-000000000088','{"fingerprint":"synthetic-isolation","receipt":{"kind":"REVISED","projectKey":"PRJ-NORTH-002","versionId":"qv_quote_prj_northern_active"}}','REVISED')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO "AuditEvent" (id,"organizationId","actorMembershipId","comparisonRunId","proposedActionId","actionId","eventType","requestId",payload,result)
+SELECT 'review_audit_northern','org_northern',"createdByMembershipId","comparisonRunId","proposedActionId",id,'INTERNAL_REVIEW_CREATED','synthetic-isolation','{}','SUCCESS'
+FROM "Action" WHERE id='action_northern'
+ON CONFLICT (id) DO NOTHING;
 COMMIT;

@@ -40,9 +40,9 @@ Reviewer 7324041658 lifts the timing stop. Remaining timing overhead is accepted
 
 The application depends on ReadUnitPort; the server composition root implements it with the firm read unit. Home groups all open-desk reads in one unit, then loads closed-job lessons in their existing independent RepeatableRead transaction. The job workspace groups pure reads and finishes before internal-review reads. Explicit isolation/timeout transactions never join.
 
-The request-cached shell loader shares firm lists and the own-account read. If that unit fails, it ends before each read retries independently, preserving account/identity when lists fail and lists/identity when account fails. Nested pure reads reuse an existing same-firm unit.
+Runtime-context resolution loads identity and firm lists only, with the lists in their own read unit. A catalog failure preserves identity without retrying. Only the layout loads the own-account display, in a separate unit; actions and route handlers do not read it. Nested pure reads reuse an existing same-firm unit.
 
-The earlier timing series and transaction inventory remain in SB-087 verification. The shared shell loader also loads the account on action/route context resolution. Reviewer 7324041658 explicitly defers separating it until final review; this continuation leaves it unchanged.
+The final timing series and transaction inventory remain in SB-087 verification, provisionally accepted. Reviewer 7328570826 requests the shell/account separation in this final round; Home and job grouping and ReadUnitPort remain unchanged.
 
 
 ## Environment and saved results

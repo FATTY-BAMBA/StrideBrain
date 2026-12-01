@@ -49,6 +49,44 @@ test("firm A port reads and addressed writes treat existing firm B ids exactly l
       )
     ).rows[0];
     expect(project && client && comparison && quote).toBeTruthy();
+    // These descriptors name actual second-firm records, never inferred from a result.
+    // Every addressed check proves existence with the owner connection immediately first.
+    const targets = new Map<string, readonly [string, string]>([
+      [project.id, ["Project", "id"]],
+      [project.businessKey, ["Project", "businessKey"]],
+      [client.businessKey, ["Client", "businessKey"]],
+      [comparison.id, ["ComparisonRun", "id"]],
+      [quote.id, ["QuoteVersion", "id"]],
+      ["evidence_northern", ["EvidenceReference", "id"]],
+      ["NORTHERN-CONFLICT", ["EvidenceConflict", "conflictKey"]],
+      ["economics_northern", ["EconomicsEnrichmentRun", "id"]],
+      ["membership_northern_owner", ["Membership", "id"]],
+      ["NORTHERN-PROPOSAL", ["ProposedAction", "businessKey"]],
+      ["NORTHERN-ACTION", ["Action", "businessKey"]],
+      ["00000000-0000-4000-8000-000000000087", ["InternalReviewReceipt", "idempotencyKey"]],
+      ["00000000-0000-4000-8000-000000000088", ["AuditEvent", "idempotencyKey"]],
+    ]);
+    async function assertForeignTarget(id: string) {
+      const target = targets.get(id);
+      if (!target) throw new Error(`UNDECLARED_SWEEP_TARGET:${id}`);
+      const [table, column] = target;
+      const result = await f.sql.query(
+        `SELECT 1 FROM "${table}" WHERE "organizationId"=$1 AND "${column}"=$2`,
+        ["org_northern", id],
+      );
+      expect(result.rowCount, `Existing firm B ${table}.${column}: ${id}`).toBe(1);
+    }
+    async function check(label: string, id: string, read: (id: string) => Promise<unknown>) {
+      await assertForeignTarget(id);
+      if (label === "evidence.sources") await assertForeignTarget("evidence_northern");
+      if (label === "evidence.conflict") await assertForeignTarget("NORTHERN-CONFLICT");
+      if (label === "evidence.factor") await assertForeignTarget(project.businessKey);
+      if (label === "review.runs") {
+        await assertForeignTarget(project.id);
+        await assertForeignTarget("economics_northern");
+      }
+      expect(await read(id), label).toEqual(await read("missing-isolation-record"));
+    }
     const workspace = new PrismaProjectWorkspaceRepository(db as never),
       home = new PrismaHomeDeskRepository(db),
       people = new PrismaPeople(db),
@@ -133,7 +171,7 @@ test("firm A port reads and addressed writes treat existing firm B ids exactly l
           new PrismaEvidencePanelRepository(db as never).getAuthorizedConflict(
             c,
             id,
-            "conflict_northern",
+            "NORTHERN-CONFLICT",
           ),
       ],
       ["client.get", client.businessKey, (id) => new PrismaClientRepository(db).get(c, id)],
@@ -187,8 +225,7 @@ test("firm A port reads and addressed writes treat existing firm B ids exactly l
           }),
       ],
     ];
-    for (const [label, id, read] of cases)
-      expect(await read(id), label).toEqual(await read("missing-isolation-record"));
+    for (const [label, id, read] of cases) await check(label, id, read);
     const tools = createAssistantServices(c).tools;
     for (const name of [
       "get_job",
@@ -197,24 +234,30 @@ test("firm A port reads and addressed writes treat existing firm B ids exactly l
       "get_comparison_category_price_ranges",
     ] as const) {
       const read = (key: string) => tools.execute(c, { name, arguments: { projectKey: key } });
-      expect(await read(project.businessKey), name).toEqual(await read("MISSING-JOB"));
+      await check(name, project.businessKey, read);
     }
-    for (const result of [
-      await new PrismaProjectListRepository(db as never).listReadableProjects(c),
-      await new PrismaFirmListsRepository(db).read(c),
-      await new PrismaWorkspaceAccountRepository(db).getOwnAccount(c),
-      await people.read(c),
-      await home.readHomeSettings(c),
-      await new PrismaClientRepository(db).list(c, { search: "", page: 1 }),
-      await new PrismaPriceListRepository(db).read(c, {
-        mode: "LIST",
-        search: "",
-        unit: "",
-        page: 1,
-        projectKey: null,
-      }),
+    for (const read of [
+      () => new PrismaProjectListRepository(db as never).listReadableProjects(c),
+      () => new PrismaFirmListsRepository(db).read(c),
+      () => new PrismaWorkspaceAccountRepository(db).getOwnAccount(c),
+      () => people.read(c),
+      () => home.readHomeSettings(c),
+      () => new PrismaClientRepository(db).list(c, { search: "", page: 1 }),
+      () =>
+        new PrismaPriceListRepository(db).read(c, {
+          mode: "LIST",
+          search: "",
+          unit: "",
+          page: 1,
+          projectKey: null,
+        }),
     ]) {
-      const json = JSON.stringify(result);
+      expect(
+        (await f.sql.query(`SELECT 1 FROM "Organization" WHERE id=$1`, ["org_northern"])).rowCount,
+      ).toBe(1);
+      await assertForeignTarget(project.businessKey);
+      await assertForeignTarget(client.businessKey);
+      const json = JSON.stringify(await read());
       for (const value of [
         "org_northern",
         "PRJ-NORTH-001",
@@ -229,25 +272,33 @@ test("firm A port reads and addressed writes treat existing firm B ids exactly l
         ["quote.job", project.businessKey, (id: string) => tx.getJob(c, id)],
         ["quote.issue", project.businessKey, (id: string) => tx.loadIssueState(c, id)],
         ["quote.document", quote.id, (id: string) => tx.document(c, id)],
-        ["quote.receipt", "northern-receipt", (id: string) => tx.receipt(c, id)],
+        [
+          "quote.receipt",
+          "00000000-0000-4000-8000-000000000088",
+          (id: string) => tx.receipt(c, id),
+        ],
         ["quote.comparison", comparison.id, (id: string) => tx.getStoredComparison(c, id)],
       ] as const)
-        expect(await read(id), label).toEqual(await read("missing-isolation-record"));
+        await check(label, id, read);
     });
     await new PrismaInternalReviewRepository(db).transaction(async (tx) => {
       for (const [label, id, read] of [
         ["review.project", project.id, (id: string) => tx.getProject(c, id)],
-        ["review.proposal", "northern-proposal", (id: string) => tx.findProposal(c, id, false)],
-        ["review.action", "northern-action", (id: string) => tx.findAction(c, id)],
-        ["review.receipt", "northern-receipt", (id: string) => tx.getReceiptRecord(c, id)],
+        ["review.proposal", "NORTHERN-PROPOSAL", (id: string) => tx.findProposal(c, id, false)],
+        ["review.action", "NORTHERN-ACTION", (id: string) => tx.findAction(c, id)],
+        [
+          "review.receipt",
+          "00000000-0000-4000-8000-000000000087",
+          (id: string) => tx.getReceiptRecord(c, id),
+        ],
         ["review.actions", project.id, (id: string) => tx.listActionMetadata(c, id)],
         [
           "review.runs",
           comparison.id,
-          (id: string) => tx.getRunState(c, project.id, id, "northern-economics"),
+          (id: string) => tx.getRunState(c, project.id, id, "economics_northern"),
         ],
       ] as const)
-        expect(await read(id), label).toEqual(await read("missing-isolation-record"));
+        await check(label, id, read);
     });
   } finally {
     await f.close();

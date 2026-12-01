@@ -2157,7 +2157,14 @@ describePostgres("Stage 8 independent PostgreSQL invariants", () => {
     );
     expect(triggers).toHaveLength(4);
     expect(triggers.every((trigger) => trigger.enabled === "O")).toBe(true);
-    expect(await counts()).toEqual({ actions: 0, audits: 0, receipts: 0, consumed: 0 });
+    // The canonical second-firm fixture now includes one confirmed review.
+    // Horizon's runtime review is removed; only that seeded Northern lineage remains.
+    expect(await counts()).toEqual({ actions: 1, audits: 0, receipts: 1, consumed: 1 });
+    expect((await row("Action", "action_northern")).organizationId).toBe("org_northern");
+    expect((await row("InternalReviewReceipt", "receipt_northern")).organizationId).toBe(
+      "org_northern",
+    );
+    expect((await row("ProposedAction", "proposal_northern")).organizationId).toBe("org_northern");
     expect((await row("Organization", unrelatedOrganization)).dataClassification).toBe(
       "DEMO_SYNTHETIC",
     );

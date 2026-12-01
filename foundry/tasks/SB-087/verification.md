@@ -1,4 +1,19 @@
-# Verification — delivery sequence completed locally; draft awaiting review
+# Verification — fix round 3, items 1 and 2
+
+Owner-authored [Reviewer comment 7328570826](https://github.com/FATTY-BAMBA/StrideBrain/pull/89#issuecomment-7328570826), reviewed against a6af45a. This round changes only the requested context/account separation and real-target port sweep, with their tests, fixture and documentation.
+
+- Runtime-context resolution loads identity and firm lists only. The lists use their own read unit; a failure preserves identity without retrying. Only the layout calls the account loader, which uses a separate read unit. Removed LoadWorkspaceContext and its retry path. ReadUnitPort and Home/job grouping are unchanged.
+- Added second-firm quote receipt, versioned review proposal, action and review receipt, with the matching audit and lineage records. Also added evidence, conflict and economics targets previously named by the sweep but absent from the fixture. Canonical fixture repetition and existing lineage checks remain enabled.
+- Every ID-based port/tool comparison now first queries the owner connection for the target table/key under org_northern and requires exactly one row. Undeclared or missing targets fail before the denial comparison. Nested evidence/conflict/economics references are checked too; list checks assert the foreign firm/job/client exist before reading. This supersedes the prior report's absent-key limitation for this sweep.
+- Added resolver tests for no account reads on action/route context resolution, no catalog retries, a separate account unit and account-failure isolation. The obsolete shared-shell test was replaced, not relaxed.
+
+Focused verification: 3 files / 7 tests passed, including canonical seed/verify twice on the disposable database template. **`npm run check` passed: 241 files, 2,206 tests, zero skipped**, plus format/design checks, lint, typecheck and production build. The existing prisma.config.ts lint warning remains (zero errors). The first full run exposed the reset test’s old zero-review expectation; it now verifies that exactly the seeded Northern action/proposal/receipt remain after Horizon runtime records are removed. The final full run passed. No migration or grant changes. No new timing run: the accepted final timing table below is retained as instructed.
+
+Not verified this round: hosted pooler, hosted logins, Google/code sign-in, security advisor/API and Product Director acceptance. No paid evaluation, hosted work or visual changes; prior screenshots remain applicable. PR stays draft. Issue defaults, approved session function and accepted timing remain provisional awaiting Product Director confirmation.
+
+---
+
+# Previous delivery verification (superseded where noted above)
 
 Continuation authorized by [owner comment 7324041658](https://github.com/FATTY-BAMBA/StrideBrain/pull/89#issuecomment-7324041658), not another fix round. The timing stop is lifted. This section supersedes the historical stopped/incomplete reports below. No security gate tripped in the completed local checks. No paid evaluation, external model request, hosted deployment, migration, seed or settings change was made.
 

@@ -1,5 +1,3 @@
-import { LoadWorkspaceContext } from "@/modules/runtime-context/load-workspace-context";
-import { PrismaWorkspaceAccountRepository } from "@/repositories/prisma/prisma-workspace-account-repository";
 import { signInMode } from "@/modules/sign-in/domain/policy";
 import { realIdentityState } from "./real-identity";
 import { cache } from "react";
@@ -55,16 +53,11 @@ const resolveIdentity = cache(async (): Promise<RuntimeContext | null> => {
   if (!context) return null;
   return context;
 });
-export const resolveServerWorkspace = cache(async () => {
+export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContext | null> => {
   const context = await resolveIdentity();
   if (!context) return null;
-  const database = getFirmPrismaClient(context);
-  return new LoadWorkspaceContext(
-    new PrismaFirmListsRepository(database),
-    new PrismaWorkspaceAccountRepository(database),
-    { run: runFirmReads },
-  ).execute(context);
+  const lists = new PrismaFirmListsRepository(getFirmPrismaClient(context));
+  // A catalog failure preserves identity; only catalog-dependent features become unavailable.
+  const firmLists = await runFirmReads(context, () => lists.read(context)).catch(() => null);
+  return Object.freeze({ ...context, firmLists: firmLists ?? undefined });
 });
-export const resolveServerRuntimeContext = cache(
-  async (): Promise<RuntimeContext | null> => (await resolveServerWorkspace())?.context ?? null,
-);
