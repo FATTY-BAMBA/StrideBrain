@@ -29,6 +29,9 @@ export type ClosedJobRecord = ProjectListRecord &
     financials?: ClosedJobFinancials | undefined;
   }>;
 export interface HomeDeskRepositoryPort extends ProjectListRepositoryPort {
+  readHomeSettings(
+    context: RuntimeContext,
+  ): Promise<{ timezone: string; assistantEnabled: boolean } | null>;
   /** Single extension point for decision sources from shipped workflows only. */
   listDecisionSources(
     context: RuntimeContext,

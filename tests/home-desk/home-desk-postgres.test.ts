@@ -164,6 +164,15 @@ suite("Home desk through the real scoped Prisma adapter", () => {
     const northern = await actor("membership_northern_owner");
     const other = await createHomeDeskService().execute(northern);
     expect(JSON.stringify(other)).not.toMatch(/Xinyi|Riverside|Nanjing|PRJ-XINYI|org_horizon/);
+    await getPrismaClient().organization.create({
+      data: {
+        id: "empty-test-organization",
+        businessKey: "empty-test-organization",
+        nameEn: "Empty test firm",
+        nameZhTw: "空白測試公司",
+        timezone: "Asia/Taipei",
+      },
+    });
     const empty = await createHomeDeskService().execute({
       ...northern,
       organizationId: "empty-test-organization",

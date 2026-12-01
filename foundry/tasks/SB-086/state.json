@@ -1,1 +1,10 @@
-{"issue":86,"status":"building","branch":"build/sb-086-home-v2","hostedAcceptance":"waiting for Product Director"}
+{
+  "issue": 86,
+  "status": "implemented-awaiting-review",
+  "branch": "build/sb-086-home-v2",
+  "pullRequest": 88,
+  "checks": "npm run check passed: 227 files, 2162 tests",
+  "hostedAcceptance": "waiting for Product Director",
+  "paidEvaluation": "not run; not authorized",
+  "nextIssue": "87 not started"
+}

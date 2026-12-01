@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { homeV2Copy } from "@/modules/localization/home-v2";
+import { Button } from "@/components/ui/button";
+import ui from "@/components/ui/ui.module.css";
 import { AnswerText } from "./answer-text";
 import { assistantCopy } from "@/modules/localization/assistant";
 import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
@@ -14,14 +17,7 @@ import { draftJobFromHome } from "@/app/[locale]/job-draft-actions";
 import { jobDraftCopy, jobDraftMessage } from "@/modules/localization/job-draft";
 import { NewJobForm } from "@/components/projects/new-job-form";
 
-export function HomeChat({
-  locale,
-  projectKey,
-  canDraftJob = false,
-  canReadQuote = false,
-  quoteHasUnsavedChanges = false,
-  jobPanelOpen,
-}: {
+type HomeChatProps = {
   locale: Locale;
   projectKey?: string | undefined;
   canDraftJob?: boolean;
@@ -29,7 +25,34 @@ export function HomeChat({
   quoteHasUnsavedChanges?: boolean;
   /** Omitted on Home; only the job panel has a bounded, scrolling thread. */
   jobPanelOpen?: boolean;
-}) {
+  variant?: "home";
+  examples?: readonly string[];
+};
+export function HomeChat(props: HomeChatProps) {
+  const [generation, setGeneration] = useState(0);
+  return (
+    <HomeChatSession
+      {...props}
+      key={generation}
+      focusComposer={generation > 0}
+      onClear={() => setGeneration((value) => value + 1)}
+    />
+  );
+}
+function HomeChatSession({
+  locale,
+  projectKey,
+  canDraftJob = false,
+  canReadQuote = false,
+  quoteHasUnsavedChanges = false,
+  jobPanelOpen,
+  variant,
+  examples = [],
+  onClear,
+  focusComposer,
+}: HomeChatProps & { onClear: () => void; focusComposer: boolean }) {
+  const home = variant === "home";
+  const homeCopy = homeV2Copy(locale);
   const id = useId(),
     formRef = useRef<HTMLFormElement>(null),
     threadRef = useRef<HTMLDivElement>(null);
@@ -44,6 +67,9 @@ export function HomeChat({
   const turns: readonly DraftTurn[] = [...state.turns, ...draftTurns].sort(
     (a, b) => (Number(a.id.split("-").at(-1)) || 0) - (Number(b.id.split("-").at(-1)) || 0),
   );
+  useEffect(() => {
+    if (focusComposer) formRef.current?.querySelector("textarea")?.focus();
+  }, [focusComposer]);
   const latestTurnId = turns.at(-1)?.id;
   useEffect(() => {
     if (jobPanelOpen && threadRef.current) {
@@ -105,10 +131,17 @@ export function HomeChat({
         };
 
   return (
-    <section className={styles.chat} aria-label={copy.label}>
-      <label className={styles.chatLabel} htmlFor={`${id}-message`}>
-        {copy.label}
-      </label>
+    <section className={`${styles.chat} ${home ? styles.homeChat : ""}`} aria-label={copy.label}>
+      <div className={styles.labelRow}>
+        <label className={styles.chatLabel} htmlFor={`${id}-message`}>
+          {copy.label}
+        </label>
+        {home && turns.length > 0 && !pending && !openDraft ? (
+          <Button variant="quiet" onClick={onClear}>
+            {homeCopy.clear}
+          </Button>
+        ) : null}
+      </div>
       <div
         ref={threadRef}
         className={
@@ -309,7 +342,11 @@ export function HomeChat({
         ) : null}
       </div>
 
-      <form ref={formRef} action={action} className={styles.chatComposer}>
+      <form
+        ref={formRef}
+        action={action}
+        className={`${styles.chatComposer} ${home && canDraftJob ? styles.twoButtons : ""}`}
+      >
         <input type="hidden" name="locale" value={locale} />
         {projectKey ? <input type="hidden" name="projectKey" value={projectKey} /> : null}
         {quoteHasUnsavedChanges && (
@@ -320,23 +357,62 @@ export function HomeChat({
         <textarea
           id={`${id}-message`}
           name="message"
-          placeholder={copy.placeholder}
+          placeholder={
+            home && !projectKey
+              ? canReadQuote
+                ? homeCopy.placeholderQuote
+                : homeCopy.placeholderProgress
+              : copy.placeholder
+          }
           rows={1}
           maxLength={280}
           disabled={pending}
           required
         />
         <div className={styles.composerButtons}>
-          <button type="submit" disabled={pending}>
+          <button
+            type="submit"
+            className={home ? `${ui.button} ${ui.primary}` : undefined}
+            disabled={pending}
+          >
             {copy.send}
           </button>
           {canDraftJob ? (
-            <button type="submit" formAction={draftAction} disabled={pending}>
-              {jobDraftCopy(locale).create}
+            <button
+              type="submit"
+              className={home ? ui.button : undefined}
+              formAction={draftAction}
+              disabled={pending}
+            >
+              {home ? homeCopy.turnIntoJob : jobDraftCopy(locale).create}
             </button>
           ) : null}
         </div>
       </form>
+      {home && !turns.length && !pending && examples.length ? (
+        <div className={styles.examples}>
+          <span>{homeCopy.try}</span>
+          <ul className={styles.followUps} aria-label={homeCopy.examples}>
+            {examples.map((question) => (
+              <li key={question}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const form = formRef.current;
+                    const field = form?.elements.namedItem("message");
+                    if (field instanceof HTMLTextAreaElement) {
+                      field.value = question;
+                      form?.requestSubmit();
+                    }
+                  }}
+                >
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -9,13 +9,18 @@ export function StageCounts({
   locale,
   counts,
   active,
+  variant,
 }: {
+  variant?: "strip";
   locale: Locale;
   counts: HomeDesk["stageCounts"];
   active?: StageGroupKey | undefined;
 }) {
   return (
-    <nav className={styles.stages} aria-label={locale === "zh-TW" ? "專案階段" : "Job stages"}>
+    <nav
+      className={`${styles.stages} ${variant === "strip" ? styles.strip : ""}`}
+      aria-label={locale === "zh-TW" ? "專案階段" : "Job stages"}
+    >
       {stageGroups.map((group) => (
         <Link
           key={group.key}

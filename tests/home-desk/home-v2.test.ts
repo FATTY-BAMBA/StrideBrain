@@ -1,0 +1,214 @@
+// @vitest-environment jsdom
+import { createElement, act } from "react";
+import { createRoot } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it, vi } from "vitest";
+import { seededFirmLists } from "@/fixtures/firm-lists";
+import { homeContext } from "@/modules/localization/home-v2";
+import { homeExamples } from "@/modules/home-desk/application/home-examples";
+import { GetHomeDesk, type HomeDesk } from "@/modules/home-desk/application/get-home-desk";
+import { ClosedJobEconomicsService } from "@/modules/economics/domain/closed-job-economics-service";
+import { roleBundle } from "@/modules/runtime-context/capabilities";
+import { jobContext } from "../projects/job-fixture";
+import { DecisionList, HomeDeskScreen } from "@/components/home-desk/home-desk";
+import { HomeChat } from "@/components/assistant/home-chat";
+import type { HomeChatState } from "@/modules/home-intelligence/chat-contracts";
+const calls = vi.hoisted(() => ({
+  ask: vi.fn(async (_state: HomeChatState, data: FormData) => ({
+    turns: [
+      { id: "u-1", role: "user" as const, text: String(data.get("message")) },
+      { id: "a-2", role: "assistant" as const, text: "Saved answer" },
+    ],
+    context: {},
+  })),
+  draft: vi.fn(),
+}));
+vi.mock("@/app/[locale]/home-chat-actions", () => ({ askHomeAction: calls.ask }));
+vi.mock("@/app/[locale]/job-draft-actions", () => ({
+  draftJobFromHome: calls.draft,
+  draftJobFromNewPage: vi.fn(),
+}));
+const project = {
+  businessKey: "JOB-A",
+  name: "Job A",
+  active: true,
+  stage: "QUOTE_REVIEW" as const,
+};
+const claim = {
+  claimKey: "a",
+  titleEn: "Signage",
+  titleZhTw: "標示",
+  warningCodes: [],
+  kind: "CATEGORY_QUOTED_VARIANCE" as const,
+  categoryId: "SIGNAGE",
+  value: { direction: "ABOVE", variancePercent: "15.0" },
+  evidenceReferenceIds: [],
+};
+function desk(): HomeDesk {
+  return {
+    kind: "AVAILABLE",
+    catalog: seededFirmLists,
+    today: "2026-12-01",
+    assistantEnabled: true,
+    canReadQuote: true,
+    examples: [],
+    projects: [project],
+    canCreate: true,
+    stageCounts: [],
+    decisions: [
+      { key: "r", kind: "REVIEW_QUOTE", project, claim },
+      { key: "w", kind: "AWAITING_CLIENT", project: { ...project, businessKey: "JOB-B" } },
+    ],
+    findingsNotices: [],
+    decisionsUnavailable: false,
+    closedJobsUnavailable: false,
+    closedJobs: [
+      { project, lesson: {} as never, costDifference: null, financialState: "AVAILABLE" },
+    ],
+  };
+}
+for (const locale of ["en", "zh-TW"] as const) {
+  it(`${locale}: firm date, zero/one/many context`, () => {
+    expect(homeContext("2026-12-01", 0, locale)).toBe(
+      locale === "en" ? "Tuesday 1 December" : "12 月 1 日 週二",
+    );
+    expect(homeContext("2026-12-01", 1, locale)).toContain(
+      locale === "en" ? "1 thing needs" : "1 件事",
+    );
+    expect(homeContext("2026-12-01", 6, locale)).toContain(
+      locale === "en" ? "6 things need" : "6 件事",
+    );
+  });
+  for (const role of [
+    "ORGANIZATION_ADMIN",
+    "PROJECT_MANAGER_ESTIMATOR",
+    "FINANCIAL_REVIEWER",
+    "VIEWER",
+  ] as const) {
+    it(`${locale} ${role}: ordered authorized examples with exclusions and absent rows`, () => {
+      const context = jobContext({ locale, role, capabilities: roleBundle(role) });
+      const d = desk();
+      const all = homeExamples(d, context, new Set());
+      expect(all[0]).toBe(
+        locale === "en" ? "Which jobs are in progress now?" : "目前有哪些進行中的專案？",
+      );
+      expect(all.length).toBe(role === "VIEWER" ? 1 : 3);
+      expect(all.some((text) => text.includes("Job A"))).toBe(role !== "VIEWER");
+      const excluded = homeExamples(d, context, new Set(["JOB-A"]));
+      expect(excluded.join()).not.toContain("Job A");
+      expect(excluded.some((text) => /actual costs|實際成本/.test(text))).toBe(
+        context.capabilities.has("commercial:actual-read"),
+      );
+      expect(homeExamples({ ...d, decisions: [], closedJobs: [] }, context, new Set())).toEqual([
+        all[0],
+      ]);
+      expect(
+        homeExamples({ ...d, projects: [], decisions: [], closedJobs: [] }, context, new Set()),
+      ).toEqual([]);
+      expect(homeExamples({ ...d, assistantEnabled: false }, context, new Set())).toEqual([]);
+    });
+  }
+  it(`${locale}: finding tags and strong only for review finding; DOM order`, () => {
+    const d = { ...desk(), closedJobs: [] };
+    d.decisions = [
+      ...d.decisions,
+      { key: "issue", kind: "ISSUE_QUOTE", project, claim },
+      { key: "plain", kind: "REVIEW_QUOTE", project },
+    ];
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(createElement(DecisionList, { locale, desk: d }));
+    expect(host.querySelectorAll('[class*="attention"]').length).toBe(2);
+    expect(host.querySelectorAll('a[class*="strong"]').length).toBe(1);
+    host.innerHTML = renderToStaticMarkup(createElement(HomeDeskScreen, { locale, outcome: d }));
+    expect(Array.from(host.querySelectorAll("h1, label, h2")).map((n) => n.textContent)).toEqual(
+      locale === "en"
+        ? [
+            "What needs you today?",
+            "Ask StrideBrain",
+            "Needs you today4 items",
+            "Jobs by stage",
+            "Learned from closed jobs",
+          ]
+        : [
+            "今天有哪些事需要您？",
+            "詢問 StrideBrain",
+            "今天需要您決定4 項",
+            "各階段專案",
+            "從結案專案學到的經驗",
+          ],
+    );
+  });
+}
+it.each([
+  ["2026-11-30T15:59:00Z", "2026-11-30"],
+  ["2026-11-30T16:00:00Z", "2026-12-01"],
+])("same firm date reaches header and economics at %s", async (instant, expected) => {
+  const context = jobContext({
+    role: "ORGANIZATION_ADMIN",
+    capabilities: roleBundle("ORGANIZATION_ADMIN"),
+  });
+  const row = {
+    id: "a",
+    organizationId: context.organizationId,
+    businessKey: "A",
+    nameEn: "A",
+    nameZhTw: "甲",
+    status: "CLOSED",
+    stage: "COMPLETE" as const,
+  };
+  const economics = new ClosedJobEconomicsService();
+  const calculate = vi.spyOn(economics, "calculate").mockReturnValue(null);
+  const service = new GetHomeDesk(
+    {
+      readHomeSettings: async () => ({ timezone: "Asia/Taipei", assistantEnabled: true }),
+      listReadableProjects: async () => [row],
+      listDecisionSources: async () => [],
+      listComparedProjectIds: async () => [],
+      listClosedJobs: async () => [{ ...row, completedAt: "2026-11-01", financials: {} as never }],
+    },
+    { execute: vi.fn() },
+    () => new Date(instant),
+    undefined,
+    economics,
+  );
+  const result = await service.execute(context);
+  expect(result.kind).toBe("AVAILABLE");
+  if (result.kind !== "AVAILABLE") throw Error("required");
+  expect(result.today).toBe(expected);
+  expect(calculate).toHaveBeenCalledWith({}, expected);
+  const html = renderToStaticMarkup(
+    createElement(HomeDeskScreen, { locale: "en", outcome: result }),
+  );
+  expect(html).toContain(homeContext(expected, 0, "en"));
+});
+it("example submits the same action; clearing is local, resets history and restores focus", async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  calls.ask.mockClear();
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  await act(async () =>
+    root.render(
+      createElement(HomeChat, {
+        locale: "en",
+        variant: "home",
+        examples: ["Which jobs are in progress now?"],
+      }),
+    ),
+  );
+  await act(async () => (host.querySelector("ul button") as HTMLButtonElement).click());
+  expect(calls.ask).toHaveBeenCalledTimes(1);
+  expect(calls.ask.mock.calls[0]![1].get("message")).toBe("Which jobs are in progress now?");
+  expect(host.textContent).toContain("Saved answer");
+  await act(async () =>
+    Array.from(host.querySelectorAll("button"))
+      .find((b) => b.textContent === "Clear conversation")!
+      .click(),
+  );
+  expect(host.textContent).not.toContain("Saved answer");
+  expect(document.activeElement).toBe(host.querySelector("textarea"));
+  expect(calls.ask).toHaveBeenCalledTimes(1);
+  expect(host.querySelector("ul button")).not.toBeNull();
+  await act(async () => root.unmount());
+  host.remove();
+});

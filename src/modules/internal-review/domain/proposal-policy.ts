@@ -1,3 +1,5 @@
+import { calendarDate } from "@/modules/localization/calendar-date";
+export { calendarDate } from "@/modules/localization/calendar-date";
 import type { FirmWorkCategory } from "@/modules/firm-lists/domain/contracts";
 import { isReviewClaim } from "@/modules/economics/domain/claim-selection";
 import { categoryLabel } from "@/modules/localization/jobs";
@@ -25,15 +27,6 @@ export const PROPOSAL_TTL_MS = 30 * 60 * 1000;
 
 export function localize(text: LocalizedText, locale: Locale): string {
   return locale === "zh-TW" ? text.zhTw : text.en;
-}
-export function calendarDate(now: Date, timezone: string): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  return `${parts.find((p) => p.type === "year")!.value}-${parts.find((p) => p.type === "month")!.value}-${parts.find((p) => p.type === "day")!.value}`;
 }
 export function addCalendarDays(date: string, days: number): string {
   const value = new Date(`${date}T00:00:00Z`);

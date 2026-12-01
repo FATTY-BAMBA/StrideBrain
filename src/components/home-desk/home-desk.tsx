@@ -1,3 +1,4 @@
+import { homeContext, homeItemCount, homeV2Copy } from "@/modules/localization/home-v2";
 import { formatMoney } from "@/modules/finance/format-money";
 import Link from "next/link";
 import type { Route } from "next";
@@ -37,16 +38,30 @@ export function DecisionList({
       {!items.length && !desk.decisionsUnavailable && !desk.findingsNotices.length ? (
         <p className={styles.muted}>{copy.noDecisions}</p>
       ) : null}
-      {items.length ? (
-        <RowList>
+      {items.length || desk.findingsNotices.length ? (
+        <RowList panel>
           {items.map((item) => {
             const view = decisionPresentation(item, locale, desk.catalog.workCategories);
+            const hasFinding =
+              !!item.claim && (item.kind === "REVIEW_QUOTE" || item.kind === "ISSUE_QUOTE");
             return (
               <RecordRow
                 key={item.key}
-                name={item.project.name}
+                name={
+                  <>
+                    {item.project.name}
+                    {hasFinding ? (
+                      <span className={`${ui.badge} ${styles.attention}`}>
+                        {homeV2Copy(locale).attention}
+                      </span>
+                    ) : null}
+                  </>
+                }
                 action={
-                  <Link className={ui.rowLink} href={view.href as Route}>
+                  <Link
+                    className={`${ui.button} ${item.kind === "REVIEW_QUOTE" && item.claim ? ui.strong : ""}`}
+                    href={view.href as Route}
+                  >
                     {view.label}
                     <span aria-hidden="true"> →</span>
                   </Link>
@@ -72,6 +87,13 @@ export function DecisionList({
               </RecordRow>
             );
           })}
+          {desk.findingsNotices.map((notice) => (
+            <RecordRow key={notice.project.businessKey} name={notice.project.name}>
+              <Link href={comparisonHref(locale, notice.project.businessKey) as Route}>
+                {findingsCopy(locale)[notice.kind === "OUT_OF_DATE" ? "outOfDate" : "unavailable"]}
+              </Link>
+            </RecordRow>
+          ))}
         </RowList>
       ) : null}
       {!complete && desk.decisions.length > 5 ? (
@@ -79,14 +101,6 @@ export function DecisionList({
           {copy.all.replace("{count}", String(desk.decisions.length))} →
         </Link>
       ) : null}
-      {desk.findingsNotices.map((notice) => (
-        <p className={styles.notice} key={notice.project.businessKey}>
-          <strong>{notice.project.name}</strong>
-          <Link href={comparisonHref(locale, notice.project.businessKey) as Route}>
-            {findingsCopy(locale)[notice.kind === "OUT_OF_DATE" ? "outOfDate" : "unavailable"]}
-          </Link>
-        </p>
-      ))}
     </>
   );
 }
@@ -97,12 +111,14 @@ export function HomeDeskScreen({
   complete = false,
   requestedProject,
   canDraftJob = false,
+  assistantConfigured = false,
 }: {
   locale: Locale;
   outcome: HomeDeskOutcome;
   complete?: boolean;
   requestedProject?: string | undefined;
   canDraftJob?: boolean;
+  assistantConfigured?: boolean;
 }) {
   const copy = homeDeskCopy(locale);
   if (outcome.kind !== "AVAILABLE")
@@ -118,18 +134,27 @@ export function HomeDeskScreen({
       <section className={styles.page}>
         <PageHeader context="StrideBrain" title={copy.decisions} />
         <Link href={`/${locale}` as Route}>← {copy.back}</Link>
+        <SectionHeading rule={false}>
+          {copy.needs}
+          {desk.decisions.length > 0 ? (
+            <span className={`${ui.badge} ${ui.draft} ${styles.countBadge}`}>
+              {homeItemCount(desk.decisions.length, locale)}
+            </span>
+          ) : null}
+        </SectionHeading>
         <DecisionList locale={locale} desk={desk} complete />
       </section>
     );
   return (
     <div className={styles.page}>
       <PageHeader
-        context="StrideBrain"
+        context={homeContext(desk.today, desk.decisions.length, locale)}
+        display
         title={copy.title}
         actions={
           desk.canCreate ? (
             <Link
-              className={`${ui.button} ${ui.primary}`}
+              className={`${ui.button} ${ui.outline}`}
               href={`/${locale}/projects/new` as Route}
             >
               + {copy.newJob}
@@ -140,20 +165,17 @@ export function HomeDeskScreen({
       {!desk.projects.length ? (
         <>
           <p>{copy.empty}</p>
-          {desk.canCreate && canDraftJob ? <HomeChat locale={locale} canDraftJob /> : null}
+          {desk.canCreate && canDraftJob ? (
+            <HomeChat locale={locale} variant="home" canDraftJob canReadQuote={desk.canReadQuote} />
+          ) : null}
         </>
       ) : (
         <>
-          <section className={styles.section} aria-labelledby="needs-title">
-            <SectionHeading id="needs-title">{copy.needs}</SectionHeading>
-            <DecisionList locale={locale} desk={desk} />
-          </section>
-          <section className={styles.section} aria-labelledby="stages-title">
-            <SectionHeading id="stages-title">{copy.stages}</SectionHeading>
-            <StageCounts locale={locale} counts={desk.stageCounts} />
-          </section>
           <HomeChat
             locale={locale}
+            variant="home"
+            canReadQuote={desk.canReadQuote}
+            examples={assistantConfigured && desk.assistantEnabled ? desk.examples : []}
             canDraftJob={desk.canCreate && canDraftJob}
             projectKey={
               (requestedProject
@@ -162,70 +184,100 @@ export function HomeDeskScreen({
               )?.businessKey
             }
           />
-          <section className={styles.section} aria-labelledby="learned-title">
-            <SectionHeading id="learned-title">{copy.learned}</SectionHeading>
-            {desk.closedJobsUnavailable ? (
-              <p role="status">{copy.lessonsUnavailable}</p>
-            ) : !desk.closedJobs.length ? (
-              <p className={styles.muted}>{copy.noLessons}</p>
-            ) : null}
-            {desk.closedJobs.length ? (
-              <RowList>
-                {desk.closedJobs.map(({ project, lesson, costDifference, financialState }) => (
-                  <RecordRow
-                    key={project.businessKey}
-                    name={
-                      <Link
-                        href={
-                          `/${locale}/projects/${encodeURIComponent(project.businessKey)}` as Route
+          <div className={styles.columns}>
+            <section className={styles.section} aria-labelledby="needs-title">
+              <SectionHeading id="needs-title" rule={false}>
+                {copy.needs}
+                {desk.decisions.length > 0 ? (
+                  <span className={`${ui.badge} ${ui.draft} ${styles.countBadge}`}>
+                    {homeItemCount(desk.decisions.length, locale)}
+                  </span>
+                ) : null}
+              </SectionHeading>
+              <DecisionList locale={locale} desk={desk} />
+            </section>
+            <div className={styles.aside}>
+              <section className={styles.section} aria-labelledby="stages-title">
+                <SectionHeading id="stages-title" rule={false}>
+                  {copy.stages}
+                </SectionHeading>
+                <StageCounts locale={locale} counts={desk.stageCounts} variant="strip" />
+              </section>
+
+              <section className={styles.section} aria-labelledby="learned-title">
+                <SectionHeading id="learned-title" rule={false}>
+                  {copy.learned}
+                </SectionHeading>
+                {desk.closedJobsUnavailable ? (
+                  <p role="status">{copy.lessonsUnavailable}</p>
+                ) : !desk.closedJobs.length ? (
+                  <p className={styles.muted}>{copy.noLessons}</p>
+                ) : null}
+                {desk.closedJobs.length ? (
+                  <RowList panel>
+                    {desk.closedJobs.map(({ project, lesson, costDifference, financialState }) => (
+                      <RecordRow
+                        key={project.businessKey}
+                        name={
+                          <Link
+                            href={
+                              `/${locale}/projects/${encodeURIComponent(project.businessKey)}` as Route
+                            }
+                          >
+                            {project.name}
+                          </Link>
                         }
                       >
-                        {project.name}
-                      </Link>
-                    }
-                  >
-                    {lesson ? (
-                      <div className={ui.factsWidth}>
-                        <FactsList
-                          rows={[
-                            {
-                              key: "quote",
-                              label: copy.quote,
-                              value: formatMoney(lesson.quoteBeforeTax, lesson.currency),
-                              numeric: true,
-                            },
-                            {
-                              key: "actual",
-                              label: copy.actual,
-                              value: formatMoney(lesson.actualCost, lesson.currency),
-                              numeric: true,
-                            },
-                          ]}
-                        />
-                      </div>
-                    ) : null}
-                    {lesson ? (
-                      <>
-                        {costDifference ? (
-                          <p
-                            className={styles.costDifference}
-                            data-direction={costDifference.direction}
-                          >
-                            {closedDifferenceText(costDifference, lesson.currency, locale)}
-                          </p>
+                        {lesson ? (
+                          <>
+                            {costDifference ? (
+                              <p
+                                className={styles.costDifference}
+                                data-direction={costDifference.direction}
+                              >
+                                {closedDifferenceText(costDifference, lesson.currency, locale)}
+                              </p>
+                            ) : null}
+                          </>
                         ) : null}
-                        <p>{closedLessonText(lesson, locale, outcome.catalog.workCategories)}</p>
-                      </>
-                    ) : financialState === "UNAVAILABLE" ? (
-                      copy.figuresUnavailable
-                    ) : (
-                      "—"
-                    )}
-                  </RecordRow>
-                ))}
-              </RowList>
-            ) : null}
-          </section>
+                        {lesson ? (
+                          <div className={`${ui.factsWidth} ${styles.lessonFacts}`}>
+                            <FactsList
+                              rows={[
+                                {
+                                  key: "quote",
+                                  label: copy.quote,
+                                  value: formatMoney(lesson.quoteBeforeTax, lesson.currency),
+                                  numeric: true,
+                                },
+                                {
+                                  key: "actual",
+                                  label: copy.actual,
+                                  value: formatMoney(lesson.actualCost, lesson.currency),
+                                  numeric: true,
+                                },
+                              ]}
+                            />
+                          </div>
+                        ) : null}
+                        {lesson ? (
+                          <>
+                            <p className={styles.lesson}>
+                              {closedLessonText(lesson, locale, outcome.catalog.workCategories)}
+                            </p>
+                          </>
+                        ) : financialState === "UNAVAILABLE" ? (
+                          copy.figuresUnavailable
+                        ) : (
+                          "—"
+                        )}
+                      </RecordRow>
+                    ))}
+                  </RowList>
+                ) : null}
+              </section>
+            </div>
+          </div>
         </>
       )}
     </div>

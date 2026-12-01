@@ -6,7 +6,9 @@ export function PageHeader({
   title,
   description,
   actions,
+  display = false,
 }: {
+  display?: boolean;
   id?: string;
   context: string;
   title: string;
@@ -17,7 +19,11 @@ export function PageHeader({
     <header className={styles.header}>
       <div className={styles.headerText}>
         <p className={styles.context}>{context}</p>
-        <h1 id={id} tabIndex={id ? -1 : undefined} className={styles.title}>
+        <h1
+          id={id}
+          tabIndex={id ? -1 : undefined}
+          className={`${styles.title} ${display ? styles.displayTitle : ""}`}
+        >
           {title}
         </h1>
         {description ? <p className={styles.description}>{description}</p> : null}

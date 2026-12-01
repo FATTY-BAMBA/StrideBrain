@@ -9,6 +9,7 @@ export type ProjectListRecord = Readonly<{
   nameZhTw: string;
   status: string;
   stage: ProjectStage;
+  aiExcluded?: boolean;
 }>;
 
 /** Minimal navigation read; never loads commercial or evidence relations. */

@@ -105,7 +105,7 @@ All these components are server components by default. URL-aware navigation, err
 | Component    | Use                                                                                                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PageHeader` | Required context and title; optional description and actions. It emits the page's h1.                                                                                                         |
-| `Button`     | A real button, safe default type `button`; forms specify `submit`. Variants: primary, secondary, outline, quiet, danger. Supply action words; never use a clickable div.                      |
+| `Button`     | A real button, safe default type `button`; forms specify `submit`. Variants: primary, secondary, outline, quiet, danger, strong. Supply action words; never use a clickable div.                      |
 | `Field`      | A labelled input by default or `as="select"`. Supply a stable unique id, label and normal control props; hint/error IDs are connected through aria-describedby and errors set aria-invalid.   |
 | `Badge`      | Pass a typed quote status and locale. It supplies the canonical worded status and tone.                                                                                                       |
 | `Table`      | Caption, headings and body rows in a focusable horizontal scroll region. Use `NameCell` for the row heading, `NumericCell` for figures and the record's linked name as the row's entry point. |
@@ -133,7 +133,7 @@ Paper and navigation Tabs:
 
 ## Record rows and links
 
-Home decisions and lessons use RowList: a semantic ul, hairline-separated rows without cards, radius or shadow. Each row contains a name, text, optional labelled figures and at most one action. The action aligns right when space permits and wraps below on narrow screens; text never clips or scrolls. Tables remain tables; a record's name is its link, with no separate Open column. Overview facts and Home closed-job figures use --facts-width (640px) to keep labels and values together.
+Home decisions and lessons, and the all-decisions list, use the bordered RowList panel: a semantic ul with canvas background, line hairline, control radius, padded hairline-separated rows and no final divider or shadow. Record lists elsewhere stay tables without cards. Each row contains a name, text, optional labelled figures and at most one action. The action aligns right when space permits and wraps below on narrow screens; text never clips or scrolls. Tables remain tables; a record's name is its link, with no separate Open column. Overview facts and Home closed-job figures use --facts-width (640px) to keep labels and values together.
 
 Within main, ordinary sentence links use accent colour and an underline. Linked record names share the NameCell/recordLink/row-list name style: accent, lead weight, a control-default (44px) tap height and the global focus ring. Tabs, stage chips, pagination and button-styled links retain their explicit control styles without underlines. Linked name text aligns with adjacent text; negative start margin retains its hover padding. At 390px, a linked name wraps within the initially visible table area; other columns may scroll. Measure every text rectangle, including populated Actions.
 
@@ -224,3 +224,30 @@ COMPLETE jobs in a collapsed group. More than eight jobs enables bilingual name 
 matching completed jobs expand automatically. Count and no-job warning follow selections.
 Errors are top-of-body Notices with reload for stale/connection failures; duplicates belong
 to the email Field and receive focus. All new layout/copy awaits Product Director approval.
+
+## Home v2 — SB-086 (provisional)
+
+Home orders the header, ask card, decisions, stage counts and lessons in both document
+and keyboard order. At 1200px the decisions and the stage/lesson column use 2:1 columns;
+below that they follow in one column. Header/card/columns use space-24; columns space-32.
+PageHeader's optional display mode uses the display role from 900px and the title role
+below, only on Home. SectionHeading's optional rule=false removes the strong divider;
+Home's three headings use it. Decision headings include a neutral item-count badge.
+
+The one primary button on Home is Ask / 提問. New job is outline only here. Decision
+links use the plain button style. Only REVIEW_QUOTE rows carrying a finding may use
+strong: ink fill/border, on-accent text, neutral-ink hover. Issue quote never uses strong.
+Finding rows carry a warning-soft/warning-ink Needs attention tag. The Home-only stage
+strip retains the same links and uses caption labels, title-size tabular counts and
+hairline-separated wrapping cells. Projects keeps its existing stage navigation.
+
+HomeChat's Home variant uses an ask-radius card and a control-ask composer; the job
+panel is unchanged. On phones, two buttons share a row below the field at control-default;
+a single Ask stays beside it. Examples wrap, use 44px minimum targets, and only the first
+two show under 600px. Clear conversation is quiet and browser-only; it restores composer
+focus and is unavailable during requests or while a draft-job form is open. Provisional
+layout and copy decisions await the Product Director as recorded in SB-086 verification.
+
+Home lesson rows use compact space-8 block padding, space-4 body gaps and space-4
+FactsList row padding. On phones a decision's text uses the full row width and its
+action follows below; no narrow text column is forced beside the action.

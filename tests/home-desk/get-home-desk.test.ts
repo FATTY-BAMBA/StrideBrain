@@ -24,6 +24,9 @@ const job = (
 });
 function setup(jobs = [job("A"), job("B", "DISCOVERY")]) {
   const repository = {
+    readHomeSettings: vi
+      .fn()
+      .mockResolvedValue({ timezone: "Asia/Taipei", assistantEnabled: true }),
     listReadableProjects: vi.fn().mockResolvedValue(jobs),
     listDecisionSources: vi.fn().mockResolvedValue([]),
     listComparedProjectIds: vi.fn().mockResolvedValue(["A"]),

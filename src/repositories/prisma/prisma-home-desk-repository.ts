@@ -20,6 +20,13 @@ function readableIds(context: RuntimeContext, ids: readonly string[]) {
 
 export class PrismaHomeDeskRepository implements HomeDeskRepositoryPort {
   constructor(private readonly database: PrismaClient) {}
+  async readHomeSettings(context: RuntimeContext) {
+    if (!context.capabilities.has("project:read")) return null;
+    return this.database.organization.findFirst({
+      where: { id: context.organizationId },
+      select: { timezone: true, assistantEnabled: true },
+    });
+  }
   listReadableProjects(context: RuntimeContext) {
     return new PrismaProjectListRepository(this.database).listReadableProjects(context);
   }

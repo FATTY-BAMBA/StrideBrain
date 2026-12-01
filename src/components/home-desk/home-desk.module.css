@@ -1,6 +1,6 @@
 .page {
   display: grid;
-  gap: var(--space-32);
+  gap: var(--space-24);
   width: min(100%, var(--page-width));
   margin-inline: auto;
   min-width: 0;
@@ -58,4 +58,85 @@
 }
 .costDifference[data-direction="ABOVE"] {
   color: var(--danger);
+}
+
+.columns,
+.aside {
+  display: grid;
+  gap: var(--space-24);
+  min-width: 0;
+  align-items: start;
+}
+@media (min-width: 1200px) {
+  .columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-32);
+  }
+}
+.attention {
+  margin-inline-start: var(--space-8);
+  background: var(--warning-soft);
+  color: var(--warning-ink);
+}
+.muted,
+.lesson {
+  font-size: var(--text-table);
+  line-height: var(--leading-table);
+}
+.more {
+  min-height: var(--control-default);
+  display: inline-flex;
+  align-items: center;
+}
+.strip {
+  gap: var(--rule-hairline);
+  background: var(--line);
+  border: var(--rule-hairline) solid var(--line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.strip a {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  border: none;
+  background: var(--canvas);
+  padding: var(--space-12) var(--space-16);
+  min-height: var(--control-default);
+}
+.strip span {
+  font-size: var(--text-caption);
+}
+.strip strong {
+  font-size: var(--text-title);
+  font-weight: var(--weight-title);
+}
+@media (max-width: 599px) {
+  .strip a {
+    padding: var(--space-8);
+  }
+}
+
+.lessonFacts dl > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-8);
+}
+
+.lessonFacts dl > div {
+  padding-block: var(--space-4);
+}
+.countBadge {
+  margin-inline-start: var(--space-8);
+  vertical-align: middle;
+}
+.strip strong {
+  color: var(--ink);
+}
+.aside li {
+  padding-block: var(--space-8);
+}
+.aside li > div {
+  gap: var(--space-4);
 }

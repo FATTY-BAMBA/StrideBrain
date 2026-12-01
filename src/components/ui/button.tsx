@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef } from "react";
 import styles from "./ui.module.css";
-export type ButtonVariant = "primary" | "secondary" | "outline" | "quiet" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "quiet" | "danger" | "strong";
 export function Button({
   variant = "secondary",
   type = "button",
