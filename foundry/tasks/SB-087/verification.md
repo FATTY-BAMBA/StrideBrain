@@ -15,3 +15,11 @@ needed before a second real firm.
 
 Not yet verified: implementation, full checks, CI, timings and hosted acceptance.
 No paid evaluation or hosted changes. PR must remain draft for Product Director testing.
+
+## Delivery step 1
+
+Extended the existing Northern synthetic firm with a second job, quotes, quote items
+and a saved comparison generated through the deterministic comparison use case.
+The catalogue regression fails on all 53 application tables before RLS is introduced;
+the second-firm fixture test passes. The SQL-only test template has no Prisma migration
+metadata table; the real migrate-deploy CI database includes it.
