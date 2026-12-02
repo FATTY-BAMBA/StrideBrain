@@ -2,8 +2,8 @@
   "issue": 90,
   "branch": "build/sb-090-database-trips",
   "base": "ecca797671eb2659c780a05f4608e4d5b1b75932",
-  "status": "step-5-complete",
-  "deliveryStep": 5,
+  "status": "local-delivery-complete-awaiting-hosted-acceptance",
+  "deliveryStep": 6,
   "hostedAcceptance": "waiting for Product Director",
   "paidEvaluation": "not authorized",
   "completedDeliverySteps": [
@@ -11,16 +11,33 @@
     2,
     3,
     4,
-    5
-  ],
-  "remainingDeliverySteps": [
+    5,
     6
   ],
+  "remainingDeliverySteps": [],
   "clarification": "Answered by owner comment 7335960536; parts 1\u20133 provisional pending Product Director. Fix CI in its own commit and obtain green CI before step 2.",
   "ciPrerequisite": {
     "commit": "950ab0a",
     "run": 46821057505,
     "result": "success",
     "budgetSeconds": 24.4
-  }
+  },
+  "finalCounts": {
+    "Home": 27,
+    "Projects": 9,
+    "Job": 38,
+    "Quote": 32,
+    "People": 12,
+    "Assistant": 84,
+    "Stage change and render": 23,
+    "Quote draft save and render": 144
+  },
+  "finalCheck": {
+    "files": 246,
+    "tests": 2220,
+    "skipped": 0,
+    "harnessTests": 5,
+    "exactBudgets": 8
+  },
+  "finalCi": "See final Builder report on PR #91"
 }

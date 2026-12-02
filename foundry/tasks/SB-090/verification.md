@@ -1,4 +1,20 @@
-# Verification — step 1 complete; CI prerequisite before step 2
+# Verification — delivery steps 1–6 complete locally
+
+## Current result
+
+All eight flows meet the approved half-main caps. `npm run check` passed with
+246 files / 2,220 tests, zero skipped, five harness tests, build and exact budgets.
+The final independent five-warm-up/20-sample run has identical counts in all samples.
+CI status for the final push is reported in the Builder PR comment; the CI-only
+prerequisite was green before application changes began.
+
+Hosted acceptance and hosted timings for owner, manager and Viewer remain **waiting
+for the Product Director**. No paid evaluation or hosted work was performed. The PR
+stays draft. Owner comment 7335960536 parts 1–3 are provisional pending Product
+Director confirmation. The following sections are the chronological delivery log;
+earlier pending items are superseded by the later completed steps.
+
+## Step 1 — baseline
 
 Read issue #90 and verified owner authorship of Reviewer comment 7335010372.
 Started from main ecca797. No application changes yet.
@@ -179,3 +195,38 @@ and concurrent reservation cap plus fresh disabled-firm refusal. Existing assist
 instructions, tool output, answer checks, cases and replay fixtures are unchanged.
 No security or output assertion was changed. Exact-count changes are listed in
 assertion-changes.md. No grants, policies, migration or tenant-barrier changes.
+
+
+## Step 6 — final inventory and timings
+
+The final production capture uses the same corrected harness method as main:
+five warm-ups and 20 measured samples, both restricted logins, scripted model
+responses, response/render completion timed separately from trace drainage.
+`evidence/final-counts.json` contains counts, all 20 timing samples and the first
+transaction trace. `docs/architecture/DATABASE_TRIPS.md` lists every transaction
+before and after for all eight flows, with statement types and table names only.
+The temporary checkout loss/recovery is noted above; no interrupted check is
+counted as passed. Final source and tests were rerun in the persistent checkout.
+
+| Flow | Main trips | Final trips | Cap | Main median / p95 ms | Final median / p95 ms |
+|---|---:|---:|---:|---:|---:|
+| Home | 67 | 27 | 34 | 80.38 / 137.63 | 38.43 / 47.84 |
+| Projects | 27 | 9 | 14 | 46.58 / 55.75 | 20.11 / 32.94 |
+| Job | 86 | 38 | 43 | 90.39 / 104.12 | 76.88 / 103.52 |
+| Quote | 88 | 32 | 44 | 96.71 / 174.34 | 44.03 / 56.59 |
+| People | 30 | 12 | 15 | 77.80 / 395.63 | 32.04 / 47.42 |
+| Assistant | 175 | 84 | 88 | 156.55 / 182.30 | 115.75 / 194.00 |
+| Stage change and render | 53 | 23 | 27 | 93.26 / 106.41 | 75.10 / 79.46 |
+| Quote draft save and render | 296 | 144 | 148 | 212.55 / 253.10 | 178.67 / 223.50 |
+
+Read audit: `read-audit.md` lists each duplicate/per-row read found, its fix or reason
+for retention. `assertion-changes.md` lists every existing assertion changed under
+the provisional clarification. No visible-result or security assertion changed.
+Identity keys, names separation, both sign-in modes, next-request grant revocation,
+next-step access revocation, cross-firm denials, writer rechecks, transaction guards,
+read-only/isolation and the unchanged free replays are covered by the passing suite.
+The deliberate extra-read failure is in `evidence/budget-negative-control.txt`.
+
+Not verified: hosted page-time comparisons and visual/role acceptance on the test
+site. These belong to the Product Director. No Test site workflow, hosted database
+operation, deployment command, paid evaluation or new permission grant was run.
