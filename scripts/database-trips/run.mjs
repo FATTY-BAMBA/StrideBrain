@@ -136,6 +136,8 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
     for (const [name, path] of Object.entries({
       Home: "/en",
       Projects: "/en/projects",
+      "Job list, closed": "/en/projects?group=closed",
+      "Job list, search": "/en/projects?search=PRJ-ACTIVE-001",
       Job: "/en/projects/PRJ-XINYI-026",
       Quote: "/en/projects/PRJ-XINYI-026/quote",
       People: "/en/settings/people",

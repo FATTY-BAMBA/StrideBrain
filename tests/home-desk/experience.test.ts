@@ -40,8 +40,8 @@ vi.mock("@/lib/server/runtime-context", () => ({ resolveServerRuntimeContext: bo
 vi.mock("@/lib/server/home-desk-services", () => ({
   createHomeDeskService: () => ({ execute: boundary.execute }),
 }));
-vi.mock("@/lib/server/project-workspace-services", () => ({
-  createProjectListService: () => ({ execute: boundary.list }),
+vi.mock("@/lib/server/project-list-services", () => ({
+  createPagedProjectListService: () => ({ execute: boundary.list }),
 }));
 import { HomeDeskScreen } from "@/components/home-desk/home-desk";
 import { WorkspaceShell } from "@/components/shell/workspace-shell";
@@ -90,7 +90,11 @@ function render(node: ReactNode) {
 beforeEach(() => {
   boundary.execute.mockResolvedValue(fixture());
   boundary.identity.mockResolvedValue(jobContext());
-  boundary.list.mockResolvedValue({ kind: "AVAILABLE", projects: fixture().projects });
+  boundary.list.mockResolvedValue({
+    kind: "AVAILABLE",
+    projects: fixture().projects,
+    counts: fixture().stageCounts,
+  });
   boundary.cookies.mockResolvedValue({ get: () => ({ value: "en" }) });
 });
 it.each(["en", "zh-TW"] as const)(
@@ -156,7 +160,11 @@ it.each(stageGroups)(
         active: stage !== "COMPLETE",
       })),
     );
-    boundary.list.mockResolvedValue({ kind: "AVAILABLE", projects });
+    boundary.list.mockResolvedValue({
+      kind: "AVAILABLE",
+      projects: projects.filter((row) => (group.stages as readonly string[]).includes(row.stage)),
+      counts: fixture().stageCounts,
+    });
     const host = render(
       await ProjectsPage({
         params: Promise.resolve({ locale: "en" }),
@@ -172,6 +180,7 @@ it.each(stageGroups)(
     );
     expect(boundary.list).toHaveBeenCalledWith(
       expect.objectContaining({ organizationId: "org_horizon" }),
+      { group: group.key, search: "", page: 1, invalidGroup: false },
     );
   },
 );

@@ -7,8 +7,8 @@ import type { Locale } from "@/modules/localization/config";
 
 const boundary = vi.hoisted(() => ({ resolve: vi.fn(), execute: vi.fn(), factory: vi.fn() }));
 vi.mock("@/lib/server/runtime-context", () => ({ resolveServerRuntimeContext: boundary.resolve }));
-vi.mock("@/lib/server/project-workspace-services", () => ({
-  createProjectListService: boundary.factory,
+vi.mock("@/lib/server/project-list-services", () => ({
+  createPagedProjectListService: boundary.factory,
 }));
 vi.mock("next/navigation", () => ({
   notFound() {
@@ -41,7 +41,7 @@ function render(element: ReactNode) {
 beforeEach(() => {
   document.body.replaceChildren();
   boundary.resolve.mockReset().mockResolvedValue(trusted);
-  boundary.execute.mockReset().mockResolvedValue({ kind: "AVAILABLE", projects: [] });
+  boundary.execute.mockReset().mockResolvedValue({ kind: "AVAILABLE", counts: [], projects: [] });
   boundary.factory.mockReset().mockReturnValue({ execute: boundary.execute });
 });
 
@@ -52,12 +52,16 @@ describe("Projects entry server page and semantic navigation", () => {
       const name = locale === "en" ? "Xinyi Flagship Renovation" : "信義旗艦店裝修";
       boundary.execute.mockResolvedValue({
         kind: "AVAILABLE",
+        counts: [],
         projects: [
           { businessKey: "PRJ-XINYI-026", name, active: true, stage: "QUOTE_REVIEW" as const },
         ],
       });
       const host = render(await ProjectsPage({ params: Promise.resolve({ locale }) }));
-      expect(boundary.execute).toHaveBeenCalledExactlyOnceWith({ ...trusted, locale });
+      expect(boundary.execute).toHaveBeenCalledExactlyOnceWith(
+        { ...trusted, locale },
+        { search: "", page: 1, invalidGroup: false },
+      );
       const link = host.querySelector<HTMLAnchorElement>(
         `a[href="/${locale}/projects/PRJ-XINYI-026"]`,
       )!;
@@ -123,7 +127,11 @@ describe("Projects entry server page and semantic navigation", () => {
       }),
     };
     await ProjectsPage(props);
-    expect(boundary.execute).toHaveBeenCalledExactlyOnceWith(trusted);
+    expect(boundary.execute).toHaveBeenCalledExactlyOnceWith(trusted, {
+      search: "",
+      page: 1,
+      invalidGroup: false,
+    });
   });
   it("encodes a project key as a single path segment", () => {
     const host = render(
@@ -154,6 +162,7 @@ describe("Stage groups and write controls", () => {
   it.each(["en", "zh-TW"] as const)("groups each authorized entry once in %s", async (locale) => {
     boundary.execute.mockResolvedValue({
       kind: "AVAILABLE",
+      counts: [],
       projects: [
         { businessKey: "JOB-NEW", name: "New synthetic job", active: true, stage: "QUOTE_REVIEW" },
         {
@@ -184,6 +193,7 @@ describe("Stage groups and write controls", () => {
     });
     boundary.execute.mockResolvedValue({
       kind: "AVAILABLE",
+      counts: [],
       projects: [
         { businessKey: "JOB", name: "Synthetic job", active: true, stage: "QUOTE_REVIEW" },
         { businessKey: "CLOSED", name: "Completed job", active: false, stage: "COMPLETE" },

@@ -1,6 +1,6 @@
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { StageCounts } from "@/components/home-desk/stage-counts";
-import { inStageGroup, parseStageGroup, stageGroups } from "@/modules/projects/domain/stage-groups";
+import { parseStageGroup } from "@/modules/projects/domain/stage-groups";
 import { homeDeskCopy } from "@/modules/localization/home-desk";
 import type { Route } from "next";
 import styles from "@/components/projects/job-form.module.css";
@@ -8,9 +8,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FoundationPage } from "@/components/ui/foundation-page";
 import { ProjectList } from "@/components/projects/project-list";
-import { createProjectListService } from "@/lib/server/project-workspace-services";
+import { createPagedProjectListService } from "@/lib/server/project-list-services";
+import { projectListQuery } from "@/modules/projects/domain/project-list-query";
 import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
-import type { ProjectListOutcome } from "@/modules/projects/application/list-authorized-projects";
+import type { GetProjectListOutcome } from "@/modules/projects/application/get-project-list";
 import { getCatalog } from "@/modules/localization/catalog";
 import { jobsCopy } from "@/modules/localization/jobs";
 import { isSupportedLocale } from "@/modules/localization/config";
@@ -30,13 +31,16 @@ export default async function ProjectsPage({
   const search = await searchParams;
   const activeGroup = parseStageGroup(search?.group);
   const homeCopy = homeDeskCopy(locale);
-  let outcome: ProjectListOutcome = { kind: "UNAVAILABLE" };
+  let outcome: GetProjectListOutcome = { kind: "UNAVAILABLE" };
   let canCreate = false;
   let canUpdate = false;
   try {
     const identity = await resolveServerRuntimeContext();
     if (identity) {
-      outcome = await createProjectListService(identity).execute({ ...identity, locale });
+      outcome = await createPagedProjectListService(identity).execute(
+        { ...identity, locale },
+        projectListQuery(search ?? {}),
+      );
       const readable = identity.capabilities.has("project:read");
       canCreate = readable && identity.capabilities.has("project:create");
       canUpdate = readable && identity.capabilities.has("project:update");
@@ -44,20 +48,7 @@ export default async function ProjectsPage({
   } catch {
     /* Identity/list failures remain non-disclosing. */
   }
-  const counts = stageGroups.map((group) => ({
-    key: group.key,
-    count:
-      outcome.kind === "AVAILABLE"
-        ? outcome.projects.filter((job) => inStageGroup(job.stage, group.key)).length
-        : 0,
-  }));
-  const filtered =
-    outcome.kind === "AVAILABLE" && activeGroup
-      ? {
-          ...outcome,
-          projects: outcome.projects.filter((job) => inStageGroup(job.stage, activeGroup)),
-        }
-      : outcome;
+  const counts = outcome.kind === "AVAILABLE" ? outcome.counts : [];
   return (
     <FoundationPage
       eyebrow={catalog["projects.eyebrow"]}
@@ -82,7 +73,7 @@ export default async function ProjectsPage({
           ) : null}
         </>
       ) : null}
-      <ProjectList locale={locale} outcome={filtered} canUpdate={canUpdate} />
+      <ProjectList locale={locale} outcome={outcome} canUpdate={canUpdate} />
     </FoundationPage>
   );
 }

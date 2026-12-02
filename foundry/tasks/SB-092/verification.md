@@ -6,3 +6,17 @@ two sequential units and revised caps (17/11), replacing the original one-unit/1
 
 Implementation/checks pending. Provisional defaults are recorded in build-contract.md
 and await Product Director confirmation. No paid evaluation or hosted work.
+
+## Step 1 — shared decisions
+
+Commit `efacf2b`: extracted the permission-preserving decision conversion. Home assertions unchanged. Full CI check passed in run [46904332100](https://github.com/FATTY-BAMBA/StrideBrain/actions/runs/46904332100), including real migration/seed/verify commands, isolated tests, build and trip budgets.
+
+Local Mac-to-Docker attempts did not pass: the first hit existing assistant/evidence timing timeouts; the single-worker retry hit existing internal-review timing limits. The focused Home run passed 108 tests and timed out its existing five-second timing test. No limits or assertions were relaxed. Subsequent checks run in a local Linux Node 24 container beside the local PostgreSQL service to remove that transport overhead.
+
+Step 2 is in progress. Existing Projects-page test changes so far: service mock follows the new paged factory, and the two execute-call assertions include the validated default query. No Home assertion changed.
+
+## Step 2 — paged service
+
+Local Linux Node 24 `npm run check` passed: 250 files / 2,246 tests, build, harness safety tests and exact wire-trip budgets. Open Projects 17, closed 10, search 17; stage change/render 31. Other flow budgets unchanged. New 5/60-job test has equal reads and proves a high-priority saved draft sorts onto page one from beyond its reference boundary. Real failed SQL in the next-step unit retains committed list rows without retry or a leaked barrier error. Owner/manager/viewer counts equal Home; shared decisions match; unauthorized name/reference searches match an empty search's rows/count/read count; literal wildcards and bilingual case-insensitive search pass.
+
+Updated only Projects mocks/call expectations in `tests/projects/projects-page.test.ts` and the Projects cases within `tests/home-desk/experience.test.ts`: the paged service receives the validated query; group fixtures represent repository-filtered results. All Home assertions remain unchanged. The initial full attempt found these old mocks and was stopped; the corrected complete run passed. No database migration, policy, grant or barrier change.
