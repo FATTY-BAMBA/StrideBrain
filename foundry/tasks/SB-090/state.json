@@ -2,17 +2,17 @@
   "issue": 90,
   "branch": "build/sb-090-database-trips",
   "base": "ecca797671eb2659c780a05f4608e4d5b1b75932",
-  "status": "step-3-complete",
-  "deliveryStep": 3,
+  "status": "step-4-complete",
+  "deliveryStep": 4,
   "hostedAcceptance": "waiting for Product Director",
   "paidEvaluation": "not authorized",
   "completedDeliverySteps": [
     1,
     2,
-    3
+    3,
+    4
   ],
   "remainingDeliverySteps": [
-    4,
     5,
     6
   ],

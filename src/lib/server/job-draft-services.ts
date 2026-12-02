@@ -1,3 +1,4 @@
+import { requestReads } from "./request-reads";
 import "server-only";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { DraftJob } from "@/modules/assistant/application/draft-job";
@@ -32,7 +33,10 @@ export async function jobDraftAvailable(context: RuntimeContext | null): Promise
   try {
     return (
       assistantConfig(process.env).enabled &&
-      (await new PrismaAssistantRepository(getFirmPrismaClient(context)).enabled(context))
+      (await new PrismaAssistantRepository(
+        getFirmPrismaClient(context),
+        requestReads(context),
+      ).enabled(context))
     );
   } catch {
     return false;

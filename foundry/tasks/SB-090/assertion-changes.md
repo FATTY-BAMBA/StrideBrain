@@ -29,3 +29,5 @@ Step 3 changes only the exact-budget assertions in `tests/database-trips/budget.
 | Assistant | 169 | 163 | 4–6 |
 | Stage change and render | 35 | 23 | 4–6 |
 | Quote draft save and render | 212 | 146 | 4–6 |
+
+Step 4: `tests/database-trips/budget.mjs` / Home changes **49 → 27** (scope 6–7: shared settings and batched closed-job lessons). No other existing assertion changes.

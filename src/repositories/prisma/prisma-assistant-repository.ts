@@ -1,3 +1,4 @@
+import { requestHomeSettings } from "./request-home-settings";
 import type { RequestReads } from "@/repositories/ports/request-reads";
 import { requestProject } from "./request-project";
 import { mentionsUnreadableIdentity } from "@/modules/assistant/domain/subjects";
@@ -118,6 +119,8 @@ export class PrismaAssistantRepository implements AssistantRepositoryPort, Assis
     ];
   }
   async enabled(c: RuntimeContext) {
+    if (this.reads?.owns(c))
+      return (await requestHomeSettings(this.db, this.reads, c))?.assistantEnabled === true;
     if (!c.capabilities.has("project:read") || !(await member(this.db, c))) return false;
     return (
       (

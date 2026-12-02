@@ -129,3 +129,26 @@ projection equivalence, quote sharing and write/new-request freshness. Counts:
 49 / 9 / 38 / 33 / 12 / 163 / 23 / 146. No existing result/security assertion changed;
 the eight exact-count changes are in assertion-changes.md. Evidence is in
 `evidence/step-3-counts.json`. Home batching and assistant steps are still pending.
+
+## Step 4 — Home batching
+
+Closed-job lessons select the latest qualifying quote and actual per job in one
+batch, then batch their lines, evidence and conflicts. The existing RepeatableRead
+transaction remains. Structural readers select no financial relations. A regression
+compares every batched record with its one-job result, with the same exact query
+count for one and three jobs. Home and the new-job affordance share the render's
+settings; actual model work does not receive that render cache.
+
+All 108 existing Home tests passed unchanged. `npm run check` passed on the final
+rerun: 245 files / 2,216 tests, zero skipped; build, five counter regressions and
+eight exact budgets. Home is **27** (was 49 at step 3; main 67; cap 34). Other counts
+are unchanged. One earlier full attempt hit widespread machine pauses/timeouts
+(8,462 seconds across the suite); no timeout or assertion was relaxed. An initial
+lint import-style error was corrected before the passing run.
+
+See `read-audit.md` for duplicates and per-row reads fixed or retained, with reasons.
+The new batch-count regression counts Prisma query events (9), which omit the
+underlying driver's BEGIN/COMMIT; the production wire counter includes both.
+`evidence/step-4-counts.json` records the wire inventory. Assistant step 5 remains.
+
+Recovery note: the temporary checkout and running step-5 check disappeared during an execution-session interruption. GitHub retained dfbe02f (step 3; CI run 46850006074 passed). Step 4 was restored from this chat’s recorded edits into a persistent checkout and `npm run check` passed again (2,216 tests and all eight exact budgets). Its trip inventory was recaptured. The interrupted step-5 check is not counted as a pass.

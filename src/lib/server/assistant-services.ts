@@ -30,7 +30,7 @@ export function createAssistantServices(context: RuntimeContext) {
       quote: new GetQuoteIssue(new PrismaQuoteIssueRepository(db)),
       comparison: createComparisonServices(context).getHomeComparison,
       history: new GetQuotedHistory(new PrismaQuoteDraftRepository(db)),
-      home: createHomeDeskService(context),
+      home: createHomeDeskService(context, false),
       prices: createPriceListService(context),
     },
     repository,

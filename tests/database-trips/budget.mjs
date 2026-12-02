@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { countDatabaseTrips } from "../../scripts/database-trips/run.mjs";
 // Exact counts: a deliberate improvement lowers these in the same commit.
 const budgets = {
-  Home: 49,
+  Home: 27,
   Projects: 9,
   Job: 38,
   Quote: 33,

@@ -34,7 +34,7 @@ limit, with independent browser/server/database cleanup deadlines.
 
 | Flow | Main | Final maximum (ceiling of half) | Current exact test count |
 |---|---:|---:|---:|
-| Home | 67 | 34 | 49 |
+| Home | 67 | 34 | 27 |
 | Projects | 27 | 14 | 9 |
 | Job | 86 | 43 | 38 |
 | Quote | 88 | 44 | 33 |
