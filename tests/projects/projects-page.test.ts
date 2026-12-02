@@ -56,7 +56,6 @@ function page(overrides: Partial<ProjectListPage> = {}): ProjectListPage {
     closed: 0,
     matched: 1,
     hasMore: false,
-    timezone: "Asia/Taipei",
     nextStepsUnavailable: false,
     ...overrides,
   };
@@ -152,7 +151,7 @@ describe("Projects page", () => {
           ...page().projects[0]!,
           businessKey: "PROJECT/one?role=admin",
           stage: "COMPLETE",
-          completedAt: "2026-12-01T17:00:00Z",
+          completedAt: "2026-02-10",
         },
       ],
     });
@@ -162,7 +161,21 @@ describe("Projects page", () => {
     );
     expect(host.querySelectorAll("thead th")).toHaveLength(2);
     expect(host.querySelector("form")).toBeNull();
-    expect(host.textContent).toContain("2026/12/02");
+    expect(host.textContent).toContain("2026-02-10");
+    const english = render(createElement(ProjectList, { locale: "en", outcome }));
+    expect(english.textContent).toContain("2026-02-10");
+  });
+  it("uses Home's decorative right arrow on the next-step link", () => {
+    const project = page().projects[0]!;
+    const outcome = page({
+      projects: [{ ...project, nextStep: { key: "issue", kind: "ISSUE_QUOTE", project } }],
+    });
+    const host = render(createElement(ProjectList, { locale: "en", outcome }));
+    const link = [...host.querySelectorAll("a")].find((node) =>
+      node.textContent?.includes("Open quote"),
+    )!;
+    expect(link.querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe("→");
+    expect(link.querySelector("svg")).toBeNull();
   });
   it("shows creation and write controls only for trusted capabilities", async () => {
     const viewer = render(await ProjectsPage({ params: Promise.resolve({ locale: "en" }) }));

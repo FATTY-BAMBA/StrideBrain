@@ -37,7 +37,6 @@ function page(): ProjectListPage {
     closed: 0,
     matched: 2,
     hasMore: false,
-    timezone: "Asia/Taipei",
     nextStepsUnavailable: false,
   };
 }
@@ -144,4 +143,20 @@ it("preserves literal template-looking text in a job name", async () => {
   expect(host.querySelector('[role="status"]')?.textContent).toContain(
     'Moved "Literal {stage} $&" to Quote.',
   );
+});
+
+it("Escape on the open row's trigger closes the panel and retains focus without saving", async () => {
+  await render();
+  const trigger = triggers()[0]!;
+  trigger.focus();
+  await click(trigger);
+  expect(document.activeElement).toBe(trigger);
+  expect(host.querySelector("form")).not.toBeNull();
+  await act(async () => {
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  });
+  expect(host.querySelector("form")).toBeNull();
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(trigger);
+  expect(action).not.toHaveBeenCalled();
 });

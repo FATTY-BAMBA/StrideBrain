@@ -28,7 +28,6 @@ export type ProjectListPage = {
   closed: number;
   matched: number;
   hasMore: boolean;
-  timezone: string;
   nextStepsUnavailable: boolean;
 };
 export type GetProjectListOutcome = ProjectListPage | { kind: "UNAVAILABLE" };
@@ -101,7 +100,6 @@ export class GetProjectList {
       closed,
       matched,
       hasMore: query.page * PROJECT_PAGE_SIZE < matched,
-      timezone: page.timezone,
       nextStepsUnavailable,
       projects: rows.map((row) => ({
         businessKey: row.businessKey,
@@ -111,7 +109,7 @@ export class GetProjectList {
         active: row.status === "ACTIVE",
         stage: row.stage,
         clientName: context.capabilities.has("client:read") ? row.clientName : null,
-        completedAt: row.completedAt?.toISOString() ?? null,
+        completedAt: row.completedAt?.toISOString().slice(0, 10) ?? null,
         nextStep: decisions.find((item) => item.project.businessKey === row.businessKey) ?? null,
       })),
     };

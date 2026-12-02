@@ -15,7 +15,6 @@ import { projectNextStep } from "@/modules/projects/presentation";
 import { ProjectStageForm } from "./project-stage-form";
 import { Table, NameCell } from "@/components/ui/table";
 import { Notice } from "@/components/ui/notice";
-import { Icon } from "@/components/ui/icons";
 import ui from "@/components/ui/ui.module.css";
 import styles from "./project-list.module.css";
 
@@ -106,16 +105,7 @@ export function ProjectList({
                     </span>
                   </NameCell>
                   {closed ? (
-                    <td role="cell">
-                      {project.completedAt
-                        ? new Intl.DateTimeFormat(locale, {
-                            timeZone: outcome.timezone,
-                            year: "numeric",
-                            month: "2-digit",
-                            day: "2-digit",
-                          }).format(new Date(project.completedAt))
-                        : "—"}
-                    </td>
+                    <td role="cell">{project.completedAt ?? "—"}</td>
                   ) : (
                     <>
                       <td role="cell">
@@ -133,6 +123,12 @@ export function ProjectList({
                             )}
                             aria-expanded={openKey === project.businessKey}
                             aria-controls={`${prefix}-${encodeURIComponent(project.businessKey)}`}
+                            onKeyDown={(event) => {
+                              if (event.key === "Escape" && openKey === project.businessKey) {
+                                event.preventDefault();
+                                close(project.businessKey);
+                              }
+                            }}
                             onClick={() =>
                               setOpenKey(
                                 openKey === project.businessKey ? null : project.businessKey,
@@ -165,7 +161,7 @@ export function ProjectList({
                         {next ? (
                           <Link href={next.href as Route}>
                             {next.label}
-                            <Icon name="open" decorative />
+                            <span aria-hidden="true"> →</span>
                           </Link>
                         ) : null}
                       </td>

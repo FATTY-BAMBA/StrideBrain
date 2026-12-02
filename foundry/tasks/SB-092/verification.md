@@ -77,3 +77,14 @@ One table markup uses CSS below 599px. Browser accessibility snapshots retain ta
 Each budget uses five warmups and three measured samples, with every sample asserted equal. The separate 5/60-job read-count test passed. The final diff leaves Prisma migrations, grants/policies/functions, the stage action and the original read-unit barrier test untouched. Existing assertion changes are enumerated in [assertion-changes.md](assertion-changes.md).
 
 Not verified: hosted acceptance and timing against #90, other browsers, manual browser zoom, and a real screen reader. No hosted work, Test site workflow, paid evaluation or provider call. Product Director still needs to confirm the three provisional choices: four editable groups/group display labels, no findings on Projects, and 執行. PR remains draft. Final CI and the Builder report are recorded on the PR, with no commit after item 11.
+
+
+## Review fix round 1 — owner comments 7359172754 and 7359328723
+
+The Reviewer chose option 2: Home and SQL rank 3 remain unchanged. An earlier issued quote remains awaiting the client while its revision is a draft. The new real-database regression creates that state and checks owner (ISSUE_QUOTE), project manager (AWAITING_CLIENT), and Viewer (no quote step). Within every stage group, rows must follow their displayed step priority, with nothing waiting last. It also asserts the relative order of issued-only, revision, unquoted and nothing-waiting jobs. Existing sample-role parity tests now assert ordering too.
+
+Closing dates are calendar dates throughout the paged-list DTO and UI: YYYY-MM-DD in both languages, without time-zone conversion. The unused Organization join and timezone fields were removed. A real-database test changes the synthetic firm's zone to America/Los_Angeles and verifies 2026-02-10 stays unchanged in both locales; UI assertions check the same literal format.
+
+Next-step links use Home's decorative →. Escape from the open row's stage button closes the panel, retains button focus and does not save. Regression tests cover both. The local browser capture also exercises trigger Escape before the existing form-Escape/save checks and asserts the closed date. The optional mobile search arrangement was not changed.
+
+No production Home/decision-source/ranking change, migration, permission grant, stage-action change, assistant change, paid evaluation or hosted work. Hosted acceptance and the original provisional product choices still await the Product Director. Local `npm run check` passed on 3 December 2026 (Asia/Taipei): 254 files / 2,263 tests, production build and all ten unchanged exact trip budgets. The refreshed browser capture passed 60 checks and generated 54 screenshots; the English desktop and zh-TW phone closed/open screens were visually inspected for calendar dates and right arrows. The new trigger-Escape case passed on both widths and in both languages. CI for the single fix push is reported in the Builder comment.

@@ -9,3 +9,5 @@ Only assertions about the old Projects page changed. Home behavior assertions, s
 New tests were added for paging/security/failure isolation, shared presentation, panel behavior, group labels on related screens, and new-job word consistency. Existing related-screen assertions were not changed.
 
 - Item 11: `tests/home-desk/home-v2.test.ts` changes only the expected Work label to 執行. The first final check exposed that old literal; no Home selection, permissions, or behavior expectation was changed. The new assistant test checks the tool description, filter label and row group in both languages. Recorded question inputs and answers remain unchanged.
+
+- Review round 1: the old closed-row Taipei-conversion expectation becomes the requested stored calendar date `2026-02-10`, checked in both languages. Paged-list mocks drop the unused timezone field; the Projects-only mock in `tests/home-desk/experience.test.ts` changes likewise. No Home assertion changes. New tests cover decorative →, trigger Escape, west-of-UTC calendar-date preservation and displayed-priority ordering (including an issued quote with a newer draft).

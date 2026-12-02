@@ -32,11 +32,11 @@ export class PrismaPagedProjectsRepository implements PagedProjectsRepository {
     const pattern = literalSearchPattern(query.search);
     const matches = Prisma.sql`(p."nameEn" ILIKE ${pattern} ESCAPE chr(92) OR p."nameZhTw" ILIKE ${pattern} ESCAPE chr(92) OR p."businessKey" ILIKE ${pattern} ESCAPE chr(92))`;
     const counts = await this.database.$queryRaw<
-      { stage: ProjectStage; count: number; matched: number; timezone: string }[]
+      { stage: ProjectStage; count: number; matched: number }[]
     >(Prisma.sql`
-      SELECT p.stage, count(*)::int AS count, count(*) FILTER (WHERE ${matches})::int AS matched, o.timezone
-      FROM "Project" p JOIN "Organization" o ON o.id=p."organizationId"
-      WHERE ${where} GROUP BY p.stage, o.timezone
+      SELECT p.stage, count(*)::int AS count, count(*) FILTER (WHERE ${matches})::int AS matched
+      FROM "Project" p
+      WHERE ${where} GROUP BY p.stage
     `);
     const group = stageGroups.find((group) => group.key === query.group);
     const view = query.search
@@ -96,6 +96,6 @@ export class PrismaPagedProjectsRepository implements PagedProjectsRepository {
       p."businessKey" ASC
       LIMIT ${PROJECT_PAGE_SIZE} OFFSET ${(query.page - 1) * PROJECT_PAGE_SIZE}
     `);
-    return { counts, rows, timezone: counts[0]?.timezone ?? "UTC" };
+    return { counts, rows };
   }
 }

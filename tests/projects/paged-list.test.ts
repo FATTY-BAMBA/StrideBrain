@@ -26,7 +26,6 @@ function setup(stage: "DISCOVERY" | "COMPLETE" = "DISCOVERY") {
     readPage: vi.fn().mockResolvedValue({
       rows: [row],
       counts: [{ stage, count: 1, matched: 1 }],
-      timezone: "Asia/Taipei",
     }),
   };
   const decisions = { listDecisionSources: vi.fn().mockResolvedValue([]) };
@@ -86,7 +85,7 @@ describe("paged job list", () => {
     await f.service.execute(context, projectListQuery({ group: "closed" }));
     expect(f.events).toEqual(["begin", "commit"]);
     expect(f.decisions.listDecisionSources).not.toHaveBeenCalled();
-    f.repository.readPage.mockResolvedValue({ rows: [], counts: [], timezone: "UTC" });
+    f.repository.readPage.mockResolvedValue({ rows: [], counts: [] });
     await f.service.execute(context, projectListQuery({ search: "missing" }));
     expect(f.decisions.listDecisionSources).not.toHaveBeenCalled();
   });

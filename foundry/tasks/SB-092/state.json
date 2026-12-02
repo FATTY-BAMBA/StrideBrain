@@ -2,7 +2,7 @@
   "issue": 92,
   "branch": "build/sb-092-projects-v2",
   "base": "cd2c1dc5728dda170a8e52db355d40094021de5b",
-  "status": "implemented-awaiting-final-ci-and-product-director",
+  "status": "review-round-1-complete-awaiting-product-director",
   "deliveryStep": 8,
   "completedDeliverySteps": [
     1,
@@ -16,7 +16,9 @@
   ],
   "reviewComments": [
     7348140012,
-    7348269619
+    7348269619,
+    7359172754,
+    7359328723
   ],
   "hostedAcceptance": "waiting for Product Director",
   "paidEvaluation": "not authorized",
@@ -25,5 +27,8 @@
     "no findings on Projects",
     "施工 becomes 執行"
   ],
-  "finalCi": "result reported on PR to preserve item 11 as last commit"
+  "finalCi": "result reported on PR after the single fix push",
+  "reviewRound": 1,
+  "localCheck": "passed: 254 files / 2263 tests, build and 10 exact trip budgets",
+  "browserCheck": "passed: 60 checks / 54 screenshots"
 }

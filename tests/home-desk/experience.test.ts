@@ -177,7 +177,6 @@ it.each(stageGroups)(
       open: 7,
       closed: 1,
       matched: group.stages.length,
-      timezone: "Asia/Taipei",
     });
     const host = render(
       await ProjectsPage({

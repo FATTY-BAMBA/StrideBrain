@@ -145,6 +145,11 @@ try {
       assert.equal(await form().locator('button[type="submit"]').isDisabled(), true);
       assert.equal(await form().locator("select option").count(), 4);
       await screenshot(page, name("panel"), width);
+      await trigger().focus();
+      await page.keyboard.press("Escape");
+      assert.equal(await form().count(), 0);
+      assert.equal(await trigger().evaluate((node) => node === document.activeElement), true);
+      await page.keyboard.press("Enter");
       await form().locator("select").focus();
       await page.keyboard.press("Escape");
       assert.equal(await trigger().evaluate((node) => node === document.activeElement), true);
@@ -196,6 +201,7 @@ try {
       assert.equal(await trigger().evaluate((node) => node === document.activeElement), true);
       await go("?group=closed");
       assert.equal(await page.locator("button[aria-expanded]").count(), 0);
+      assert.match(await page.locator("tbody").innerText(), /2026-02-10/);
       await screenshot(page, name("closed"), width);
       const changed = (
         await sql.query(

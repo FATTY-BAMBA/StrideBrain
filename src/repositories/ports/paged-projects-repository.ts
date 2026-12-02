@@ -14,6 +14,5 @@ export interface PagedProjectsRepository {
   ): Promise<{
     counts: readonly { stage: ProjectStage; count: number; matched: number }[];
     rows: readonly PagedProjectRecord[];
-    timezone: string;
   }>;
 }
