@@ -1,4 +1,11 @@
 BEGIN;
+LOCK TABLE "Organization" IN SHARE MODE;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM "Organization" WHERE "dataClassification"='TENANT_PRIVATE') THEN
+    RAISE EXCEPTION 'SYNTHETIC_FIXTURE_RESET_REFUSED';
+  END IF;
+END $$;
+
 INSERT INTO "MembershipCapabilityGrant" ("id","organizationId","membershipId","capability","effect","updatedAt") VALUES
   ('grant_viewer_quote_draft_deny','org_horizon','membership_horizon_viewer','quote:draft','DENY',NOW()),
   ('grant_finance_quote_draft_deny','org_horizon','membership_horizon_finance','quote:draft','DENY',NOW())

@@ -35,7 +35,11 @@ async function document(
       }
       options = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     }
-    const result = await createQuoteIssueServices().document.execute(context, versionId, options);
+    const result = await createQuoteIssueServices(context).document.execute(
+      context,
+      versionId,
+      options,
+    );
     if (result.kind !== "DOCUMENT")
       return new Response(null, { status: 404, headers: privateHeaders });
     const buffer = await renderQuotePdf(result.snapshot, result.draft);

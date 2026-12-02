@@ -5,7 +5,8 @@ import { headers } from "next/headers";
 
 import { getDemoSessionSecret } from "@/lib/env/demo-session-secret";
 import { getServerEnvironment } from "@/lib/env/server-env";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getIdentityPrismaClient } from "./identity-prisma";
+import { getFirmPrismaClient, runFirmReads } from "@/lib/server/prisma";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { readCookieValue } from "@/modules/runtime-context/session-cookie";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
@@ -20,16 +21,13 @@ import {
  * current server-side membership/grant/assignment records. URL parameters and
  * browser state never select organization, role, or capability.
  */
-export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContext | null> => {
+const resolveIdentity = cache(async (): Promise<RuntimeContext | null> => {
   const mode = signInMode(process.env);
   if (mode !== "demo") {
     const real = await realIdentityState();
     if (real) {
       if (!real.context) return null;
-      const firmLists = await new PrismaFirmListsRepository(getPrismaClient())
-        .read(real.context)
-        .catch(() => null);
-      return Object.freeze({ ...real.context, firmLists: firmLists ?? undefined });
+      return real.context;
     }
     if (mode === "real") return null;
   }
@@ -43,14 +41,23 @@ export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContex
   );
   if (!readCookieValue(request)) return null;
 
-  const database = getPrismaClient() as unknown as PrismaDemoSessionDatabase;
+  const database = getIdentityPrismaClient() as unknown as PrismaDemoSessionDatabase;
   const repository = new PrismaDemoSessionRepository(database);
-  const identity = new SignedDemoIdentityContext(repository, getDemoSessionSecret());
+  const identity = new SignedDemoIdentityContext(
+    repository,
+    getDemoSessionSecret(),
+    undefined,
+    getServerEnvironment().dataMode,
+  );
   const context = await identity.resolve(request);
   if (!context) return null;
-  // A catalog failure leaves identity available; dependent features return their unavailable state.
-  const firmLists = await new PrismaFirmListsRepository(getPrismaClient())
-    .read(context)
-    .catch(() => null);
+  return context;
+});
+export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContext | null> => {
+  const context = await resolveIdentity();
+  if (!context) return null;
+  const lists = new PrismaFirmListsRepository(getFirmPrismaClient(context));
+  // A catalog failure preserves identity; only catalog-dependent features become unavailable.
+  const firmLists = await runFirmReads(context, () => lists.read(context)).catch(() => null);
   return Object.freeze({ ...context, firmLists: firmLists ?? undefined });
 });

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { evaluationMode } from "./evaluation-mode";
 import { EvaluationBudget } from "./evaluation-budget";
 import { runEvaluationRounds } from "./evaluation-stability";
@@ -20,6 +21,14 @@ it("evaluates the explicitly configured paid provider on disposable seed data", 
     process.env.STRIDEBRAIN_AI_PAID_TIER_CONFIRMED !== "true"
   )
     throw new Error("PAID_EVALUATION_CONFIGURATION_REQUIRED");
+  execFileSync(process.execPath, ["scripts/assert-synthetic-database.mjs"], {
+    env: {
+      NODE_ENV: process.env.NODE_ENV,
+      DATABASE_URL: process.env.DATABASE_URL,
+      STRIDEBRAIN_DATA_MODE: process.env.STRIDEBRAIN_DATA_MODE,
+    },
+    stdio: "pipe",
+  });
   const mode = evaluationMode(
     questions as EvaluationQuestion[],
     process.env.STRIDEBRAIN_AI_EVAL_CASES,

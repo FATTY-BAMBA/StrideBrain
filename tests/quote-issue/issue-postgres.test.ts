@@ -6,8 +6,8 @@ import { GetQuoteDraftEvidence } from "@/modules/quote-draft/application/get-quo
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
 import { randomUUID, createHash } from "node:crypto";
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { getPrismaClient, disconnectPrismaClientForTests } from "@/lib/server/prisma";
+import { createComparisonServices } from "../database/context-services";
+import { getPrismaClient, disconnectPrismaClientForTests } from "../database/owner-prisma";
 import { DemoSessionService } from "@/modules/runtime-context/demo-session-service";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
 import {
@@ -15,11 +15,16 @@ import {
   type PrismaDemoSessionDatabase,
 } from "@/repositories/prisma/prisma-demo-session-repository";
 
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 let sql: Client;
 beforeAll(async () => {
-  if (!process.env.DATABASE_URL) return;
-  sql = new Client({ connectionString: process.env.DATABASE_URL });
+  if (!(process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)) return;
+  sql = new Client({
+    connectionString: process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL,
+  });
   await sql.connect();
 });
 afterAll(async () => {
@@ -656,7 +661,7 @@ suite.sequential("SB-052 issuance on real PostgreSQL", () => {
       owner = await actor("membership_horizon_admin");
     const { createHomeDeskService } = await import("@/lib/server/home-desk-services");
     const decision = async () => {
-      const home = await createHomeDeskService().execute(owner);
+      const home = await createHomeDeskService(owner).execute(owner);
       if (home.kind !== "AVAILABLE") throw Error(home.kind);
       return home.decisions.filter((row) => row.project.businessKey === key);
     };
@@ -935,7 +940,7 @@ suite.sequential("SB-052 issuance on real PostgreSQL", () => {
     expect(await db.comparisonRun.count({ where: { activeProjectId: job.id } })).toBe(0);
     const { createHomeDeskService } = await import("@/lib/server/home-desk-services");
     const rows = async () => {
-      const result = await createHomeDeskService().execute(owner);
+      const result = await createHomeDeskService(owner).execute(owner);
       if (result.kind !== "AVAILABLE") throw Error(result.kind);
       return result.decisions.filter((row) => row.project.businessKey === key);
     };

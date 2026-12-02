@@ -15,7 +15,7 @@ export async function updateProjectStageAction(
   try {
     const context = await resolveServerRuntimeContext();
     if (!context || !context.capabilities.has("project:update")) return { message: "unavailable" };
-    const result = await createProjectWriteServices().updateStage.execute(
+    const result = await createProjectWriteServices(context).updateStage.execute(
       { ...context, locale },
       {
         businessKey: form.get("businessKey"),

@@ -1,5 +1,12 @@
 -- Second active synthetic job. Existing projects/financial values are not changed.
 BEGIN;
+LOCK TABLE "Organization" IN SHARE MODE;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM "Organization" WHERE "dataClassification"='TENANT_PRIVATE') THEN
+    RAISE EXCEPTION 'SYNTHETIC_FIXTURE_RESET_REFUSED';
+  END IF;
+END $$;
+
 INSERT INTO "Project"
 SELECT (jsonb_populate_record(NULL::"Project", to_jsonb(p) || jsonb_build_object(
   'id','prj_riverside_044','businessKey','J-2611-R7K3',

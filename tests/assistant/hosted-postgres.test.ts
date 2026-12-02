@@ -23,7 +23,7 @@ vi.mock("@/lib/server/assistant-services", async (original) => {
   return {
     ...actual,
     createAssistantServices: () => {
-      const real = actual.createAssistantServices();
+      const real = actual.createAssistantServices(boundary.context!);
       return {
         ...real,
         ask: new AskAssistant(
@@ -41,18 +41,21 @@ import JobLayout from "@/app/[locale]/projects/[projectKey]/layout";
 import { AskAssistant } from "@/modules/assistant/application/ask-assistant";
 import { assistantDatabase } from "./database-fixture";
 import { prepareEvaluation, emptyAwaitingScenario } from "./evaluation-fixture";
-import { getPrismaClient } from "@/lib/server/prisma";
-import { createAssistantServices } from "@/lib/server/assistant-services";
+import { getPrismaClient } from "../database/owner-prisma";
+import { createAssistantServices } from "../database/context-services";
 import { askHomeAction } from "@/app/[locale]/home-chat-actions";
 import { initialHomeChatState } from "@/modules/home-intelligence/chat-contracts";
 import { GetQuoteDraft } from "@/modules/quote-draft/application/get-quote-draft";
 import { PrismaQuoteDraftRepository } from "@/repositories/prisma/prisma-quote-draft-repository";
 import { formatMoney } from "@/modules/finance/format-money";
 import { FakeAssistantModel } from "./fake-model";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 let db: Awaited<ReturnType<typeof assistantDatabase>>;
 beforeAll(async () => {
-  if (process.env.DATABASE_URL) {
+  if (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL) {
     db = await assistantDatabase();
     await prepareEvaluation(db);
   }

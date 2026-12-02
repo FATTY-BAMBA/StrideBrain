@@ -1,6 +1,7 @@
+import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { createPriceListService } from "./price-list-services";
 import "server-only";
-import { getPrismaClient } from "./prisma";
+import { getFirmPrismaClient, readLoader } from "./prisma";
 import {
   createProjectListService,
   createProjectWorkspaceService,
@@ -17,22 +18,40 @@ import { AskAssistant } from "@/modules/assistant/application/ask-assistant";
 import { SetAssistantControl } from "@/modules/assistant/application/controls";
 import { assistantConfig } from "@/modules/assistant/infrastructure/config";
 import { GeminiAssistantModel } from "@/modules/assistant/infrastructure/gemini-model";
-export function createAssistantServices() {
-  const db = getPrismaClient(),
+export function createAssistantServices(context: RuntimeContext) {
+  const db = getFirmPrismaClient(context),
     repository = new PrismaAssistantRepository(db),
     config = assistantConfig(process.env);
   const tools = new AssistantReadTools(
     {
-      projects: createProjectListService(),
-      workspace: createProjectWorkspaceService(),
+      projects: createProjectListService(context),
+      workspace: createProjectWorkspaceService(context, false),
       quote: new GetQuoteIssue(new PrismaQuoteIssueRepository(db)),
-      comparison: createComparisonServices().getHomeComparison,
+      comparison: createComparisonServices(context).getHomeComparison,
       history: new GetQuotedHistory(new PrismaQuoteDraftRepository(db)),
-      home: createHomeDeskService(),
-      prices: createPriceListService(),
+      home: createHomeDeskService(context),
+      prices: createPriceListService(context),
     },
     repository,
   );
+  const readTools = readLoader(context, tools, ["execute", "resolveSubjects", "canSend"]);
+  // Quote readers own explicit transactions. Do not nest them in a read unit.
+  const toolBoundary = new Proxy(readTools, {
+    get(target, key) {
+      if (key === "execute")
+        return (actor: RuntimeContext, call: Parameters<typeof tools.execute>[1]) =>
+          [
+            "get_quote_status",
+            "get_comparison_category_price_ranges",
+            "list_awaiting_client",
+            "get_closed_job_lessons",
+            "get_price_list_item_last_prices",
+          ].includes(call.name)
+            ? tools.execute(actor, call)
+            : target.execute(actor, call);
+      return Reflect.get(target, key);
+    },
+  });
   const model =
     process.env.STRIDEBRAIN_GEMINI_API_KEY && config.enabled
       ? new GeminiAssistantModel(process.env.STRIDEBRAIN_GEMINI_API_KEY, config.model)
@@ -40,13 +59,13 @@ export function createAssistantServices() {
   return {
     config,
     repository,
-    tools,
-    ask: new AskAssistant(model, config, repository, tools),
+    tools: toolBoundary,
+    ask: new AskAssistant(model, config, repository, toolBoundary),
     control: new SetAssistantControl(repository),
   };
 }
 
-export function createAssistantControlServices() {
-  const repository = new PrismaAssistantRepository(getPrismaClient());
+export function createAssistantControlServices(context: RuntimeContext) {
+  const repository = new PrismaAssistantRepository(getFirmPrismaClient(context));
   return { repository, control: new SetAssistantControl(repository) };
 }

@@ -140,6 +140,12 @@ jobs:
             refuse("TEST_SITE_DATABASE_URL is not the session pooler string of the test-site database.");
           '
 
+      - name: Refuse private data before migrations or reload
+        env:
+          DATABASE_URL: ${{ secrets.TEST_SITE_DATABASE_URL }}
+          STRIDEBRAIN_DATA_MODE: DEMO_SYNTHETIC
+        run: node scripts/assert-synthetic-database.mjs
+
       - name: Apply migrations
         env:
           TEST_SITE_DATABASE_URL: ${{ secrets.TEST_SITE_DATABASE_URL }}

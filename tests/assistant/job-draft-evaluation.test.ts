@@ -120,10 +120,14 @@ it("reports the placeholder independently without allowing it to offset a scored
     { id: "zh-TW-residential-placeholder", locale: "zh-TW", passes: 0, rounds: 3 },
   ]);
 });
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 let db: Awaited<ReturnType<typeof assistantDatabase>>;
 beforeAll(async () => {
-  if (process.env.DATABASE_URL) db = await assistantDatabase();
+  if (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    db = await assistantDatabase();
 }, 30000);
 afterAll(async () => {
   await db?.close();

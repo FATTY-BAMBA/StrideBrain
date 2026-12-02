@@ -9,7 +9,7 @@ import { evaluateAnswer, expectedFacts, type EvaluationQuestion } from "./evalua
 import { roundSummary, stabilitySummary, type ScoredRow } from "./evaluation-stability";
 import { assistantDatabase } from "./database-fixture";
 import { prepareEvaluation, evaluationMemberships } from "./evaluation-fixture";
-import { createAssistantServices } from "@/lib/server/assistant-services";
+import { createAssistantServices } from "../database/context-services";
 import questions from "./questions.json";
 type Row = ScoredRow & {
   rawAnswer: unknown;
@@ -17,7 +17,7 @@ type Row = ScoredRow & {
   sourceLedger: AssistantSource[];
   answerText: string | null;
 };
-(process.env.DATABASE_URL ? it : it.skip)(
+((process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL) ? it : it.skip)(
   "replays run 45804259788 unchanged through current server checks: 252/252 with no discard or wrong value",
   async () => {
     const report = JSON.parse(

@@ -12,7 +12,7 @@ export default async function People({ params }: { params: Promise<{ locale: str
   if (!isSupportedLocale(locale) || signInMode(process.env) === "demo") notFound();
   const context = await resolveServerRuntimeContext();
   if (!context) notFound();
-  const data = await createPeopleServices().read(context);
+  const data = await createPeopleServices(context).read(context);
   if (!data) notFound();
   const jobs = data.jobs.map((j) => ({
     id: j.id,

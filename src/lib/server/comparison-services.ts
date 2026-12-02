@@ -1,10 +1,11 @@
+import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { GetHomeComparison } from "@/modules/home-intelligence/application/get-home-comparison";
 import { ActiveProjectContextService } from "@/modules/comparisons/application/active-project-context-service";
 import {
   PrismaLatestProjectComparisonRepository,
   type PrismaLatestProjectComparisonDatabase,
 } from "@/repositories/prisma/prisma-latest-project-comparison-repository";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getFirmPrismaClient } from "@/lib/server/prisma";
 import { GetComparisonFreshness } from "@/modules/comparisons/application/get-comparison-freshness";
 import { GetComparisonRun } from "@/modules/comparisons/application/get-comparison-run";
 import { RunComparableProjectAnalysis } from "@/modules/comparisons/application/run-comparable-project-analysis";
@@ -58,8 +59,8 @@ export type ComparisonServices = Readonly<{
  * services and permission-safe DTOs; it never imports Prisma or recalculates
  * ranking/economics.
  */
-export function createComparisonServices(): ComparisonServices {
-  const database = getPrismaClient() as unknown as ComparisonDatabase;
+export function createComparisonServices(context: RuntimeContext): ComparisonServices {
+  const database = getFirmPrismaClient(context) as unknown as ComparisonDatabase;
   const projects = new PrismaProjectRepository(database);
   const candidates = new PrismaComparableProjectRepository(database);
   const comparisonRuns = new PrismaComparisonRunRepository(database);

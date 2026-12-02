@@ -1,11 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { assistantDatabase } from "../assistant/database-fixture";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { PrismaQuoteListRepository } from "@/repositories/prisma/prisma-quote-list-repository";
 import { PrismaClientJobsRepository } from "@/repositories/prisma/prisma-client-jobs-repository";
 import { ListQuotes } from "@/modules/quotes/application/list-quotes";
 import { GetClientJobs } from "@/modules/clients/application/get-client-jobs";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("Quotes and client jobs access", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

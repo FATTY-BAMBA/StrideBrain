@@ -31,7 +31,7 @@ export default async function ClientsPage({
   if (!context?.capabilities.has("client:read")) notFound();
   const search = query.search ?? "",
     page = query.page === undefined ? 1 : Number(query.page);
-  const result = await createClientServices().list.execute(
+  const result = await createClientServices(context).list.execute(
     { ...context, locale },
     { search, page },
   );

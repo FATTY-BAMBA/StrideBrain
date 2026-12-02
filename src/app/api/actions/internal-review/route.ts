@@ -38,7 +38,9 @@ export async function POST(request: Request): Promise<Response> {
         { status: 400, headers },
       );
     }
-    return Response.json(await createInternalReviewServices().confirm(context, input), { headers });
+    return Response.json(await createInternalReviewServices(context).confirm(context, input), {
+      headers,
+    });
   } catch {
     traceInternalReviewAttempt({ requestId, outcome: "ACTION_CREATE_FAILED" });
     return Response.json({ kind: "ACTION_CREATE_FAILED", requestId }, { status: 500, headers });

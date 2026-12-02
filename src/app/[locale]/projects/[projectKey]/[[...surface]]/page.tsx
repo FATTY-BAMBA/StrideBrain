@@ -52,7 +52,7 @@ export default async function ProjectWorkspacePage({
   if (surface === "actions") {
     const context = await resolveServerRuntimeContext();
     const route = parseInternalReviewRoute(await searchParams);
-    const services = context ? createInternalReviewServices() : null;
+    const services = context ? createInternalReviewServices(context) : null;
     const [listOutcome, receiptOutcome] =
       context && services
         ? await Promise.all([
@@ -93,16 +93,16 @@ export default async function ProjectWorkspacePage({
       );
     }
     if (context) {
-      const outcome = await createProjectWorkspaceService().execute(
+      const outcome = await createProjectWorkspaceService(context).execute(
         { ...context, locale: rawLocale },
         projectKey,
       );
       if (outcome.kind === "AVAILABLE") {
         const [policy, address] = await Promise.all([
-          createAssistantControlServices()
+          createAssistantControlServices(context)
             .repository.jobPolicy(context, projectKey)
             .catch(() => null),
-          createProjectWriteServices()
+          createProjectWriteServices(context)
             .siteAddress.read(context, projectKey)
             .catch(() => null),
         ]);

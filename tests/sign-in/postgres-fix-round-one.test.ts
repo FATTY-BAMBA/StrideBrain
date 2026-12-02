@@ -1,6 +1,6 @@
 import { randomUUID, createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { PrismaPeople } from "@/repositories/prisma/prisma-people";
 import { ChangePeople } from "@/modules/people/application/change-people";
 import { ManagePeople } from "@/modules/people/application/manage-people";
@@ -11,7 +11,10 @@ import { createRealAuth } from "@/lib/server/better-auth";
 import { guardedAuthHandler } from "@/modules/sign-in/application/auth-handler";
 import { roleBundle } from "@/modules/runtime-context/capabilities";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 const owner: RuntimeContext = {
   requestId: "round-one",
   organizationId: "org_horizon",

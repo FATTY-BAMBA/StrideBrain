@@ -11,7 +11,9 @@ async function wait(path: string) {
 }
 export async function rowProbe(label: "a" | "b") {
   const directory = process.env.SB_TEST_PROBE_DIR!;
-  const sql = new Client({ connectionString: process.env.DATABASE_URL });
+  const sql = new Client({
+    connectionString: process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL,
+  });
   await sql.connect();
   const read = async () =>
     (await sql.query('SELECT "nameEn" FROM "Project" WHERE id=$1', ["prj_xinyi_026"])).rows[0]

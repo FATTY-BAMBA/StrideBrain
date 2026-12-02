@@ -1,3 +1,11 @@
+BEGIN;
+LOCK TABLE "Organization" IN SHARE MODE;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM "Organization" WHERE "dataClassification"='TENANT_PRIVATE') THEN
+    RAISE EXCEPTION 'SYNTHETIC_FIXTURE_RESET_REFUSED';
+  END IF;
+END $$;
+
 -- Stage 5 evidence fixtures. These rows expose source locators for current
 -- forecast lines and structured programme facts without storing conclusions.
 
@@ -80,3 +88,5 @@ FROM "Project" p
 WHERE p."organizationId" = 'org_horizon'
   AND p."programmeWeeks" IS NOT NULL
 ON CONFLICT ("id") DO NOTHING;
+
+COMMIT;

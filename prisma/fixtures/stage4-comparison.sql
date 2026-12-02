@@ -1,3 +1,11 @@
+BEGIN;
+LOCK TABLE "Organization" IN SHARE MODE;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM "Organization" WHERE "dataClassification"='TENANT_PRIVATE') THEN
+    RAISE EXCEPTION 'SYNTHETIC_FIXTURE_RESET_REFUSED';
+  END IF;
+END $$;
+
 -- Stage 4 deterministic comparison facets.
 --
 -- These are explicit synthetic fixture facts required to make the accepted
@@ -51,3 +59,5 @@ VALUES
     '2026-11-14T00:00:00Z'
   )
 ON CONFLICT DO NOTHING;
+
+COMMIT;

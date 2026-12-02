@@ -2,16 +2,20 @@ import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { randomUUID } from "node:crypto";
 import { assistantDatabase } from "./database-fixture";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { PrismaAssistantRepository } from "@/repositories/prisma/prisma-assistant-repository";
 import { PrismaProjectWriteRepository } from "@/repositories/prisma/prisma-project-write-repository";
 import { DraftJob } from "@/modules/assistant/application/draft-job";
 import { assistantConfig } from "@/modules/assistant/infrastructure/config";
 import { draftFields } from "@/modules/assistant/domain/job-draft";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 let db: Awaited<ReturnType<typeof assistantDatabase>>;
 beforeAll(async () => {
-  if (process.env.DATABASE_URL) db = await assistantDatabase();
+  if (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    db = await assistantDatabase();
 }, 30000);
 afterAll(async () => {
   await db?.close();

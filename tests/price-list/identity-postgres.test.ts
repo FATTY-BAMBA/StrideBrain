@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { assistantDatabase } from "../assistant/database-fixture";
 import mappings from "@/modules/price-list/domain/case-folding.json";
 import { priceIdentity } from "@/modules/price-list/domain/price-input";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("price identity SQL/domain parity", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

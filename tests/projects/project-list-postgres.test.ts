@@ -16,7 +16,7 @@ import {
   type PrismaDemoSessionDatabase,
 } from "@/repositories/prisma/prisma-demo-session-repository";
 
-const originalURL = process.env.DATABASE_URL;
+const originalURL = process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL;
 const secret = "synthetic-project-entry-test-signing-secret-only";
 let database: PrismaClient<"query">;
 let projectQueryCount = 0;

@@ -275,7 +275,7 @@ async function askKeywordAction(
   const runtime = await resolveServerRuntimeContext();
   if (!runtime?.firmLists) return previous;
   const workCategories = runtime.firmLists.workCategories;
-  const services = createComparisonServices();
+  const services = createComparisonServices(runtime);
 
   const evidenceFollowup =
     /(that|those|the).*(source|evidence)|show.*(source|evidence)|open.*(source|evidence)|剛才.*(佐證|來源)|顯示.*(佐證|來源)|查看.*(佐證|來源)/i.test(
@@ -712,7 +712,7 @@ export async function askHomeAction(
       if (runtime) scheduleAssistantTurnTiming(runtime, startedAt);
       if (runtime && assistantConfigured()) {
         const { createAssistantServices } = await import("@/lib/server/assistant-services");
-        const result = await createAssistantServices().ask.execute(
+        const result = await createAssistantServices(runtime).ask.execute(
           { ...runtime, locale: rawLocale },
           {
             question: rawMessage.trim(),

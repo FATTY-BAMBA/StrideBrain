@@ -3,25 +3,30 @@ import { seededFirmLists } from "@/fixtures/firm-lists";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Client } from "pg";
 import { randomUUID } from "node:crypto";
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { getPrismaClient, disconnectPrismaClientForTests } from "@/lib/server/prisma";
+import { createComparisonServices } from "../database/context-services";
+import { getPrismaClient, disconnectPrismaClientForTests } from "../database/owner-prisma";
 import { DemoSessionService } from "@/modules/runtime-context/demo-session-service";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
 import {
   PrismaDemoSessionRepository,
   type PrismaDemoSessionDatabase,
 } from "@/repositories/prisma/prisma-demo-session-repository";
-import { createHomeDeskService } from "@/lib/server/home-desk-services";
+import { createHomeDeskService } from "../database/context-services";
 import { roleBundle } from "@/modules/runtime-context/capabilities";
 import {
   claimFindingText,
   recommendationText,
 } from "@/modules/economics/presentation/claim-findings";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 let sql: Client;
 beforeAll(async () => {
-  if (!process.env.DATABASE_URL) return;
-  sql = new Client({ connectionString: process.env.DATABASE_URL });
+  if (!(process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)) return;
+  sql = new Client({
+    connectionString: process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL,
+  });
   await sql.connect();
 });
 afterAll(async () => {

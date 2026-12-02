@@ -3,13 +3,16 @@ import { randomUUID } from "node:crypto";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "../assistant/database-fixture";
 import { jobInput } from "../projects/job-fixture";
-import { createProjectWriteServices } from "@/lib/server/project-write-services";
-import { createProjectWorkspaceService } from "@/lib/server/project-workspace-services";
-import { createFirmListServices } from "@/lib/server/firm-list-services";
+import { createProjectWriteServices } from "../database/context-services";
+import { createProjectWorkspaceService } from "../database/context-services";
+import { createFirmListServices } from "../database/context-services";
 import { validateCreateProject } from "@/modules/projects/domain/job-input";
 import { jobDraftChoices } from "@/modules/assistant/application/draft-job";
 import { assistantTools } from "@/modules/assistant/application/read-tools";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("jobs use tenant list settings end to end", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

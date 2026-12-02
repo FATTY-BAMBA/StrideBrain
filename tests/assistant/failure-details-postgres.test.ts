@@ -2,9 +2,12 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "./database-fixture";
-import { createAssistantServices } from "@/lib/server/assistant-services";
-import { getPrismaClient } from "@/lib/server/prisma";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+import { createAssistantServices } from "../database/context-services";
+import { getPrismaClient } from "../database/owner-prisma";
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("bounded failure metadata", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

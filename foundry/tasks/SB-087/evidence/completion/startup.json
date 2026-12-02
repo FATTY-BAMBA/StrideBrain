@@ -1,0 +1,14 @@
+[
+  {
+    "environment": "production",
+    "mode": "DEMO_SYNTHETIC",
+    "exitStatus": 1,
+    "reason": "Production requires TENANT_PRIVATE"
+  },
+  {
+    "environment": "preview",
+    "mode": "TENANT_PRIVATE",
+    "exitStatus": 1,
+    "reason": "Outside production requires DEMO_SYNTHETIC"
+  }
+]

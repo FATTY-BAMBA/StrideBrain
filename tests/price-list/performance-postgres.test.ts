@@ -1,12 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "../assistant/database-fixture";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { ReadPriceList } from "@/modules/price-list/application/read-price-list";
 import { PrismaPriceListRepository } from "@/repositories/prisma/prisma-price-list-repository";
 import { priceJob, issuedPrice, priceItem } from "./fixtures";
 import type { PriceQuery } from "@/modules/price-list/domain/price-input";
-const suite = process.env.DATABASE_URL ? describe.sequential : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe.sequential
+    : describe.skip;
 suite("20,000 readable issued item benchmark", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

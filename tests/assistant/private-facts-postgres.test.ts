@@ -2,11 +2,11 @@ import { expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "./database-fixture";
 import { createAssistantServices } from "@/lib/server/assistant-services";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { AskAssistant } from "@/modules/assistant/application/ask-assistant";
 import { FakeAssistantModel } from "./fake-model";
 
-(process.env.DATABASE_URL ? it : it.skip)(
+((process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL) ? it : it.skip)(
   "private-detail facts do not depend on stored clients or addresses and never leak them through model, logs or chips",
   async () => {
     const db = await assistantDatabase();
@@ -67,7 +67,7 @@ import { FakeAssistantModel } from "./fake-model";
         for (const locale of ["en", "zh-TW"] as const) {
           const texts: string[] = [];
           for (const job of jobs) {
-            const real = createAssistantServices();
+            const real = createAssistantServices(base);
             const finish = vi.spyOn(real.repository, "finishTurn");
             const reserve = vi.spyOn(real.repository, "reserveCall");
             const model = new FakeAssistantModel([

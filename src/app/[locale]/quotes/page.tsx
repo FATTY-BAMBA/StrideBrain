@@ -32,7 +32,7 @@ export default async function QuotesPage({
   const status = search.status || null,
     page = search.page === undefined ? 1 : Number(search.page);
   const result = context
-    ? await createQuoteListService().execute({ ...context, locale }, { status, page })
+    ? await createQuoteListService(context).execute({ ...context, locale }, { status, page })
     : null;
   const href = (n: number) =>
     `/${locale}/quotes?${new URLSearchParams({ page: String(n), ...(typeof status === "string" ? { status } : {}) })}` as Route;

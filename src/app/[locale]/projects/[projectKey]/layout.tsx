@@ -16,7 +16,10 @@ async function authorizedMember(
 ): Promise<{ id: string; canReadQuote: boolean } | null> {
   const context = await resolveServerRuntimeContext();
   if (!context?.capabilities.has("project:read")) return null;
-  const policy = await createAssistantControlServices().repository.jobPolicy(context, projectKey);
+  const policy = await createAssistantControlServices(context).repository.jobPolicy(
+    context,
+    projectKey,
+  );
   return policy
     ? { id: context.membershipId, canReadQuote: context.capabilities.has("quote:read") }
     : null;

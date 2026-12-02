@@ -24,7 +24,7 @@ export async function GET(
       return Response.json({ kind: "ACTION_NOT_AUTHORIZED", requestId }, { status: 403, headers });
     }
     return Response.json(
-      await createInternalReviewServices().getReceipt(context, actionKey, locale),
+      await createInternalReviewServices(context).getReceipt(context, actionKey, locale),
       { headers },
     );
   } catch {

@@ -20,7 +20,10 @@ export async function createProjectAction(
     const input = Object.fromEntries(
       JOB_FIELDS.map((key) => [key, key === "scopeCategoryIds" ? form.getAll(key) : form.get(key)]),
     );
-    const result = await createProjectWriteServices().create.execute({ ...context, locale }, input);
+    const result = await createProjectWriteServices(context).create.execute(
+      { ...context, locale },
+      input,
+    );
     if (result.kind === "INVALID") return { message: "validation", errors: result.errors };
     if (result.kind === "DUPLICATE")
       return { message: "validation", errors: { businessKey: "duplicate" } };

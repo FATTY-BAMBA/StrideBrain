@@ -1,8 +1,8 @@
 import { withFirmLists } from "../firm-lists/with-firm-lists";
 import { createHash, randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { getPrismaClient } from "@/lib/server/prisma";
-import { createProjectWorkspaceService } from "@/lib/server/project-workspace-services";
+import { getPrismaClient } from "../database/owner-prisma";
+import { createProjectWorkspaceService } from "../database/context-services";
 import { createAttemptBudget, handlePreviewSession } from "@/modules/preview-session/handoff";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
 import {
@@ -10,7 +10,10 @@ import {
   type PrismaDemoSessionDatabase,
 } from "@/repositories/prisma/prisma-demo-session-repository";
 
-const describeDatabase = process.env.DATABASE_URL ? describe : describe.skip;
+const describeDatabase =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 
 describeDatabase("Preview handoff with existing PostgreSQL session and authorization", () => {
   it.each(

@@ -18,7 +18,7 @@ export async function AssistantSettings({ context }: { context: RuntimeContext }
     >;
   } | null = null;
   try {
-    const service = createAssistantServices(),
+    const service = createAssistantServices(context),
       now = new Date(),
       monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
     const settings = await service.repository.settings(context, monthStart);

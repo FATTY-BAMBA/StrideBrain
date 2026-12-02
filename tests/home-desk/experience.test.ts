@@ -197,6 +197,7 @@ it.each(["en", "zh-TW"] as const)(
         locale,
         catalog: getCatalog(locale),
         account: { person: "Test person", organization: "Test firm" },
+        dataMode: "DEMO_SYNTHETIC",
         children: "Screen",
       }),
     );

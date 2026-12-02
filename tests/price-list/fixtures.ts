@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { CreateProject } from "@/modules/projects/application/create-project";
 import { PrismaProjectWriteRepository } from "@/repositories/prisma/prisma-project-write-repository";
 import { SaveQuoteDraft } from "@/modules/quote-draft/application/save-quote-draft";

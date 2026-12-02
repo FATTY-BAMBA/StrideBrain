@@ -20,10 +20,14 @@ export default async function QuotePage({
   const [view, issue] = context
     ? await Promise.all([
         Promise.resolve()
-          .then(() => createQuoteDraftServices().read.execute({ ...context, locale }, projectKey))
+          .then(() =>
+            createQuoteDraftServices(context).read.execute({ ...context, locale }, projectKey),
+          )
           .catch(() => null),
         Promise.resolve()
-          .then(() => createQuoteIssueServices().read.execute({ ...context, locale }, projectKey))
+          .then(() =>
+            createQuoteIssueServices(context).read.execute({ ...context, locale }, projectKey),
+          )
           .catch(() => null),
       ])
     : [null, null];

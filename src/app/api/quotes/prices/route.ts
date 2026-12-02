@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     if (!body || typeof body.locale !== "string" || !isSupportedLocale(body.locale))
       return invalid();
     const { locale, ...input } = body;
-    const result = await createPriceListService().execute({ ...context, locale }, input);
+    const result = await createPriceListService(context).execute({ ...context, locale }, input);
     return Response.json(result, {
       status: result.kind === "UNAVAILABLE" ? 404 : result.kind === "INVALID" ? 400 : 200,
       headers,

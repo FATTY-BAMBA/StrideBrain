@@ -27,7 +27,7 @@ export async function GET(
       );
     }
     return Response.json(
-      await createInternalReviewServices().reopenProposal(context, proposalKey, locale),
+      await createInternalReviewServices(context).reopenProposal(context, proposalKey, locale),
       { headers },
     );
   } catch {

@@ -262,7 +262,7 @@ describe("evaluation by selected references", () => {
     expect(roundSummary(1, rows).passed).toBe(false);
   });
 });
-(process.env.DATABASE_URL ? it : it.skip)(
+((process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL) ? it : it.skip)(
   "replays all 118 evaluation cases through the fake and authorized records in three rounds",
   async () => {
     const report = await runEvaluationRounds(async () => {

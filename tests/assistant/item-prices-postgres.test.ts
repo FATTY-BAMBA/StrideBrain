@@ -3,12 +3,15 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "./database-fixture";
-import { createAssistantServices } from "@/lib/server/assistant-services";
-import { createPriceListService } from "@/lib/server/price-list-services";
+import { createAssistantServices } from "../database/context-services";
+import { createPriceListService } from "../database/context-services";
 import { issuedPrice, priceItem, priceJob } from "../price-list/fixtures";
 import { formatMoney } from "@/modules/finance/format-money";
 import { modelFacts } from "@/modules/assistant/domain/redaction";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("item prices use the page read without sending client identities", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>,
     first: Awaited<ReturnType<typeof priceJob>>,

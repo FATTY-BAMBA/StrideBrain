@@ -182,6 +182,17 @@ function database() {
   const findFirst = vi.fn().mockResolvedValue(null);
   return {
     database: {
+      project: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: "prj_neihu_021",
+            organizationId: ORGANIZATION_ID,
+            businessKey: "PRJ-NEIHU-021",
+            dataClassification: "DEMO_SYNTHETIC",
+            status: "COMPLETED",
+          },
+        ]),
+      },
       $transaction: transaction,
       comparisonRun: { findFirst },
     } as PrismaComparisonRunDatabase,

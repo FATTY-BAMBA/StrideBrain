@@ -1,9 +1,9 @@
-import { createComparisonServices } from "@/lib/server/comparison-services";
+import { createComparisonServices } from "../database/context-services";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "../assistant/database-fixture";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { CreateProject } from "@/modules/projects/application/create-project";
 import { PrismaProjectWriteRepository } from "@/repositories/prisma/prisma-project-write-repository";
 import { PrismaQuoteDraftRepository } from "@/repositories/prisma/prisma-quote-draft-repository";
@@ -24,10 +24,14 @@ import { ProjectSiteAddress } from "@/modules/projects/application/project-site-
 import { PrismaProjectSiteAddressRepository } from "@/repositories/prisma/prisma-project-site-address-repository";
 import { jobInput } from "../projects/job-fixture";
 import type { QuoteDocumentDraft } from "@/modules/quote-draft/domain/document-input";
-const suite = process.env.DATABASE_URL ? describe.sequential : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe.sequential
+    : describe.skip;
 let db: Awaited<ReturnType<typeof assistantDatabase>>;
 beforeAll(async () => {
-  if (process.env.DATABASE_URL) db = await assistantDatabase();
+  if (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    db = await assistantDatabase();
 });
 afterAll(async () => {
   await db?.close();

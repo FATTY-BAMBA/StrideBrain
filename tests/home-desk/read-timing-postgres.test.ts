@@ -3,11 +3,14 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { assistantDatabase } from "../assistant/database-fixture";
 import { priceItem, priceJob, priceServices } from "../price-list/fixtures";
-import { createHomeDeskService } from "@/lib/server/home-desk-services";
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { createHomeDeskService } from "../database/context-services";
+import { createComparisonServices } from "../database/context-services";
+import { getPrismaClient } from "../database/owner-prisma";
 import { PrepareQuoteDraft } from "@/modules/quote-draft/application/prepare-quote-draft";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("Home read timing with the seeded firm", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

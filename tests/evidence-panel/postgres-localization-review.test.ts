@@ -8,10 +8,10 @@ import { EvidencePanel } from "@/components/evidence/evidence-panel";
 import { ComparisonExperienceClient } from "@/components/comparisons/comparison-experience-client";
 import { ActionReceipt } from "@/components/internal-review/action-receipt";
 import { ProjectWorkspaceOverview } from "@/components/projects/project-workspace-overview";
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { createInternalReviewServices } from "@/lib/server/internal-review-services";
-import { createProjectWorkspaceService } from "@/lib/server/project-workspace-services";
-import { disconnectPrismaClientForTests, getPrismaClient } from "@/lib/server/prisma";
+import { createComparisonServices } from "../database/context-services";
+import { createInternalReviewServices } from "../database/context-services";
+import { createProjectWorkspaceService } from "../database/context-services";
+import { disconnectPrismaClientForTests, getPrismaClient } from "../database/owner-prisma";
 import { buildComparisonExperience } from "@/modules/comparison-experience/build-comparison-experience";
 import type { Stage4ComparisonResult } from "@/modules/comparisons/domain/contracts";
 import type { Stage5EconomicsResult } from "@/modules/economics/domain/contracts";
@@ -30,7 +30,8 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const originalDatabaseUrl = process.env.DATABASE_URL;
+const originalDatabaseUrl =
+  process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL;
 const describePostgres = originalDatabaseUrl ? describe.sequential : describe.skip;
 const secret = "independent-copy-review-synthetic-signing-secret-32-bytes";
 const noop = () => {};

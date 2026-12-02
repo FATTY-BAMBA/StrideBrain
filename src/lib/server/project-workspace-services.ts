@@ -1,4 +1,5 @@
-import { getPrismaClient } from "@/lib/server/prisma";
+import type { RuntimeContext } from "@/modules/runtime-context/contracts";
+import { getFirmPrismaClient, readLoader, runFirmReads } from "@/lib/server/prisma";
 import { createInternalReviewServices } from "@/lib/server/internal-review-services";
 import { GetProjectWorkspace } from "@/modules/projects/application/get-project-workspace";
 import { ListAuthorizedProjects } from "@/modules/projects/application/list-authorized-projects";
@@ -17,36 +18,56 @@ import {
 
 type ProjectWorkspaceDatabase = PrismaProjectReader & PrismaProjectWorkspaceDatabase;
 
-export function createProjectListService(): ListAuthorizedProjects {
-  return new ListAuthorizedProjects(
-    new PrismaProjectListRepository(getPrismaClient() as unknown as PrismaProjectListReader),
+export function createProjectListService(context: RuntimeContext): ListAuthorizedProjects {
+  return readLoader(
+    context,
+    new ListAuthorizedProjects(
+      new PrismaProjectListRepository(
+        getFirmPrismaClient(context) as unknown as PrismaProjectListReader,
+      ),
+    ),
   );
 }
 
 /** Creates the Stage 3 project workspace use case from server-only adapters. */
-export function createProjectWorkspaceService(): GetProjectWorkspace {
-  const database = getPrismaClient() as unknown as ProjectWorkspaceDatabase;
-  return new GetProjectWorkspace(
+export function createProjectWorkspaceService(
+  context: RuntimeContext,
+  includeActions = true,
+): Pick<GetProjectWorkspace, "execute"> {
+  const database = getFirmPrismaClient(context) as unknown as ProjectWorkspaceDatabase;
+  const reads = new GetProjectWorkspace(
     new PrismaProjectRepository(database),
     new PrismaProjectWorkspaceRepository(database),
     undefined,
     undefined,
-    {
-      async list(context, projectKey) {
-        const result = await createInternalReviewServices().listProjectActions(
-          context,
-          projectKey,
-          context.locale,
-        );
-        return result.kind === "AVAILABLE"
-          ? result.actions.map((action) => ({
-              id: action.businessKey,
-              title: action.title,
-              status: action.status,
-              dueDate: action.dueDate ? new Date(`${action.dueDate}T00:00:00Z`) : null,
-            }))
-          : [];
-      },
-    },
+    undefined,
+    { run: runFirmReads },
   );
+  return {
+    async execute(actor, projectKey) {
+      const result = await reads.execute(actor, projectKey);
+      if (result.kind !== "AVAILABLE" || !includeActions) return result;
+      // Internal review keeps its existing explicit transaction and lock boundary.
+      const actions = await createInternalReviewServices(actor).listProjectActions(
+        actor,
+        projectKey,
+        actor.locale,
+      );
+      return {
+        ...result,
+        workspace: {
+          ...result.workspace,
+          openActions:
+            actions.kind === "AVAILABLE"
+              ? actions.actions.map((action) => ({
+                  actionKey: action.businessKey,
+                  title: action.title,
+                  status: action.status,
+                  dueDate: action.dueDate ?? undefined,
+                }))
+              : [],
+        },
+      };
+    },
+  };
 }

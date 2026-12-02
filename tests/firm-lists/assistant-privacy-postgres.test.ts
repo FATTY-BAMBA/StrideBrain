@@ -1,10 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "../assistant/database-fixture";
-import { createAssistantServices } from "@/lib/server/assistant-services";
-import { createComparisonServices } from "@/lib/server/comparison-services";
+import { createAssistantServices } from "../database/context-services";
+import { createComparisonServices } from "../database/context-services";
 import { modelFacts } from "@/modules/assistant/domain/redaction";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 suite("client personal details stay outside assistant answers and model input", () => {
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
   beforeAll(async () => {

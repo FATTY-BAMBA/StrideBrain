@@ -26,7 +26,7 @@ export default async function Page({
   }
   const identity = await resolveServerRuntimeContext().catch(() => null);
   const outcome = identity
-    ? await createHomeDeskService().execute({ ...identity, locale })
+    ? await createHomeDeskService(identity).execute({ ...identity, locale })
     : { kind: "UNAVAILABLE" as const };
   const requested = (await searchParams)?.project;
   return (

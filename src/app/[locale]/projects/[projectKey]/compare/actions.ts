@@ -62,7 +62,7 @@ export async function runComparisonAction(formData: FormData): Promise<never> {
   const context = await resolveServerRuntimeContext();
   if (!context) redirectOutcome(locale, projectKey, "SESSION_REQUIRED");
 
-  const services = createComparisonServices();
+  const services = createComparisonServices(context);
   const structural = await services.runComparison.execute(context, projectKey);
 
   if (structural.kind === "CONTEXT_INCOMPLETE") {
@@ -119,7 +119,7 @@ export async function updateComparisonSelectionAction(formData: FormData): Promi
   const context = await resolveServerRuntimeContext();
   if (!context) redirectOutcome(locale, projectKey, "SESSION_REQUIRED");
 
-  const services = createComparisonServices();
+  const services = createComparisonServices(context);
   const structural = await services.getComparison.execute(context, comparisonRunId);
   if (structural.kind !== "COMPLETE") {
     redirectOutcome(locale, projectKey, structural.kind, structural.requestId);

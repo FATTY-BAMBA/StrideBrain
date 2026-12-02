@@ -21,7 +21,7 @@ export async function prepareQuoteDraftAction(
   try {
     const context = await actor(locale);
     return context && typeof projectKey === "string" && projectKey.length <= 128
-      ? await createQuoteDraftServices().prepare.execute(context, projectKey)
+      ? await createQuoteDraftServices(context).prepare.execute(context, projectKey)
       : { kind: "UNAVAILABLE" };
   } catch {
     return { kind: "UNAVAILABLE" };
@@ -34,7 +34,7 @@ export async function saveQuoteDraftAction(
   try {
     const context = await actor(locale);
     if (!context) return { result: { kind: "UNAVAILABLE" } };
-    const services = createQuoteDraftServices(),
+    const services = createQuoteDraftServices(context),
       result = await services.save.execute(context, raw);
     if (result.kind !== "SAVED") return { result };
     const key = (raw as { projectKey: string }).projectKey;
@@ -51,7 +51,7 @@ export async function previewQuoteTotalsAction(
 ): Promise<QuoteTotalsPreview | null> {
   try {
     const context = await actor(locale);
-    return context ? await createQuoteDraftServices().totals.execute(context, raw) : null;
+    return context ? await createQuoteDraftServices(context).totals.execute(context, raw) : null;
   } catch {
     return null;
   }
@@ -76,7 +76,7 @@ export async function quoteDraftEvidenceAction(
       JSON.stringify(input).length > 102_000
     )
       return { kind: "UNAVAILABLE", requestId: "" };
-    return await createQuoteDraftServices().evidence.execute(context, input);
+    return await createQuoteDraftServices(context).evidence.execute(context, input);
   } catch {
     return { kind: "FAILED", requestId: "" };
   }

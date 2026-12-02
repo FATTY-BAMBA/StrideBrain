@@ -7,7 +7,7 @@ import {
   PrismaDemoSessionRepository,
   type PrismaDemoSessionDatabase,
 } from "@/repositories/prisma/prisma-demo-session-repository";
-import { getPrismaClient } from "./prisma";
+import { getIdentityPrismaClient } from "./identity-prisma";
 
 const allowAttempt = createAttemptBudget();
 
@@ -17,7 +17,9 @@ export async function previewSessionRequest(request: Request, operation: "enter"
   const response = await handlePreviewSession(request, operation, {
     env: process.env,
     repository: () =>
-      new PrismaDemoSessionRepository(getPrismaClient() as unknown as PrismaDemoSessionDatabase),
+      new PrismaDemoSessionRepository(
+        getIdentityPrismaClient() as unknown as PrismaDemoSessionDatabase,
+      ),
     signingSecret: getDemoSessionSecret,
     allowAttempt,
   });

@@ -4,14 +4,16 @@ import { readFileSync, readdirSync } from "node:fs";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-const base = process.env.DATABASE_URL;
+const base = process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL;
 const suite = base ? describe.sequential : describe.skip;
 const migration = "20261124011000_firm_job_types_and_units";
 let sql: Client;
 suite("SB-066 populated firm-list upgrade", () => {
   beforeAll(async () => {
     await resetWorkerDatabase(true);
-    sql = new Client({ connectionString: process.env.DATABASE_URL });
+    sql = new Client({
+      connectionString: process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL,
+    });
     await sql.connect();
     for (const dir of readdirSync("prisma/migrations")
       .filter((dir) => dir < migration)

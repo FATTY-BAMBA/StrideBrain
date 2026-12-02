@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { resetWorkerDatabase } from "../database/worker";
 import { fixturePaths } from "../database/lifecycle";
-import { getPrismaClient, disconnectPrismaClientForTests } from "@/lib/server/prisma";
+import { getPrismaClient, disconnectPrismaClientForTests } from "../database/owner-prisma";
 import { PrismaFirmListsRepository } from "@/repositories/prisma/prisma-firm-lists-repository";
 import {
   PrismaDemoSessionRepository,
@@ -12,8 +12,8 @@ import {
 } from "@/repositories/prisma/prisma-demo-session-repository";
 import { DemoSessionService } from "@/modules/runtime-context/demo-session-service";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { createHomeDeskService } from "@/lib/server/home-desk-services";
+import { createComparisonServices } from "../database/context-services";
+import { createHomeDeskService } from "../database/context-services";
 import { PrepareQuoteDraft } from "@/modules/quote-draft/application/prepare-quote-draft";
 import { PrismaQuoteDraftRepository } from "@/repositories/prisma/prisma-quote-draft-repository";
 import { SignedDraftPreparationCodec } from "@/modules/quote-draft/application/preparation-codec";
@@ -21,15 +21,20 @@ import { claimFindingText } from "@/modules/economics/presentation/claim-finding
 const baseline = "foundry/tasks/SB-065/evidence/seeded-before.json";
 const capture = process.env.STRIDEBRAIN_SB065_CAPTURE_BASELINE === "true";
 const migration = "20261124150000_quote_document_sections";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 let sql: Client;
 beforeAll(async () => {
-  if (!process.env.DATABASE_URL) return;
+  if (!(process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)) return;
   if (capture) {
     if (existsSync(baseline)) throw new Error("BASELINE_ALREADY_CAPTURED");
     await resetWorkerDatabase(true);
   }
-  sql = new Client({ connectionString: process.env.DATABASE_URL });
+  sql = new Client({
+    connectionString: process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL,
+  });
   await sql.connect();
   if (capture) {
     for (const name of readdirSync("prisma/migrations")

@@ -16,10 +16,6 @@ function safeLocale(value: string): Locale {
   return value === "en" ? "en" : "zh-TW";
 }
 
-function dataModeFor(classification: string): DataMode {
-  return classification === "DEMO_SYNTHETIC" ? "DEMO_SYNTHETIC" : "TENANT_PRIVATE";
-}
-
 function assignmentMap(
   assignments: readonly ProjectAssignmentGrant[],
 ): ReadonlyMap<string, ProjectAssignmentGrant> {
@@ -36,6 +32,7 @@ export class SignedDemoIdentityContext implements IdentityContextPort {
     private readonly repository: DemoSessionRepositoryPort,
     private readonly signingSecret: string,
     private readonly now: () => Date = () => new Date(),
+    private readonly environmentDataMode: DataMode = "DEMO_SYNTHETIC",
   ) {}
 
   async resolve(request: Request): Promise<RuntimeContext | null> {
@@ -54,7 +51,11 @@ export class SignedDemoIdentityContext implements IdentityContextPort {
     if (record.revokedAt) return null;
     if (record.expiresAt.getTime() <= now.getTime()) return null;
     if (!record.membershipActive || !record.personActive) return null;
-    if (record.organizationDataClassification !== "DEMO_SYNTHETIC") return null;
+    if (
+      this.environmentDataMode !== "DEMO_SYNTHETIC" ||
+      record.organizationDataClassification !== this.environmentDataMode
+    )
+      return null;
 
     const capabilities = resolveCapabilities(record.role, record.grants);
     const projects = assignmentMap(record.assignments);
@@ -70,7 +71,7 @@ export class SignedDemoIdentityContext implements IdentityContextPort {
       assignedProjectIds: new Set(projects.keys()),
       projectAssignments: projects,
       locale: safeLocale(record.preferredLocale || record.organizationPrimaryLocale),
-      dataMode: dataModeFor(record.organizationDataClassification),
+      dataMode: this.environmentDataMode,
     });
   }
 }

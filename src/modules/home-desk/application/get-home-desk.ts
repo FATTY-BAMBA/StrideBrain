@@ -1,3 +1,4 @@
+import { directReads, type ReadUnitPort } from "@/repositories/ports/read-unit";
 import { calendarDate } from "@/modules/localization/calendar-date";
 import { homeExamples } from "./home-examples";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
@@ -74,8 +75,66 @@ export class GetHomeDesk {
     private readonly clock = () => new Date(),
     private readonly authorization = new AuthorizationService(),
     private readonly economics = new ClosedJobEconomicsService(),
+    private readonly reads: ReadUnitPort = directReads,
   ) {}
   async execute(context: RuntimeContext): Promise<HomeDeskOutcome> {
+    let loaded;
+    try {
+      loaded = await this.reads.run(context, () => this.loadOpen(context));
+    } catch {
+      return { kind: "UNAVAILABLE" };
+    }
+    if (!loaded.desk || !loaded.records || !loaded.entry) return { kind: "UNAVAILABLE" };
+    const { desk, records, entry } = loaded;
+    const today = desk.today;
+    const closedJobs: HomeDesk["closedJobs"][number][] = [];
+    let closedJobsUnavailable = false;
+    try {
+      const rows = await this.repository.listClosedJobs(
+        context,
+        records.map((row) => row.id),
+      );
+      for (const row of rows
+        .filter(
+          (row) =>
+            row.organizationId === context.organizationId &&
+            records.some((job) => job.id === row.id) &&
+            row.stage === "COMPLETE",
+        )
+        .sort(
+          (a, b) =>
+            b.completedAt.localeCompare(a.completedAt) ||
+            a.businessKey.localeCompare(b.businessKey),
+        )
+        .slice(0, 3)) {
+        const authorized =
+          this.authorization.canReadCommercial(context, row.id, "QUOTE").allowed &&
+          this.authorization.canReadCommercial(context, row.id, "ACTUAL").allowed &&
+          this.authorization.canReadEvidence(context, row.id).allowed;
+        const lesson =
+          authorized && row.financials ? this.economics.calculate(row.financials, today) : null;
+        closedJobs.push({
+          project: entry(row),
+          lesson,
+          costDifference: lesson ? this.economics.jobDifference(lesson) : null,
+          financialState: !authorized ? "RESTRICTED" : lesson ? "AVAILABLE" : "UNAVAILABLE",
+        });
+      }
+    } catch {
+      closedJobsUnavailable = true;
+    }
+
+    const complete = { ...desk, closedJobs, closedJobsUnavailable };
+    return {
+      ...complete,
+      examples: homeExamples(
+        complete,
+        context,
+        new Set(records.filter((row) => row.aiExcluded).map((row) => row.businessKey)),
+      ),
+    };
+  }
+  private async loadOpen(context: RuntimeContext) {
     if (!context.capabilities.has("project:read") || !context.firmLists)
       return { kind: "UNAVAILABLE" };
     let records;
@@ -102,7 +161,7 @@ export class GetHomeDesk {
     const findingsNotices: { project: ProjectEntryDTO; kind: "OUT_OF_DATE" | "UNAVAILABLE" }[] = [];
     const closedJobs: HomeDesk["closedJobs"][number][] = [];
     let decisionsUnavailable = false;
-    let closedJobsUnavailable = false;
+    const closedJobsUnavailable = false;
     const now = this.clock();
     const today = calendarDate(now, settings.timezone);
     const active = records.filter((row) => row.status === "ACTIVE");
@@ -239,40 +298,6 @@ export class GetHomeDesk {
         decisionsUnavailable = true;
       }
     }
-    try {
-      const rows = await this.repository.listClosedJobs(
-        context,
-        records.map((row) => row.id),
-      );
-      for (const row of rows
-        .filter(
-          (row) =>
-            row.organizationId === context.organizationId &&
-            records.some((job) => job.id === row.id) &&
-            row.stage === "COMPLETE",
-        )
-        .sort(
-          (a, b) =>
-            b.completedAt.localeCompare(a.completedAt) ||
-            a.businessKey.localeCompare(b.businessKey),
-        )
-        .slice(0, 3)) {
-        const authorized =
-          this.authorization.canReadCommercial(context, row.id, "QUOTE").allowed &&
-          this.authorization.canReadCommercial(context, row.id, "ACTUAL").allowed &&
-          this.authorization.canReadEvidence(context, row.id).allowed;
-        const lesson =
-          authorized && row.financials ? this.economics.calculate(row.financials, today) : null;
-        closedJobs.push({
-          project: entry(row),
-          lesson,
-          costDifference: lesson ? this.economics.jobDifference(lesson) : null,
-          financialState: !authorized ? "RESTRICTED" : lesson ? "AVAILABLE" : "UNAVAILABLE",
-        });
-      }
-    } catch {
-      closedJobsUnavailable = true;
-    }
     decisions.sort(
       (a, b) =>
         priority[a.kind] - priority[b.kind] ||
@@ -304,13 +329,6 @@ export class GetHomeDesk {
       closedJobsUnavailable,
       closedJobs,
     };
-    return {
-      ...desk,
-      examples: homeExamples(
-        desk,
-        context,
-        new Set(records.filter((row) => row.aiExcluded).map((row) => row.businessKey)),
-      ),
-    };
+    return { desk, records, entry };
   }
 }

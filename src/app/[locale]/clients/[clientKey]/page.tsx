@@ -25,7 +25,7 @@ export default async function ClientPage({
   const c = clientRecordsCopy(locale),
     context = await resolveServerRuntimeContext();
   if (!context?.capabilities.has("client:read")) notFound();
-  const service = createClientServices(),
+  const service = createClientServices(context),
     runtime = { ...context, locale },
     result = await service.get.execute(runtime, clientKey);
   if (result.kind !== "AVAILABLE") notFound();
@@ -34,7 +34,7 @@ export default async function ClientPage({
     quotesPage = search.quotesPage === undefined ? 1 : Number(search.quotesPage);
   const [jobs, quotes] = await Promise.all([
     service.jobs.execute(runtime, clientKey, jobsPage),
-    createQuoteListService().execute(runtime, { status: null, page: quotesPage, clientKey }),
+    createQuoteListService(context).execute(runtime, { status: null, page: quotesPage, clientKey }),
   ]);
   const href = (kind: "jobsPage" | "quotesPage", page: number) =>
     `/${locale}/clients/${encodeURIComponent(clientKey)}?${new URLSearchParams({ jobsPage: String(jobsPage), quotesPage: String(quotesPage), [kind]: String(page) })}` as Route;

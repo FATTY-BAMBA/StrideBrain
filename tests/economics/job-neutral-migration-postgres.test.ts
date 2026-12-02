@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createComparisonServices } from "@/lib/server/comparison-services";
-import { disconnectPrismaClientForTests, getPrismaClient } from "@/lib/server/prisma";
+import { createComparisonServices } from "../database/context-services";
+import { disconnectPrismaClientForTests, getPrismaClient } from "../database/owner-prisma";
 import { DemoSessionService } from "@/modules/runtime-context/demo-session-service";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
 import {
@@ -14,7 +14,7 @@ import {
 } from "@/repositories/prisma/prisma-demo-session-repository";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 
-const baseUrl = process.env.DATABASE_URL;
+const baseUrl = process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL;
 const suite = baseUrl ? describe.sequential : describe.skip;
 const migration = "20261121160000_job_neutral_claims";
 let sql: Client;
@@ -26,7 +26,9 @@ let legacyClaims: { id: string; claimKey: string; evidenceReferenceIds: string[]
 suite("job-neutral populated PostgreSQL migration", () => {
   beforeAll(async () => {
     await resetWorkerDatabase(true);
-    sql = new Client({ connectionString: process.env.DATABASE_URL });
+    sql = new Client({
+      connectionString: process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL,
+    });
     await sql.connect();
     for (const name of readdirSync("prisma/migrations")
       .filter((name) => name < migration)
@@ -54,6 +56,10 @@ suite("job-neutral populated PostgreSQL migration", () => {
       "20261124151000_quote_document_line_invariants",
       "20261125150000_firm_client_types",
       "20261125151000_project_cities",
+      "20261125080000_price_list_read_model",
+      "20261128000100_real_sign_in",
+      "20261128000200_invitation_email_status",
+      "20261202090000_company_isolation",
     ])
       await sql.query(readFileSync(`prisma/migrations/${independent}/migration.sql`, "utf8"));
     // Use today's writer to construct a real calculation, then model the pre-upgrade

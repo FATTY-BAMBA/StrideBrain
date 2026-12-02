@@ -1,3 +1,4 @@
+import { assertSyntheticDatabase } from "./assert-synthetic-database.mjs";
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -38,6 +39,7 @@ if (
   for (const question of questions) console.log(JSON.stringify(question));
   process.exitCode = 2;
 } else {
+  await assertSyntheticDatabase();
   const result = spawnSync(
     "npx",
     ["--no-install", "vitest", "run", "--config", "vitest.ai-eval.config.ts"],

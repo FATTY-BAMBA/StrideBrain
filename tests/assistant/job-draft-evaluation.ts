@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { DraftJob } from "@/modules/assistant/application/draft-job";
 import type { AssistantConfig, JobDraftModelPort } from "@/modules/assistant/domain/contracts";
 import { draftFields } from "@/modules/assistant/domain/job-draft";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { PrismaAssistantRepository } from "@/repositories/prisma/prisma-assistant-repository";
 import { PrismaProjectWriteRepository } from "@/repositories/prisma/prisma-project-write-repository";
 import type { assistantDatabase } from "./database-fixture";

@@ -2,10 +2,10 @@ import { expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "./database-fixture";
 import { createAssistantServices } from "@/lib/server/assistant-services";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { AskAssistant } from "@/modules/assistant/application/ask-assistant";
 import { FakeAssistantModel } from "./fake-model";
-(process.env.DATABASE_URL ? it : it.skip)(
+((process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL) ? it : it.skip)(
   "same reader/question with an unreadable record present or absent has identical chips, boundary, calls and metadata",
   async () => {
     const db = await assistantDatabase();
@@ -17,7 +17,7 @@ import { FakeAssistantModel } from "./fake-model";
           where: { id: "prj_active_001" },
           data: { deletedAt: exists ? null : new Date() },
         });
-        const real = createAssistantServices();
+        const real = createAssistantServices(context);
         const typed = vi.fn();
         expect(
           await real.repository.questionMentionsUnreadableJob(

@@ -3,7 +3,7 @@ import { Client } from "pg";
 import { readFileSync, readdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { PrismaFirmListsRepository } from "@/repositories/prisma/prisma-firm-lists-repository";
-import { getPrismaClient, disconnectPrismaClientForTests } from "@/lib/server/prisma";
+import { getPrismaClient, disconnectPrismaClientForTests } from "../database/owner-prisma";
 import { DemoSessionService } from "@/modules/runtime-context/demo-session-service";
 import { SignedDemoIdentityContext } from "@/modules/runtime-context/signed-demo-identity-context";
 import {
@@ -20,7 +20,7 @@ export async function assistantDatabase() {
       actor,
       close: managed.close,
     };
-  const base = process.env.DATABASE_URL;
+  const base = process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL;
   if (!base) throw new Error("LOCAL_DATABASE_REQUIRED");
   const url = new URL(base);
   if (!["127.0.0.1", "localhost", "::1", "[::1]"].includes(url.hostname))

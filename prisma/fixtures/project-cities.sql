@@ -1,3 +1,11 @@
+BEGIN;
+LOCK TABLE "Organization" IN SHARE MODE;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM "Organization" WHERE "dataClassification"='TENANT_PRIVATE') THEN
+    RAISE EXCEPTION 'SYNTHETIC_FIXTURE_RESET_REFUSED';
+  END IF;
+END $$;
+
 -- Exact case-insensitive aliases; unknown text remains unchanged. Never update updatedAt.
 UPDATE "Project" p SET "locationCityBeforeCanonicalization"=p."locationCity", "locationCity"=v.key
 FROM (VALUES
@@ -153,3 +161,5 @@ FROM (VALUES
  ('other','OTHER')
 ) v(alias,key)
 WHERE lower(normalize(btrim(p."locationCity"), NFKC))=v.alias AND p."locationCity"<>v.key;
+
+COMMIT;

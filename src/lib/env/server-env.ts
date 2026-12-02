@@ -1,6 +1,6 @@
-import { signInMode } from "@/modules/sign-in/domain/policy";
+import { signInMode } from "../../modules/sign-in/domain/policy";
 
-export type DataMode = "DEMO_SYNTHETIC";
+export type DataMode = "DEMO_SYNTHETIC" | "TENANT_PRIVATE";
 export type PublicEnvironment = "development" | "preview" | "production";
 
 export type ServerEnvironment = {
@@ -14,17 +14,20 @@ const publicEnvironments = new Set<PublicEnvironment>(["development", "preview",
 export function parseServerEnvironment(
   input: Record<string, string | undefined>,
 ): ServerEnvironment {
-  signInMode(input);
+  const mode = signInMode(input);
   const dataMode = input.STRIDEBRAIN_DATA_MODE ?? "DEMO_SYNTHETIC";
-  if (dataMode !== "DEMO_SYNTHETIC") {
-    throw new Error(
-      "Stage 0 supports STRIDEBRAIN_DATA_MODE=DEMO_SYNTHETIC only. Real tenant data is not authorized.",
-    );
-  }
-
   const rawPublicEnvironment = input.NEXT_PUBLIC_STRIDEBRAIN_ENV ?? "development";
   if (!publicEnvironments.has(rawPublicEnvironment as PublicEnvironment)) {
     throw new Error("NEXT_PUBLIC_STRIDEBRAIN_ENV must be development, preview, or production.");
+  }
+  if (dataMode !== "DEMO_SYNTHETIC" && dataMode !== "TENANT_PRIVATE") {
+    throw new Error("STRIDEBRAIN_DATA_MODE must be DEMO_SYNTHETIC or TENANT_PRIVATE.");
+  }
+  if (rawPublicEnvironment === "production") {
+    if (dataMode !== "TENANT_PRIVATE" || mode !== "real")
+      throw new Error("Production requires TENANT_PRIVATE and real sign-in.");
+  } else if (dataMode !== "DEMO_SYNTHETIC") {
+    throw new Error("Outside production requires DEMO_SYNTHETIC.");
   }
 
   const rawOrigin = input.STRIDEBRAIN_APP_ORIGIN ?? "http://localhost:3000";

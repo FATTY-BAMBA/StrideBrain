@@ -3,14 +3,14 @@ import { signInMode } from "@/modules/sign-in/domain/policy";
 import { guardedAuthHandler } from "@/modules/sign-in/application/auth-handler";
 import { realSignInSettings } from "@/lib/env/sign-in";
 import { getRealAuth } from "@/lib/server/better-auth";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getIdentityPrismaClient } from "@/lib/server/identity-prisma";
 import { PrismaSignInCounter } from "@/repositories/prisma/prisma-sign-in-counter";
 export async function realAuthRequest(request: Request) {
   if (signInMode(process.env) === "demo") return new Response(null, { status: 404 });
   const settings = realSignInSettings(process.env);
   const response = await guardedAuthHandler(request, {
     handler: (req) => getRealAuth().handler(req),
-    counter: new PrismaSignInCounter(getPrismaClient()),
+    counter: new PrismaSignInCounter(getIdentityPrismaClient()),
     secret: settings.secret,
     origin: settings.origin,
     hosted: process.env.VERCEL === "1",

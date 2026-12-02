@@ -1,3 +1,4 @@
+import { getServerEnvironment } from "@/lib/env/server-env";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../../../.generated/prisma/client";
 import { resolveCapabilities, isCapability } from "@/modules/runtime-context/capabilities";
@@ -8,10 +9,14 @@ import type {
 } from "@/repositories/ports/real-identity";
 
 export class PrismaRealIdentity implements RealIdentityRepositoryPort {
-  constructor(private readonly db: PrismaClient) {}
+  constructor(
+    private readonly db: PrismaClient,
+    private readonly dataMode = getServerEnvironment().dataMode,
+  ) {}
   async choices(userId: string) {
     return this.db.membership.findMany({
       where: {
+        organization: { dataClassification: this.dataMode },
         active: true,
         invitationStatus: "JOINED",
         person: { active: true, identityLinks: { some: { authUserId: userId } } },
@@ -25,9 +30,11 @@ export class PrismaRealIdentity implements RealIdentityRepositoryPort {
     if (!current || current.userId !== session.userId || current.expiresAt <= new Date())
       return null;
     const choices = await this.choices(session.userId);
-    const membership =
-      choices.find((m) => m.id === current.selectedMembershipId) ??
-      (choices.length === 1 ? choices[0] : undefined);
+    const membership = current.selectedMembershipId
+      ? choices.find((m) => m.id === current.selectedMembershipId)
+      : choices.length === 1
+        ? choices[0]
+        : undefined;
     if (!membership) return null;
     const row = await this.db.membership.findUnique({
       where: { id: membership.id },
@@ -40,6 +47,7 @@ export class PrismaRealIdentity implements RealIdentityRepositoryPort {
     });
     if (
       !row?.active ||
+      row.organization.dataClassification !== this.dataMode ||
       !row.person.active ||
       row.invitationStatus !== "JOINED" ||
       !row.person.identityLinks.some(
@@ -96,6 +104,7 @@ export class PrismaRealIdentity implements RealIdentityRepositoryPort {
       const member = await tx.membership.findFirst({
         where: {
           id: membershipId,
+          organization: { dataClassification: this.dataMode },
           active: true,
           invitationStatus: "JOINED",
           person: { active: true, identityLinks: { some: { authUserId: session.userId } } },
@@ -107,7 +116,7 @@ export class PrismaRealIdentity implements RealIdentityRepositoryPort {
         where: { id: current.id },
         data: { selectedMembershipId: member.id },
       });
-      await tx.auditEvent.create({
+      await tx.auditEvent.createMany({
         data: {
           id: randomUUID(),
           organizationId: member.organizationId,
@@ -129,6 +138,7 @@ export class PrismaRealIdentity implements RealIdentityRepositoryPort {
         where: {
           email: { equals: user.email, mode: "insensitive" },
           active: true,
+          organization: { dataClassification: this.dataMode },
           memberships: { some: { active: true, invitationStatus: "INVITED" } },
         },
         include: { memberships: true },
@@ -170,7 +180,7 @@ export class PrismaRealIdentity implements RealIdentityRepositoryPort {
             data: { invitationStatus: "JOINED", joinedAt: new Date() },
           });
           if (changed.count)
-            await tx.auditEvent.create({
+            await tx.auditEvent.createMany({
               data: {
                 id: randomUUID(),
                 organizationId: person.organizationId,
@@ -191,6 +201,7 @@ export class PrismaRealIdentity implements RealIdentityRepositoryPort {
       await this.db.person.findFirst({
         where: {
           email: { equals: email, mode: "insensitive" },
+          organization: { dataClassification: this.dataMode },
           memberships: { some: { invitationStatus: { in: ["INVITED", "JOINED"] } } },
         },
         select: { id: true },

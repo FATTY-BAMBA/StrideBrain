@@ -11,7 +11,7 @@ import type { Locale } from "@/modules/localization/config";
 import { evaluateAnswer, expectedFacts, type EvaluationQuestion } from "./evaluation";
 import { assistantDatabase } from "./database-fixture";
 import { prepareEvaluation, evaluationMemberships } from "./evaluation-fixture";
-import { createAssistantServices } from "@/lib/server/assistant-services";
+import { createAssistantServices } from "../database/context-services";
 import questions from "./questions.json";
 type Row = {
   id: string;
@@ -22,7 +22,7 @@ type Row = {
   verdict: string;
   toolCalls?: ToolCall[];
 };
-(process.env.DATABASE_URL ? it : it.skip)(
+((process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL) ? it : it.skip)(
   "replays all 252 run-6 selections and the recorded ping calls without a provider",
   async () => {
     const report = JSON.parse(

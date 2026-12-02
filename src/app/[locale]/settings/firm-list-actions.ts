@@ -8,7 +8,7 @@ export async function changeFirmListAction(locale: unknown, input: unknown) {
     return { result: { kind: "UNAVAILABLE" as const }, settings: null };
   const context = await resolveServerRuntimeContext();
   if (!context) return { result: { kind: "UNAVAILABLE" as const }, settings: null };
-  const service = createFirmListServices(),
+  const service = createFirmListServices(context),
     runtime = { ...context, locale },
     result = await service.change.execute(runtime, input);
   if (result.kind !== "SAVED") return { result, settings: null };

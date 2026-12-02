@@ -1,5 +1,5 @@
 import { getRealAuth } from "./better-auth";
-import { getPrismaClient } from "./prisma";
+import { getIdentityPrismaClient } from "./identity-prisma";
 import { getDemoSessionSecret } from "@/lib/env/demo-session-secret";
 import {
   readCookieValue,
@@ -11,7 +11,7 @@ export async function clearDemoIdentity(request: Request, response: Response) {
   if (token && process.env.STRIDEBRAIN_DEMO_SESSION_SECRET) {
     const verified = verifySignedSessionToken(getDemoSessionSecret(), token);
     if (verified)
-      await getPrismaClient().demoSession.updateMany({
+      await getIdentityPrismaClient().demoSession.updateMany({
         where: { id: verified.sessionId, tokenHash: verified.tokenHash },
         data: { revokedAt: new Date() },
       });

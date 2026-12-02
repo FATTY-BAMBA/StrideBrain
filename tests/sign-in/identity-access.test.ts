@@ -1,12 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { getPrismaClient } from "@/lib/server/prisma";
+import { getPrismaClient } from "../database/owner-prisma";
 import { PrismaPeople } from "@/repositories/prisma/prisma-people";
 import { PrismaRealIdentity } from "@/repositories/prisma/prisma-real-identity";
 import { roleBundle } from "@/modules/runtime-context/capabilities";
 import { BetterAuthIdentityContext } from "@/modules/runtime-context/better-auth-identity-context";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
-const suite = process.env.DATABASE_URL ? describe : describe.skip;
+const suite =
+  (process.env.STRIDEBRAIN_TEST_OWNER_DATABASE_URL ?? process.env.DATABASE_URL)
+    ? describe
+    : describe.skip;
 const owner: RuntimeContext = {
   requestId: "identity-access",
   organizationId: "org_horizon",

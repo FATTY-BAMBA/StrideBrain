@@ -3,7 +3,7 @@ import { jobContext } from "../projects/job-fixture";
 const mocks = vi.hoisted(() => ({ after: vi.fn(), record: vi.fn(), prisma: {} }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ after: mocks.after }));
-vi.mock("@/lib/server/prisma", () => ({ getPrismaClient: () => mocks.prisma }));
+vi.mock("@/lib/server/prisma", () => ({ getFirmPrismaClient: () => mocks.prisma }));
 vi.mock("@/repositories/prisma/prisma-assistant-repository", () => ({
   PrismaAssistantRepository: class {
     recordTurnTiming = mocks.record;

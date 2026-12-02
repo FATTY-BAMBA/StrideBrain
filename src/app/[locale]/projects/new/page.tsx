@@ -23,7 +23,7 @@ export default async function NewProjectPage({ params }: { params: Promise<{ loc
     context.capabilities.has("project:read");
   if (!allowed) notFound();
   const clients = allowed
-    ? await createProjectWriteServices().listClients.execute({ ...context, locale })
+    ? await createProjectWriteServices(context).listClients.execute({ ...context, locale })
     : null;
   return (
     <FoundationPage eyebrow={copy.newJob} title={copy.newJob} description={copy.description}>
