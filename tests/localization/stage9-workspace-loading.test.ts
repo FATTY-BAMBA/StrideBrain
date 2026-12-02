@@ -139,3 +139,19 @@ it("keeps exhaustive locale parity and the reduced-motion animation override", (
   expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*animation:\s*none/);
   expect(css).toContain("animation: shimmer 1.4s ease-in-out infinite");
 });
+
+it.each(["en", "zh-TW"] as const)(
+  "uses canonical group names in the job header without changing detailed stages (%s)",
+  async (locale) => {
+    const { stageGroup } = await import("@/modules/projects/domain/stage-groups");
+    for (const stage of ["DESIGN", "PROCUREMENT", "HANDOVER"] as const) {
+      const value = { ...workspace, project: { ...workspace.project, stage } };
+      const host = document.createElement("div");
+      host.innerHTML = renderToStaticMarkup(
+        createElement(ProjectWorkspaceOverview, { locale, workspace: value }),
+      );
+      expect(host.querySelector("header")?.textContent).toContain(stageGroup(stage)[locale]);
+      expect(value.project.stage).toBe(stage);
+    }
+  },
+);

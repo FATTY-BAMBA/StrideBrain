@@ -32,3 +32,7 @@ Old Projects UI assertions now expect one table rather than eight sections, clos
 `npm run check` passed: 252 files / 2,250 tests, build and all budgets. The real counter now opens the row panel and alternates Inquiry/Quote (`DISCOVERY`/`QUOTE_REVIEW`), waiting for the returned stage button; stage change/render stays 31 trips. The existing server action is byte-for-byte unchanged. Its existing revalidation refreshes the list without a duplicate refresh request.
 
 New interaction tests cover one panel, disabled unchanged group, real expected stage (`DESIGN`), four mapped choices, fresh opening idempotency keys, Cancel/Escape focus, conflict alert, Viewer/closed denial, success focus on the remaining row or notice, and message removal on remount. Old Projects control assertions now expect a collapsed stage button and no select until opened. Search/filter navigation resets its local form/panel state.
+
+## Step 5 — group labels on related screens
+
+`npm run check` passed: 253 files / 2,254 tests, build and unchanged budgets. New bilingual client-list and job-header tests cover DESIGN → Inquiry, PROCUREMENT → Confirmed and HANDOVER → Work, without mutating those stored values. No existing assertion changed in this step.

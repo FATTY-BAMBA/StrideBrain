@@ -1,3 +1,4 @@
+import { stageGroups } from "@/modules/projects/domain/stage-groups";
 import { formatMoney } from "@/modules/finance/format-money";
 import { getValueCopy, stageLabel, warningLabel } from "@/modules/demo-value/copy";
 import { workspaceStateCopies } from "@/modules/localization/workspace-state-copy";
@@ -116,7 +117,7 @@ export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspace
   return (
     <div className={styles.page}>
       <PageHeader
-        context={`${workspace.project.subtypeName} · ${stageLabel(locale, workspace.project.stage)} · ${workspaceStateCopies[locale].workspace[workspace.state]}`}
+        context={`${workspace.project.subtypeName} · ${stageGroups.find((group) => (group.stages as readonly string[]).includes(workspace.project.stage))?.[locale] ?? stageLabel(locale, workspace.project.stage)} · ${workspaceStateCopies[locale].workspace[workspace.state]}`}
         title={workspace.project.name.display}
         description={workspace.project.clientName.display}
         actions={

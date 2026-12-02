@@ -11,7 +11,7 @@ import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
 import { isSupportedLocale } from "@/modules/localization/config";
 import { clientRecordsCopy } from "@/modules/localization/client-records";
 import { PROJECT_STAGES } from "@/modules/projects/domain/job-input";
-import { projectStageLabel } from "@/modules/localization/jobs";
+import { stageGroup } from "@/modules/projects/domain/stage-groups";
 export default async function ClientPage({
   params,
   searchParams,
@@ -67,7 +67,7 @@ export default async function ClientPage({
                     <span>
                       {job.businessKey} ·{" "}
                       {PROJECT_STAGES.includes(job.stage as (typeof PROJECT_STAGES)[number])
-                        ? projectStageLabel(locale, job.stage as (typeof PROJECT_STAGES)[number])
+                        ? stageGroup(job.stage as (typeof PROJECT_STAGES)[number])[locale]
                         : job.stage}
                     </span>
                   </li>
