@@ -1,11 +1,16 @@
+"use client";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { randomUUID } from "node:crypto";
 import type { Route } from "next";
 import { getCatalog } from "@/modules/localization/catalog";
 import { projectListCopy } from "@/modules/localization/project-list";
 import type { Locale } from "@/modules/localization/config";
 import type { GetProjectListOutcome } from "@/modules/projects/application/get-project-list";
-import { stageGroup } from "@/modules/projects/domain/stage-groups";
+import {
+  stageGroup,
+  stageGroups,
+  type StageGroupKey,
+} from "@/modules/projects/domain/stage-groups";
 import { projectNextStep } from "@/modules/projects/presentation";
 import { ProjectStageForm } from "./project-stage-form";
 import { Table, NameCell } from "@/components/ui/table";
@@ -23,6 +28,23 @@ export function ProjectList({
   outcome: GetProjectListOutcome;
   canUpdate?: boolean;
 }) {
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [success, setSuccess] = useState<{
+    key: string;
+    name: string;
+    group: StageGroupKey;
+  } | null>(null);
+  const triggers = useRef(new Map<string, HTMLButtonElement>());
+  const notice = useRef<HTMLDivElement>(null);
+  const prefix = useId();
+  const projects = outcome.kind === "AVAILABLE" ? outcome.projects : null;
+  useEffect(() => {
+    if (success) (triggers.current.get(success.key) ?? notice.current)?.focus();
+  }, [success, projects]);
+  const close = (key: string) => {
+    setOpenKey(null);
+    triggers.current.get(key)?.focus();
+  };
   const catalog = getCatalog(locale);
   const copy = projectListCopy(locale);
   if (outcome.kind !== "AVAILABLE")
@@ -37,6 +59,18 @@ export function ProjectList({
   const closed = outcome.query.group === "closed" && !outcome.query.search;
   return (
     <div className={styles.groups}>
+      {success ? (
+        <div ref={notice} tabIndex={-1} className={styles.success}>
+          <Notice>
+            {copy.moved
+              .replace("{name}", () => success.name)
+              .replace(
+                "{stage}",
+                stageGroups.find((group) => group.key === success.group)![locale],
+              )}
+          </Notice>
+        </div>
+      ) : null}
       {outcome.nextStepsUnavailable ? <Notice>{copy.unavailable}</Notice> : null}
       {outcome.projects.length ? (
         <Table
@@ -56,62 +90,117 @@ export function ProjectList({
           {outcome.projects.map((project) => {
             const next = projectNextStep(project.nextStep, locale);
             return (
-              <tr key={project.businessKey} role="row">
-                <NameCell>
-                  <Link
-                    href={`/${locale}/projects/${encodeURIComponent(project.businessKey)}` as Route}
+              <Fragment key={project.businessKey}>
+                <tr
+                  role="row"
+                  className={openKey === project.businessKey ? styles.openRow : undefined}
+                >
+                  <NameCell>
+                    <Link
+                      href={
+                        `/${locale}/projects/${encodeURIComponent(project.businessKey)}` as Route
+                      }
+                    >
+                      {project.name}
+                    </Link>
+                    <span className={ui.marker}>
+                      {project.businessKey}
+                      {project.clientName ? ` · ${project.clientName}` : ""}
+                    </span>
+                  </NameCell>
+                  {closed ? (
+                    <td role="cell">
+                      {project.completedAt
+                        ? new Intl.DateTimeFormat(locale, {
+                            timeZone: outcome.timezone,
+                            year: "numeric",
+                            month: "2-digit",
+                            day: "2-digit",
+                          }).format(new Date(project.completedAt))
+                        : "—"}
+                    </td>
+                  ) : (
+                    <>
+                      <td role="cell">
+                        {canUpdate && project.stage !== "COMPLETE" ? (
+                          <button
+                            type="button"
+                            className={styles.stageTrigger}
+                            ref={(element) => {
+                              if (element) triggers.current.set(project.businessKey, element);
+                              else triggers.current.delete(project.businessKey);
+                            }}
+                            aria-label={copy.change.replace(
+                              "{stage}",
+                              stageGroup(project.stage)[locale],
+                            )}
+                            aria-expanded={openKey === project.businessKey}
+                            aria-controls={`${prefix}-${encodeURIComponent(project.businessKey)}`}
+                            onClick={() =>
+                              setOpenKey(
+                                openKey === project.businessKey ? null : project.businessKey,
+                              )
+                            }
+                          >
+                            {stageGroup(project.stage)[locale]}
+                            <svg
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                              fill="none"
+                              stroke="currentColor"
+                            >
+                              <path d="m6 9 6 6 6-6" />
+                            </svg>
+                          </button>
+                        ) : (
+                          stageGroup(project.stage)[locale]
+                        )}
+                      </td>
+                      <td role="cell">
+                        {next?.sentence ?? (
+                          <>
+                            <span aria-hidden="true">—</span>
+                            <span className={ui.srOnly}>{copy.nothing}</span>
+                          </>
+                        )}
+                      </td>
+                      <td role="cell" className={styles.nextAction}>
+                        {next ? (
+                          <Link href={next.href as Route}>
+                            {next.label}
+                            <Icon name="open" decorative />
+                          </Link>
+                        ) : null}
+                      </td>
+                    </>
+                  )}
+                </tr>
+                {openKey === project.businessKey &&
+                canUpdate &&
+                project.stage !== "COMPLETE" &&
+                !closed ? (
+                  <tr
+                    role="row"
+                    id={`${prefix}-${encodeURIComponent(project.businessKey)}`}
+                    className={styles.openRow}
                   >
-                    {project.name}
-                  </Link>
-                  <span className={ui.marker}>
-                    {project.businessKey}
-                    {project.clientName ? ` · ${project.clientName}` : ""}
-                  </span>
-                </NameCell>
-                {closed ? (
-                  <td role="cell">
-                    {project.completedAt
-                      ? new Intl.DateTimeFormat(locale, {
-                          timeZone: outcome.timezone,
-                          year: "numeric",
-                          month: "2-digit",
-                          day: "2-digit",
-                        }).format(new Date(project.completedAt))
-                      : "—"}
-                  </td>
-                ) : (
-                  <>
-                    <td role="cell">
-                      {stageGroup(project.stage)[locale]}
-                      {canUpdate && project.stage !== "COMPLETE" ? (
-                        <ProjectStageForm
-                          key={`${project.businessKey}:${project.stage}`}
-                          locale={locale}
-                          businessKey={project.businessKey}
-                          stage={project.stage}
-                          idempotencyKey={randomUUID()}
-                        />
-                      ) : null}
+                    <td role="cell" colSpan={4}>
+                      <ProjectStageForm
+                        key={`${project.businessKey}:${project.stage}`}
+                        locale={locale}
+                        businessKey={project.businessKey}
+                        name={project.name}
+                        stage={project.stage}
+                        onCancel={() => close(project.businessKey)}
+                        onSaved={(group) => {
+                          setSuccess({ key: project.businessKey, name: project.name, group });
+                          setOpenKey(null);
+                        }}
+                      />
                     </td>
-                    <td role="cell">
-                      {next?.sentence ?? (
-                        <>
-                          <span aria-hidden="true">—</span>
-                          <span className={ui.srOnly}>{copy.nothing}</span>
-                        </>
-                      )}
-                    </td>
-                    <td role="cell" className={styles.nextAction}>
-                      {next ? (
-                        <Link href={next.href as Route}>
-                          {next.label}
-                          <Icon name="open" decorative />
-                        </Link>
-                      ) : null}
-                    </td>
-                  </>
-                )}
-              </tr>
+                  </tr>
+                ) : null}
+              </Fragment>
             );
           })}
         </Table>

@@ -175,11 +175,9 @@ describe("Projects page", () => {
     });
     const owner = render(await ProjectsPage({ params: Promise.resolve({ locale: "en" }) }));
     expect(owner.querySelector('a[href="/en/projects/new"]')).not.toBeNull();
-    expect(owner.querySelectorAll('select[name="stage"]')).toHaveLength(1);
+    expect(owner.querySelectorAll('button[aria-expanded="false"]')).toHaveLength(1);
+    expect(owner.querySelector('select[name="stage"]')).toBeNull();
     expect(owner.querySelector('option[value="COMPLETE"]')).toBeNull();
-    expect(owner.querySelector('input[name="expectedStage"]')?.getAttribute("value")).toBe(
-      "QUOTE_REVIEW",
-    );
   });
   it.each(["en", "zh-TW"] as const)(
     "shows first-job and no-access empty states without filters in %s",

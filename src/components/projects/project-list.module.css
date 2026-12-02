@@ -122,3 +122,60 @@
     min-height: var(--control-default);
   }
 }
+.stageTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control-chip);
+  padding: var(--space-4) var(--space-12);
+  border: var(--rule-hairline) solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.stageTrigger svg {
+  width: var(--space-16);
+  height: var(--space-16);
+  color: var(--muted);
+}
+.openRow,
+.openRow:hover {
+  background: var(--accent-tint);
+}
+.panelForm {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-16);
+}
+.panelControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.panelControls select {
+  min-height: var(--control-default);
+  max-width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border: var(--rule-hairline) solid var(--line-control);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+}
+.hint {
+  font-size: var(--text-caption);
+  color: var(--muted);
+}
+.stageTrigger:focus-visible,
+.panelControls select:focus-visible,
+.success:focus {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+@media (max-width: 599px) {
+  .stageTrigger {
+    min-height: var(--control-default);
+  }
+}

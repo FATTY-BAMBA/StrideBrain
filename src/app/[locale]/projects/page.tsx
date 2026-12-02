@@ -120,6 +120,7 @@ export default async function ProjectsPage({
                         <path d="m15 15 6 6" />
                       </svg>
                       <input
+                        key={query.search}
                         id="project-search"
                         name="search"
                         type="search"
@@ -157,7 +158,12 @@ export default async function ProjectsPage({
               ) : null}
             </>
           ) : null}
-          <ProjectList locale={locale} outcome={outcome} canUpdate={canUpdate} />
+          <ProjectList
+            key={`${query.group ?? "open"}:${query.search}:${query.page}`}
+            locale={locale}
+            outcome={outcome}
+            canUpdate={canUpdate}
+          />
           {outcome.kind === "AVAILABLE" && (query.page > 1 || outcome.hasMore) ? (
             <nav className={ui.actions} aria-label={copy.job}>
               {query.page > 1 ? (

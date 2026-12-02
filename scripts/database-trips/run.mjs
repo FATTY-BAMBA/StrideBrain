@@ -210,12 +210,16 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
       await measure(name, async (i, reset) => {
         let button;
         if (name.startsWith("Stage")) {
+          const row = page
+            .locator("tr")
+            .filter({ has: page.locator('a[href="/en/projects/PRJ-ACTIVE-001"]') });
+          await row.getByRole("button", { name: /^Change stage:/ }).click();
           const form = page
             .locator("form")
             .filter({ has: page.locator('input[name="businessKey"][value="PRJ-ACTIVE-001"]') });
           await form
             .locator('select[name="stage"]')
-            .selectOption(i % 2 ? "DESIGN" : "QUOTE_REVIEW");
+            .selectOption(i % 2 ? "DISCOVERY" : "QUOTE_REVIEW");
           button = form.getByRole("button", { name: "Save stage", exact: true });
         } else {
           const preview = responseFor(
@@ -238,14 +242,14 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
         // loadingFinished. Observe the committed UI, then the server's completed responses.
         if (name.startsWith("Stage")) {
           await bounded("stage rendered", () =>
-            page.waitForFunction(
-              (stage) =>
-                document
-                  .querySelector('input[name="businessKey"][value="PRJ-ACTIVE-001"]')
-                  ?.closest("form")
-                  ?.querySelector('input[name="expectedStage"]')?.value === stage,
-              i % 2 ? "DESIGN" : "QUOTE_REVIEW",
-            ),
+            page
+              .locator("tr")
+              .filter({ has: page.locator('a[href="/en/projects/PRJ-ACTIVE-001"]') })
+              .getByRole("button", {
+                name: `Change stage: ${i % 2 ? "Inquiry" : "Quote"}`,
+                exact: true,
+              })
+              .waitFor(),
           );
         } else {
           await bounded("saved version rendered", () =>

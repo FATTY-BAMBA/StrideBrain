@@ -26,3 +26,9 @@ Updated only Projects mocks/call expectations in `tests/projects/projects-page.t
 `npm run check` passed locally: 251 files / 2,247 tests, production build and all ten budgets unchanged from step 2. Page uses PageHeader, shared FilterNav, native GET FilterForm, one Table with caption/headers, search summaries and empty states. One table markup is stacked below 599px with explicit table/row roles and retained headers; browser accessibility and screenshots remain for final evidence. Home next-step presentation is shared, with only the specified saved-draft/read-only-acceptance label overrides.
 
 Old Projects UI assertions now expect one table rather than eight sections, closed-only date columns instead of a default closed section, no-jobs states instead of eight empty headings, and the open link as current for an invalid group. The Projects selectors in `tests/home-desk/experience.test.ts` now target the single tbody. Home assertions are unchanged. The stage form is intentionally retained until step 4 so its real counter continues to exercise the existing write flow.
+
+## Step 4 — stage panel
+
+`npm run check` passed: 252 files / 2,250 tests, build and all budgets. The real counter now opens the row panel and alternates Inquiry/Quote (`DISCOVERY`/`QUOTE_REVIEW`), waiting for the returned stage button; stage change/render stays 31 trips. The existing server action is byte-for-byte unchanged. Its existing revalidation refreshes the list without a duplicate refresh request.
+
+New interaction tests cover one panel, disabled unchanged group, real expected stage (`DESIGN`), four mapped choices, fresh opening idempotency keys, Cancel/Escape focus, conflict alert, Viewer/closed denial, success focus on the remaining row or notice, and message removal on remount. Old Projects control assertions now expect a collapsed stage button and no select until opened. Search/filter navigation resets its local form/panel state.

@@ -26,3 +26,11 @@ export function inStageGroup(stage: ProjectStage, key: StageGroupKey): boolean {
 export function stageGroup(stage: ProjectStage) {
   return stageGroups.find((group) => (group.stages as readonly ProjectStage[]).includes(stage))!;
 }
+
+/** Explicit transitions chosen by the four-group control; stored detailed stages remain intact. */
+export const firstStageOfGroup = {
+  inquiry: "DISCOVERY",
+  quote: "QUOTE_REVIEW",
+  confirmed: "APPROVED",
+  work: "CONSTRUCTION",
+} as const satisfies Record<Exclude<StageGroupKey, "closed">, ProjectStage>;
