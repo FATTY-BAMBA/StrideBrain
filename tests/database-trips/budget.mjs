@@ -18,5 +18,4 @@ for (const result of await countDatabaseTrips({ samples: 3, warmups: 5 })) {
       budgets[result.name],
       `${result.name}: update the explicit budget only with a reviewed trip change`,
     );
-  console.log(`${result.name}: ${budgets[result.name]} trips`);
 }

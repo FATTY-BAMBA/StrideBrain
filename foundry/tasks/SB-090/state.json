@@ -2,7 +2,7 @@
   "issue": 90,
   "branch": "build/sb-090-database-trips",
   "base": "ecca797671eb2659c780a05f4608e4d5b1b75932",
-  "status": "awaiting-clarification-before-step-2",
+  "status": "ci-prerequisite-before-step-2",
   "deliveryStep": 1,
   "hostedAcceptance": "waiting for Product Director",
   "paidEvaluation": "not authorized",
@@ -16,5 +16,5 @@
     5,
     6
   ],
-  "clarification": "Whether read-count/unit and read-failure assertions that encode the old account-loading path may change under the no-assertion-change gate."
+  "clarification": "Answered by owner comment 7335960536; parts 1\u20133 provisional pending Product Director. Fix CI in its own commit and obtain green CI before step 2."
 }

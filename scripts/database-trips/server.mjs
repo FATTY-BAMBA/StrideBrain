@@ -1,3 +1,10 @@
+import { safeError } from "./safety.mjs";
+// Next may log database errors itself. Never forward their messages, SQL or values.
+console.error = (...args) => {
+  const error = args.find((arg) => arg && typeof arg === "object");
+  process.send?.(safeError(error));
+};
+process.on("uncaughtExceptionMonitor", (error) => process.send?.(safeError(error)));
 import { createRequire } from "node:module";
 import { writeFileSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -5,7 +12,7 @@ import { randomUUID } from "node:crypto";
 const root = process.cwd();
 const statePath = process.argv[2];
 const port = Number(process.argv[3]);
-const origin = `http://localhost:${port}`;
+const origin = `http://127.0.0.1:${port}`;
 const require = createRequire(root + "/package.json");
 const { databaseUrl, restrictedDatabaseUrl } = await import("../../tests/database/lifecycle.ts");
 const { issueSignedSessionToken } = await import(
@@ -96,6 +103,7 @@ globalThis.fetch = async (input, options) => {
   return original(input, options);
 };
 let pendingQueries = 0;
+let pendingResponses = 0;
 let lastQueryAt = 0;
 let queryCount = 0;
 let trace = [];
@@ -147,7 +155,7 @@ Client.prototype.query = function (...args) {
   if (result?.then) result.then(done, done);
   return result;
 };
-const next = require("next")({ dev: false, dir: root, hostname: "localhost", port });
+const next = require("next")({ dev: false, dir: root, hostname: "127.0.0.1", port });
 await next.prepare();
 const handler = next.getRequestHandler();
 createServer(async (req, res) => {
@@ -161,7 +169,7 @@ createServer(async (req, res) => {
   }
   if (req.url === "/__timing/read") {
     const deadline = Date.now() + 10000;
-    while (pendingQueries || Date.now() - lastQueryAt < 150) {
+    while (pendingQueries || pendingResponses || Date.now() - lastQueryAt < 150) {
       if (Date.now() > deadline) {
         res.statusCode = 500;
         res.end("TRIP_COUNTER_NOT_IDLE");
@@ -173,6 +181,16 @@ createServer(async (req, res) => {
     res.end(JSON.stringify({ queries: queryCount, modelCalls, transactions: trace }));
     return;
   }
+  pendingResponses++;
+  let complete = false;
+  const done = () => {
+    if (!complete) {
+      complete = true;
+      pendingResponses--;
+    }
+  };
+  res.once("finish", done);
+  res.once("close", done);
   return handler(req, res);
-}).listen(port, "localhost", () => console.log("TRIP_SERVER_READY"));
+}).listen(port, "127.0.0.1", () => console.log("TRIP_SERVER_READY"));
 await db.end();
