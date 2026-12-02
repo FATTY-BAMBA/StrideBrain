@@ -55,6 +55,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Install browser for database-trip budgets
+        run: npx --no-install playwright install --with-deps chromium
+
       - name: Validate Prisma schema
         run: npm run db:validate
 

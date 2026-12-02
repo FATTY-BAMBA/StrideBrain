@@ -2,8 +2,19 @@
   "issue": 90,
   "branch": "build/sb-090-database-trips",
   "base": "ecca797671eb2659c780a05f4608e4d5b1b75932",
-  "status": "baseline-recount",
+  "status": "awaiting-clarification-before-step-2",
   "deliveryStep": 1,
   "hostedAcceptance": "waiting for Product Director",
-  "paidEvaluation": "not authorized"
+  "paidEvaluation": "not authorized",
+  "completedDeliverySteps": [
+    1
+  ],
+  "remainingDeliverySteps": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "clarification": "Whether read-count/unit and read-failure assertions that encode the old account-loading path may change under the no-assertion-change gate."
 }
