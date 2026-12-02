@@ -3,8 +3,10 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
-import type { Locale } from "@/modules/localization/config";
-
+import type { ProjectListPage } from "@/modules/projects/application/get-project-list";
+import { stageGroups } from "@/modules/projects/domain/stage-groups";
+import { projectListQuery } from "@/modules/projects/domain/project-list-query";
+import { projectListCopy } from "@/modules/localization/project-list";
 const boundary = vi.hoisted(() => ({ resolve: vi.fn(), execute: vi.fn(), factory: vi.fn() }));
 vi.mock("@/lib/server/runtime-context", () => ({ resolveServerRuntimeContext: boundary.resolve }));
 vi.mock("@/lib/server/project-list-services", () => ({
@@ -20,7 +22,6 @@ vi.mock("next/link", () => ({
 }));
 import ProjectsPage from "@/app/[locale]/projects/page";
 import { ProjectList } from "@/components/projects/project-list";
-
 const trusted: RuntimeContext = {
   requestId: "request",
   userId: "mei",
@@ -32,6 +33,34 @@ const trusted: RuntimeContext = {
   locale: "en",
   dataMode: "DEMO_SYNTHETIC",
 };
+function page(overrides: Partial<ProjectListPage> = {}): ProjectListPage {
+  return {
+    kind: "AVAILABLE",
+    query: projectListQuery({}),
+    projects: [
+      {
+        businessKey: "PRJ-XINYI-026",
+        name: "Xinyi job",
+        nameEn: "Xinyi job",
+        nameZhTw: "信義專案",
+        active: true,
+        stage: "QUOTE_REVIEW",
+        clientName: null,
+        completedAt: null,
+        nextStep: null,
+      },
+    ],
+    counts: stageGroups.map((group) => ({ key: group.key, count: group.key === "quote" ? 1 : 0 })),
+    total: 1,
+    open: 1,
+    closed: 0,
+    matched: 1,
+    hasMore: false,
+    timezone: "Asia/Taipei",
+    nextStepsUnavailable: false,
+    ...overrides,
+  };
+}
 function render(element: ReactNode) {
   const host = document.createElement("main");
   host.innerHTML = renderToStaticMarkup(element);
@@ -41,32 +70,23 @@ function render(element: ReactNode) {
 beforeEach(() => {
   document.body.replaceChildren();
   boundary.resolve.mockReset().mockResolvedValue(trusted);
-  boundary.execute.mockReset().mockResolvedValue({ kind: "AVAILABLE", counts: [], projects: [] });
+  boundary.execute.mockReset().mockResolvedValue(page());
   boundary.factory.mockReset().mockReturnValue({ execute: boundary.execute });
 });
-
-describe("Projects entry server page and semantic navigation", () => {
+describe("Projects page", () => {
   it.each(["en", "zh-TW"] as const)(
-    "renders a focusable named workspace link preserving %s",
+    "renders one semantic table, named links and native search in %s",
     async (locale) => {
       const name = locale === "en" ? "Xinyi Flagship Renovation" : "信義旗艦店裝修";
-      boundary.execute.mockResolvedValue({
-        kind: "AVAILABLE",
-        counts: [],
-        projects: [
-          { businessKey: "PRJ-XINYI-026", name, active: true, stage: "QUOTE_REVIEW" as const },
-        ],
-      });
+      boundary.execute.mockResolvedValue(page({ projects: [{ ...page().projects[0]!, name }] }));
       const host = render(await ProjectsPage({ params: Promise.resolve({ locale }) }));
       expect(boundary.execute).toHaveBeenCalledExactlyOnceWith(
         { ...trusted, locale },
-        { search: "", page: 1, invalidGroup: false },
+        projectListQuery({}),
       );
       const link = host.querySelector<HTMLAnchorElement>(
         `a[href="/${locale}/projects/PRJ-XINYI-026"]`,
       )!;
-      expect(link.getAttribute("href")).toBe(`/${locale}/projects/PRJ-XINYI-026`);
-      expect(link.textContent).toBe(name);
       expect(link.textContent).toBe(name);
       expect(link.tabIndex).toBe(0);
       link.focus();
@@ -74,138 +94,137 @@ describe("Projects entry server page and semantic navigation", () => {
       expect(link.closest("tr")?.querySelector('th[scope="row"]')?.textContent).toContain(name);
       expect(link.querySelector("button,input,a")).toBeNull();
       expect(link.hasAttribute("onclick")).toBe(false);
-      expect(host.querySelector("section[aria-labelledby] table")).not.toBeNull();
+      expect(host.querySelectorAll("table")).toHaveLength(1);
+      expect(host.querySelector("caption")?.textContent).toBeTruthy();
+      expect(host.querySelectorAll('thead th[scope="col"]')).toHaveLength(4);
+      expect(host.querySelector("thead th:last-child span")?.textContent).toBe(
+        projectListCopy(locale).action,
+      );
+      expect(host.querySelector('form[role="search"]')?.getAttribute("method")).toBe("get");
+      expect(host.querySelector('label[for="project-search"]')?.textContent).toBe(
+        projectListCopy(locale).search,
+      );
+      expect(host.querySelector('input[name="search"]')?.getAttribute("maxlength")).toBe("100");
+      expect(host.querySelectorAll("nav a")).toHaveLength(6);
+      expect(host.querySelector('nav a[aria-current="page"]')?.getAttribute("href")).toBe(
+        `/${locale}/projects`,
+      );
       expect(host.textContent).not.toMatch(
-        /ACTIVE|QUOTE_REVIEW|programmeWeeks|Horizon Atelier|禾序空間/,
+        /ACTIVE|QUOTE_REVIEW|programmeWeeks|Horizon Atelier|禾序空間|NT\$/,
       );
     },
   );
-  it.each(["en", "zh-TW"] as const)(
-    "shows empty stages only for an available authorized list in %s",
-    (locale) => {
-      const a = renderToStaticMarkup(
-        createElement(ProjectList, { locale, outcome: { kind: "AVAILABLE", projects: [] } }),
-      );
-      const b = renderToStaticMarkup(
-        createElement(ProjectList, { locale, outcome: { kind: "UNAVAILABLE" } }),
-      );
-      expect(a).toContain(locale === "en" ? "No jobs in this stage." : "此階段尚無專案。");
-      expect(b).not.toContain("stage-QUOTE_REVIEW");
-      expect(a).not.toMatch(/Xinyi|信義|PRJ-|href=/);
-    },
-  );
-  it.each([null, undefined])(
-    "does not query project names when identity is unavailable: %s",
-    async (value) => {
-      boundary.resolve.mockResolvedValue(value);
-      const host = render(await ProjectsPage({ params: Promise.resolve({ locale: "en" }) }));
-      expect(boundary.factory).not.toHaveBeenCalled();
-      expect(host.querySelector("a")).toBeNull();
-      expect(host.textContent).not.toMatch(/Xinyi|Horizon|PRJ-/);
-    },
-  );
-  it("contains failed session resolution without exposing raw diagnostics", async () => {
-    boundary.resolve.mockRejectedValue(new Error("private details"));
+  it.each([null, undefined])("does not query when identity is unavailable: %s", async (value) => {
+    boundary.resolve.mockResolvedValue(value);
+    const host = render(await ProjectsPage({ params: Promise.resolve({ locale: "en" }) }));
+    expect(boundary.factory).not.toHaveBeenCalled();
+    expect(host.querySelector("a")).toBeNull();
+    expect(host.textContent).not.toMatch(/Xinyi|Horizon|PRJ-/);
+  });
+  it("contains failed identity resolution and rejects invalid locale", async () => {
+    boundary.resolve.mockRejectedValue(Error("private details"));
     const host = render(await ProjectsPage({ params: Promise.resolve({ locale: "zh-TW" }) }));
     expect(host.textContent).toContain("目前沒有可開啟的專案");
     expect(host.textContent).not.toMatch(/private|信義|禾序|PRJ-/);
     expect(boundary.factory).not.toHaveBeenCalled();
-  });
-  it("rejects invalid locales before identity lookup", async () => {
+    boundary.resolve.mockClear();
     await expect(ProjectsPage({ params: Promise.resolve({ locale: "foreign" }) })).rejects.toThrow(
       "NOT_FOUND",
     );
     expect(boundary.resolve).not.toHaveBeenCalled();
   });
-  it("ignores browser organization, role and project selectors", async () => {
-    const props = {
+  it("ignores browser firm, role and project selectors", async () => {
+    await ProjectsPage({
       params: Promise.resolve({ locale: "en" }),
       searchParams: Promise.resolve({
         organizationId: "org_northern",
         role: "ORGANIZATION_ADMIN",
         projectKey: "PRJ-NORTH-001",
       }),
-    };
-    await ProjectsPage(props);
-    expect(boundary.execute).toHaveBeenCalledExactlyOnceWith(trusted, {
-      search: "",
-      page: 1,
-      invalidGroup: false,
     });
+    expect(boundary.execute).toHaveBeenCalledExactlyOnceWith(trusted, projectListQuery({}));
   });
-  it("encodes a project key as a single path segment", () => {
-    const host = render(
-      createElement(ProjectList, {
-        locale: "zh-TW" as Locale,
-        outcome: {
-          kind: "AVAILABLE",
-          projects: [
-            {
-              businessKey: "PROJECT/one?role=admin",
-              name: "Allowed project",
-              nameEn: "Allowed project",
-              nameZhTw: "授權專案",
-              active: false,
-              stage: "COMPLETE" as const,
-            },
-          ],
-        },
-      }),
-    );
-    expect(host.querySelector("a")?.getAttribute("href")).toBe(
-      "/zh-TW/projects/PROJECT%2Fone%3Frole%3Dadmin",
-    );
-  });
-});
-
-describe("Stage groups and write controls", () => {
-  it.each(["en", "zh-TW"] as const)("groups each authorized entry once in %s", async (locale) => {
-    boundary.execute.mockResolvedValue({
-      kind: "AVAILABLE",
-      counts: [],
+  it("encodes job keys and displays closed rows without stage controls", () => {
+    const outcome = page({
+      query: projectListQuery({ group: "closed" }),
       projects: [
-        { businessKey: "JOB-NEW", name: "New synthetic job", active: true, stage: "QUOTE_REVIEW" },
         {
-          businessKey: "JOB-OLD",
-          name: "Completed synthetic job",
-          active: false,
+          ...page().projects[0]!,
+          businessKey: "PROJECT/one?role=admin",
           stage: "COMPLETE",
+          completedAt: "2026-12-01T17:00:00Z",
         },
       ],
     });
-    const host = render(await ProjectsPage({ params: Promise.resolve({ locale }) }));
-    expect(host.querySelector('[aria-labelledby="stage-QUOTE_REVIEW"] a')?.textContent).toContain(
-      "New synthetic job",
+    const host = render(createElement(ProjectList, { locale: "zh-TW", outcome, canUpdate: true }));
+    expect(host.querySelector("a")?.getAttribute("href")).toBe(
+      "/zh-TW/projects/PROJECT%2Fone%3Frole%3Dadmin",
     );
-    expect(host.querySelector('[aria-labelledby="stage-COMPLETE"] a')?.textContent).toContain(
-      "Completed synthetic job",
-    );
-    expect(host.querySelectorAll("section[aria-labelledby] tbody a")).toHaveLength(2);
-    expect(host.querySelectorAll("section[aria-labelledby]")).toHaveLength(8);
+    expect(host.querySelectorAll("thead th")).toHaveLength(2);
     expect(host.querySelector("form")).toBeNull();
-    expect(host.querySelector('a[href$="/new"]')).toBeNull();
+    expect(host.textContent).toContain("2026/12/02");
   });
-  it("offers creation and stage controls only with trusted write capabilities", async () => {
+  it("shows creation and write controls only for trusted capabilities", async () => {
+    const viewer = render(await ProjectsPage({ params: Promise.resolve({ locale: "en" }) }));
+    expect(viewer.querySelector('select[name="stage"]')).toBeNull();
+    expect(viewer.querySelector('a[href$="/new"]')).toBeNull();
     boundary.resolve.mockResolvedValue({
       ...trusted,
       capabilities: new Set(["project:read", "project:create", "project:update"]),
       dataMode: "TENANT_PRIVATE",
     });
-    boundary.execute.mockResolvedValue({
-      kind: "AVAILABLE",
-      counts: [],
-      projects: [
-        { businessKey: "JOB", name: "Synthetic job", active: true, stage: "QUOTE_REVIEW" },
-        { businessKey: "CLOSED", name: "Completed job", active: false, stage: "COMPLETE" },
-      ],
-    });
-    const host = render(await ProjectsPage({ params: Promise.resolve({ locale: "en" }) }));
-    expect(host.querySelector('a[href="/en/projects/new"]')).not.toBeNull();
-    expect(host.querySelectorAll('select[name="stage"]')).toHaveLength(1);
-    expect(host.querySelector('option[value="COMPLETE"]')).toBeNull();
-    expect(host.querySelector('[aria-labelledby="stage-COMPLETE"] form')).toBeNull();
-    expect(host.querySelector('input[name="expectedStage"]')?.getAttribute("value")).toBe(
+    const owner = render(await ProjectsPage({ params: Promise.resolve({ locale: "en" }) }));
+    expect(owner.querySelector('a[href="/en/projects/new"]')).not.toBeNull();
+    expect(owner.querySelectorAll('select[name="stage"]')).toHaveLength(1);
+    expect(owner.querySelector('option[value="COMPLETE"]')).toBeNull();
+    expect(owner.querySelector('input[name="expectedStage"]')?.getAttribute("value")).toBe(
       "QUOTE_REVIEW",
     );
+  });
+  it.each(["en", "zh-TW"] as const)(
+    "shows first-job and no-access empty states without filters in %s",
+    async (locale) => {
+      boundary.execute.mockResolvedValue(page({ projects: [], total: 0, open: 0, matched: 0 }));
+      const noAccess = render(await ProjectsPage({ params: Promise.resolve({ locale }) }));
+      expect(noAccess.textContent).toContain(projectListCopy(locale).noAccess);
+      expect(noAccess.querySelector("nav,form,table")).toBeNull();
+      boundary.resolve.mockResolvedValue({
+        ...trusted,
+        capabilities: new Set(["project:read", "project:create"]),
+      });
+      const owner = render(await ProjectsPage({ params: Promise.resolve({ locale }) }));
+      expect(owner.textContent).toContain(projectListCopy(locale).first);
+      expect(owner.querySelector("header a")).toBeNull();
+      expect(owner.querySelectorAll('a[href$="/new"]')).toHaveLength(1);
+    },
+  );
+  it("search ignores group, escapes visible text, keeps paging and clears filters", async () => {
+    const search = "<script>bad</script>",
+      query = projectListQuery({ search, group: "closed", page: "2" });
+    boundary.execute.mockResolvedValue(page({ query, projects: [], matched: 0 }));
+    const host = render(
+      await ProjectsPage({
+        params: Promise.resolve({ locale: "en" }),
+        searchParams: Promise.resolve({ search, group: "closed", page: "2" }),
+      }),
+    );
+    expect(host.querySelector("nav [aria-current]")).toBeNull();
+    expect(host.querySelector("script")).toBeNull();
+    expect(host.textContent).toContain(search);
+    expect(host.textContent).toContain("No job matches");
+    expect(host.querySelector('a[href*="page=1"]')?.getAttribute("href")).toContain(
+      "search=%3Cscript%3E",
+    );
+    expect(host.querySelector('a[href="/en/projects?group=closed"]')).not.toBeNull();
+  });
+  it("keeps jobs and dashes with a status notice when next steps fail", () => {
+    const host = render(
+      createElement(ProjectList, { locale: "en", outcome: page({ nextStepsUnavailable: true }) }),
+    );
+    expect(host.querySelector('[role="status"]')?.textContent).toContain(
+      "Next steps cannot be shown right now.",
+    );
+    expect(host.textContent).toContain("Xinyi job");
+    expect(host.textContent).toContain("Nothing waiting");
   });
 });

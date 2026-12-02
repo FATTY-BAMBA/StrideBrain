@@ -1,16 +1,16 @@
-import { designSystemCopy } from "@/modules/localization/design-system";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import type { Route } from "next";
 import { getCatalog } from "@/modules/localization/catalog";
-import { jobsCopy, projectStageLabel } from "@/modules/localization/jobs";
+import { projectListCopy } from "@/modules/localization/project-list";
 import type { Locale } from "@/modules/localization/config";
-import { projectNavigation, projectSurfaceHref } from "@/modules/navigation/project-navigation";
-import type { ProjectListOutcome } from "@/modules/projects/application/list-authorized-projects";
-import { PROJECT_STAGES } from "@/modules/projects/domain/job-input";
+import type { GetProjectListOutcome } from "@/modules/projects/application/get-project-list";
+import { stageGroup } from "@/modules/projects/domain/stage-groups";
+import { projectNextStep } from "@/modules/projects/presentation";
 import { ProjectStageForm } from "./project-stage-form";
 import { Table, NameCell } from "@/components/ui/table";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { Notice } from "@/components/ui/notice";
+import { Icon } from "@/components/ui/icons";
 import ui from "@/components/ui/ui.module.css";
 import styles from "./project-list.module.css";
 
@@ -20,79 +20,104 @@ export function ProjectList({
   canUpdate = false,
 }: {
   locale: Locale;
-  outcome: ProjectListOutcome;
+  outcome: GetProjectListOutcome;
   canUpdate?: boolean;
 }) {
-  const copy = getCatalog(locale);
-  const jobs = jobsCopy(locale);
+  const catalog = getCatalog(locale);
+  const copy = projectListCopy(locale);
   if (outcome.kind !== "AVAILABLE")
     return (
       <section className="empty-state" role="status">
         <div>
-          <h2>{copy["projects.unavailableTitle"]}</h2>
-          <p>{copy["projects.unavailableDescription"]}</p>
+          <h2>{catalog["projects.unavailableTitle"]}</h2>
+          <p>{catalog["projects.unavailableDescription"]}</p>
         </div>
       </section>
     );
+  const closed = outcome.query.group === "closed" && !outcome.query.search;
   return (
     <div className={styles.groups}>
-      {canUpdate ? <p>{jobs.stageHelp}</p> : null}
-      {PROJECT_STAGES.map((stage) => {
-        const projects = outcome.projects.filter((project) => project.stage === stage);
-        return (
-          <section key={stage} aria-labelledby={`stage-${stage}`} className={styles.group}>
-            <SectionHeading id={`stage-${stage}`}>
-              {projectStageLabel(locale, stage)}{" "}
-              <span className={styles.count}>({projects.length})</span>
-            </SectionHeading>
-            {projects.length ? (
-              <Table
-                caption={`${projectStageLabel(locale, stage)} · ${copy["nav.projects"]}`}
-                headings={[
-                  { label: copy["nav.projects"] },
-                  { label: designSystemCopy(locale).status },
-                  ...(canUpdate && stage !== "COMPLETE" ? [{ label: jobs.updateStage }] : []),
-                ]}
-              >
-                {projects.map((project) => (
-                  <tr key={project.businessKey}>
-                    <NameCell>
-                      <Link
-                        href={
-                          projectSurfaceHref(
-                            locale,
-                            project.businessKey,
-                            projectNavigation[0]!,
-                          ) as Route
-                        }
-                      >
-                        {project.name}
-                      </Link>
-                      <span className={ui.marker}>{project.businessKey}</span>
-                    </NameCell>
-                    <td>
-                      {project.active ? copy["projects.active"] : projectStageLabel(locale, stage)}
-                    </td>
-                    {canUpdate && stage !== "COMPLETE" ? (
-                      <td>
+      {outcome.nextStepsUnavailable ? <Notice>{copy.unavailable}</Notice> : null}
+      {outcome.projects.length ? (
+        <Table
+          stacked
+          caption={catalog["nav.projects"]}
+          headings={
+            closed
+              ? [{ label: copy.job }, { label: copy.closedOn }]
+              : [
+                  { label: copy.job },
+                  { label: copy.stage },
+                  { label: copy.next },
+                  { label: copy.action, action: true, hidden: true },
+                ]
+          }
+        >
+          {outcome.projects.map((project) => {
+            const next = projectNextStep(project.nextStep, locale);
+            return (
+              <tr key={project.businessKey} role="row">
+                <NameCell>
+                  <Link
+                    href={`/${locale}/projects/${encodeURIComponent(project.businessKey)}` as Route}
+                  >
+                    {project.name}
+                  </Link>
+                  <span className={ui.marker}>
+                    {project.businessKey}
+                    {project.clientName ? ` · ${project.clientName}` : ""}
+                  </span>
+                </NameCell>
+                {closed ? (
+                  <td role="cell">
+                    {project.completedAt
+                      ? new Intl.DateTimeFormat(locale, {
+                          timeZone: outcome.timezone,
+                          year: "numeric",
+                          month: "2-digit",
+                          day: "2-digit",
+                        }).format(new Date(project.completedAt))
+                      : "—"}
+                  </td>
+                ) : (
+                  <>
+                    <td role="cell">
+                      {stageGroup(project.stage)[locale]}
+                      {canUpdate && project.stage !== "COMPLETE" ? (
                         <ProjectStageForm
-                          key={`${project.businessKey}:${stage}`}
+                          key={`${project.businessKey}:${project.stage}`}
                           locale={locale}
                           businessKey={project.businessKey}
-                          stage={stage}
+                          stage={project.stage}
                           idempotencyKey={randomUUID()}
                         />
-                      </td>
-                    ) : null}
-                  </tr>
-                ))}
-              </Table>
-            ) : (
-              <p className={styles.empty}>{jobs.emptyStage}</p>
-            )}
-          </section>
-        );
-      })}
+                      ) : null}
+                    </td>
+                    <td role="cell">
+                      {next?.sentence ?? (
+                        <>
+                          <span aria-hidden="true">—</span>
+                          <span className={ui.srOnly}>{copy.nothing}</span>
+                        </>
+                      )}
+                    </td>
+                    <td role="cell" className={styles.nextAction}>
+                      {next ? (
+                        <Link href={next.href as Route}>
+                          {next.label}
+                          <Icon name="open" decorative />
+                        </Link>
+                      ) : null}
+                    </td>
+                  </>
+                )}
+              </tr>
+            );
+          })}
+        </Table>
+      ) : !outcome.query.search ? (
+        <Notice>{copy.emptyStage}</Notice>
+      ) : null}
     </div>
   );
 }

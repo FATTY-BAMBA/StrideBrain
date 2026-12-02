@@ -22,3 +22,7 @@ export function inStageGroup(stage: ProjectStage, key: StageGroupKey): boolean {
     (group) => group.key === key && (group.stages as readonly ProjectStage[]).includes(stage),
   );
 }
+
+export function stageGroup(stage: ProjectStage) {
+  return stageGroups.find((group) => (group.stages as readonly ProjectStage[]).includes(stage))!;
+}
