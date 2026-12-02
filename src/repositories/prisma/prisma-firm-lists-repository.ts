@@ -20,6 +20,69 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
     private readonly database: Database,
     private readonly useRequestLists = false,
   ) {}
+  /** One protected catalog read after fresh identity; writing paths keep their own checks. */
+  private async identityCatalog(organizationId: string, organization: { areaDisplayUnit: string }) {
+    type Entry = {
+      key: string;
+      nameEn: string;
+      nameZhTw: string;
+      sortOrder: number;
+      active: boolean;
+    };
+    type Job = Entry & { relatedTo: { toType: { key: string } }[] };
+    type Category = Entry & {
+      id: string;
+      aliases: string[];
+      scopeSelectable: boolean;
+      pricedUnderId: string | null;
+    };
+    const [row] = await this.database.$queryRaw<
+      { jobTypes: Job[]; categories: Category[]; quoteUnits: Entry[]; clientTypes: Entry[] }[]
+    >`
+      SELECT
+        COALESCE((SELECT jsonb_agg(to_jsonb(j) ORDER BY j."sortOrder", j.key) FROM (
+          SELECT j.key, j."nameEn", j."nameZhTw", j."sortOrder", j.active,
+            COALESCE((SELECT jsonb_agg(jsonb_build_object('toType', jsonb_build_object('key', t.key)) ORDER BY t.key)
+              FROM "FirmJobTypeRelation" r JOIN "FirmJobType" t ON t.id=r."toTypeId" AND t."organizationId"=${organizationId}
+              WHERE r."fromTypeId"=j.id AND r."organizationId"=${organizationId}), '[]'::jsonb) AS "relatedTo"
+          FROM "FirmJobType" j WHERE j."organizationId"=${organizationId} ORDER BY j."sortOrder", j.key LIMIT 501
+        ) j), '[]'::jsonb) AS "jobTypes",
+        COALESCE((SELECT jsonb_agg(to_jsonb(c) ORDER BY c."sortOrder", c.key) FROM (
+          SELECT id, key, "nameEn", "nameZhTw", "sortOrder", active, aliases, "scopeSelectable", "pricedUnderId"
+          FROM "FirmWorkCategory" WHERE "organizationId"=${organizationId} ORDER BY "sortOrder", key LIMIT 501
+        ) c), '[]'::jsonb) AS categories,
+        COALESCE((SELECT jsonb_agg(to_jsonb(u) ORDER BY u."sortOrder", u.key) FROM (
+          SELECT key, "nameEn", "nameZhTw", "sortOrder", active
+          FROM "FirmQuoteUnit" WHERE "organizationId"=${organizationId} ORDER BY "sortOrder", key LIMIT 501
+        ) u), '[]'::jsonb) AS "quoteUnits",
+        COALESCE((SELECT jsonb_agg(to_jsonb(c) ORDER BY c."sortOrder", c.key) FROM (
+          SELECT key, "nameEn", "nameZhTw", "sortOrder", active
+          FROM "FirmClientType" WHERE "organizationId"=${organizationId} ORDER BY "sortOrder", key
+        ) c), '[]'::jsonb) AS "clientTypes"
+    `;
+    if (!row) throw new Error("FIRM_CATALOG_UNAVAILABLE");
+    // Keep the catalog's canonical property order (and therefore its revision) unchanged.
+    const entry = (e: Entry): Entry => ({
+      key: e.key,
+      nameEn: e.nameEn,
+      nameZhTw: e.nameZhTw,
+      sortOrder: e.sortOrder,
+      active: e.active,
+    });
+    return [
+      organization,
+      row.jobTypes.map((j) => ({ ...entry(j), relatedTo: j.relatedTo })),
+      row.categories.map((c) => ({
+        id: c.id,
+        ...entry(c),
+        aliases: c.aliases,
+        scopeSelectable: c.scopeSelectable,
+        pricedUnderId: c.pricedUnderId,
+      })),
+      row.quoteUnits.map(entry),
+      row.clientTypes.map(entry),
+    ] as const;
+  }
   async referencedCategories(context: RuntimeContext): Promise<readonly string[] | null> {
     if (!canManageFirmLists(context)) return null;
     const organizationId = context.organizationId;
@@ -72,54 +135,60 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
     if (this.useRequestLists) return context.firmLists ?? null;
     const organizationId = context.organizationId;
     if (identityOrganization && identityOrganization.id !== organizationId) return null;
-    const membership = await this.database.membership.findFirst({
-      where: { id: context.membershipId, organizationId, personId: context.userId, active: true },
-      select: { id: true },
-    });
-    if (!membership) return null;
-    const [organization, jobTypes, categories, quoteUnits, clientTypes] = await Promise.all([
+    const membership =
       identityOrganization ??
-        this.database.organization.findUnique({
-          where: { id: organizationId },
-          select: { areaDisplayUnit: true },
-        }),
-      this.database.firmJobType.findMany({
-        where: { organizationId },
-        orderBy: [...orderBy],
-        take: 501,
-        select: {
-          ...firmEntrySelect,
-          relatedTo: {
-            where: { organizationId, toType: { organizationId } },
-            orderBy: { toType: { key: "asc" } },
-            select: { toType: { select: { key: true } } },
+      (await this.database.membership.findFirst({
+        where: { id: context.membershipId, organizationId, personId: context.userId, active: true },
+        select: { id: true },
+      }));
+    if (!membership) return null;
+    const load = () =>
+      Promise.all([
+        identityOrganization ??
+          this.database.organization.findUnique({
+            where: { id: organizationId },
+            select: { areaDisplayUnit: true },
+          }),
+        this.database.firmJobType.findMany({
+          where: { organizationId },
+          orderBy: [...orderBy],
+          take: 501,
+          select: {
+            ...firmEntrySelect,
+            relatedTo: {
+              where: { organizationId, toType: { organizationId } },
+              orderBy: { toType: { key: "asc" } },
+              select: { toType: { select: { key: true } } },
+            },
           },
-        },
-      }),
-      this.database.firmWorkCategory.findMany({
-        where: { organizationId },
-        orderBy: [...orderBy],
-        take: 501,
-        select: {
-          id: true,
-          ...firmEntrySelect,
-          aliases: true,
-          scopeSelectable: true,
-          pricedUnderId: true,
-        },
-      }),
-      this.database.firmQuoteUnit.findMany({
-        where: { organizationId },
-        orderBy: [...orderBy],
-        take: 501,
-        select: firmEntrySelect,
-      }),
-      this.database.firmClientType.findMany({
-        where: { organizationId },
-        orderBy: [...orderBy],
-        select: firmEntrySelect,
-      }),
-    ]);
+        }),
+        this.database.firmWorkCategory.findMany({
+          where: { organizationId },
+          orderBy: [...orderBy],
+          take: 501,
+          select: {
+            id: true,
+            ...firmEntrySelect,
+            aliases: true,
+            scopeSelectable: true,
+            pricedUnderId: true,
+          },
+        }),
+        this.database.firmQuoteUnit.findMany({
+          where: { organizationId },
+          orderBy: [...orderBy],
+          take: 501,
+          select: firmEntrySelect,
+        }),
+        this.database.firmClientType.findMany({
+          where: { organizationId },
+          orderBy: [...orderBy],
+          select: firmEntrySelect,
+        }),
+      ]);
+    const [organization, jobTypes, categories, quoteUnits, clientTypes] = identityOrganization
+      ? await this.identityCatalog(organizationId, identityOrganization)
+      : await load();
     if (
       !organization ||
       !["m2", "ping"].includes(organization.areaDisplayUnit) ||

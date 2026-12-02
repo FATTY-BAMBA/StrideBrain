@@ -1,3 +1,6 @@
+import type { Prisma } from "../../../.generated/prisma/client";
+import type { RequestReads } from "@/repositories/ports/request-reads";
+import { requestProject } from "./request-project";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import type {
   ProjectRepositoryPort,
@@ -37,7 +40,10 @@ export type PrismaProjectReader = {
  * route or model never select a tenant by themselves.
  */
 export class PrismaProjectRepository implements ProjectRepositoryPort {
-  constructor(private readonly database: PrismaProjectReader) {}
+  constructor(
+    private readonly database: PrismaProjectReader,
+    private readonly reads?: RequestReads,
+  ) {}
 
   async getAuthorizedByBusinessKey(
     context: RuntimeContext,
@@ -45,19 +51,26 @@ export class PrismaProjectRepository implements ProjectRepositoryPort {
   ): Promise<ProjectWorkspaceRecord | null> {
     if (!context.capabilities.has("project:read")) return null;
 
-    const row = await this.database.project.findFirst({
-      where: {
-        organizationId: context.organizationId,
-        businessKey: projectKey,
-        deletedAt: null,
-      },
-      select: {
-        id: true,
-        businessKey: true,
-        organizationId: true,
-        updatedAt: true,
-      },
-    });
+    const row = this.reads?.owns(context)
+      ? await requestProject(
+          this.database as unknown as Prisma.TransactionClient,
+          this.reads,
+          context,
+          projectKey,
+        )
+      : await this.database.project.findFirst({
+          where: {
+            organizationId: context.organizationId,
+            businessKey: projectKey,
+            deletedAt: null,
+          },
+          select: {
+            id: true,
+            businessKey: true,
+            organizationId: true,
+            updatedAt: true,
+          },
+        });
 
     if (!row) return null;
 

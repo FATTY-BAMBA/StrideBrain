@@ -34,14 +34,14 @@ limit, with independent browser/server/database cleanup deadlines.
 
 | Flow | Main | Final maximum (ceiling of half) | Current exact test count |
 |---|---:|---:|---:|
-| Home | 67 | 34 | 55 |
-| Projects | 27 | 14 | 15 |
-| Job | 86 | 43 | 74 |
-| Quote | 88 | 44 | 60 |
-| People | 30 | 15 | 18 |
-| Assistant | 175 | 88 | 169 |
-| Stage change and render | 53 | 27 | 35 |
-| Quote draft save and render | 296 | 148 | 212 |
+| Home | 67 | 34 | 49 |
+| Projects | 27 | 14 | 9 |
+| Job | 86 | 43 | 38 |
+| Quote | 88 | 44 | 33 |
+| People | 30 | 15 | 12 |
+| Assistant | 175 | 88 | 163 |
+| Stage change and render | 53 | 27 | 23 |
+| Quote draft save and render | 296 | 148 | 146 |
 
 ## Transaction inventory
 

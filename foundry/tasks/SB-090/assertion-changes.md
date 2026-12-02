@@ -16,3 +16,16 @@ read. No output, authorization, isolation, lock, audit or idempotency assertion 
 | tests/database-trips/budget.mjs / Assistant | 175 | 169 | 3–4 |
 | tests/database-trips/budget.mjs / Stage change and render | 53 | 35 | 3–4 |
 | tests/database-trips/budget.mjs / Quote draft save and render | 296 | 212 | 3–4 |
+
+Step 3 changes only the exact-budget assertions in `tests/database-trips/budget.mjs`:
+
+| Test | Before | After | Scope item |
+|---|---:|---:|---|
+| Home | 55 | 49 | 4–6 |
+| Projects | 15 | 9 | 4–6 |
+| Job | 74 | 38 | 4–6 |
+| Quote | 60 | 33 | 4–6 |
+| People | 18 | 12 | 4–6 |
+| Assistant | 169 | 163 | 4–6 |
+| Stage change and render | 35 | 23 | 4–6 |
+| Quote draft save and render | 212 | 146 | 4–6 |

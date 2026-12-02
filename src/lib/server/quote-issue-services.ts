@@ -1,3 +1,4 @@
+import { requestReads } from "./request-reads";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { getFirmPrismaClient } from "./prisma";
 import { getDemoSessionSecret } from "@/lib/env/demo-session-secret";
@@ -17,7 +18,11 @@ import {
 export function createQuoteIssueServices(context: RuntimeContext) {
   const repository = new PrismaQuoteIssueRepository(getFirmPrismaClient(context)),
     codec = new SignedQuoteIssueCodec(getDemoSessionSecret());
-  const reads = new PrismaQuoteIssueRepository(getFirmPrismaClient(context), true);
+  const reads = new PrismaQuoteIssueRepository(
+    getFirmPrismaClient(context),
+    true,
+    requestReads(context),
+  );
   return {
     firm: new GetFirmDetails(reads),
     saveFirm: new SaveFirmDetails(repository),

@@ -1,3 +1,4 @@
+import { registerRequestIdentity } from "./request-reads";
 import type { WorkspaceAccountRecord } from "@/repositories/ports/workspace-account-repository";
 import { signInMode } from "@/modules/sign-in/domain/policy";
 import { realIdentityState } from "./real-identity";
@@ -70,7 +71,9 @@ export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContex
   const firmLists = await runFirmReads(context, () =>
     lists.read(context, identity.workspaceIdentity?.organization),
   ).catch(() => null);
-  return Object.freeze({ ...context, firmLists: firmLists ?? undefined });
+  const result = Object.freeze({ ...context, firmLists: firmLists ?? undefined });
+  registerRequestIdentity(result);
+  return result;
 });
 
 /** Only the layout asks for names; they never enter RuntimeContext or its consumers. */

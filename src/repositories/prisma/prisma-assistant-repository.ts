@@ -1,3 +1,5 @@
+import type { RequestReads } from "@/repositories/ports/request-reads";
+import { requestProject } from "./request-project";
 import { mentionsUnreadableIdentity } from "@/modules/assistant/domain/subjects";
 import { createHash, randomUUID } from "node:crypto";
 import type { PrismaClient, Prisma } from "../../../.generated/prisma/client";
@@ -42,7 +44,10 @@ async function job(tx: Prisma.TransactionClient, c: RuntimeContext, key: string)
   return row && new AuthorizationService().canReadProject(c, row.id).allowed ? row : null;
 }
 export class PrismaAssistantRepository implements AssistantRepositoryPort, AssistantTurnTimingPort {
-  constructor(private readonly db: PrismaClient) {}
+  constructor(
+    private readonly db: PrismaClient,
+    private readonly reads?: RequestReads,
+  ) {}
   async questionMentionsUnreadableJob(
     c: RuntimeContext,
     question: string,
@@ -124,7 +129,9 @@ export class PrismaAssistantRepository implements AssistantRepositoryPort, Assis
     );
   }
   async jobPolicy(c: RuntimeContext, key: string) {
-    const row = await job(this.db, c, key);
+    const row = this.reads?.owns(c)
+      ? await requestProject(this.db, this.reads, c, key)
+      : await job(this.db, c, key);
     return row ? { id: row.id, excluded: row.aiExcluded } : null;
   }
   async settings(c: RuntimeContext, monthStart: Date, now = new Date()) {

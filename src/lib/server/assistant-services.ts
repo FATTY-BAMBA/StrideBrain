@@ -1,3 +1,4 @@
+import { requestReads } from "./request-reads";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { createPriceListService } from "./price-list-services";
 import "server-only";
@@ -25,7 +26,7 @@ export function createAssistantServices(context: RuntimeContext) {
   const tools = new AssistantReadTools(
     {
       projects: createProjectListService(context),
-      workspace: createProjectWorkspaceService(context, false),
+      workspace: createProjectWorkspaceService(context, false, false),
       quote: new GetQuoteIssue(new PrismaQuoteIssueRepository(db)),
       comparison: createComparisonServices(context).getHomeComparison,
       history: new GetQuotedHistory(new PrismaQuoteDraftRepository(db)),
@@ -66,6 +67,9 @@ export function createAssistantServices(context: RuntimeContext) {
 }
 
 export function createAssistantControlServices(context: RuntimeContext) {
-  const repository = new PrismaAssistantRepository(getFirmPrismaClient(context));
+  const repository = new PrismaAssistantRepository(
+    getFirmPrismaClient(context),
+    requestReads(context),
+  );
   return { repository, control: new SetAssistantControl(repository) };
 }

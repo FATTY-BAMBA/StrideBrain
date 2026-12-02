@@ -1,3 +1,4 @@
+import { requestReads } from "./request-reads";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { getFirmPrismaClient } from "@/lib/server/prisma";
 import { CreateProject } from "@/modules/projects/application/create-project";
@@ -14,7 +15,7 @@ export function createProjectWriteServices(context: RuntimeContext) {
     updateStage: new UpdateProjectStage(repository),
     listClients: new ListProjectClients(repository),
     siteAddress: new ProjectSiteAddress(
-      new PrismaProjectSiteAddressRepository(getFirmPrismaClient(context)),
+      new PrismaProjectSiteAddressRepository(getFirmPrismaClient(context), requestReads(context)),
     ),
   };
 }

@@ -106,3 +106,26 @@ counter regressions and all eight exact budgets. Existing prisma.config.ts warni
 only. Related job-type rows still involve Prisma's separate relation reads; those
 belong to the step-3 duplicate-record audit, not a second catalog-loader call.
 See assertion-changes.md for the complete assertion ledger.
+
+## Step 3 — request permissions and repeated records
+
+A React render-local sidecar owns read promises for exactly one authenticated
+request; RuntimeContext has no new field. Membership comes from the fresh identity
+snapshot; common project permission/policy/address reads share one protected read.
+The assistant's tool workspace explicitly opts out: a model step must not reuse
+render authority. Writers receive no read scope and retain their checks/transactions.
+
+The catalog is one joined read after identity, with the same canonical revision.
+The workspace database projection joins its related rows in one statement; exact
+fixed-decimal formatting and relation ordering match the old projection for every
+fixture job. Independent workspace, review and quote loaders still overlap; the
+internal-review transaction is unchanged. Quote draft/issue readers share the job,
+client and saved draft, while writes and later requests reload them.
+
+`npm run check` passed: 244 files / 2,215 tests, zero skipped, production build,
+five harness regressions and all eight exact budgets. New tests cover scope
+isolation, locale sharing, missing/unreadable parity, catalog revision, all-job
+projection equivalence, quote sharing and write/new-request freshness. Counts:
+49 / 9 / 38 / 33 / 12 / 163 / 23 / 146. No existing result/security assertion changed;
+the eight exact-count changes are in assertion-changes.md. Evidence is in
+`evidence/step-3-counts.json`. Home batching and assistant steps are still pending.

@@ -1,3 +1,5 @@
+import type { RequestReads } from "@/repositories/ports/request-reads";
+import { requestProject } from "./request-project";
 import { createHash, randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "../../../.generated/prisma/client";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
@@ -30,9 +32,14 @@ async function authorized(tx: Prisma.TransactionClient, context: RuntimeContext,
   });
 }
 export class PrismaProjectSiteAddressRepository implements ProjectSiteAddressRepositoryPort {
-  constructor(private readonly database: PrismaClient) {}
+  constructor(
+    private readonly database: PrismaClient,
+    private readonly reads?: RequestReads,
+  ) {}
   async read(context: RuntimeContext, key: string) {
-    const row = await authorized(this.database, context, key);
+    const row = this.reads?.owns(context)
+      ? await requestProject(this.database, this.reads, context, key)
+      : await authorized(this.database, context, key);
     return row ? { projectKey: row.businessKey, siteAddress: row.siteAddress ?? "" } : null;
   }
   async updateWithAudit(

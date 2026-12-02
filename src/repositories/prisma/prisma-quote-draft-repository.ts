@@ -1,3 +1,4 @@
+import type { RequestReads } from "@/repositories/ports/request-reads";
 import { PrismaFirmListsRepository } from "./prisma-firm-lists-repository";
 import { orderQuoteLines } from "@/modules/quote-draft/domain/quote-line-order";
 import { categoryLabel } from "@/modules/localization/jobs";
@@ -60,52 +61,28 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
   constructor(
     protected readonly tx: Prisma.TransactionClient,
     private readonly useRequestLists = false,
+    protected readonly reads?: RequestReads,
   ) {}
-  async getJob(context: RuntimeContext, projectKey: string): Promise<QuoteDraftJob | null> {
+  getJob(context: RuntimeContext, projectKey: string): Promise<QuoteDraftJob | null> {
+    const load = () => this.loadJob(context, projectKey);
+    return this.reads?.owns(context)
+      ? this.reads.read(`quote-job:${context.locale}:${projectKey}`, load)
+      : load();
+  }
+  private async loadJob(
+    context: RuntimeContext,
+    projectKey: string,
+  ): Promise<QuoteDraftJob | null> {
     if (!context.capabilities.has("project:read")) return null;
     const organizationId = context.organizationId;
-    const member = await this.tx.membership.findFirst({
-      where: { id: context.membershipId, organizationId, active: true },
-      select: { id: true },
-    });
+    const member =
+      this.reads?.owns(context) ||
+      (await this.tx.membership.findFirst({
+        where: { id: context.membershipId, organizationId, active: true },
+        select: { id: true },
+      }));
     if (!member) return null;
-    const row = await this.tx.project.findFirst({
-      where: {
-        organizationId,
-        businessKey: projectKey,
-        deletedAt: null,
-        ...(context.role === "ORGANIZATION_ADMIN"
-          ? {}
-          : { assignments: { some: { organizationId, membershipId: context.membershipId } } }),
-      },
-      select: {
-        id: true,
-        organizationId: true,
-        businessKey: true,
-        nameEn: true,
-        nameZhTw: true,
-        stage: true,
-        siteAddress: true,
-        organization: {
-          select: {
-            nameEn: true,
-            nameZhTw: true,
-            quoteDocumentDetails: { select: { legalNameEn: true, legalNameZhTw: true } },
-          },
-        },
-        client: { select: { organizationId: true, nameEn: true, nameZhTw: true } },
-        clientId: true,
-        areaQuantity: true,
-        areaUnit: true,
-        currency: true,
-        commercialCategoryIds: true,
-        scopes: {
-          where: { organizationId },
-          orderBy: { categoryId: "asc" },
-          select: { categoryId: true },
-        },
-      },
-    });
+    const row = await this.quoteProject(context, projectKey);
     if (
       !row ||
       row.client.organizationId !== organizationId ||
@@ -116,12 +93,7 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
       ? (context.firmLists ?? null)
       : await new PrismaFirmListsRepository(this.tx).read(context);
     if (!catalog) return null;
-    const details = context.capabilities.has("client:read")
-      ? await this.tx.client.findFirst({
-          where: { id: row.clientId, organizationId },
-          select: { contactPerson: true, address: true, taxId: true },
-        })
-      : null;
+    const details = await this.clientDetails(context, row.clientId);
     const zh = context.locale === "zh-TW";
     return {
       catalog,
@@ -152,6 +124,60 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
       commercialCategoryIds: row.commercialCategoryIds,
       scopeCategoryIds: row.scopes.map((scope) => scope.categoryId),
     };
+  }
+  protected quoteProject(context: RuntimeContext, projectKey: string) {
+    const organizationId = context.organizationId;
+    const load = () =>
+      this.tx.project.findFirst({
+        where: {
+          organizationId,
+          businessKey: projectKey,
+          deletedAt: null,
+          ...(context.role === "ORGANIZATION_ADMIN"
+            ? {}
+            : { assignments: { some: { organizationId, membershipId: context.membershipId } } }),
+        },
+        select: {
+          id: true,
+          organizationId: true,
+          businessKey: true,
+          nameEn: true,
+          nameZhTw: true,
+          stage: true,
+          siteAddress: true,
+          organization: {
+            select: {
+              timezone: true,
+              nameEn: true,
+              nameZhTw: true,
+              quoteDocumentDetails: { select: { legalNameEn: true, legalNameZhTw: true } },
+            },
+          },
+          client: { select: { organizationId: true, nameEn: true, nameZhTw: true } },
+          clientId: true,
+          areaQuantity: true,
+          areaUnit: true,
+          currency: true,
+          commercialCategoryIds: true,
+          scopes: {
+            where: { organizationId },
+            orderBy: { categoryId: "asc" },
+            select: { categoryId: true },
+          },
+        },
+      });
+    return this.reads?.owns(context)
+      ? this.reads.read(`quote-project:${projectKey}`, load)
+      : load();
+  }
+  protected clientDetails(context: RuntimeContext, clientId: string) {
+    const load = () =>
+      this.tx.client.findFirst({
+        where: { id: clientId, organizationId: context.organizationId },
+        select: { contactPerson: true, address: true, taxId: true },
+      });
+    if (!context.capabilities.has("client:read")) return Promise.resolve(null);
+    return this.reads?.owns(context) ? this.reads.read(`quote-client:${clientId}`, load) : load();
   }
   getStoredComparison: QuoteDraftSessionPort["getStoredComparison"] = (context, id) =>
     new PrismaComparisonRunRepository(
@@ -273,7 +299,13 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
             })),
     };
   }
-  async getSaved(context: RuntimeContext, job: QuoteDraftJob): Promise<SavedDraft | null> {
+  getSaved(context: RuntimeContext, job: QuoteDraftJob): Promise<SavedDraft | null> {
+    const load = () => this.loadSaved(context, job);
+    return this.reads?.owns(context)
+      ? this.reads.read(`quote-saved:${context.locale}:${job.id}`, load)
+      : load();
+  }
+  private async loadSaved(context: RuntimeContext, job: QuoteDraftJob): Promise<SavedDraft | null> {
     if (
       job.organizationId !== context.organizationId ||
       !this.auth.canReadCommercial(context, job.id, "QUOTE").allowed
@@ -650,12 +682,13 @@ export class PrismaQuoteDraftRepository implements QuoteDraftRepositoryPort {
   constructor(
     private readonly database: PrismaClient,
     private readonly useRequestLists = false,
+    protected readonly reads?: RequestReads,
   ) {}
   async transaction<T>(work: (session: QuoteDraftSessionPort) => Promise<T>): Promise<T> {
     for (let attempt = 0; ; attempt++) {
       try {
         return await this.database.$transaction(
-          (tx) => work(new PrismaQuoteDraftSession(tx, this.useRequestLists)),
+          (tx) => work(new PrismaQuoteDraftSession(tx, this.useRequestLists, this.reads)),
           {
             isolationLevel: "Serializable",
             timeout: 15_000,
