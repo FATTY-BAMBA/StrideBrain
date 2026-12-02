@@ -17,3 +17,13 @@ cross-request cache; authority refreshed each request; required write rechecks
 remain; #87 grants/policies/functions untouched; missing/forbidden parity; sign-in,
 UI and assistant contracts unchanged; independent loaders retain overlap; isolation
 levels retained. No migration/index/column change without a decision.
+
+## Reviewer clarification 7335960536 (provisional)
+
+Awaiting Product Director confirmation. Exact structural counts may change only
+alongside the read removed by the same scope item. Keep every output and security
+assertion. List each changed assertion's file/test, old/new value and scope item.
+Shell names live beside RuntimeContext, never on it; its result and keys remain
+unchanged. Keep GetWorkspaceAccount and all three identity-id checks. No email is
+selected for the shell. Both sign-in modes retain active-person and firm checks.
+The CI counter prerequisite must be its own commit and pass CI before step 2.

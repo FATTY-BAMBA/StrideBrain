@@ -1,3 +1,4 @@
+import type { WorkspaceAccountRecord } from "@/repositories/ports/workspace-account-repository";
 import { signInMode } from "@/modules/sign-in/domain/policy";
 import { realIdentityState } from "./real-identity";
 import { cache } from "react";
@@ -21,13 +22,20 @@ import {
  * current server-side membership/grant/assignment records. URL parameters and
  * browser state never select organization, role, or capability.
  */
-const resolveIdentity = cache(async (): Promise<RuntimeContext | null> => {
+type ResolvedIdentity = {
+  context: RuntimeContext;
+  workspaceIdentity: {
+    account: WorkspaceAccountRecord;
+    organization: { id: string; areaDisplayUnit: string };
+  } | null;
+};
+const resolveIdentity = cache(async (): Promise<ResolvedIdentity | null> => {
   const mode = signInMode(process.env);
   if (mode !== "demo") {
     const real = await realIdentityState();
     if (real) {
       if (!real.context) return null;
-      return real.context;
+      return { context: real.context, workspaceIdentity: real.workspaceIdentity ?? null };
     }
     if (mode === "real") return null;
   }
@@ -51,13 +59,21 @@ const resolveIdentity = cache(async (): Promise<RuntimeContext | null> => {
   );
   const context = await identity.resolve(request);
   if (!context) return null;
-  return context;
+  return { context, workspaceIdentity: repository.getWorkspaceIdentity() };
 });
 export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContext | null> => {
-  const context = await resolveIdentity();
-  if (!context) return null;
+  const identity = await resolveIdentity();
+  if (!identity) return null;
+  const { context } = identity;
   const lists = new PrismaFirmListsRepository(getFirmPrismaClient(context));
   // A catalog failure preserves identity; only catalog-dependent features become unavailable.
-  const firmLists = await runFirmReads(context, () => lists.read(context)).catch(() => null);
+  const firmLists = await runFirmReads(context, () =>
+    lists.read(context, identity.workspaceIdentity?.organization),
+  ).catch(() => null);
   return Object.freeze({ ...context, firmLists: firmLists ?? undefined });
 });
+
+/** Only the layout asks for names; they never enter RuntimeContext or its consumers. */
+export const resolveServerWorkspaceIdentity = cache(
+  async () => (await resolveIdentity())?.workspaceIdentity ?? null,
+);

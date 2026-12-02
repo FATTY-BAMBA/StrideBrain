@@ -1,4 +1,4 @@
-# Verification — step 1 complete; clarification before step 2
+# Verification — step 1 complete; CI prerequisite before step 2
 
 Read issue #90 and verified owner authorship of Reviewer comment 7335010372.
 Started from main ecca797. No application changes yet.
@@ -63,4 +63,46 @@ No application, security gate, trip budget or existing assertion changed.
 Linux: all eight original exact budgets passed (5 warm-ups, 3 samples each):
 67 / 27 / 86 / 88 / 30 / 175 / 53 / 296. Four harness regression tests cover hung
 responses, independent cleanup, nested failure identity and diagnostic redaction.
-Full local check and CI for this prerequisite commit: pending.
+Full local `npm run check` passed on 128ddb5: 241 files / 2,206 tests, zero skipped,
+production build, four harness regressions and all eight exact-count budgets. CI
+run 46819475030 passed the existing tests/build but failed in the remaining assistant
+`response.finished()` wait after 43.7 seconds of the budget step. It exited with
+`Assistant/response body: TIMEOUT` and completed cleanup, rather than reaching the
+job limit. The same rendered-result/server-completion check now covers the assistant.
+Five harness regressions also check early response rejection during a pending click.
+CI prerequisite is now green on 950ab0a: run 46821057505. The budget step took
+24.4 seconds (06:06:42.980–06:07:07.404 UTC), with all eight original counts.
+Step 2 began only after that result.
+
+Refreshed before timings with the corrected counter: five warm-ups and 20 measured
+samples for all eight flows. `evidence/main-counts.json` holds the results and first
+measured transaction inventory. `evidence/counter-linux.txt` records the Linux
+budget pass. The final before/after timer stops at the rendered result; the server completion
+quiet period is checked outside the timer. The refreshed baseline for that final
+method passed at 950ab0a (20 measured samples per flow). It is not compared against the earlier response-only timing.
+
+## Step 2 — identity and shell
+
+Both identity adapters use one joined snapshot. Real sign-in uses exactly three
+identity-data reads including the library's two session/user reads. The existing
+identity connection-role validation remains unchanged. Names and area settings
+stay beside RuntimeContext; context keys/results are pinned. GetWorkspaceAccount
+still performs its three ID checks. No email is selected for the shell.
+
+Restricted-login Postgres tests cover two members in two firms, both languages
+and both sign-in modes; deactivated people get neither context nor names. Removing
+project:read is effective on the next resolution, and the list use case refuses it.
+Existing identity/sign-in focused tests passed (51), plus 3 new snapshot tests.
+
+The catalog reuses the identity's firm area unit. Read-only quote loaders and
+Settings reuse the request's catalog. Writing transactions retain their existing
+fresh catalog/person checks and isolation levels. No independent loaders were
+combined, and no grant, policy, migration or RuntimeContext field changed.
+
+Measured counts: 55 / 15 / 74 / 60 / 18 / 169 / 35 / 212. Every flow dropped; the
+exact budgets change in this implementation commit. `npm run check` passed:
+242 files / 2,210 tests, zero skipped; format/design/lint/typecheck, build, five
+counter regressions and all eight exact budgets. Existing prisma.config.ts warning
+only. Related job-type rows still involve Prisma's separate relation reads; those
+belong to the step-3 duplicate-record audit, not a second catalog-loader call.
+See assertion-changes.md for the complete assertion ledger.

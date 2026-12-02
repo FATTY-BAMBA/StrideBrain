@@ -37,7 +37,19 @@ import { loadWorkspaceAccount } from "@/lib/server/workspace-account";
 const context = jobContext();
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.identity.mockResolvedValue({ context });
+  mocks.identity.mockResolvedValue({
+    context,
+    workspaceIdentity: {
+      account: {
+        organizationId: context.organizationId,
+        membershipId: context.membershipId,
+        personId: context.userId,
+        person: { nameEn: "Member", nameZhTw: "成員" },
+        organization: { nameEn: "Firm", nameZhTw: "公司" },
+      },
+      organization: { id: context.organizationId, areaDisplayUnit: "m2" },
+    },
+  });
   mocks.lists.mockResolvedValue(context.firmLists);
   mocks.units.mockImplementation(async (_c, work) => work());
   mocks.account.mockResolvedValue({
@@ -60,14 +72,32 @@ it("a failed catalog read preserves identity without retrying or reading the acc
   expect(mocks.lists).toHaveBeenCalledOnce();
   expect(mocks.account).not.toHaveBeenCalled();
 });
-it("the layout account loader uses its own unit after context resolution", async () => {
+it("the layout account loader reuses identity names with only the catalog unit", async () => {
   expect(await loadWorkspaceAccount("en")).toEqual({ person: "Member", organization: "Firm" });
-  expect(mocks.units).toHaveBeenCalledTimes(2);
-  expect(mocks.account).toHaveBeenCalledOnce();
+  expect(mocks.units).toHaveBeenCalledTimes(1);
+  expect(mocks.account).not.toHaveBeenCalled();
 });
-it("account failure leaves context available and does not retry", async () => {
-  mocks.account.mockRejectedValue(Error("unavailable"));
+it("no identity gives no account and makes no reads", async () => {
+  mocks.identity.mockResolvedValue(null);
   expect(await loadWorkspaceAccount("en")).toBeNull();
-  expect(mocks.account).toHaveBeenCalledOnce();
-  expect(await resolveServerRuntimeContext()).toEqual(context);
+  expect(mocks.units).not.toHaveBeenCalled();
+  expect(mocks.lists).not.toHaveBeenCalled();
+  expect(mocks.account).not.toHaveBeenCalled();
+});
+it("identity names leave context exactly unchanged and cause no account read", async () => {
+  expect(await loadWorkspaceAccount("en")).toEqual({ person: "Member", organization: "Firm" });
+  const result = await resolveServerRuntimeContext();
+  expect(result).toEqual(context);
+  expect(Object.keys(result!).sort()).toEqual([
+    "capabilities",
+    "dataMode",
+    "firmLists",
+    "locale",
+    "membershipId",
+    "organizationId",
+    "requestId",
+    "role",
+    "userId",
+  ]);
+  expect(mocks.account).not.toHaveBeenCalled();
 });

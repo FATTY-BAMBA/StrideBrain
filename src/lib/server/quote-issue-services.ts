@@ -17,15 +17,16 @@ import {
 export function createQuoteIssueServices(context: RuntimeContext) {
   const repository = new PrismaQuoteIssueRepository(getFirmPrismaClient(context)),
     codec = new SignedQuoteIssueCodec(getDemoSessionSecret());
+  const reads = new PrismaQuoteIssueRepository(getFirmPrismaClient(context), true);
   return {
-    firm: new GetFirmDetails(repository),
+    firm: new GetFirmDetails(reads),
     saveFirm: new SaveFirmDetails(repository),
-    prepare: new PrepareQuoteIssue(repository, codec),
+    prepare: new PrepareQuoteIssue(reads, codec),
     issue: new IssueQuote(repository, codec),
     revise: new ReviseIssuedQuote(repository),
     accept: new RecordQuoteAcceptance(repository),
     resolve: new ResolveQuoteConflict(repository),
-    read: new GetQuoteIssue(repository),
-    document: new GetQuoteDocument(repository),
+    read: new GetQuoteIssue(reads),
+    document: new GetQuoteDocument(reads),
   };
 }

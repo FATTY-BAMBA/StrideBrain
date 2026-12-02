@@ -22,21 +22,26 @@ The stage action alternates DESIGN/QUOTE_REVIEW on a synthetic active job. The
 quote action edits a discount on a synthetic editable copy with the source price lines;
 its totals preview completes before counting save plus the following render.
 Mutation samples are measured after five warm-ups, so legacy draft conversion is
-not mixed into ordinary edits. Latency ends at response/render completion; trip
-capture also drains background writes. Setup, navigation and form entry are excluded.
+not mixed into ordinary edits. Read latency ends at response completion. Write latency
+ends when the committed stage/version is rendered. Server response completion and
+the counter's quiet period are checked after the timer stops. This avoids a Linux Chromium
+Flight-stream completion hang. Before and after timings use this same corrected
+method. Trip capture also drains background writes. Setup, navigation and form entry
+are excluded. Each operation is bounded; the whole counter has a seven-minute hard
+limit, with independent browser/server/database cleanup deadlines.
 
 ## Baseline and final budgets
 
 | Flow | Main | Final maximum (ceiling of half) | Current exact test count |
 |---|---:|---:|---:|
-| Home | 67 | 34 | 67 |
-| Projects | 27 | 14 | 27 |
-| Job | 86 | 43 | 86 |
-| Quote | 88 | 44 | 88 |
-| People | 30 | 15 | 30 |
-| Assistant | 175 | 88 | 175 |
-| Stage change and render | 53 | 27 | 53 |
-| Quote draft save and render | 296 | 148 | 296 |
+| Home | 67 | 34 | 55 |
+| Projects | 27 | 14 | 15 |
+| Job | 86 | 43 | 74 |
+| Quote | 88 | 44 | 60 |
+| People | 30 | 15 | 18 |
+| Assistant | 175 | 88 | 169 |
+| Stage change and render | 53 | 27 | 35 |
+| Quote draft save and render | 296 | 148 | 212 |
 
 ## Transaction inventory
 

@@ -16,7 +16,10 @@ const orderBy = [{ sortOrder: "asc" }, { key: "asc" }] as const;
 type Database = PrismaClient | Prisma.TransactionClient;
 
 export class PrismaFirmListsRepository implements FirmListSettingsReader {
-  constructor(private readonly database: Database) {}
+  constructor(
+    private readonly database: Database,
+    private readonly useRequestLists = false,
+  ) {}
   async referencedCategories(context: RuntimeContext): Promise<readonly string[] | null> {
     if (!canManageFirmLists(context)) return null;
     const organizationId = context.organizationId;
@@ -60,20 +63,26 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
     }
     return [...used].sort();
   }
-  async read(context: RuntimeContext): Promise<FirmLists | null> {
+  async read(
+    context: RuntimeContext,
+    identityOrganization?: { id: string; areaDisplayUnit: string },
+  ): Promise<FirmLists | null> {
     if (!context.capabilities.has("project:read") && !context.capabilities.has("firm-lists:manage"))
       return null;
+    if (this.useRequestLists) return context.firmLists ?? null;
     const organizationId = context.organizationId;
+    if (identityOrganization && identityOrganization.id !== organizationId) return null;
     const membership = await this.database.membership.findFirst({
       where: { id: context.membershipId, organizationId, personId: context.userId, active: true },
       select: { id: true },
     });
     if (!membership) return null;
     const [organization, jobTypes, categories, quoteUnits, clientTypes] = await Promise.all([
-      this.database.organization.findUnique({
-        where: { id: organizationId },
-        select: { areaDisplayUnit: true },
-      }),
+      identityOrganization ??
+        this.database.organization.findUnique({
+          where: { id: organizationId },
+          select: { areaDisplayUnit: true },
+        }),
       this.database.firmJobType.findMany({
         where: { organizationId },
         orderBy: [...orderBy],

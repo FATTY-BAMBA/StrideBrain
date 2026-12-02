@@ -504,14 +504,20 @@ export class PrismaQuoteIssueSession
   }
 }
 export class PrismaQuoteIssueRepository implements QuoteIssueRepositoryPort {
-  constructor(private readonly database: PrismaClient) {}
+  constructor(
+    private readonly database: PrismaClient,
+    private readonly useRequestLists = false,
+  ) {}
   async transaction<T>(work: (tx: QuoteIssueSessionPort) => Promise<T>): Promise<T> {
     for (let attempt = 0; ; attempt++)
       try {
-        return await this.database.$transaction((tx) => work(new PrismaQuoteIssueSession(tx)), {
-          isolationLevel: "Serializable",
-          timeout: 20000,
-        });
+        return await this.database.$transaction(
+          (tx) => work(new PrismaQuoteIssueSession(tx, this.useRequestLists)),
+          {
+            isolationLevel: "Serializable",
+            timeout: 20000,
+          },
+        );
       } catch (error) {
         const code = error && typeof error === "object" && "code" in error ? error.code : null;
         if (attempt >= 2 || !["P2034", "P2002"].includes(String(code))) throw error;

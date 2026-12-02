@@ -57,7 +57,10 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
     RuntimeContext,
     Map<string, ReturnType<QuoteDraftSessionPort["getSources"]>>
   >();
-  constructor(protected readonly tx: Prisma.TransactionClient) {}
+  constructor(
+    protected readonly tx: Prisma.TransactionClient,
+    private readonly useRequestLists = false,
+  ) {}
   async getJob(context: RuntimeContext, projectKey: string): Promise<QuoteDraftJob | null> {
     if (!context.capabilities.has("project:read")) return null;
     const organizationId = context.organizationId;
@@ -109,7 +112,9 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
       !this.auth.canReadProject(context, row.id).allowed
     )
       return null;
-    const catalog = await new PrismaFirmListsRepository(this.tx).read(context);
+    const catalog = this.useRequestLists
+      ? (context.firmLists ?? null)
+      : await new PrismaFirmListsRepository(this.tx).read(context);
     if (!catalog) return null;
     const details = context.capabilities.has("client:read")
       ? await this.tx.client.findFirst({
@@ -642,14 +647,20 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
   };
 }
 export class PrismaQuoteDraftRepository implements QuoteDraftRepositoryPort {
-  constructor(private readonly database: PrismaClient) {}
+  constructor(
+    private readonly database: PrismaClient,
+    private readonly useRequestLists = false,
+  ) {}
   async transaction<T>(work: (session: QuoteDraftSessionPort) => Promise<T>): Promise<T> {
     for (let attempt = 0; ; attempt++) {
       try {
-        return await this.database.$transaction((tx) => work(new PrismaQuoteDraftSession(tx)), {
-          isolationLevel: "Serializable",
-          timeout: 15_000,
-        });
+        return await this.database.$transaction(
+          (tx) => work(new PrismaQuoteDraftSession(tx, this.useRequestLists)),
+          {
+            isolationLevel: "Serializable",
+            timeout: 15_000,
+          },
+        );
       } catch (error) {
         const code =
           error && typeof error === "object" && "code" in error ? String(error.code) : "";

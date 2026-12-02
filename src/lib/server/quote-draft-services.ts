@@ -10,13 +10,14 @@ import { GetQuoteDraftEvidence } from "@/modules/quote-draft/application/get-quo
 import { PreviewQuoteTotals } from "@/modules/quote-draft/application/preview-quote-totals";
 export function createQuoteDraftServices(context: RuntimeContext) {
   const repository = new PrismaQuoteDraftRepository(getFirmPrismaClient(context));
+  const reads = new PrismaQuoteDraftRepository(getFirmPrismaClient(context), true);
   // The configured server signing secret is reused with a separate MAC domain.
   const codec = new SignedDraftPreparationCodec(getDemoSessionSecret());
   return {
-    prepare: new PrepareQuoteDraft(repository, codec),
+    prepare: new PrepareQuoteDraft(reads, codec),
     save: new SaveQuoteDraft(repository, codec),
-    read: new GetQuoteDraft(repository),
-    evidence: new GetQuoteDraftEvidence(repository, codec),
-    totals: new PreviewQuoteTotals(repository),
+    read: new GetQuoteDraft(reads),
+    evidence: new GetQuoteDraftEvidence(reads, codec),
+    totals: new PreviewQuoteTotals(reads),
   };
 }
