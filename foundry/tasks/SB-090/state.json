@@ -1,0 +1,9 @@
+{
+  "issue": 90,
+  "branch": "build/sb-090-database-trips",
+  "base": "ecca797671eb2659c780a05f4608e4d5b1b75932",
+  "status": "baseline-recount",
+  "deliveryStep": 1,
+  "hostedAcceptance": "waiting for Product Director",
+  "paidEvaluation": "not authorized"
+}
