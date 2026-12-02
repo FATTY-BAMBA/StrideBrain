@@ -1,0 +1,71 @@
+- table "專案":
+  - caption: 專案
+  - rowgroup:
+    - row "專案 階段 下一步 下一步操作":
+      - columnheader "專案"
+      - columnheader "階段"
+      - columnheader "下一步"
+      - columnheader "下一步操作"
+  - rowgroup:
+    - row "進行中設計專案01 PRJ-ACTIVE-001 · 禾序客戶09 變更階段：詢問 報價草稿已儲存。 開啟報價":
+      - rowheader "進行中設計專案01 PRJ-ACTIVE-001 · 禾序客戶09":
+        - link "進行中設計專案01":
+          - /url: /zh-TW/projects/PRJ-ACTIVE-001
+        - text: PRJ-ACTIVE-001 · 禾序客戶09
+      - cell "變更階段：詢問":
+        - button "變更階段：詢問": 詢問
+      - cell "報價草稿已儲存。"
+      - cell "開啟報價":
+        - link "開啟報價":
+          - /url: /zh-TW/projects/PRJ-ACTIVE-001/quote
+    - row "河岸展示工作室 J-2611-R7K3 · 星序零售台灣 變更階段：報價 目前沒有待辦":
+      - rowheader "河岸展示工作室 J-2611-R7K3 · 星序零售台灣":
+        - link "河岸展示工作室":
+          - /url: /zh-TW/projects/J-2611-R7K3
+        - text: J-2611-R7K3 · 星序零售台灣
+      - cell "變更階段：報價":
+        - button "變更階段：報價": 報價
+      - cell "目前沒有待辦"
+      - cell
+    - row "信義旗艦店裝修 PRJ-XINYI-026 · 星序零售台灣 變更階段：報價 目前沒有待辦":
+      - rowheader "信義旗艦店裝修 PRJ-XINYI-026 · 星序零售台灣":
+        - link "信義旗艦店裝修":
+          - /url: /zh-TW/projects/PRJ-XINYI-026
+        - text: PRJ-XINYI-026 · 星序零售台灣
+      - cell "變更階段：報價":
+        - button "變更階段：報價": 報價
+      - cell "目前沒有待辦"
+      - cell
+    - row "進行中設計專案02 PRJ-ACTIVE-002 · 禾序客戶10 變更階段：確認 報價草稿已儲存。 開啟報價":
+      - rowheader "進行中設計專案02 PRJ-ACTIVE-002 · 禾序客戶10":
+        - link "進行中設計專案02":
+          - /url: /zh-TW/projects/PRJ-ACTIVE-002
+        - text: PRJ-ACTIVE-002 · 禾序客戶10
+      - cell "變更階段：確認":
+        - button "變更階段：確認": 確認
+      - cell "報價草稿已儲存。"
+      - cell "開啟報價":
+        - link "開啟報價":
+          - /url: /zh-TW/projects/PRJ-ACTIVE-002/quote
+    - row "進行中設計專案03 PRJ-ACTIVE-003 · 禾序客戶11 變更階段：執行 報價草稿已儲存。 開啟報價":
+      - rowheader "進行中設計專案03 PRJ-ACTIVE-003 · 禾序客戶11":
+        - link "進行中設計專案03":
+          - /url: /zh-TW/projects/PRJ-ACTIVE-003
+        - text: PRJ-ACTIVE-003 · 禾序客戶11
+      - cell "變更階段：執行":
+        - button "變更階段：執行": 執行
+      - cell "報價草稿已儲存。"
+      - cell "開啟報價":
+        - link "開啟報價":
+          - /url: /zh-TW/projects/PRJ-ACTIVE-003/quote
+    - row "進行中設計專案04 PRJ-ACTIVE-004 · 禾序客戶12 變更階段：執行 報價草稿已儲存。 開啟報價":
+      - rowheader "進行中設計專案04 PRJ-ACTIVE-004 · 禾序客戶12":
+        - link "進行中設計專案04":
+          - /url: /zh-TW/projects/PRJ-ACTIVE-004
+        - text: PRJ-ACTIVE-004 · 禾序客戶12
+      - cell "變更階段：執行":
+        - button "變更階段：執行": 執行
+      - cell "報價草稿已儲存。"
+      - cell "開啟報價":
+        - link "開啟報價":
+          - /url: /zh-TW/projects/PRJ-ACTIVE-004/quote

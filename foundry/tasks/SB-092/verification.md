@@ -4,7 +4,7 @@ Read issue #92, AGENTS.md and owner-authored comments 7348140012 / 7348269619.
 Base is merged main cd2c1dc. The latter comment resolves failure isolation with
 two sequential units and revised caps (17/11), replacing the original one-unit/14 cap.
 
-Implementation/checks pending. Provisional defaults are recorded in build-contract.md
+Delivery evidence is recorded below. Provisional defaults are recorded in build-contract.md
 and await Product Director confirmation. No paid evaluation or hosted work.
 
 ## Step 1 — shared decisions
@@ -44,3 +44,36 @@ New interaction tests cover one panel, disabled unchanged group, real expected s
 Local production-browser checks already proved real audited saves, Cancel/Escape focus, filtered-out success focus, and a genuine optimistic-conflict alert. Initial capture was stopped first by an over-broad test selector (it counted the shell's current navigation links), then by a real 24px Clear search target on mobile. The selector was scoped to the stage nav; Clear search is now 44px. Visual inspection also corrected shared CSS overriding the 320px search limit and row-action alignment. The Projects table can shrink at the 200% layout viewport. The mobile accessibility tree retains table, columnheader, rowheader and cell roles. Final complete capture remains pending after item 11.
 
 Reproducible local capture: build, then run `node tests/projects/capture-projects.mjs` with the local owner DATABASE_URL. It creates and destroys its own synthetic database and restricted application/identity logins, blocks external fetches, disables AI, and never touches hosted state. Screenshot helper scripts contain fixture identifiers only under tests/.
+
+
+## Step 7 — final removable wording change
+
+The only production change in this final step is `stageGroups` 施工 → 執行; English remains Work. Its consumers supply Home, Projects and the assistant tool description, filter summary and job-group facts. A new bilingual test checks those three assistant surfaces; one literal Home example expectation changes with the word. Home behavior assertions, recorded questions, recorded answers, model instructions and pass rules are unchanged.
+
+Free replay passed 252/252 recorded selections from run 45804259788, with no discard or wrong value. The current deterministic evaluation also passed all 118 cases through three rounds with the fake provider and real scoped records. These are free checks, not paid model performance. The focused run passed 41 tests.
+
+Local final `npm run check` attempts: the first caught the one old Home label expectation, which was corrected. The next passed 2,258/2,259 tests but hit the existing 180-second reseed/immutability timeout. The unchanged retry passed 2,257/2,259: the same timeout plus the existing evidence-panel timing threshold (569ms against 500ms). Earlier steps' full checks and step-6 CI were green. No test or timing limit was relaxed. Final full-suite acceptance is checked in CI; its result is linked in the Builder report to keep item 11 the last commit.
+
+
+## Step 8 — final local browser evidence and trip counts
+
+Final production build and all ten wire-trip budgets passed. Local Playwright passed 60 checks and produced [54 screenshots](evidence/README.md): every requested list state in en/zh-TW at 1440px/390px, plus manager, conflict, filtered-out success and 200% layout evidence. No page overflow, no clipped table, no money, no browser page errors; mobile page controls meet 44px. Keyboard Enter/Escape/Cancel and real saves verify focus, actual stage and one new audit event. Optimistic conflict is exercised against a real changed row. Search, filters and both paging directions work with JavaScript disabled. No-jobs states hide search and filters; Viewer has no stage controls.
+
+One table markup uses CSS below 599px. Browser accessibility snapshots retain table, columnheader, rowheader and cell roles. Representative final desktop, mobile, conflict, success, empty and 200% screenshots were visually inspected. 200% evidence uses a 720 CSS-pixel viewport at device scale 2, equivalent to the layout viewport of 1440px at 200%; manual browser zoom and assistive-technology testing were not performed.
+
+| Flow | Trips |
+|---|---:|
+| Home | 27 |
+| Projects | 17 |
+| Job list, closed | 10 |
+| Job list, search | 17 |
+| Job | 38 |
+| Quote | 32 |
+| People | 12 |
+| Assistant | 84 |
+| Stage change and render | 31 |
+| Quote draft save and render | 144 |
+
+Each budget uses five warmups and three measured samples, with every sample asserted equal. The separate 5/60-job read-count test passed. The final diff leaves Prisma migrations, grants/policies/functions, the stage action and the original read-unit barrier test untouched. Existing assertion changes are enumerated in [assertion-changes.md](assertion-changes.md).
+
+Not verified: hosted acceptance and timing against #90, other browsers, manual browser zoom, and a real screen reader. No hosted work, Test site workflow, paid evaluation or provider call. Product Director still needs to confirm the three provisional choices: four editable groups/group display labels, no findings on Projects, and 執行. PR remains draft. Final CI and the Builder report are recorded on the PR, with no commit after item 11.

@@ -1,0 +1,432 @@
+{
+  "checks": [
+    {
+      "state": "en-open-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-panel-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-saved-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-saved-left-filter-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-conflict-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-closed-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-empty-filter-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-search-hit-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-search-miss-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-no-jobs-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-no-jobs-viewer-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-viewer-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "en-manager-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "keyboardOpenEscape": true,
+      "saveAudited": true,
+      "focusAfterSave": true,
+      "filteredOutNoticeFocus": true
+    },
+    {
+      "state": "en-open-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-panel-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-saved-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-saved-left-filter-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-conflict-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-closed-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-empty-filter-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-search-hit-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-search-miss-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-no-jobs-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-no-jobs-viewer-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-viewer-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "en-manager-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "keyboardOpenEscape": true,
+      "saveAudited": true,
+      "focusAfterSave": true,
+      "filteredOutNoticeFocus": true
+    },
+    {
+      "state": "zh-TW-open-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-panel-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-saved-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-saved-left-filter-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-conflict-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-closed-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-empty-filter-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-search-hit-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-search-miss-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-no-jobs-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-no-jobs-viewer-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-viewer-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "state": "zh-TW-manager-1440",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "locale": "zh-TW",
+      "width": 1440,
+      "keyboardOpenEscape": true,
+      "saveAudited": true,
+      "focusAfterSave": true,
+      "filteredOutNoticeFocus": true
+    },
+    {
+      "state": "zh-TW-open-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-panel-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-saved-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-saved-left-filter-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-conflict-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-closed-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-empty-filter-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-search-hit-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-search-miss-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-no-jobs-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-no-jobs-viewer-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-viewer-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "state": "zh-TW-manager-390",
+      "overflow": false,
+      "amounts": false,
+      "controls44": true
+    },
+    {
+      "locale": "zh-TW",
+      "width": 390,
+      "keyboardOpenEscape": true,
+      "saveAudited": true,
+      "focusAfterSave": true,
+      "filteredOutNoticeFocus": true
+    },
+    {
+      "state": "en-zoom-200",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "locale": "en",
+      "nativeSearchWithoutJavaScript": true,
+      "nativeFiltersWithoutJavaScript": true,
+      "nativePagingWithoutJavaScript": true
+    },
+    {
+      "state": "zh-TW-zoom-200",
+      "overflow": false,
+      "amounts": false,
+      "controls44": false
+    },
+    {
+      "locale": "zh-TW",
+      "nativeSearchWithoutJavaScript": true,
+      "nativeFiltersWithoutJavaScript": true,
+      "nativePagingWithoutJavaScript": true
+    }
+  ],
+  "images": [
+    "en-open-1440.png",
+    "en-panel-1440.png",
+    "en-saved-1440.png",
+    "en-saved-left-filter-1440.png",
+    "en-conflict-1440.png",
+    "en-closed-1440.png",
+    "en-empty-filter-1440.png",
+    "en-search-hit-1440.png",
+    "en-search-miss-1440.png",
+    "en-no-jobs-1440.png",
+    "en-no-jobs-viewer-1440.png",
+    "en-viewer-1440.png",
+    "en-manager-1440.png",
+    "en-open-390.png",
+    "en-panel-390.png",
+    "en-saved-390.png",
+    "en-saved-left-filter-390.png",
+    "en-conflict-390.png",
+    "en-closed-390.png",
+    "en-empty-filter-390.png",
+    "en-search-hit-390.png",
+    "en-search-miss-390.png",
+    "en-no-jobs-390.png",
+    "en-no-jobs-viewer-390.png",
+    "en-viewer-390.png",
+    "en-manager-390.png",
+    "zh-TW-open-1440.png",
+    "zh-TW-panel-1440.png",
+    "zh-TW-saved-1440.png",
+    "zh-TW-saved-left-filter-1440.png",
+    "zh-TW-conflict-1440.png",
+    "zh-TW-closed-1440.png",
+    "zh-TW-empty-filter-1440.png",
+    "zh-TW-search-hit-1440.png",
+    "zh-TW-search-miss-1440.png",
+    "zh-TW-no-jobs-1440.png",
+    "zh-TW-no-jobs-viewer-1440.png",
+    "zh-TW-viewer-1440.png",
+    "zh-TW-manager-1440.png",
+    "zh-TW-open-390.png",
+    "zh-TW-panel-390.png",
+    "zh-TW-saved-390.png",
+    "zh-TW-saved-left-filter-390.png",
+    "zh-TW-conflict-390.png",
+    "zh-TW-closed-390.png",
+    "zh-TW-empty-filter-390.png",
+    "zh-TW-search-hit-390.png",
+    "zh-TW-search-miss-390.png",
+    "zh-TW-no-jobs-390.png",
+    "zh-TW-no-jobs-viewer-390.png",
+    "zh-TW-viewer-390.png",
+    "zh-TW-manager-390.png",
+    "en-zoom-200.png",
+    "zh-TW-zoom-200.png"
+  ],
+  "pageErrors": [],
+  "zoomMethod": "720 CSS px at device scale 2: 1440-pixel evidence of the 200% layout viewport",
+  "paidCalls": 0,
+  "hostedWork": false
+}

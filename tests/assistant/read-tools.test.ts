@@ -571,3 +571,22 @@ it("never sends a site address or section/line text from a quote read to the mod
   expect(JSON.stringify(result)).not.toMatch(/PRIVATE_|siteAddress|description|remark|sections/);
   expect(JSON.stringify(result)).toContain("NT$105");
 });
+
+it("uses the shared Work wording in the tool description, applied filter and job facts", async () => {
+  const tool = assistantTools(seededFirmLists).find((tool) => tool.name === "list_jobs")!;
+  const properties = tool.parameters.properties as Record<string, { description?: string }>;
+  expect(properties.stageGroup!.description).toContain("work: Work / 執行");
+  expect(properties.stageGroup!.description).not.toContain("施工");
+  for (const locale of ["en", "zh-TW"] as const) {
+    const f = setup();
+    const result = await f.tools.execute(
+      { ...jobContext(), locale },
+      { name: "list_jobs", arguments: { stageGroup: "work" } },
+    );
+    const label = locale === "en" ? "Work" : "執行";
+    expect(result.sources[0]!.facts.stageGroup).toBe(label);
+    expect(result.sources.at(-1)!.facts.appliedStageGroup).toBe(label);
+    // Detailed stage wording is intentionally outside #92.
+    expect(result.sources[0]!.facts.stage).toBe(projectStageLabel(locale, "CONSTRUCTION"));
+  }
+});

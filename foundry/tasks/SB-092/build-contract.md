@@ -19,6 +19,6 @@ without AuthorizationService, no client names without client:read, no money HTML
 
 Provisional, awaiting Product Director: four editable stage groups and group labels
 on other screens; no findings on Projects; 施工 → 執行 in the final removable commit.
-No existing Home/security assertions change. List every changed old-list assertion.
+No existing Home behavior/security assertions change. Item 11 changes only its literal Work label expectation. List every changed old-list assertion.
 No paid evaluation, hosted work, migration, grant, policy, database function or
 model change beyond item 11. Hosted acceptance waits for Product Director; PR draft.

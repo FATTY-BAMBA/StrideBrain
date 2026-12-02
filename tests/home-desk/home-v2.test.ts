@@ -121,7 +121,7 @@ for (const locale of ["en", "zh-TW"] as const) {
     const context = jobContext({ locale, capabilities: roleBundle("ORGANIZATION_ADMIN") });
     const quote = locale === "en" ? "Quote" : "報價";
     const inquiry = locale === "en" ? "Inquiry" : "詢問";
-    const work = locale === "en" ? "Work" : "施工";
+    const work = locale === "en" ? "Work" : "執行";
     const example = (label: string) => homeV2Copy(locale).stage.replace("{stage}", label);
     const d: HomeDesk = {
       ...desk(),
