@@ -61,3 +61,32 @@ it("checks a project once; unreadable and missing take the same read and return 
     );
   }
 });
+it("evicts a rejected read for the next caller while current waiters share its error", async () => {
+  const context = jobContext();
+  registerRequestIdentity(context);
+  const reads = requestReads(context)!;
+  const failure = Object.assign(new Error("serialization"), { code: "P2034" });
+  let reject!: (error: Error) => void;
+  const load = vi
+    .fn()
+    .mockImplementationOnce(
+      () =>
+        new Promise((_, no) => {
+          reject = no;
+        }),
+    )
+    .mockResolvedValue({ id: "recovered" });
+  const first = reads.read("row", load);
+  const waiting = reads.read("row", load);
+  expect(waiting).toBe(first);
+  const outcomes = Promise.allSettled([first, waiting]);
+  reject(failure);
+  expect(await outcomes).toEqual([
+    { status: "rejected", reason: failure },
+    { status: "rejected", reason: failure },
+  ]);
+  const recovered = await reads.read("row", load);
+  expect(recovered).toEqual({ id: "recovered" });
+  expect(await reads.read("row", load)).toBe(recovered);
+  expect(load).toHaveBeenCalledTimes(2);
+});

@@ -1,3 +1,4 @@
+import { createRequestReads } from "@/lib/server/request-reads";
 import { PrismaQuoteDraftRepository } from "@/repositories/prisma/prisma-quote-draft-repository";
 import { PrismaQuoteIssueRepository } from "@/repositories/prisma/prisma-quote-issue-repository";
 import { getPrismaClient } from "../database/owner-prisma";
@@ -75,6 +76,35 @@ suite("request projections preserve existing data and firm barriers", () => {
     );
     expect(first.job?.area).toBe("640.000");
   });
+  it.each([PrismaQuoteDraftRepository, PrismaQuoteIssueRepository])(
+    "%s retries a failure inside a shared project read",
+    async (Repository) => {
+      const context = jobContext({
+        role: "ORGANIZATION_ADMIN",
+        capabilities: roleBundle("ORGANIZATION_ADMIN"),
+        membershipId: "membership_horizon_admin",
+        userId: "person_horizon_admin",
+      });
+      const reads = createRequestReads(context);
+      const read = reads.read.bind(reads);
+      let projectLoads = 0;
+      reads.read = (key, load) =>
+        read(key, async () => {
+          if (key.startsWith("quote-project:") && ++projectLoads === 1)
+            throw Object.assign(new Error("serialization"), { code: "P2034" });
+          return load();
+        });
+      const reader = new Repository(getFirmPrismaClient(context), true, reads);
+      let attempts = 0;
+      const job = await reader.transaction((session) => {
+        attempts++;
+        return session.getJob(context, "PRJ-XINYI-026");
+      });
+      expect(job?.id).toBe("prj_xinyi_026");
+      expect(attempts).toBe(2);
+      expect(projectLoads).toBe(2);
+    },
+  );
   it("the joined workspace projection equals the prior projection for every readable job", async () => {
     const context = jobContext();
     const db = getFirmPrismaClient(context);

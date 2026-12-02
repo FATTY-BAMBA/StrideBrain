@@ -42,23 +42,31 @@ export function assistantSteps(db: PrismaClient, boundContext: RuntimeContext) {
     context: RuntimeContext,
     isolation: "Serializable" | "RepeatableRead" | undefined,
     work: () => Promise<T>,
+    timeout = 20000,
   ) {
     if (!isolation) return boundaries.read(context, work);
     // These tools already own explicit transactions; bind their sequential readers
     // to that unit, retaining its isolation. The ordinary client still rejects nesting.
     if (readUnits.getStore()) throw new Error("NESTED_READ_UNIT");
-    return db.$transaction(
-      async (tx) => {
-        await tx.$executeRaw`SET TRANSACTION READ ONLY`;
-        const unit = { firm: boundContext.organizationId, tx, failed: false };
-        const result = await readUnits.run(unit, async () =>
-          store.run(await snapshot(context, tx, "tool"), work),
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await db.$transaction(
+          async (tx) => {
+            await tx.$executeRaw`SET TRANSACTION READ ONLY`;
+            const unit = { firm: boundContext.organizationId, tx, failed: false };
+            const result = await readUnits.run(unit, async () =>
+              store.run(await snapshot(context, tx, "tool"), work),
+            );
+            if (unit.failed) throw new Error("READ_UNIT_FAILED");
+            return result;
+          },
+          { isolationLevel: isolation, timeout },
         );
-        if (unit.failed) throw new Error("READ_UNIT_FAILED");
-        return result;
-      },
-      { isolationLevel: isolation, timeout: 20000 },
-    );
+      } catch (error) {
+        const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
+        if (isolation !== "Serializable" || code !== "P2034" || attempt >= 2) throw error;
+      }
+    }
   }
   // Only the reservation's callbacks use its write transaction. Reads use the
   // existing firm read-unit dispatch, which continues to reject nested transactions.

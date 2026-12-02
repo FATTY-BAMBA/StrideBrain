@@ -1,3 +1,5 @@
+import type { Prisma } from "../../.generated/prisma/client";
+import * as firmClient from "@/lib/server/prisma";
 import { AssistantReadTools } from "@/modules/assistant/application/read-tools";
 import { readUnits } from "@/lib/server/read-unit-scope";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,6 +23,72 @@ const actor = () =>
   });
 suite("assistant authority belongs to one transaction step", () => {
   beforeEach(() => resetWorkerDatabase());
+  it.each([
+    ["get_quote_status", 20000],
+    ["get_comparison_category_price_ranges", 15000],
+  ] as const)(
+    "%s recovers from serialization with fresh authority and retains its timeout",
+    async (name, timeout) => {
+      const c = actor();
+      const call = { name, arguments: { projectKey: "PRJ-XINYI-026" } };
+      const expected = await createAssistantServices(c).tools.execute(c, call);
+      const db = getFirmPrismaClient(c);
+      const failure = Object.assign(new Error("serialization"), { code: "P2034" });
+      let failures = 1;
+      const memberChecks: number[] = [];
+      const transactions = vi.fn(
+        async (
+          work: (tx: Prisma.TransactionClient) => Promise<unknown>,
+          options: { isolationLevel: "Serializable"; timeout: number },
+        ) => {
+          const index = memberChecks.push(0) - 1;
+          return db.$transaction(async (tx) => {
+            const membership = new Proxy(tx.membership, {
+              get(target, key) {
+                if (key === "findFirst")
+                  return (...args: Parameters<typeof target.findFirst>) => {
+                    memberChecks[index] = memberChecks[index]! + 1;
+                    return target.findFirst(...args);
+                  };
+                return Reflect.get(target, key);
+              },
+            });
+            const attempt = new Proxy(tx, {
+              get(target, key) {
+                return key === "membership" ? membership : Reflect.get(target, key);
+              },
+            });
+            const result = await work(attempt);
+            if (failures-- > 0) throw failure;
+            return result;
+          }, options);
+        },
+      );
+      const proxy = new Proxy(db, {
+        get(target, key) {
+          return key === "$transaction" ? transactions : Reflect.get(target, key);
+        },
+      });
+      const mock = vi.spyOn(firmClient, "getFirmPrismaClient").mockReturnValue(proxy);
+      try {
+        const service = createAssistantServices(c);
+        expect(await service.tools.execute(c, call)).toEqual(expected);
+        expect(memberChecks).toEqual([1, 1]);
+        expect(transactions).toHaveBeenLastCalledWith(expect.any(Function), {
+          isolationLevel: "Serializable",
+          timeout,
+        });
+        memberChecks.length = 0;
+        transactions.mockClear();
+        failures = 3;
+        await expect(service.tools.execute(c, call)).rejects.toBe(failure);
+        expect(memberChecks).toEqual([1, 1, 1]);
+        expect(transactions).toHaveBeenCalledTimes(3);
+      } finally {
+        mock.mockRestore();
+      }
+    },
+  );
   it("checks fresh authority at the next read and tool step; never reuses a preceding step's rows", async () => {
     const c = actor(),
       steps = assistantSteps(getFirmPrismaClient(c), c);

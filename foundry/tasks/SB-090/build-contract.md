@@ -27,3 +27,12 @@ Shell names live beside RuntimeContext, never on it; its result and keys remain
 unchanged. Keep GetWorkspaceAccount and all three identity-id checks. No email is
 selected for the shell. Both sign-in modes retain active-person and firm checks.
 The CI counter prerequisite must be its own commit and pass CI before step 2.
+
+## Fix round 1 — owner review 7344838102
+
+Restore three-attempt, P2034-only retries for the assistant's Serializable tools,
+with fresh transaction/member/read scope each attempt. Keep quote-status at 20 s
+and history at 15 s. Evict rejected request reads while retaining resolved ones
+and sharing the rejection with existing waiters. Reject every unsupported joined
+workspace `where` key before querying. Add failure-path tests; preserve all eight
+normal-path budgets, including Assistant 84. One push; no paid or hosted work.

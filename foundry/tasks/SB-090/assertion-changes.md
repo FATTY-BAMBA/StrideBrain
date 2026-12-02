@@ -42,3 +42,6 @@ Step 5 changes only these exact-budget assertions in `tests/database-trips/budge
 
 All new step-boundary tests are additions; no existing assistant test, replay fixture,
 instruction, tool result, answer check or security assertion was changed.
+
+Fix round 1 (review 7344838102): no existing assertion or exact budget changed.
+All failure-path and unsupported-filter assertions are additions.

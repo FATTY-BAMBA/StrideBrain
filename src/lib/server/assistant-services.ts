@@ -87,7 +87,12 @@ export function createAssistantServices(context: RuntimeContext) {
             ].includes(call.name)
           ? "RepeatableRead"
           : undefined;
-      return steps.tool(actor, isolation, () => toolsForStep().execute(actor, call));
+      return steps.tool(
+        actor,
+        isolation,
+        () => toolsForStep().execute(actor, call),
+        call.name === "get_comparison_category_price_ranges" ? 15000 : 20000,
+      );
     },
     resolveSubjects(actor, question) {
       const load = () => toolsForStep().resolveSubjects(actor, question);

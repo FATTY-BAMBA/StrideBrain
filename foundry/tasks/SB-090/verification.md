@@ -3,7 +3,7 @@
 ## Current result
 
 All eight flows meet the approved half-main caps. `npm run check` passed with
-246 files / 2,220 tests, zero skipped, five harness tests, build and exact budgets.
+248 files / 2,234 tests, zero skipped, five harness tests, build and exact budgets.
 The final independent five-warm-up/20-sample run has identical counts in all samples.
 CI status for the final push is reported in the Builder PR comment; the CI-only
 prerequisite was green before application changes began.
@@ -230,3 +230,39 @@ The deliberate extra-read failure is in `evidence/budget-negative-control.txt`.
 Not verified: hosted page-time comparisons and visual/role acceptance on the test
 site. These belong to the Product Director. No Test site workflow, hosted database
 operation, deployment command, paid evaluation or new permission grant was run.
+
+
+## Fix round 1 — review 7344838102
+
+Read the latest Reviewer comment and verified its author is FATTY-BAMBA. Items
+1–3 are fixed together in one push; the optional identity-instance change was
+not included.
+
+1. Serializable assistant tools retry only P2034, at most three attempts. Every
+   attempt opens a new transaction, checks the member again, and creates new step
+   reads. Quote status keeps 20 seconds; category-price history keeps 15 seconds.
+   Non-P2034 errors and the third failure propagate unchanged.
+2. A rejected request read is evicted; existing waiters receive its same error.
+   The next caller loads again, and successful rows remain shared. Both quote
+   repository retry loops now recover from an injected P2034 inside the shared
+   quote-project read.
+3. The joined workspace projection throws on unsupported where keys before SQL.
+   Tests include stage, AND, assignments and businessKey, even with undefined values.
+
+Verification: 23 focused tests passed, followed by `npm run check`: **248 files /
+2,234 tests, zero skipped**, formatting/design/lint/typecheck, production build,
+five counter regressions and all eight exact budgets. The first full-check attempt
+caught a strict indexed-access type error in a new test; corrected before the
+passing rerun. Existing prisma.config.ts lint warning only. The unchanged free
+replays are included. Normal-path trips remain **27 / 9 / 38 / 32 / 12 / 84 / 23 / 144**.
+No existing assertions, budgets, instructions, tool output or answer checks changed.
+
+The real quote-status and history tool regressions compare the result after one
+serialization failure with the result without failure, assert member reads in
+both transactions, verify the 20/15-second timeouts, and assert three failures
+propagate the original error after exactly three fresh member reads. Unit tests
+also prove fresh per-attempt read maps and no retry for P2002/P2028.
+
+Final CI for this single push is recorded in the Builder PR comment. Hosted
+acceptance remains waiting for the Product Director. No paid evaluation, hosted
+work or Test site workflow. No migration or permission changes.

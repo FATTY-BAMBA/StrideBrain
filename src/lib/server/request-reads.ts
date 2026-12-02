@@ -20,7 +20,10 @@ export function createRequestReads(identity: RuntimeContext): RequestReads {
     read<T>(key: string, load: () => Promise<T>): Promise<T> {
       let result = values.get(key);
       if (!result) {
-        result = load();
+        result = load().catch((error: unknown) => {
+          if (values.get(key) === result) values.delete(key);
+          throw error;
+        });
         values.set(key, result);
       }
       return result as Promise<T>;

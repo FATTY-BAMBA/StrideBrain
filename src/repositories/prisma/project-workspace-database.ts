@@ -7,6 +7,8 @@ export function projectWorkspaceDatabase(db: PrismaClient): PrismaProjectWorkspa
   const project = {
     async findFirst(args: unknown): Promise<Row | null> {
       const { where } = args as { where: { id: string; organizationId: string; deletedAt: null } };
+      if (Object.keys(where).some((key) => !["id", "organizationId", "deletedAt"].includes(key)))
+        throw new Error("UNSUPPORTED_PROJECT_FILTER");
       if (!where.id || !where.organizationId || where.deletedAt !== null)
         throw new Error("PROJECT_SCOPE_REQUIRED");
       const organizationId = where.organizationId;

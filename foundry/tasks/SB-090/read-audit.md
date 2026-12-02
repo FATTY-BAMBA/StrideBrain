@@ -25,3 +25,9 @@ clients, price list, comparison/economics/evidence and assistant read adapters.
 | Assistant preflights/reservations/tools | Fresh membership and firm/project rows belong to one initial read, tool, reservation or answer-authorization step. The reservation lock and membership recheck stay inside its transaction; no model call runs while it is held. Quote/history retain Serializable, Home/price retain RepeatableRead. Empty canSend checks open no unit. The final question-identity guard retains its original position and own fresh check. |
 | Assistant timing member preflight and upsert | The member recheck and timing upsert now share one writing transaction. Timing data, idempotency and authorization are unchanged. |
 | Quote issue line descriptions repeat the saved version item read | Read-only sessions take descriptions from the same raw saved-version rows; writers still load their own rows. |
+
+Fix round 1: rejected promises are evicted from each scope; resolved rows stay.
+Serializable assistant tool retries create fresh transactions/member snapshots/read
+scopes, up to three attempts on P2034 only. History retains its original 15-second
+timeout; quote status retains 20 seconds. The joined workspace reader rejects
+unknown filter keys so future repository predicates cannot be silently dropped.
