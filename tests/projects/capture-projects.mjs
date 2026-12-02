@@ -286,7 +286,13 @@ try {
     await page.locator('form[role="search"] button').click();
     await page.waitForURL(/search=PRJ-ACTIVE-001/);
     assert.equal(await page.locator(`a[href="/${locale}/projects/PRJ-ACTIVE-001"]`).count(), 1);
-    await page.locator(`nav a[href="/${locale}/projects"]`).click();
+    await page
+      .getByRole("navigation", {
+        name: locale === "en" ? "Filter by stage" : "依階段篩選",
+        exact: true,
+      })
+      .locator(`a[href="/${locale}/projects"]`)
+      .click();
     await page.waitForURL(origin + `/${locale}/projects`);
     await sql.query(
       `INSERT INTO "Project" SELECT (jsonb_populate_record(NULL::"Project",to_jsonb(p)||jsonb_build_object('id','sb092_page_'||n,'businessKey','SB092-PAGE-'||n,'nameEn','Synthetic paging job '||n,'nameZhTw','合成分頁專案'||n))).* FROM "Project" p CROSS JOIN generate_series(1,60) n WHERE p."businessKey"='PRJ-ACTIVE-001'`,
