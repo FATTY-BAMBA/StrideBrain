@@ -1,54 +1,7 @@
-.groups,
-.group {
+.groups {
   display: grid;
   gap: var(--space-24);
   min-width: 0;
-}
-.count,
-.empty {
-  color: var(--muted);
-}
-.stageForm {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 14px 0;
-}
-.stageForm select {
-  min-height: 44px;
-  max-width: 100%;
-  padding: 8px;
-  font: inherit;
-  color: var(--ink);
-  background: var(--canvas);
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-control);
-}
-.stageForm button {
-  min-height: 44px;
-}
-.stageForm p {
-  flex-basis: 100%;
-}
-.stageButton {
-  padding: 10px 16px;
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-control);
-  background: var(--canvas);
-  color: var(--accent-strong);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.stageButton:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.stageButton:focus-visible,
-.stageForm select:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
 }
 .page {
   gap: var(--space-24);
@@ -64,7 +17,7 @@
   flex: 1;
   min-width: min(100%, var(--quote-aside-width));
 }
-.searchField {
+.search form > .searchField {
   position: relative;
   max-width: var(--quote-aside-width);
   flex: 1;
@@ -95,7 +48,7 @@
   outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
-.nextAction {
+.groups .nextAction {
   text-align: right;
 }
 .nextAction a {
@@ -140,8 +93,8 @@
   height: var(--space-16);
   color: var(--muted);
 }
-.openRow,
-.openRow:hover {
+.groups .openRow,
+.groups .openRow:hover {
   background: var(--accent-tint);
 }
 .panelForm {
@@ -176,6 +129,17 @@
 }
 @media (max-width: 599px) {
   .stageTrigger {
+    min-height: var(--control-default);
+  }
+}
+
+.search form {
+  justify-content: flex-end;
+}
+@media (max-width: 599px) {
+  .clearSearch {
+    display: inline-flex;
+    align-items: center;
     min-height: var(--control-default);
   }
 }

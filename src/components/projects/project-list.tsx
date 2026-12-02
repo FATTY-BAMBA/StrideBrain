@@ -63,11 +63,8 @@ export function ProjectList({
         <div ref={notice} tabIndex={-1} className={styles.success}>
           <Notice>
             {copy.moved
-              .replace("{name}", () => success.name)
-              .replace(
-                "{stage}",
-                stageGroups.find((group) => group.key === success.group)![locale],
-              )}
+              .replace("{stage}", stageGroups.find((group) => group.key === success.group)![locale])
+              .replace("{name}", () => success.name)}
           </Notice>
         </div>
       ) : null}

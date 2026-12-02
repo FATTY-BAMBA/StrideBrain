@@ -36,3 +36,11 @@ New interaction tests cover one panel, disabled unchanged group, real expected s
 ## Step 5 — group labels on related screens
 
 `npm run check` passed: 253 files / 2,254 tests, build and unchanged budgets. New bilingual client-list and job-header tests cover DESIGN → Inquiry, PROCUREMENT → Confirmed and HANDOVER → Work, without mutating those stored values. No existing assertion changed in this step.
+
+## Step 6 — wording and browser preparation
+
+`npm run check` passed before and after the responsive corrections: 254 files / 2,258 tests, build and all ten budgets. New-job entry/title now agree with Home; the description names the displayed Quote group. Unused eight-section/help/filter copy and old form styles were removed. Literal `{n}` in a search and `{stage}` / `$&` in a job name are preserved by regression tests.
+
+Local production-browser checks already proved real audited saves, Cancel/Escape focus, filtered-out success focus, and a genuine optimistic-conflict alert. Initial capture was stopped first by an over-broad test selector (it counted the shell's current navigation links), then by a real 24px Clear search target on mobile. The selector was scoped to the stage nav; Clear search is now 44px. Visual inspection also corrected shared CSS overriding the 320px search limit and row-action alignment. The Projects table can shrink at the 200% layout viewport. The mobile accessibility tree retains table, columnheader, rowheader and cell roles. Final complete capture remains pending after item 11.
+
+Reproducible local capture: build, then run `node tests/projects/capture-projects.mjs` with the local owner DATABASE_URL. It creates and destroys its own synthetic database and restricted application/identity logins, blocks external fetches, disables AI, and never touches hosted state. Screenshot helper scripts contain fixture identifiers only under tests/.

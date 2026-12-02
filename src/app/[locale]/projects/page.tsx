@@ -140,11 +140,13 @@ export default async function ProjectsPage({
                 <>
                   <p>
                     {(outcome.matched === 1 ? copy.oneResult : copy.results)
-                      .replace("{q}", () => query.search)
-                      .replace("{n}", String(outcome.matched))}
+                      .replace("{n}", String(outcome.matched))
+                      .replace("{q}", () => query.search)}
                   </p>
                   {outcome.matched ? (
-                    <Link href={base as Route}>{copy.clear}</Link>
+                    <Link className={styles.clearSearch} href={base as Route}>
+                      {copy.clear}
+                    </Link>
                   ) : (
                     <section className={styles.emptyState} role="status">
                       <h2>{copy.noMatch.replace("{q}", () => query.search)}</h2>

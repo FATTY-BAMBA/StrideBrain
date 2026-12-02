@@ -29,9 +29,9 @@ export function projectStageLabel(locale: Locale, stage: ProjectStage): string {
 }
 
 const en = {
-  newJob: "Create a job",
+  newJob: "New job",
   description:
-    "Start with the job details and scope. The new job will appear in Quote review, ready to compare with past work.",
+    "Start with the job details and scope. The new job will appear in Quote, ready to compare with past work.",
   businessKey: "Job reference",
   name: "Job name",
   comparisonClass: "Job class",
@@ -68,21 +68,17 @@ const en = {
   failed: "The job could not be saved. Try again.",
   idempotencyKey: "Submission reference",
   stage: "Stage",
-  updateStage: "Save stage",
   updated: "Stage saved.",
   conflict:
     "This job changed or the request was already used. Refresh the page before trying again.",
-  emptyStage: "No jobs in this stage.",
-  groupDescription: "Your authorized jobs, grouped by their current stage.",
-  stageHelp: "Changing the stage tracks progress. Complete the job through the close-job flow.",
   nameHelp: "Names are saved as entered and shown in both languages.",
   keyHelp:
     "The job reference is generated for you and can be edited. Use letters, numbers, hyphens or underscores.",
   clientKeyHelp: "A client reference is generated for you. You can edit it.",
 } as const;
 const zh: Record<keyof typeof en, string> = {
-  newJob: "建立專案",
-  description: "填寫專案資料與範疇。新專案將顯示於「報價審查」，可立即與過往專案比較。",
+  newJob: "新增專案",
+  description: "填寫專案資料與範疇。新專案將顯示於「報價」，可立即與過往專案比較。",
   businessKey: "專案編號",
   name: "專案名稱",
   comparisonClass: "專案類別",
@@ -119,12 +115,8 @@ const zh: Record<keyof typeof en, string> = {
   failed: "無法儲存專案，請重試。",
   idempotencyKey: "提交編號",
   stage: "階段",
-  updateStage: "儲存階段",
   updated: "已儲存階段。",
   conflict: "此專案已變更或請求已使用，請重新整理後再試。",
-  emptyStage: "此階段尚無專案。",
-  groupDescription: "依目前階段瀏覽您有權限查看的專案。",
-  stageHelp: "變更階段用於追蹤進度。請透過結案流程完成專案。",
   nameHelp: "名稱依輸入內容儲存，兩種語言皆顯示相同名稱。",
   keyHelp: "已自動產生專案編號，可自行編輯。請使用英文字母、數字、連字號或底線。",
   clientKeyHelp: "已自動產生客戶編號，可自行編輯。",

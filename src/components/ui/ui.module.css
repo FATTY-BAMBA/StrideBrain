@@ -591,3 +591,11 @@
     grid-column: 1 / -1;
   }
 }
+
+.stacked .table {
+  min-width: 0;
+}
+.stacked .table th,
+.stacked .table td {
+  overflow-wrap: anywhere;
+}

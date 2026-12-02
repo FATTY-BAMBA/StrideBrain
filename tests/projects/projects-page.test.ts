@@ -226,3 +226,16 @@ describe("Projects page", () => {
     expect(host.textContent).toContain("Nothing waiting");
   });
 });
+it("preserves template-looking search text rather than substituting it as a count", async () => {
+  const search = "{n}";
+  boundary.execute.mockResolvedValue(
+    page({ query: projectListQuery({ search }), projects: [], matched: 0 }),
+  );
+  const host = render(
+    await ProjectsPage({
+      params: Promise.resolve({ locale: "en" }),
+      searchParams: Promise.resolve({ search }),
+    }),
+  );
+  expect(host.textContent).toContain('Results for "{n}": 0 jobs');
+});

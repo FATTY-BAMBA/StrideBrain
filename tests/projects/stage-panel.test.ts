@@ -136,3 +136,12 @@ it("keeps conflicts visible in the open panel and does not offer controls to Vie
   expect(triggers()).toHaveLength(0);
   expect(host.querySelector("form")).toBeNull();
 });
+it("preserves literal template-looking text in a job name", async () => {
+  await render({ ...page(), projects: [{ ...project, name: "Literal {stage} $&" }] });
+  await click(triggers()[0]!);
+  await select("QUOTE_REVIEW");
+  await submit();
+  expect(host.querySelector('[role="status"]')?.textContent).toContain(
+    'Moved "Literal {stage} $&" to Quote.',
+  );
+});
