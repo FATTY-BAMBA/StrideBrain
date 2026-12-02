@@ -4,7 +4,7 @@ import type { RequestReads } from "@/repositories/ports/request-reads";
 
 // React discards this store at the end of the render. No process-wide map or row cache.
 const renderStore = cache(() => new Map<string, RequestReads>());
-function scope(identity: RuntimeContext): RequestReads {
+export function createRequestReads(identity: RuntimeContext): RequestReads {
   const values = new Map<string, Promise<unknown>>();
   return {
     owns: (actor) =>
@@ -30,7 +30,7 @@ function scope(identity: RuntimeContext): RequestReads {
 /** Called only after resolving fresh server identity. It adds nothing to RuntimeContext. */
 export function registerRequestIdentity(identity: RuntimeContext) {
   const store = renderStore();
-  if (!store.has(identity.requestId)) store.set(identity.requestId, scope(identity));
+  if (!store.has(identity.requestId)) store.set(identity.requestId, createRequestReads(identity));
 }
 export function requestReads(context: RuntimeContext): RequestReads | undefined {
   const reads = renderStore().get(context.requestId);

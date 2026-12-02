@@ -305,6 +305,23 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
       ? this.reads.read(`quote-saved:${context.locale}:${job.id}`, load)
       : load();
   }
+  protected savedRow(context: RuntimeContext, job: QuoteDraftJob) {
+    const organizationId = context.organizationId;
+    const load = () =>
+      this.tx.quoteVersion.findFirst({
+        where: {
+          organizationId,
+          supersededById: null,
+          quote: { organizationId, projectId: job.id },
+        },
+        orderBy: [{ createdAt: "desc" }, { versionNumber: "desc" }, { id: "asc" }],
+        include: {
+          items: { where: { organizationId }, orderBy: { lineNumber: "asc" } },
+          sections: { where: { organizationId }, orderBy: { position: "asc" } },
+        },
+      });
+    return this.reads?.owns(context) ? this.reads.read(`quote-row:${job.id}`, load) : load();
+  }
   private async loadSaved(context: RuntimeContext, job: QuoteDraftJob): Promise<SavedDraft | null> {
     if (
       job.organizationId !== context.organizationId ||
@@ -312,14 +329,7 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
     )
       return null;
     const organizationId = context.organizationId;
-    const row = await this.tx.quoteVersion.findFirst({
-      where: { organizationId, supersededById: null, quote: { organizationId, projectId: job.id } },
-      orderBy: [{ createdAt: "desc" }, { versionNumber: "desc" }, { id: "asc" }],
-      include: {
-        items: { where: { organizationId }, orderBy: { lineNumber: "asc" } },
-        sections: { where: { organizationId }, orderBy: { position: "asc" } },
-      },
-    });
+    const row = await this.savedRow(context, job);
     if (!row) return null;
     const totals = {
       amountBeforeTax: row.amountBeforeTax.toFixed(2),

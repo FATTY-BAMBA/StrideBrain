@@ -2,18 +2,18 @@
   "issue": 90,
   "branch": "build/sb-090-database-trips",
   "base": "ecca797671eb2659c780a05f4608e4d5b1b75932",
-  "status": "step-4-complete",
-  "deliveryStep": 4,
+  "status": "step-5-complete",
+  "deliveryStep": 5,
   "hostedAcceptance": "waiting for Product Director",
   "paidEvaluation": "not authorized",
   "completedDeliverySteps": [
     1,
     2,
     3,
-    4
+    4,
+    5
   ],
   "remainingDeliverySteps": [
-    5,
     6
   ],
   "clarification": "Answered by owner comment 7335960536; parts 1\u20133 provisional pending Product Director. Fix CI in its own commit and obtain green CI before step 2.",

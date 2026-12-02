@@ -31,3 +31,14 @@ Step 3 changes only the exact-budget assertions in `tests/database-trips/budget.
 | Quote draft save and render | 212 | 146 | 4–6 |
 
 Step 4: `tests/database-trips/budget.mjs` / Home changes **49 → 27** (scope 6–7: shared settings and batched closed-job lessons). No other existing assertion changes.
+
+Step 5 changes only these exact-budget assertions in `tests/database-trips/budget.mjs`:
+
+| Test | Before | After | Scope item |
+|---|---:|---:|---|
+| Quote | 33 | 32 | 6: shared saved quote line descriptions |
+| Assistant | 163 | 84 | 6, 8: quote sharing and transaction-step authority |
+| Quote draft save and render | 146 | 144 | 6: following renders share saved quote line descriptions |
+
+All new step-boundary tests are additions; no existing assistant test, replay fixture,
+instruction, tool result, answer check or security assertion was changed.

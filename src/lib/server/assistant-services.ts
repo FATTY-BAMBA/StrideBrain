@@ -1,17 +1,19 @@
+import { assistantSteps } from "./assistant-steps";
+import { PrismaQuoteIssueSession } from "@/repositories/prisma/prisma-quote-issue-repository";
+import { PrismaQuoteDraftSession } from "@/repositories/prisma/prisma-quote-draft-repository";
+import { GetHomeDesk } from "@/modules/home-desk/application/get-home-desk";
+import { PrismaHomeDeskRepository } from "@/repositories/prisma/prisma-home-desk-repository";
+import { ReadPriceList } from "@/modules/price-list/application/read-price-list";
+import { PrismaPriceListRepository } from "@/repositories/prisma/prisma-price-list-repository";
+import { ListAuthorizedProjects } from "@/modules/projects/application/list-authorized-projects";
+import { PrismaProjectListRepository } from "@/repositories/prisma/prisma-project-list-repository";
 import { requestReads } from "./request-reads";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
-import { createPriceListService } from "./price-list-services";
 import "server-only";
-import { getFirmPrismaClient, readLoader } from "./prisma";
-import {
-  createProjectListService,
-  createProjectWorkspaceService,
-} from "./project-workspace-services";
+import { getFirmPrismaClient } from "./prisma";
+import { createProjectWorkspaceService } from "./project-workspace-services";
 import { createComparisonServices } from "./comparison-services";
-import { createHomeDeskService } from "./home-desk-services";
 import { GetQuoteIssue } from "@/modules/quote-issue/application/issue-services";
-import { PrismaQuoteIssueRepository } from "@/repositories/prisma/prisma-quote-issue-repository";
-import { PrismaQuoteDraftRepository } from "@/repositories/prisma/prisma-quote-draft-repository";
 import { GetQuotedHistory } from "@/modules/quote-draft/application/get-quoted-history";
 import { PrismaAssistantRepository } from "@/repositories/prisma/prisma-assistant-repository";
 import { AssistantReadTools } from "@/modules/assistant/application/read-tools";
@@ -20,39 +22,83 @@ import { SetAssistantControl } from "@/modules/assistant/application/controls";
 import { assistantConfig } from "@/modules/assistant/infrastructure/config";
 import { GeminiAssistantModel } from "@/modules/assistant/infrastructure/gemini-model";
 export function createAssistantServices(context: RuntimeContext) {
-  const db = getFirmPrismaClient(context),
-    repository = new PrismaAssistantRepository(db),
+  const steps = assistantSteps(getFirmPrismaClient(context), context),
+    db = steps.database,
+    repository = new PrismaAssistantRepository(db, undefined, steps.current),
     config = assistantConfig(process.env);
-  const tools = new AssistantReadTools(
-    {
-      projects: createProjectListService(context),
-      workspace: createProjectWorkspaceService(context, false, false),
-      quote: new GetQuoteIssue(new PrismaQuoteIssueRepository(db)),
-      comparison: createComparisonServices(context).getHomeComparison,
-      history: new GetQuotedHistory(new PrismaQuoteDraftRepository(db)),
-      home: createHomeDeskService(context, false),
-      prices: createPriceListService(context),
+  const toolsForStep = () =>
+    new AssistantReadTools(
+      {
+        projects: new ListAuthorizedProjects(new PrismaProjectListRepository(db)),
+        workspace: createProjectWorkspaceService(context, false, false),
+        quote: new GetQuoteIssue({
+          transaction: (work) => {
+            const step = steps.current();
+            if (step?.kind !== "tool" || !step.transaction)
+              throw new Error("QUOTE_TOOL_TRANSACTION_REQUIRED");
+            return work(
+              new PrismaQuoteIssueSession(
+                step.transaction,
+                true,
+                step.active ? step.reads : undefined,
+              ),
+            );
+          },
+        }),
+        comparison: createComparisonServices(context).getHomeComparison,
+        history: new GetQuotedHistory({
+          transaction: (work) => {
+            const step = steps.current();
+            if (step?.kind !== "tool" || !step.transaction)
+              throw new Error("QUOTE_TOOL_TRANSACTION_REQUIRED");
+            return work(
+              new PrismaQuoteDraftSession(
+                step.transaction,
+                true,
+                step.active ? step.reads : undefined,
+              ),
+            );
+          },
+        }),
+        home: new GetHomeDesk(
+          new PrismaHomeDeskRepository(db, undefined, steps.current()?.transaction),
+          createComparisonServices(context).getHomeComparison,
+        ),
+        prices: new ReadPriceList(
+          new PrismaPriceListRepository(
+            db,
+            steps.current()?.transaction,
+            steps.current()?.active ? steps.current()?.reads : undefined,
+          ),
+        ),
+      },
+      repository,
+    );
+  const toolBoundary: Pick<AssistantReadTools, "execute" | "resolveSubjects" | "canSend"> = {
+    execute(actor, call) {
+      const isolation = ["get_quote_status", "get_comparison_category_price_ranges"].includes(
+        call.name,
+      )
+        ? "Serializable"
+        : [
+              "list_awaiting_client",
+              "get_closed_job_lessons",
+              "get_price_list_item_last_prices",
+            ].includes(call.name)
+          ? "RepeatableRead"
+          : undefined;
+      return steps.tool(actor, isolation, () => toolsForStep().execute(actor, call));
     },
-    repository,
-  );
-  const readTools = readLoader(context, tools, ["execute", "resolveSubjects", "canSend"]);
-  // Quote readers own explicit transactions. Do not nest them in a read unit.
-  const toolBoundary = new Proxy(readTools, {
-    get(target, key) {
-      if (key === "execute")
-        return (actor: RuntimeContext, call: Parameters<typeof tools.execute>[1]) =>
-          [
-            "get_quote_status",
-            "get_comparison_category_price_ranges",
-            "list_awaiting_client",
-            "get_closed_job_lessons",
-            "get_price_list_item_last_prices",
-          ].includes(call.name)
-            ? tools.execute(actor, call)
-            : target.execute(actor, call);
-      return Reflect.get(target, key);
+    resolveSubjects(actor, question) {
+      const load = () => toolsForStep().resolveSubjects(actor, question);
+      return steps.current() ? load() : steps.boundaries.read(actor, load);
     },
-  });
+    canSend(actor, sources) {
+      if (!sources.some((source) => source.projectKeys.length)) return Promise.resolve(true);
+      const load = () => toolsForStep().canSend(actor, sources);
+      return steps.current() ? load() : steps.boundaries.read(actor, load);
+    },
+  };
   const model =
     process.env.STRIDEBRAIN_GEMINI_API_KEY && config.enabled
       ? new GeminiAssistantModel(process.env.STRIDEBRAIN_GEMINI_API_KEY, config.model)
@@ -61,7 +107,7 @@ export function createAssistantServices(context: RuntimeContext) {
     config,
     repository,
     tools: toolBoundary,
-    ask: new AskAssistant(model, config, repository, toolBoundary),
+    ask: new AskAssistant(model, config, repository, toolBoundary, undefined, steps.boundaries),
     control: new SetAssistantControl(repository),
   };
 }

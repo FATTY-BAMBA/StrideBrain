@@ -3,7 +3,7 @@ import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import type { RequestReads } from "@/repositories/ports/request-reads";
 import { AuthorizationService } from "@/modules/authorization/authorization-service";
 
-/** Request-local permission and common project fields; never used by a writer or model step. */
+/** Permission and common project fields scoped to one render or freshly authorized assistant step. Writers use their own checks. */
 export function requestProject(
   db: Prisma.TransactionClient,
   reads: RequestReads,

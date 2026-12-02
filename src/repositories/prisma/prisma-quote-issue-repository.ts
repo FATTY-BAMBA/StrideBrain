@@ -79,10 +79,14 @@ export class PrismaQuoteIssueSession
     const clientDetails = await this.clientDetails(context, project.clientId);
     const current = await this.getSaved(context, job);
     const descriptions = current
-      ? await this.tx.quoteItem.findMany({
-          where: { organizationId, quoteVersionId: current.id },
-          select: { id: true, descriptionEn: true, descriptionZhTw: true },
-        })
+      ? this.reads?.owns(context)
+        ? ((await this.savedRow(context, job))?.items ?? []).map(
+            ({ id, descriptionEn, descriptionZhTw }) => ({ id, descriptionEn, descriptionZhTw }),
+          )
+        : await this.tx.quoteItem.findMany({
+            where: { organizationId, quoteVersionId: current.id },
+            select: { id: true, descriptionEn: true, descriptionZhTw: true },
+          })
       : [];
     const versions = await this.tx.quoteVersion.findMany({
       where: {

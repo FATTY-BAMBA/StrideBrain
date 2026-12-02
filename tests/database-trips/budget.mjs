@@ -5,11 +5,11 @@ const budgets = {
   Home: 27,
   Projects: 9,
   Job: 38,
-  Quote: 33,
+  Quote: 32,
   People: 12,
-  Assistant: 163,
+  Assistant: 84,
   "Stage change and render": 23,
-  "Quote draft save and render": 146,
+  "Quote draft save and render": 144,
 };
 for (const result of await countDatabaseTrips({ samples: 3, warmups: 5 })) {
   for (const trips of result.roundTrips)

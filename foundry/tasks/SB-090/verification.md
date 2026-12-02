@@ -152,3 +152,30 @@ underlying driver's BEGIN/COMMIT; the production wire counter includes both.
 `evidence/step-4-counts.json` records the wire inventory. Assistant step 5 remains.
 
 Recovery note: the temporary checkout and running step-5 check disappeared during an execution-session interruption. GitHub retained dfbe02f (step 3; CI run 46850006074 passed). Step 4 was restored from this chat’s recorded edits into a persistent checkout and `npm run check` passed again (2,216 tests and all eight exact budgets). Its trip inventory was recaptured. The interrupted step-5 check is not counted as a pass.
+
+
+## Step 5 — assistant transaction steps
+
+Each initial read, tool, reservation and answer-authorization step owns a fresh
+membership snapshot and its own short-lived row map. Model calls execute after
+reservation commit. The original advisory lock, fresh in-transaction membership
+and firm checks, call cap, usage writes and their results remain. Quote/history
+retain Serializable; Home/price tools retain RepeatableRead and read-only protection.
+A no-source canSend check opens no empty transaction. The separate final
+question-identity guard stays in its original position. Timing checks and upsert
+share one writing transaction. The quote issue reader now gets line descriptions
+from the shared saved-version items; writers keep their own reads.
+
+`npm run check` passed in the recovered checkout: **246 files / 2,220 tests**,
+zero skipped, production build, five counter regressions and all eight exact budgets:
+**27 / 9 / 38 / 32 / 12 / 84 / 23 / 144**. All are below the approved half-main caps.
+The existing free replay tests pass unchanged, including the run-45804259788
+252/252 regression. No paid call was made. Existing prisma.config.ts lint warning
+and a local Next.js notice about an unrelated parent lockfile only; no check failures.
+
+Four added Postgres regressions prove fresh authority on the next step, revoked
+assignment and missing-job parity, protected/isolation-preserving tool reads,
+and concurrent reservation cap plus fresh disabled-firm refusal. Existing assistant
+instructions, tool output, answer checks, cases and replay fixtures are unchanged.
+No security or output assertion was changed. Exact-count changes are listed in
+assertion-changes.md. No grants, policies, migration or tenant-barrier changes.

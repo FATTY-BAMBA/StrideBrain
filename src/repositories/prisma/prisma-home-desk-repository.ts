@@ -25,6 +25,7 @@ export class PrismaHomeDeskRepository implements HomeDeskRepositoryPort {
   constructor(
     private readonly database: PrismaClient,
     private readonly reads?: RequestReads,
+    private readonly readSession?: Prisma.TransactionClient,
   ) {}
   async readHomeSettings(context: RuntimeContext) {
     if (!context.capabilities.has("project:read")) return null;
@@ -194,66 +195,66 @@ export class PrismaHomeDeskRepository implements HomeDeskRepositoryPort {
     const ids = readableIds(context, projectIds);
     if (!ids.length) return [];
     const authorization = new AuthorizationService();
-    return this.database.$transaction(
-      async (tx) => {
-        // Structural readers fetch names/eligibility, never amounts or commercial lines.
-        const rows = await tx.project.findMany({
-          where: {
-            organizationId: context.organizationId,
-            id: { in: ids },
-            deletedAt: null,
-            stage: "COMPLETE",
-            status: { in: ["COMPLETED", "CLOSED"] },
-            completedAt: { not: null },
-            actualCosts: {
-              some: {
-                organizationId: context.organizationId,
-                authorityState: "RECONCILED_ACTUAL",
-                observationType: "RECONCILED_ACTUAL_COST",
-                supersededById: null,
-                reconciledAt: { not: null },
-              },
+    const work = async (tx: Prisma.TransactionClient) => {
+      // Structural readers fetch names/eligibility, never amounts or commercial lines.
+      const rows = await tx.project.findMany({
+        where: {
+          organizationId: context.organizationId,
+          id: { in: ids },
+          deletedAt: null,
+          stage: "COMPLETE",
+          status: { in: ["COMPLETED", "CLOSED"] },
+          completedAt: { not: null },
+          actualCosts: {
+            some: {
+              organizationId: context.organizationId,
+              authorityState: "RECONCILED_ACTUAL",
+              observationType: "RECONCILED_ACTUAL_COST",
+              supersededById: null,
+              reconciledAt: { not: null },
             },
           },
-          orderBy: [{ completedAt: "desc" }, { businessKey: "asc" }],
-          take: 3,
-          select: {
-            id: true,
-            organizationId: true,
-            businessKey: true,
-            nameEn: true,
-            nameZhTw: true,
-            status: true,
-            stage: true,
-            completedAt: true,
-            areaQuantity: true,
-            areaUnit: true,
-            currency: true,
-            dataClassification: true,
-          },
-        });
-        const financialRows = rows.filter(
-          (row) =>
-            authorization.canReadCommercial(context, row.id, "QUOTE").allowed &&
-            authorization.canReadCommercial(context, row.id, "ACTUAL").allowed &&
-            authorization.canReadEvidence(context, row.id).allowed,
-        );
-        const financials = await readFinancials(tx, context, financialRows);
-        const result: ClosedJobRecord[] = rows.map((row) => ({
-          id: row.id,
-          organizationId: row.organizationId,
-          businessKey: row.businessKey,
-          nameEn: row.nameEn,
-          nameZhTw: row.nameZhTw,
-          status: row.status,
-          stage: row.stage,
-          completedAt: row.completedAt!.toISOString(),
-          ...(financials.has(row.id) ? { financials: financials.get(row.id)! } : {}),
-        }));
-        return result;
-      },
-      { isolationLevel: "RepeatableRead" },
-    );
+        },
+        orderBy: [{ completedAt: "desc" }, { businessKey: "asc" }],
+        take: 3,
+        select: {
+          id: true,
+          organizationId: true,
+          businessKey: true,
+          nameEn: true,
+          nameZhTw: true,
+          status: true,
+          stage: true,
+          completedAt: true,
+          areaQuantity: true,
+          areaUnit: true,
+          currency: true,
+          dataClassification: true,
+        },
+      });
+      const financialRows = rows.filter(
+        (row) =>
+          authorization.canReadCommercial(context, row.id, "QUOTE").allowed &&
+          authorization.canReadCommercial(context, row.id, "ACTUAL").allowed &&
+          authorization.canReadEvidence(context, row.id).allowed,
+      );
+      const financials = await readFinancials(tx, context, financialRows);
+      const result: ClosedJobRecord[] = rows.map((row) => ({
+        id: row.id,
+        organizationId: row.organizationId,
+        businessKey: row.businessKey,
+        nameEn: row.nameEn,
+        nameZhTw: row.nameZhTw,
+        status: row.status,
+        stage: row.stage,
+        completedAt: row.completedAt!.toISOString(),
+        ...(financials.has(row.id) ? { financials: financials.get(row.id)! } : {}),
+      }));
+      return result;
+    };
+    return this.readSession
+      ? work(this.readSession)
+      : this.database.$transaction(work, { isolationLevel: "RepeatableRead" });
   }
 }
 
