@@ -21,12 +21,15 @@ export const realIdentityState = cache(async () => {
     expiresAt: result.session.expiresAt,
     createdAt: result.session.createdAt,
   };
+  const identity = await repository.loadIdentity(session);
   return {
     session,
-    choices: await repository.choices(result.user.id),
-    context: await new BetterAuthIdentityContext({ read: async () => session }, repository).resolve(
-      new Request("https://stridebrain.invalid/internal"),
-    ),
+    choices: identity.choices,
+    workspaceIdentity: identity.workspaceIdentity,
+    context: await new BetterAuthIdentityContext(
+      { read: async () => session },
+      { resolve: async () => identity.context },
+    ).resolve(new Request("https://stridebrain.invalid/internal")),
   };
 });
 

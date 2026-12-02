@@ -1,4 +1,7 @@
-import type { PrismaClient, Prisma } from "../../../.generated/prisma/client";
+import type { ClosedJobFinancials } from "@/modules/economics/domain/closed-job-economics-service";
+import type { RequestReads } from "@/repositories/ports/request-reads";
+import { requestHomeSettings } from "./request-home-settings";
+import { Prisma, type PrismaClient, type Project } from "../../../.generated/prisma/client";
 import { AuthorizationService } from "@/modules/authorization/authorization-service";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import type {
@@ -19,9 +22,14 @@ function readableIds(context: RuntimeContext, ids: readonly string[]) {
 }
 
 export class PrismaHomeDeskRepository implements HomeDeskRepositoryPort {
-  constructor(private readonly database: PrismaClient) {}
+  constructor(
+    private readonly database: PrismaClient,
+    private readonly reads?: RequestReads,
+    private readonly readSession?: Prisma.TransactionClient,
+  ) {}
   async readHomeSettings(context: RuntimeContext) {
     if (!context.capabilities.has("project:read")) return null;
+    if (this.reads?.owns(context)) return requestHomeSettings(this.database, this.reads, context);
     return this.database.organization.findFirst({
       where: { id: context.organizationId },
       select: { timezone: true, assistantEnabled: true },
@@ -187,101 +195,115 @@ export class PrismaHomeDeskRepository implements HomeDeskRepositoryPort {
     const ids = readableIds(context, projectIds);
     if (!ids.length) return [];
     const authorization = new AuthorizationService();
-    return this.database.$transaction(
-      async (tx) => {
-        // Structural readers fetch names/eligibility, never amounts or commercial lines.
-        const rows = await tx.project.findMany({
-          where: {
-            organizationId: context.organizationId,
-            id: { in: ids },
-            deletedAt: null,
-            stage: "COMPLETE",
-            status: { in: ["COMPLETED", "CLOSED"] },
-            completedAt: { not: null },
-            actualCosts: {
-              some: {
-                organizationId: context.organizationId,
-                authorityState: "RECONCILED_ACTUAL",
-                observationType: "RECONCILED_ACTUAL_COST",
-                supersededById: null,
-                reconciledAt: { not: null },
-              },
+    const work = async (tx: Prisma.TransactionClient) => {
+      // Structural readers fetch names/eligibility, never amounts or commercial lines.
+      const rows = await tx.project.findMany({
+        where: {
+          organizationId: context.organizationId,
+          id: { in: ids },
+          deletedAt: null,
+          stage: "COMPLETE",
+          status: { in: ["COMPLETED", "CLOSED"] },
+          completedAt: { not: null },
+          actualCosts: {
+            some: {
+              organizationId: context.organizationId,
+              authorityState: "RECONCILED_ACTUAL",
+              observationType: "RECONCILED_ACTUAL_COST",
+              supersededById: null,
+              reconciledAt: { not: null },
             },
           },
-          orderBy: [{ completedAt: "desc" }, { businessKey: "asc" }],
-          take: 3,
-          select: {
-            id: true,
-            organizationId: true,
-            businessKey: true,
-            nameEn: true,
-            nameZhTw: true,
-            status: true,
-            stage: true,
-            completedAt: true,
-          },
-        });
-        const result: ClosedJobRecord[] = [];
-        for (const row of rows) {
-          const financial =
-            authorization.canReadCommercial(context, row.id, "QUOTE").allowed &&
-            authorization.canReadCommercial(context, row.id, "ACTUAL").allowed &&
-            authorization.canReadEvidence(context, row.id).allowed;
-          result.push({
-            ...row,
-            completedAt: row.completedAt!.toISOString(),
-            ...(financial ? { financials: await readFinancials(tx, context, row.id) } : {}),
-          });
-        }
-        return result;
-      },
-      { isolationLevel: "RepeatableRead" },
-    );
+        },
+        orderBy: [{ completedAt: "desc" }, { businessKey: "asc" }],
+        take: 3,
+        select: {
+          id: true,
+          organizationId: true,
+          businessKey: true,
+          nameEn: true,
+          nameZhTw: true,
+          status: true,
+          stage: true,
+          completedAt: true,
+          areaQuantity: true,
+          areaUnit: true,
+          currency: true,
+          dataClassification: true,
+        },
+      });
+      const financialRows = rows.filter(
+        (row) =>
+          authorization.canReadCommercial(context, row.id, "QUOTE").allowed &&
+          authorization.canReadCommercial(context, row.id, "ACTUAL").allowed &&
+          authorization.canReadEvidence(context, row.id).allowed,
+      );
+      const financials = await readFinancials(tx, context, financialRows);
+      const result: ClosedJobRecord[] = rows.map((row) => ({
+        id: row.id,
+        organizationId: row.organizationId,
+        businessKey: row.businessKey,
+        nameEn: row.nameEn,
+        nameZhTw: row.nameZhTw,
+        status: row.status,
+        stage: row.stage,
+        completedAt: row.completedAt!.toISOString(),
+        ...(financials.has(row.id) ? { financials: financials.get(row.id)! } : {}),
+      }));
+      return result;
+    };
+    return this.readSession
+      ? work(this.readSession)
+      : this.database.$transaction(work, { isolationLevel: "RepeatableRead" });
   }
 }
 
+type FinancialProject = Pick<
+  Project,
+  "id" | "businessKey" | "status" | "areaQuantity" | "areaUnit" | "currency" | "dataClassification"
+>;
 async function readFinancials(
   tx: Prisma.TransactionClient,
   context: RuntimeContext,
-  projectId: string,
+  projects: readonly FinancialProject[],
 ) {
+  const result = new Map<string, ClosedJobFinancials>();
+  if (!projects.length) return result;
   const organizationId = context.organizationId;
-  const project = await tx.project.findFirstOrThrow({
-    where: { id: projectId, organizationId, deletedAt: null },
-  });
-  const quote = await tx.quoteVersion.findFirst({
-    where: {
-      organizationId,
-      quote: { organizationId, projectId },
-      supersededById: null,
-      authorityState: "APPROVED_COMMERCIAL",
-      observationType: "QUOTED_PRICE",
-    },
-    orderBy: [
-      { approvedAt: { sort: "desc", nulls: "last" } },
-      { versionNumber: "desc" },
-      { id: "asc" },
-    ],
+  // Pick one version of each kind per job in SQL, without loading older versions.
+  const selected = await tx.$queryRaw<
+    { projectId: string; quoteId: string | null; actualId: string | null }[]
+  >`
+    SELECT p.id AS "projectId", q.id AS "quoteId", a.id AS "actualId" FROM "Project" p
+    LEFT JOIN LATERAL (
+      SELECT v.id FROM "QuoteVersion" v JOIN "Quote" q ON q.id=v."quoteId" AND q."organizationId"=${organizationId}
+      WHERE q."projectId"=p.id AND v."organizationId"=${organizationId} AND v."supersededById" IS NULL
+        AND v."authorityState"='APPROVED_COMMERCIAL' AND v."observationType"='QUOTED_PRICE'
+      ORDER BY v."approvedAt" DESC NULLS LAST, v."versionNumber" DESC, v.id ASC LIMIT 1
+    ) q ON true
+    LEFT JOIN LATERAL (
+      SELECT v.id FROM "ProjectCostVersion" v
+      WHERE v."projectId"=p.id AND v."organizationId"=${organizationId} AND v."supersededById" IS NULL
+        AND v."authorityState"='RECONCILED_ACTUAL' AND v."observationType"='RECONCILED_ACTUAL_COST' AND v."reconciledAt" IS NOT NULL
+      ORDER BY v."reconciledAt" DESC, v."versionNumber" DESC, v.id ASC LIMIT 1
+    ) a ON true
+    WHERE p."organizationId"=${organizationId} AND p.id IN (${Prisma.join(projects.map((p) => p.id))}) AND p."deletedAt" IS NULL
+  `;
+  const quotes = await tx.quoteVersion.findMany({
+    where: { organizationId, id: { in: selected.flatMap((s) => (s.quoteId ? [s.quoteId] : [])) } },
     include: { items: { where: { organizationId }, orderBy: { lineNumber: "asc" } } },
   });
-  const actual = await tx.projectCostVersion.findFirst({
+  const actuals = await tx.projectCostVersion.findMany({
     where: {
       organizationId,
-      projectId,
-      supersededById: null,
-      authorityState: "RECONCILED_ACTUAL",
-      observationType: "RECONCILED_ACTUAL_COST",
-      reconciledAt: { not: null },
+      id: { in: selected.flatMap((s) => (s.actualId ? [s.actualId] : [])) },
     },
-    orderBy: [{ reconciledAt: "desc" }, { versionNumber: "desc" }, { id: "asc" }],
     include: { lines: { where: { organizationId }, orderBy: { lineNumber: "asc" } } },
   });
   const subjectIds = [
-    quote?.id,
-    actual?.id,
-    ...(quote?.items.map((line) => line.id) ?? []),
-    ...(actual?.lines.map((line) => line.id) ?? []),
-  ].filter((id): id is string => !!id);
+    ...quotes.flatMap((q) => [q.id, ...q.items.map((l) => l.id)]),
+    ...actuals.flatMap((a) => [a.id, ...a.lines.map((l) => l.id)]),
+  ];
   const evidence = await tx.evidenceReference.findMany({
     where: {
       organizationId,
@@ -301,97 +323,107 @@ async function readFinancials(
     },
     select: { id: true, primaryEvidenceId: true, conflictingEvidenceId: true },
   });
-  const references = (subjectType: string, subjectId: string) =>
-    evidence
-      .filter((row) => row.subjectType === subjectType && row.subjectId === subjectId)
-      .map((row) => row.id);
-  const snapshot: EconomicsProjectSnapshot = {
-    internalId: project.id,
-    businessKey: project.businessKey,
-    status: project.status,
-    areaValue: project.areaQuantity.toString(),
-    areaUnit: project.areaUnit,
-    currency: project.currency,
-    dataClassification: project.dataClassification,
-    evidenceReferenceIds: [],
-  };
-  const mapRecord = (
-    row: NonNullable<typeof quote> | NonNullable<typeof actual>,
-    kind: "QUOTE_VERSION" | "PROJECT_COST_VERSION",
-  ): FinancialObservationRecord => {
-    const lines: EconomicsLineSnapshot[] =
-      "items" in row
-        ? row.items
-            .filter((line) => line.kind !== "NOTE")
-            .map((line) => ({
-              ...(row.documentFormatVersion === 2
-                ? {
-                    quoteCalculation: {
-                      kind:
-                        line.kind === "PERCENTAGE" ? ("PERCENTAGE" as const) : ("ITEM" as const),
-                      ...(line.percentage !== null
-                        ? { percentage: line.percentage.toString() }
-                        : {}),
-                    },
-                  }
-                : {}),
+  for (const project of projects) {
+    const projectId = project.id;
+    const chosen = selected.find((s) => s.projectId === projectId);
+    const quote = quotes.find((q) => q.id === chosen?.quoteId) ?? null;
+    const actual = actuals.find((a) => a.id === chosen?.actualId) ?? null;
+    const references = (subjectType: string, subjectId: string) =>
+      evidence
+        .filter((row) => row.subjectType === subjectType && row.subjectId === subjectId)
+        .map((row) => row.id);
+    const snapshot: EconomicsProjectSnapshot = {
+      internalId: project.id,
+      businessKey: project.businessKey,
+      status: project.status,
+      areaValue: project.areaQuantity.toString(),
+      areaUnit: project.areaUnit,
+      currency: project.currency,
+      dataClassification: project.dataClassification,
+      evidenceReferenceIds: [],
+    };
+    const mapRecord = (
+      row: NonNullable<typeof quote> | NonNullable<typeof actual>,
+      kind: "QUOTE_VERSION" | "PROJECT_COST_VERSION",
+    ): FinancialObservationRecord => {
+      const lines: EconomicsLineSnapshot[] =
+        "items" in row
+          ? row.items
+              .filter((line) => line.kind !== "NOTE")
+              .map((line) => ({
+                ...(row.documentFormatVersion === 2
+                  ? {
+                      quoteCalculation: {
+                        kind:
+                          line.kind === "PERCENTAGE" ? ("PERCENTAGE" as const) : ("ITEM" as const),
+                        ...(line.percentage !== null
+                          ? { percentage: line.percentage.toString() }
+                          : {}),
+                      },
+                    }
+                  : {}),
+                id: line.id,
+                subjectType: "QUOTE_ITEM",
+                lineNumber: line.lineNumber,
+                categoryId: line.categoryId ?? "",
+                amount: line.amount.toString(),
+                quantity: line.quantity.toString(),
+                unitRate: line.unitPrice.toString(),
+                unit: line.unit,
+                authorityState: line.authorityState,
+                evidenceReferenceIds: references("QUOTE_ITEM", line.id),
+              }))
+          : row.lines.map((line) => ({
               id: line.id,
-              subjectType: "QUOTE_ITEM",
+              subjectType: "COST_LINE",
               lineNumber: line.lineNumber,
-              categoryId: line.categoryId ?? "",
+              categoryId: line.categoryId,
               amount: line.amount.toString(),
               quantity: line.quantity.toString(),
-              unitRate: line.unitPrice.toString(),
+              unitRate: line.unitCost.toString(),
               unit: line.unit,
               authorityState: line.authorityState,
-              evidenceReferenceIds: references("QUOTE_ITEM", line.id),
-            }))
-        : row.lines.map((line) => ({
-            id: line.id,
-            subjectType: "COST_LINE",
-            lineNumber: line.lineNumber,
-            categoryId: line.categoryId,
-            amount: line.amount.toString(),
-            quantity: line.quantity.toString(),
-            unitRate: line.unitCost.toString(),
-            unit: line.unit,
-            authorityState: line.authorityState,
-            evidenceReferenceIds: references("COST_LINE", line.id),
-          }));
-    const evidenceReferenceIds = references(kind, row.id);
-    const allIds = [...evidenceReferenceIds, ...lines.flatMap((line) => line.evidenceReferenceIds)];
-    return {
-      id: row.id,
-      projectId,
-      projectKey: project.businessKey,
-      recordKey: row.id,
-      versionNumber: row.versionNumber,
-      subjectType: kind,
-      ...("documentFormatVersion" in row && row.documentFormatVersion === 2
-        ? { quoteDocument: { discountAmount: row.discountAmount.toString() } }
-        : {}),
-      observationType: row.observationType,
-      authorityState: row.authorityState,
-      currency: row.currency,
-      totalAmount: ("amountBeforeTax" in row
-        ? row.amountBeforeTax
-        : row.totalDirectCost
-      ).toString(),
-      conflictIds: conflicts
-        .filter(
-          (conflict) =>
-            allIds.includes(conflict.primaryEvidenceId) ||
-            allIds.includes(conflict.conflictingEvidenceId),
-        )
-        .map((conflict) => conflict.id),
-      evidenceReferenceIds,
-      dataClassification: project.dataClassification,
-      lines,
+              evidenceReferenceIds: references("COST_LINE", line.id),
+            }));
+      const evidenceReferenceIds = references(kind, row.id);
+      const allIds = [
+        ...evidenceReferenceIds,
+        ...lines.flatMap((line) => line.evidenceReferenceIds),
+      ];
+      return {
+        id: row.id,
+        projectId,
+        projectKey: project.businessKey,
+        recordKey: row.id,
+        versionNumber: row.versionNumber,
+        subjectType: kind,
+        ...("documentFormatVersion" in row && row.documentFormatVersion === 2
+          ? { quoteDocument: { discountAmount: row.discountAmount.toString() } }
+          : {}),
+        observationType: row.observationType,
+        authorityState: row.authorityState,
+        currency: row.currency,
+        totalAmount: ("amountBeforeTax" in row
+          ? row.amountBeforeTax
+          : row.totalDirectCost
+        ).toString(),
+        conflictIds: conflicts
+          .filter(
+            (conflict) =>
+              allIds.includes(conflict.primaryEvidenceId) ||
+              allIds.includes(conflict.conflictingEvidenceId),
+          )
+          .map((conflict) => conflict.id),
+        evidenceReferenceIds,
+        dataClassification: project.dataClassification,
+        lines,
+      };
     };
-  };
-  return {
-    project: snapshot,
-    quote: quote ? mapRecord(quote, "QUOTE_VERSION") : null,
-    actual: actual ? mapRecord(actual, "PROJECT_COST_VERSION") : null,
-  };
+    result.set(project.id, {
+      project: snapshot,
+      quote: quote ? mapRecord(quote, "QUOTE_VERSION") : null,
+      actual: actual ? mapRecord(actual, "PROJECT_COST_VERSION") : null,
+    });
+  }
+  return result;
 }

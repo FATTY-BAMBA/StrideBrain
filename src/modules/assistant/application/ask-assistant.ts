@@ -1,3 +1,7 @@
+import {
+  directAssistantSteps,
+  type AssistantStepsPort,
+} from "@/repositories/ports/assistant-steps";
 import { nearestJobs, nameFollowUp } from "../domain/job-chips";
 import { maySuggestFollowUp } from "../domain/follow-ups";
 import { AnswerFactRegistry, parseFactAnswer } from "../domain/fact-answers";
@@ -49,6 +53,7 @@ export class AskAssistant {
     private readonly repository: AssistantRepositoryPort,
     private readonly tools: Pick<AssistantReadTools, "execute" | "canSend" | "resolveSubjects">,
     private readonly clock = () => new Date(),
+    private readonly steps: AssistantStepsPort = directAssistantSteps,
   ) {}
   async execute(
     context: RuntimeContext,
@@ -211,33 +216,49 @@ export class AskAssistant {
       answerOnly = false;
     const executed = new Map<string, ToolResult>();
     try {
-      if (!(await bounded(this.repository.enabled(c))))
-        return { kind: "FALLBACK", reason: "DISABLED" };
-      if (!this.model) return { kind: "FALLBACK", reason: "NO_KEY" };
-      const resolved = await bounded(this.tools.resolveSubjects(c, input.question));
-      if (resolved.kind !== "AVAILABLE") return await refusal("UNAVAILABLE");
-      knownProjects = resolved.projects;
       const confirmed = input.confirmedProjectKey;
-      if (confirmed && !knownProjects.some((p) => p.projectKey === confirmed))
-        return await refusal("NO_RECORDS", true);
-      subjects = confirmed ? [confirmed] : resolved.named.map((p) => p.projectKey);
-      const selectedProject = !subjects.length && input.projectKey ? input.projectKey : undefined;
-      for (const key of [...subjects, ...(selectedProject ? [selectedProject] : [])]) {
-        const policy = await bounded(this.repository.jobPolicy(c, key));
-        if (!policy) return await refusal(confirmed ? "NO_RECORDS" : "UNAVAILABLE", !!confirmed);
-        if (policy.excluded) return await refusal("EXCLUDED");
-      }
-      references = await bounded(
-        this.repository.readableReferences(
-          c,
-          referenceCandidates([
-            input.question,
-            ...(input.previousQuestions ?? []),
-            selectedProject ?? "",
-            ...subjects,
-          ]),
-        ),
+      let selectedProject: string | undefined;
+      const initial = await bounded(
+        this.steps.read(c, async () => {
+          if (!(await bounded(this.repository.enabled(c))))
+            return { kind: "FALLBACK", reason: "DISABLED" } as const;
+          if (!this.model) return { kind: "FALLBACK", reason: "NO_KEY" } as const;
+          const resolved = await bounded(this.tools.resolveSubjects(c, input.question));
+          if (resolved.kind !== "AVAILABLE")
+            return { kind: "REFUSAL", state: "UNAVAILABLE", missing: false } as const;
+          knownProjects = resolved.projects;
+
+          if (confirmed && !knownProjects.some((p) => p.projectKey === confirmed))
+            return { kind: "REFUSAL", state: "NO_RECORDS", missing: true } as const;
+          subjects = confirmed ? [confirmed] : resolved.named.map((p) => p.projectKey);
+          selectedProject = !subjects.length && input.projectKey ? input.projectKey : undefined;
+          for (const key of [...subjects, ...(selectedProject ? [selectedProject] : [])]) {
+            const policy = await bounded(this.repository.jobPolicy(c, key));
+            if (!policy)
+              return {
+                kind: "REFUSAL",
+                state: confirmed ? "NO_RECORDS" : "UNAVAILABLE",
+                missing: !!confirmed,
+              } as const;
+            if (policy.excluded)
+              return { kind: "REFUSAL", state: "EXCLUDED", missing: false } as const;
+          }
+          references = await bounded(
+            this.repository.readableReferences(
+              c,
+              referenceCandidates([
+                input.question,
+                ...(input.previousQuestions ?? []),
+                selectedProject ?? "",
+                ...subjects,
+              ]),
+            ),
+          );
+          return { kind: "READY" } as const;
+        }),
       );
+      if (initial.kind === "FALLBACK") return initial;
+      if (initial.kind === "REFUSAL") return await refusal(initial.state, initial.missing);
       const subjectProjects = knownProjects
         .filter((p) => subjects.includes(p.projectKey))
         .map((p) => ({
@@ -269,23 +290,31 @@ export class AskAssistant {
         ),
       });
       for (;;) {
-        if (!(await bounded(this.repository.enabled(c)))) return await fallback("DISABLED");
-        if (!(await bounded(this.tools.canSend(c, sources))))
-          return await fallback("ACCESS_CHANGED");
-        const id = await bounded(
-          this.repository.reserveCall(c, this.config, this.clock(), {
-            toolNames: names,
-            sourceIds: sources.map((s) => s.sourceId),
+        const reservation = await bounded(
+          this.steps.reserve(c, async () => {
+            if (!(await bounded(this.repository.enabled(c))))
+              return { kind: "REFUSED", reason: "DISABLED" } as const;
+            if (!(await bounded(this.tools.canSend(c, sources))))
+              return { kind: "REFUSED", reason: "ACCESS_CHANGED" } as const;
+            const id = await bounded(
+              this.repository.reserveCall(c, this.config, this.clock(), {
+                toolNames: names,
+                sourceIds: sources.map((s) => s.sourceId),
+              }),
+            );
+            if (!id) return { kind: "REFUSED", reason: "DAILY_CAP" } as const;
+            return { kind: "RESERVED", id } as const;
           }),
         );
-        if (!id) return await fallback("DAILY_CAP");
+        if (reservation.kind === "REFUSED") return await fallback(reservation.reason);
+        const id = reservation.id;
         started = true;
         currentCallId = id;
         lastCallId = id;
         const allowTools = !answerOnly && calls < this.config.maxToolCalls && modelCalls < 4;
         modelCalls++;
         const reply = await bounded(
-          this.model.generate({
+          this.model!.generate({
             instructions: `${instructions}\nAnswer language: ${locale}.`,
             messages,
             tools: allowTools ? definitions : [],
@@ -312,8 +341,13 @@ export class AskAssistant {
           return await fallback("OUTPUT_CAP");
         if (reply.result.kind === "ANSWER") {
           if (
-            !(await bounded(this.repository.enabled(c))) ||
-            !(await bounded(this.tools.canSend(c, sources)))
+            !(await bounded(
+              this.steps.read(
+                c,
+                async () =>
+                  (await this.repository.enabled(c)) && (await this.tools.canSend(c, sources)),
+              ),
+            ))
           )
             return await fallback("ACCESS_CHANGED");
           const raw = parseFactAnswer(reply.result.answer);
@@ -451,8 +485,14 @@ export class AskAssistant {
             safeSources[0]!.projectKeys.length === 0
           ) {
             if (
-              !(await bounded(this.repository.enabled(c))) ||
-              !(await bounded(this.tools.canSend(c, safeSources)))
+              !(await bounded(
+                this.steps.read(
+                  c,
+                  async () =>
+                    (await this.repository.enabled(c)) &&
+                    (await this.tools.canSend(c, safeSources)),
+                ),
+              ))
             )
               return await fallback("ACCESS_CHANGED");
             searchedText = call.arguments.query.slice(0, 280);
@@ -467,8 +507,14 @@ export class AskAssistant {
             safeSources[0]!.projectKeys.length === 0
           ) {
             if (
-              !(await bounded(this.repository.enabled(c))) ||
-              !(await bounded(this.tools.canSend(c, safeSources)))
+              !(await bounded(
+                this.steps.read(
+                  c,
+                  async () =>
+                    (await this.repository.enabled(c)) &&
+                    (await this.tools.canSend(c, safeSources)),
+                ),
+              ))
             )
               return await fallback("ACCESS_CHANGED");
             await this.repository.finishTurn(c, "ANSWERED");

@@ -1,3 +1,4 @@
+import type { WorkspaceAccountRecord } from "@/repositories/ports/workspace-account-repository";
 import { isCapability } from "@/modules/runtime-context/capabilities";
 import type {
   Capability,
@@ -37,6 +38,9 @@ type PrismaResolvedSessionRow = {
   organization: {
     dataClassification: ResolvedDemoSessionRecord["organizationDataClassification"];
     primaryLocale: string;
+    nameEn: string;
+    nameZhTw: string;
+    areaDisplayUnit: string;
   };
   membership: {
     id: string;
@@ -47,6 +51,8 @@ type PrismaResolvedSessionRow = {
       id: string;
       organizationId: string;
       active: boolean;
+      nameEn: string;
+      nameZhTw: string;
     };
     capabilityGrants: PrismaGrantRow[];
     assignments: PrismaAssignmentRow[];
@@ -68,6 +74,7 @@ type PrismaIssuableMembershipRow = {
 };
 
 export type PrismaDemoSessionDatabase = {
+  $queryRaw<T>(query: TemplateStringsArray, ...values: unknown[]): Promise<T>;
   demoSession: {
     findUnique(args: unknown): Promise<PrismaResolvedSessionRow | null>;
     create(args: unknown): Promise<unknown>;
@@ -115,54 +122,37 @@ function validAssignments(
 }
 
 export class PrismaDemoSessionRepository implements DemoSessionRepositoryPort {
+  private workspaceIdentity: {
+    account: WorkspaceAccountRecord;
+    organization: { id: string; areaDisplayUnit: string };
+  } | null = null;
   constructor(private readonly database: PrismaDemoSessionDatabase) {}
+  getWorkspaceIdentity() {
+    return this.workspaceIdentity;
+  }
 
   async findByTokenHash(tokenHash: string): Promise<ResolvedDemoSessionRecord | null> {
-    const row = await this.database.demoSession.findUnique({
-      where: { tokenHash },
-      select: {
-        id: true,
-        organizationId: true,
-        membershipId: true,
-        tokenHash: true,
-        preferredLocale: true,
-        issuedAt: true,
-        expiresAt: true,
-        revokedAt: true,
-        organization: {
-          select: {
-            dataClassification: true,
-            primaryLocale: true,
-          },
-        },
-        membership: {
-          select: {
-            id: true,
-            organizationId: true,
-            active: true,
-            role: true,
-            person: {
-              select: { id: true, organizationId: true, active: true },
-            },
-            capabilityGrants: {
-              select: {
-                organizationId: true,
-                capability: true,
-                effect: true,
-              },
-            },
-            assignments: {
-              select: {
-                organizationId: true,
-                projectId: true,
-                canReadActuals: true,
-                canCreateAction: true,
-              },
-            },
-          },
-        },
-      },
-    });
+    this.workspaceIdentity = null;
+    const [row] = await this.database.$queryRaw<PrismaResolvedSessionRow[]>`
+      SELECT s.id, s."organizationId", s."membershipId", s."tokenHash", s."preferredLocale",
+        s."issuedAt", s."expiresAt", s."revokedAt",
+        jsonb_build_object('dataClassification',o."dataClassification",'primaryLocale',o."primaryLocale",
+          'nameEn',o."nameEn",'nameZhTw',o."nameZhTw",'areaDisplayUnit',o."areaDisplayUnit") AS organization,
+        jsonb_build_object('id',m.id,'organizationId',m."organizationId",'active',m.active,'role',m.role,
+          'person',jsonb_build_object('id',p.id,'organizationId',p."organizationId",'active',p.active,
+            'nameEn',p."nameEn",'nameZhTw',p."nameZhTw"),
+          'capabilityGrants',COALESCE((SELECT jsonb_agg(jsonb_build_object(
+            'organizationId',g."organizationId",'capability',g.capability,'effect',g.effect))
+            FROM "MembershipCapabilityGrant" g WHERE g."membershipId"=m.id),'[]'::jsonb),
+          'assignments',COALESCE((SELECT jsonb_agg(jsonb_build_object(
+            'organizationId',a."organizationId",'projectId',a."projectId",'canReadActuals',a."canReadActuals",'canCreateAction',a."canCreateAction"))
+            FROM "ProjectAssignment" a WHERE a."membershipId"=m.id),'[]'::jsonb)) AS membership
+      FROM "DemoSession" s
+      JOIN "Organization" o ON o.id=s."organizationId"
+      JOIN "Membership" m ON m.id=s."membershipId" AND m."organizationId"=s."organizationId"
+      JOIN "Person" p ON p.id=m."personId" AND p."organizationId"=m."organizationId"
+      WHERE s."tokenHash"=${tokenHash}
+    `;
 
     if (!row) return null;
     if (row.membershipId !== row.membership.id) return null;
@@ -172,6 +162,22 @@ export class PrismaDemoSessionRepository implements DemoSessionRepositoryPort {
     const grants = validGrants(row.membership.capabilityGrants, row.organizationId);
     const projectAssignments = validAssignments(row.membership.assignments, row.organizationId);
     if (!grants || !projectAssignments) return null;
+
+    if (row.membership.active && row.membership.person.active) {
+      this.workspaceIdentity = {
+        account: {
+          organizationId: row.organizationId,
+          membershipId: row.membership.id,
+          personId: row.membership.person.id,
+          person: {
+            nameEn: row.membership.person.nameEn,
+            nameZhTw: row.membership.person.nameZhTw,
+          },
+          organization: { nameEn: row.organization.nameEn, nameZhTw: row.organization.nameZhTw },
+        },
+        organization: { id: row.organizationId, areaDisplayUnit: row.organization.areaDisplayUnit },
+      };
+    }
 
     return {
       sessionId: row.id,

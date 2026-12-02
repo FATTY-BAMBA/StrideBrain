@@ -9,7 +9,7 @@ import { PrismaFirmListsRepository } from "@/repositories/prisma/prisma-firm-lis
 import { PrismaFirmListsWriteRepository } from "@/repositories/prisma/prisma-firm-lists-write-repository";
 export function createFirmListServices(context: RuntimeContext) {
   return {
-    get: new GetFirmListSettings(new PrismaFirmListsRepository(getFirmPrismaClient(context))),
+    get: new GetFirmListSettings(new PrismaFirmListsRepository(getFirmPrismaClient(context), true)),
     change: new ChangeFirmList(new PrismaFirmListsWriteRepository(getFirmPrismaClient(context))),
   };
 }

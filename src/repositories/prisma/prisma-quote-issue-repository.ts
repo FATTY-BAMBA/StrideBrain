@@ -1,3 +1,4 @@
+import type { RequestReads } from "@/repositories/ports/request-reads";
 import { orderQuoteLines } from "@/modules/quote-draft/domain/quote-line-order";
 import { randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "../../../.generated/prisma/client";
@@ -33,6 +34,7 @@ export class PrismaQuoteIssueSession
     if (!context.capabilities.has("settings:manage") && !context.capabilities.has("quote:read"))
       return null;
     if (
+      !this.reads?.owns(context) &&
       !(await this.tx.membership.findFirst({
         where: { id: context.membershipId, organizationId: context.organizationId, active: true },
         select: { id: true },
@@ -61,29 +63,30 @@ export class PrismaQuoteIssueSession
       auth = new AuthorizationService();
     if (!job || !auth.canReadCommercial(context, job.id, "QUOTE").allowed) return null;
     const organizationId = context.organizationId;
-    const project = await this.tx.project.findFirst({
-      where: { id: job.id, organizationId },
-      select: {
-        nameEn: true,
-        nameZhTw: true,
-        clientId: true,
-        client: { select: { organizationId: true, nameEn: true, nameZhTw: true } },
-        organization: { select: { timezone: true } },
-      },
-    });
+    const project = this.reads?.owns(context)
+      ? await this.quoteProject(context, projectKey)
+      : await this.tx.project.findFirst({
+          where: { id: job.id, organizationId },
+          select: {
+            nameEn: true,
+            nameZhTw: true,
+            clientId: true,
+            client: { select: { organizationId: true, nameEn: true, nameZhTw: true } },
+            organization: { select: { timezone: true } },
+          },
+        });
     if (!project || project.client.organizationId !== organizationId) return null;
-    const clientDetails = context.capabilities.has("client:read")
-      ? await this.tx.client.findFirst({
-          where: { id: project.clientId, organizationId },
-          select: { contactPerson: true, address: true, taxId: true },
-        })
-      : null;
+    const clientDetails = await this.clientDetails(context, project.clientId);
     const current = await this.getSaved(context, job);
     const descriptions = current
-      ? await this.tx.quoteItem.findMany({
-          where: { organizationId, quoteVersionId: current.id },
-          select: { id: true, descriptionEn: true, descriptionZhTw: true },
-        })
+      ? this.reads?.owns(context)
+        ? ((await this.savedRow(context, job))?.items ?? []).map(
+            ({ id, descriptionEn, descriptionZhTw }) => ({ id, descriptionEn, descriptionZhTw }),
+          )
+        : await this.tx.quoteItem.findMany({
+            where: { organizationId, quoteVersionId: current.id },
+            select: { id: true, descriptionEn: true, descriptionZhTw: true },
+          })
       : [];
     const versions = await this.tx.quoteVersion.findMany({
       where: {
@@ -504,14 +507,21 @@ export class PrismaQuoteIssueSession
   }
 }
 export class PrismaQuoteIssueRepository implements QuoteIssueRepositoryPort {
-  constructor(private readonly database: PrismaClient) {}
+  constructor(
+    private readonly database: PrismaClient,
+    private readonly useRequestLists = false,
+    private readonly reads?: RequestReads,
+  ) {}
   async transaction<T>(work: (tx: QuoteIssueSessionPort) => Promise<T>): Promise<T> {
     for (let attempt = 0; ; attempt++)
       try {
-        return await this.database.$transaction((tx) => work(new PrismaQuoteIssueSession(tx)), {
-          isolationLevel: "Serializable",
-          timeout: 20000,
-        });
+        return await this.database.$transaction(
+          (tx) => work(new PrismaQuoteIssueSession(tx, this.useRequestLists, this.reads)),
+          {
+            isolationLevel: "Serializable",
+            timeout: 20000,
+          },
+        );
       } catch (error) {
         const code = error && typeof error === "object" && "code" in error ? error.code : null;
         if (attempt >= 2 || !["P2034", "P2002"].includes(String(code))) throw error;

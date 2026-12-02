@@ -1,3 +1,5 @@
+import { projectWorkspaceDatabase } from "@/repositories/prisma/project-workspace-database";
+import { requestReads } from "./request-reads";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { getFirmPrismaClient, readLoader, runFirmReads } from "@/lib/server/prisma";
 import { createInternalReviewServices } from "@/lib/server/internal-review-services";
@@ -33,11 +35,12 @@ export function createProjectListService(context: RuntimeContext): ListAuthorize
 export function createProjectWorkspaceService(
   context: RuntimeContext,
   includeActions = true,
+  useRequestRecords = true,
 ): Pick<GetProjectWorkspace, "execute"> {
   const database = getFirmPrismaClient(context) as unknown as ProjectWorkspaceDatabase;
   const reads = new GetProjectWorkspace(
-    new PrismaProjectRepository(database),
-    new PrismaProjectWorkspaceRepository(database),
+    new PrismaProjectRepository(database, useRequestRecords ? requestReads(context) : undefined),
+    new PrismaProjectWorkspaceRepository(projectWorkspaceDatabase(getFirmPrismaClient(context))),
     undefined,
     undefined,
     undefined,

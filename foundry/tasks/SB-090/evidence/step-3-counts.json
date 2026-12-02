@@ -1,0 +1,3241 @@
+[
+  {
+    "name": "Home",
+    "roundTrips": [
+      49,
+      49,
+      49
+    ],
+    "transactions": [
+      [
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "trips": 10,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project",
+                "Quote",
+                "QuoteVersion"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote",
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProposedAction",
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ComparisonRun"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "trips": 26,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project",
+                "ProjectCostVersion"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectCostVersion"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "CostLine"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceConflict"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectCostVersion"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "CostLine"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceConflict"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectCostVersion"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "CostLine"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceConflict"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        }
+      ]
+    ],
+    "samples": [
+      93.5419579999998,
+      103.01774999999998,
+      105.14204199999995
+    ],
+    "median": 103.01774999999998,
+    "p95": 105.14204199999995
+  },
+  {
+    "name": "Projects",
+    "roundTrips": [
+      9,
+      9,
+      9
+    ],
+    "transactions": [
+      [
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        }
+      ]
+    ],
+    "samples": [
+      38.4809580000001,
+      38.58808399999998,
+      39.204374999999345
+    ],
+    "median": 38.58808399999998,
+    "p95": 39.204374999999345
+  },
+  {
+    "name": "Job",
+    "roundTrips": [
+      38,
+      38,
+      38
+    ],
+    "transactions": [
+      [
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "trips": 14,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectAssignment",
+                "Membership",
+                "Person",
+                "ProjectScope",
+                "ProjectSupplier",
+                "Supplier",
+                "ProjectMaterial",
+                "Material",
+                "Project",
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ForecastCostVersion"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectCostVersion"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference",
+                "DocumentVersion",
+                "Document"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "DocumentVersion"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Document"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "SupplierOffer"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Supplier"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceConflict",
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "trips": 15,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "LOCK",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "DemoSession"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Person"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectAssignment"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Action"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        }
+      ]
+    ],
+    "samples": [
+      49.82474999999977,
+      66.78566599999976,
+      67.58199999999943
+    ],
+    "median": 66.78566599999976,
+    "p95": 67.58199999999943
+  },
+  {
+    "name": "Quote",
+    "roundTrips": [
+      33,
+      33,
+      33
+    ],
+    "transactions": [
+      [
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "trips": 14,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectScope"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteSection"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "trips": 10,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ComparisonRun"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EconomicsEnrichmentRun"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        }
+      ]
+    ],
+    "samples": [
+      46.8341249999994,
+      50.858916000001045,
+      56.82249999999931
+    ],
+    "median": 50.858916000001045,
+    "p95": 56.82249999999931
+  },
+  {
+    "name": "People",
+    "roundTrips": [
+      12,
+      12,
+      12
+    ],
+    "transactions": [
+      [
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "trips": 7,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Person"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectAssignment"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        }
+      ]
+    ],
+    "samples": [
+      32.189667000000554,
+      35.19316600000093,
+      36.8989160000001
+    ],
+    "median": 35.19316600000093,
+    "p95": 36.8989160000001
+  },
+  {
+    "name": "Assistant",
+    "roundTrips": [
+      163,
+      163,
+      163
+    ],
+    "transactions": [
+      [
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "trips": 5,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote",
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Quote"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "trips": 3,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "trips": 8,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "AssistantUsage"
+              ]
+            },
+            {
+              "command": "INSERT",
+              "tables": [
+                "AssistantUsage"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "UPDATE",
+              "tables": [
+                "AssistantUsage"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "trips": 34,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectScope"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobType"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobType"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmWorkCategory"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmQuoteUnit"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteSection"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ComparisonRun"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EconomicsEnrichmentRun"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "trips": 5,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "trips": 8,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "AssistantUsage"
+              ]
+            },
+            {
+              "command": "INSERT",
+              "tables": [
+                "AssistantUsage"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "UPDATE",
+              "tables": [
+                "AssistantUsage"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "trips": 5,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "UPDATE",
+              "tables": [
+                "AssistantUsage"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "trips": 6,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "AssistantTurnTiming"
+              ]
+            },
+            {
+              "command": "INSERT",
+              "tables": [
+                "AssistantTurnTiming"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "AssistantTurnTiming"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        }
+      ]
+    ],
+    "samples": [
+      191.29779099999905,
+      216.0112079999999,
+      217.85437499999898
+    ],
+    "median": 216.0112079999999,
+    "p95": 217.85437499999898
+  },
+  {
+    "name": "Stage change and render",
+    "roundTrips": [
+      23,
+      23,
+      23
+    ],
+    "transactions": [
+      [
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "trips": 9,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "AuditEvent"
+              ]
+            },
+            {
+              "command": "UPDATE",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "INSERT",
+              "tables": [
+                "AuditEvent"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        }
+      ]
+    ],
+    "samples": [
+      122.03299999999945,
+      124.93458299999838,
+      158.0817500000012
+    ],
+    "median": 124.93458299999838,
+    "p95": 158.0817500000012
+  },
+  {
+    "name": "Quote draft save and render",
+    "roundTrips": [
+      146,
+      146,
+      146
+    ],
+    "transactions": [
+      [
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "trips": 31,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectScope"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobType"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobType"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmWorkCategory"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmQuoteUnit"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "AuditEvent"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteSection"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion"
+              ]
+            },
+            {
+              "command": "INSERT",
+              "tables": [
+                "QuoteVersion"
+              ]
+            },
+            {
+              "command": "INSERT",
+              "tables": [
+                "QuoteSection"
+              ]
+            },
+            {
+              "command": "INSERT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "INSERT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "UPDATE",
+              "tables": [
+                "QuoteVersion"
+              ]
+            },
+            {
+              "command": "INSERT",
+              "tables": [
+                "AuditEvent"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "trips": 15,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectScope"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteSection"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "trips": 8,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteSection"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "trips": 16,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectScope"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ComparisonRun"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EconomicsEnrichmentRun"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "trips": 8,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteSection"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "trips": 16,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectScope"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ComparisonRun"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EconomicsEnrichmentRun"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": null,
+          "trips": 1,
+          "statements": [
+            {
+              "command": "SELECT",
+              "tables": [
+                "MembershipCapabilityGrant",
+                "ProjectAssignment",
+                "DemoSession",
+                "Organization",
+                "Membership",
+                "Person"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "FirmJobTypeRelation",
+                "FirmJobType",
+                "FirmWorkCategory",
+                "FirmQuoteUnit",
+                "FirmClientType"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "trips": 15,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SET",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Membership"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Organization"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ProjectScope"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteDocumentDetails"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Client"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteVersion",
+                "Quote"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteItem"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "QuoteSection"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EvidenceReference"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "trips": 4,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "Project"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "trips": 5,
+          "statements": [
+            {
+              "command": "BEGIN",
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "firmSetup": true,
+              "tables": []
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "ComparisonRun"
+              ]
+            },
+            {
+              "command": "SELECT",
+              "tables": [
+                "EconomicsEnrichmentRun"
+              ]
+            },
+            {
+              "command": "COMMIT",
+              "tables": []
+            }
+          ]
+        }
+      ]
+    ],
+    "samples": [
+      202.37416599999779,
+      214.93304100000023,
+      224.2512919999972
+    ],
+    "median": 214.93304100000023,
+    "p95": 224.2512919999972
+  }
+]

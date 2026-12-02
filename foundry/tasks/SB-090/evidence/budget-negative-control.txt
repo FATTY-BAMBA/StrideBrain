@@ -1,0 +1,23 @@
+
+> stridebrain@0.1.0 test:database-trips
+> node tests/database-trips/budget.mjs
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Home: update the explicit budget only with a reviewed trip change
+
+68 !== 67
+
+    at file://<repository>/tests/database-trips/budget.mjs:16:12
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 68,
+  expected: 67,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

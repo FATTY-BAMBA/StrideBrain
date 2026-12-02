@@ -18,6 +18,9 @@ function resolvedRow(overrides: Record<string, unknown> = {}) {
     organization: {
       dataClassification: "DEMO_SYNTHETIC",
       primaryLocale: "zh-TW",
+      nameEn: "Firm",
+      nameZhTw: "公司",
+      areaDisplayUnit: "m2",
     },
     membership: {
       id: "membership_horizon_mei",
@@ -28,6 +31,8 @@ function resolvedRow(overrides: Record<string, unknown> = {}) {
         id: "person_horizon_mei",
         organizationId: "org_horizon",
         active: true,
+        nameEn: "Member",
+        nameZhTw: "成員",
       },
       capabilityGrants: [
         {
@@ -51,6 +56,7 @@ function resolvedRow(overrides: Record<string, unknown> = {}) {
 
 function databaseWithSession(value: unknown): PrismaDemoSessionDatabase {
   return {
+    $queryRaw: vi.fn().mockResolvedValue(value ? [value] : []),
     demoSession: {
       findUnique: vi.fn().mockResolvedValue(value),
       create: vi.fn(),
@@ -67,9 +73,12 @@ describe("PrismaDemoSessionRepository", () => {
 
     const result = await repository.findByTokenHash("a".repeat(64));
 
-    expect(database.demoSession.findUnique).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { tokenHash: "a".repeat(64) } }),
-    );
+    expect(database.demoSession.findUnique).not.toHaveBeenCalled();
+    expect(database.$queryRaw).toHaveBeenCalledOnce();
+    const [sql, ...values] = vi.mocked(database.$queryRaw).mock.calls[0]!;
+    expect(sql.join("?")).toContain('WHERE s."tokenHash"=?');
+    expect(values).toEqual(["a".repeat(64)]);
+    expect(sql.join("?")).not.toContain('"email"');
     expect(result?.grants).toEqual([{ capability: "commercial:actual-read", effect: "ALLOW" }]);
     expect(result?.assignments).toEqual([
       {

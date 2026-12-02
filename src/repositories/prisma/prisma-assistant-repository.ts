@@ -1,3 +1,7 @@
+import type { AssistantDatabaseStep } from "./assistant-database-step";
+import { requestHomeSettings } from "./request-home-settings";
+import type { RequestReads } from "@/repositories/ports/request-reads";
+import { requestProject } from "./request-project";
 import { mentionsUnreadableIdentity } from "@/modules/assistant/domain/subjects";
 import { createHash, randomUUID } from "node:crypto";
 import type { PrismaClient, Prisma } from "../../../.generated/prisma/client";
@@ -42,13 +46,25 @@ async function job(tx: Prisma.TransactionClient, c: RuntimeContext, key: string)
   return row && new AuthorizationService().canReadProject(c, row.id).allowed ? row : null;
 }
 export class PrismaAssistantRepository implements AssistantRepositoryPort, AssistantTurnTimingPort {
-  constructor(private readonly db: PrismaClient) {}
+  constructor(
+    private readonly db: PrismaClient,
+    private readonly reads?: RequestReads,
+    private readonly step?: () => AssistantDatabaseStep | undefined,
+  ) {}
+  private current(context: RuntimeContext) {
+    const step = this.step?.();
+    return step?.reads.owns(context) ? step : undefined;
+  }
+  private async active(context: RuntimeContext) {
+    const step = this.current(context);
+    return step ? step.active : !!(await member(this.db, context));
+  }
   async questionMentionsUnreadableJob(
     c: RuntimeContext,
     question: string,
     onTypedMatch?: (text: string) => void,
   ) {
-    if (!c.capabilities.has("project:read") || !(await member(this.db, c))) return true;
+    if (!c.capabilities.has("project:read") || !(await this.active(c))) return true;
     if (c.role === "ORGANIZATION_ADMIN") return false;
     const rows = await this.db.project.findMany({
       where: {
@@ -77,7 +93,7 @@ export class PrismaAssistantRepository implements AssistantRepositoryPort, Assis
     return mentionsUnreadableIdentity(question, readable, unreadable, onTypedMatch);
   }
   async readableReferences(c: RuntimeContext, candidates: readonly string[]) {
-    if (!c.capabilities.has("project:read") || !(await member(this.db, c)) || !candidates.length)
+    if (!c.capabilities.has("project:read") || !(await this.active(c)) || !candidates.length)
       return [];
     const predicate: Prisma.ProjectWhereInput = {
       organizationId: c.organizationId,
@@ -113,7 +129,15 @@ export class PrismaAssistantRepository implements AssistantRepositoryPort, Assis
     ];
   }
   async enabled(c: RuntimeContext) {
-    if (!c.capabilities.has("project:read") || !(await member(this.db, c))) return false;
+    const step = this.current(c);
+    if (step)
+      return (
+        step.active &&
+        (await requestHomeSettings(this.db, step.reads, c))?.assistantEnabled === true
+      );
+    if (this.reads?.owns(c))
+      return (await requestHomeSettings(this.db, this.reads, c))?.assistantEnabled === true;
+    if (!c.capabilities.has("project:read") || !(await this.active(c))) return false;
     return (
       (
         await this.db.organization.findUnique({
@@ -124,11 +148,18 @@ export class PrismaAssistantRepository implements AssistantRepositoryPort, Assis
     );
   }
   async jobPolicy(c: RuntimeContext, key: string) {
-    const row = await job(this.db, c, key);
+    const step = this.current(c);
+    if (step) {
+      const row = step.active ? await requestProject(this.db, step.reads, c, key) : null;
+      return row ? { id: row.id, excluded: row.aiExcluded } : null;
+    }
+    const row = this.reads?.owns(c)
+      ? await requestProject(this.db, this.reads, c, key)
+      : await job(this.db, c, key);
     return row ? { id: row.id, excluded: row.aiExcluded } : null;
   }
   async settings(c: RuntimeContext, monthStart: Date, now = new Date()) {
-    if (!c.capabilities.has("settings:manage") || !(await member(this.db, c))) return null;
+    if (!c.capabilities.has("settings:manage") || !(await this.active(c))) return null;
     const [org, usage, unmeteredCalls, failures, timings, recentTimings] = await Promise.all([
       this.db.organization.findUnique({
         where: { id: c.organizationId },
@@ -200,24 +231,26 @@ export class PrismaAssistantRepository implements AssistantRepositoryPort, Assis
       !c.capabilities.has("project:read") ||
       !Number.isSafeInteger(serverDurationMs) ||
       serverDurationMs < 0 ||
-      serverDurationMs > 3600000 ||
-      !(await member(this.db, c))
+      serverDurationMs > 3600000
     )
       return;
-    await this.db.assistantTurnTiming.upsert({
-      where: {
-        organizationId_requestId: { organizationId: c.organizationId, requestId: c.requestId },
-      },
-      create: {
-        id: randomUUID(),
-        organizationId: c.organizationId,
-        membershipId: c.membershipId,
-        requestId: c.requestId,
-        startedAt,
-        completedAt,
-        serverDurationMs,
-      },
-      update: {},
+    await this.db.$transaction(async (tx) => {
+      if (!(await member(tx, c))) return;
+      await tx.assistantTurnTiming.upsert({
+        where: {
+          organizationId_requestId: { organizationId: c.organizationId, requestId: c.requestId },
+        },
+        create: {
+          id: randomUUID(),
+          organizationId: c.organizationId,
+          membershipId: c.membershipId,
+          requestId: c.requestId,
+          startedAt,
+          completedAt,
+          serverDurationMs,
+        },
+        update: {},
+      });
     });
   }
   async setControl(
@@ -283,13 +316,18 @@ export class PrismaAssistantRepository implements AssistantRepositoryPort, Assis
   }
   reserveCall: AssistantRepositoryPort["reserveCall"] = async (c, config, now, sent) => {
     if (!c.capabilities.has("project:read")) return null;
-    return this.db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${c.organizationId}, 39))::text`;
-      if (!(await member(tx, c))) return null;
-      const org = await tx.organization.findUnique({
-        where: { id: c.organizationId },
-        select: { assistantEnabled: true },
-      });
+    const step = this.current(c);
+    const reservation = step?.kind === "reservation" ? step : undefined;
+    const work = async (tx: Prisma.TransactionClient) => {
+      if (!reservation)
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${c.organizationId}, 39))::text`;
+      if (!(reservation ? reservation.active : await member(tx, c))) return null;
+      const org = reservation
+        ? await requestHomeSettings(tx, reservation.reads, c)
+        : await tx.organization.findUnique({
+            where: { id: c.organizationId },
+            select: { assistantEnabled: true },
+          });
       if (!org?.assistantEnabled) return null;
       const day = new Date(now);
       day.setUTCHours(0, 0, 0, 0);
@@ -314,7 +352,8 @@ export class PrismaAssistantRepository implements AssistantRepositoryPort, Assis
         },
       });
       return id;
-    });
+    };
+    return reservation ? work(reservation.transaction!) : this.db.$transaction(work);
   };
   meterCall: AssistantRepositoryPort["meterCall"] = async (c, id, usage, estimatedUsd) => {
     if (!c.capabilities.has("project:read")) return;

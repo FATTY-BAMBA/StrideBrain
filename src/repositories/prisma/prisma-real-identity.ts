@@ -1,12 +1,52 @@
+import type { WorkspaceAccountRecord } from "@/repositories/ports/workspace-account-repository";
 import { getServerEnvironment } from "@/lib/env/server-env";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../../../.generated/prisma/client";
 import { resolveCapabilities, isCapability } from "@/modules/runtime-context/capabilities";
-import type { Capability, RuntimeContext } from "@/modules/runtime-context/contracts";
+import type {
+  Capability,
+  CapabilityGrantEffect,
+  Role,
+  RuntimeContext,
+} from "@/modules/runtime-context/contracts";
 import type {
   RealIdentityRepositoryPort,
   VerifiedSession,
 } from "@/repositories/ports/real-identity";
+
+type IdentityMember = {
+  id: string;
+  organizationId: string;
+  personId: string;
+  role: Role;
+  active: boolean;
+  invitationStatus: string;
+  linkedToFirm: boolean;
+  organization: {
+    id: string;
+    nameEn: string;
+    nameZhTw: string;
+    primaryLocale: string;
+    areaDisplayUnit: string;
+    dataClassification: RuntimeContext["dataMode"];
+  };
+  person: { id: string; organizationId: string; active: boolean; nameEn: string; nameZhTw: string };
+  assignments: {
+    organizationId: string;
+    projectId: string;
+    canReadActuals: boolean;
+    canCreateAction: boolean;
+  }[];
+  capabilityGrants: { organizationId: string; capability: string; effect: CapabilityGrantEffect }[];
+};
+type IdentityState = {
+  choices: IdentityMember[];
+  context: RuntimeContext | null;
+  workspaceIdentity: {
+    account: WorkspaceAccountRecord;
+    organization: { id: string; areaDisplayUnit: string };
+  } | null;
+};
 
 export class PrismaRealIdentity implements RealIdentityRepositoryPort {
   constructor(
@@ -26,35 +66,63 @@ export class PrismaRealIdentity implements RealIdentityRepositoryPort {
     });
   }
   async resolve(session: VerifiedSession): Promise<RuntimeContext | null> {
-    const current = await this.db.authSession.findUnique({ where: { id: session.id } });
-    if (!current || current.userId !== session.userId || current.expiresAt <= new Date())
-      return null;
-    const choices = await this.choices(session.userId);
-    const membership = current.selectedMembershipId
-      ? choices.find((m) => m.id === current.selectedMembershipId)
+    return (await this.loadIdentity(session)).context;
+  }
+  /** One request snapshot. Nothing is retained on the repository instance. */
+  async loadIdentity(session: VerifiedSession): Promise<IdentityState> {
+    const [record] = await this.db.$queryRaw<
+      { live: boolean; selectedMembershipId: string | null; choices: IdentityMember[] }[]
+    >`
+      WITH current_session AS (SELECT "userId", "expiresAt", "selectedMembershipId" FROM "AuthSession" WHERE id=${session.id})
+      SELECT COALESCE((SELECT "userId"=${session.userId} AND "expiresAt">${new Date()} FROM current_session),false) AS live,
+        (SELECT "selectedMembershipId" FROM current_session) AS "selectedMembershipId",
+        COALESCE((SELECT jsonb_agg(jsonb_build_object(
+          'id',m.id,'organizationId',m."organizationId",'personId',m."personId",'role',m.role,'active',m.active,'invitationStatus',m."invitationStatus",
+          'organization',jsonb_build_object('id',o.id,'nameEn',o."nameEn",'nameZhTw',o."nameZhTw",'primaryLocale',o."primaryLocale",'areaDisplayUnit',o."areaDisplayUnit",'dataClassification',o."dataClassification"),
+          'linkedToFirm',EXISTS (SELECT 1 FROM "IdentityLink" l WHERE l."personId"=p.id AND l."authUserId"=${session.userId} AND l."organizationId"=m."organizationId"),
+          'person',jsonb_build_object('id',p.id,'organizationId',p."organizationId",'active',p.active,'nameEn',p."nameEn",'nameZhTw',p."nameZhTw"),
+          'capabilityGrants',COALESCE((SELECT jsonb_agg(jsonb_build_object('organizationId',g."organizationId",'capability',g.capability,'effect',g.effect)) FROM "MembershipCapabilityGrant" g WHERE g."membershipId"=m.id),'[]'::jsonb),
+          'assignments',COALESCE((SELECT jsonb_agg(jsonb_build_object('organizationId',a."organizationId",'projectId',a."projectId",'canReadActuals',a."canReadActuals",'canCreateAction',a."canCreateAction")) FROM "ProjectAssignment" a WHERE a."membershipId"=m.id),'[]'::jsonb)
+        ) ORDER BY m.id)
+        FROM "Membership" m JOIN "Person" p ON p.id=m."personId"
+        JOIN "Organization" o ON o.id=m."organizationId"
+        WHERE m.active AND m."invitationStatus"='JOINED' AND p.active
+          AND o."dataClassification"::text=${this.dataMode}
+          AND EXISTS (SELECT 1 FROM "IdentityLink" l WHERE l."personId"=p.id AND l."authUserId"=${session.userId})
+        ),'[]'::jsonb) AS choices
+    `;
+    const choices = record?.choices ?? [];
+    const row = record?.selectedMembershipId
+      ? choices.find((m) => m.id === record.selectedMembershipId)
       : choices.length === 1
         ? choices[0]
         : undefined;
-    if (!membership) return null;
-    const row = await this.db.membership.findUnique({
-      where: { id: membership.id },
-      include: {
-        person: { include: { identityLinks: true } },
-        organization: true,
-        assignments: true,
-        capabilityGrants: true,
-      },
-    });
     if (
-      !row?.active ||
-      row.organization.dataClassification !== this.dataMode ||
-      !row.person.active ||
-      row.invitationStatus !== "JOINED" ||
-      !row.person.identityLinks.some(
-        (l) => l.authUserId === session.userId && l.organizationId === row.organizationId,
-      )
+      !record?.live ||
+      !row ||
+      !row.linkedToFirm ||
+      row.person.organizationId !== row.organizationId
     )
-      return null;
+      return { choices, context: null, workspaceIdentity: null };
+    // The joined identity link must also belong to the selected member's firm.
+    // This predicate is enforced in the identity query above, not by browser data.
+    const context = this.contextFor(session, row);
+    return {
+      choices,
+      context,
+      workspaceIdentity: {
+        account: {
+          organizationId: row.organizationId,
+          membershipId: row.id,
+          personId: row.personId,
+          person: { nameEn: row.person.nameEn, nameZhTw: row.person.nameZhTw },
+          organization: { nameEn: row.organization.nameEn, nameZhTw: row.organization.nameZhTw },
+        },
+        organization: { id: row.organizationId, areaDisplayUnit: row.organization.areaDisplayUnit },
+      },
+    };
+  }
+  private contextFor(session: VerifiedSession, row: IdentityMember): RuntimeContext {
     const assignments = new Map(
       row.assignments
         .filter((a) => a.organizationId === row.organizationId)
