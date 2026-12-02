@@ -6,7 +6,7 @@ import { once } from "node:events";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
-import { boundedStep, safeError } from "./safety.mjs";
+import { boundedStep, safeError, observe } from "./safety.mjs";
 import { createRun, cleanupRun } from "../../tests/database/lifecycle.ts";
 
 /** Own disposable local database; production HTTP paths, restricted logins, no provider traffic. */
@@ -181,19 +181,23 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
       ]),
     );
     const page = await bounded("page", () => context.newPage());
+    const responseFor = (predicate) => observe(page.waitForResponse(predicate));
     await bounded("navigation", () => page.goto(origin + "/en"));
     await bounded("network idle", () => page.waitForLoadState("networkidle"));
     await measure("Assistant", async (_i, reset) => {
       await page.locator("textarea").fill("What is the quote total for PRJ-XINYI-026?");
       await reset();
-      const response = page.waitForResponse(
+      const response = responseFor(
         (r) => r.request().method() === "POST" && r.url() === origin + "/en",
       );
       const start = performance.now();
       await page.getByRole("button", { name: "Ask", exact: true }).click();
-      await bounded("response body", async () => (await response).finished());
+      await bounded("response headers", () => response);
+      const clear = page.getByRole("button", { name: "Clear conversation", exact: true });
+      await bounded("answer rendered", () => clear.waitFor());
       const elapsed = performance.now() - start;
-      await page.getByRole("button", { name: "Clear conversation", exact: true }).click();
+      await bounded("answer completed", snapshot);
+      await clear.click();
       return elapsed;
     });
     for (const name of ["Stage change and render", "Quote draft save and render"]) {
@@ -212,7 +216,7 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
             .selectOption(i % 2 ? "DESIGN" : "QUOTE_REVIEW");
           button = form.getByRole("button", { name: "Save stage", exact: true });
         } else {
-          const preview = page.waitForResponse(
+          const preview = responseFor(
             (r) => r.request().method() === "POST" && r.url().includes(path),
           );
           await page.getByLabel("Discount amount", { exact: true }).fill(String((i % 2) + 1));
@@ -222,7 +226,7 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
           button = page.getByRole("button", { name: "Save draft", exact: true });
         }
         await reset();
-        const response = page.waitForResponse(
+        const response = responseFor(
           (r) => r.request().method() === "POST" && r.url().includes(path),
         );
         const start = performance.now();
@@ -252,8 +256,9 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
               .waitFor(),
           );
         }
+        const elapsed = performance.now() - start;
         await bounded("render completed", snapshot);
-        return performance.now() - start;
+        return elapsed;
       });
     }
     return rows;

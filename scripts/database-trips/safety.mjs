@@ -38,3 +38,9 @@ export async function boundedStep(flow, step, work, timeout) {
     clearTimeout(timer);
   }
 }
+
+/** Attach a rejection handler before an intervening click can fail or time out. */
+export function observe(promise) {
+  void promise.catch(() => {});
+  return promise;
+}
