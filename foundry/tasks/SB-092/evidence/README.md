@@ -1,6 +1,6 @@
 # Local screenshot evidence
 
-Refreshed for review round 1 on 3 December 2026 (Asia/Taipei), from the locally checked production build with synthetic data only. Chromium; 1440px and 390px. The two 200% layout captures use 720 CSS pixels at device scale 2 (1440 physical pixels), not a manual browser-zoom check.
+Refreshed for review round 2 (phone search row) on 3 December 2026 (Asia/Taipei), from the locally checked production build with synthetic data only. Chromium; 1440px and 390px. The two 200% layout captures use 720 CSS pixels at device scale 2 (1440 physical pixels), not a manual browser-zoom check.
 
 [Machine-readable checks](browser-checks.json) · [Free replay](free-replay.json)
 

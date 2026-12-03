@@ -2,7 +2,7 @@
   "issue": 92,
   "branch": "build/sb-092-projects-v2",
   "base": "cd2c1dc5728dda170a8e52db355d40094021de5b",
-  "status": "review-round-1-complete-awaiting-product-director",
+  "status": "review-round-2-complete-awaiting-final-review",
   "deliveryStep": 8,
   "completedDeliverySteps": [
     1,
@@ -18,9 +18,10 @@
     7348140012,
     7348269619,
     7359172754,
-    7359328723
+    7359328723,
+    7364366769
   ],
-  "hostedAcceptance": "waiting for Product Director",
+  "hostedAcceptance": "passed on 4eeaea8 per owner Reviewer comment 7364366769; no second hosted run required for phone search fix",
   "paidEvaluation": "not authorized",
   "provisionalDecisions": [
     "four editable stage groups and group display labels",
@@ -28,7 +29,7 @@
     "施工 becomes 執行"
   ],
   "finalCi": "result reported on PR after the single fix push",
-  "reviewRound": 1,
+  "reviewRound": 2,
   "localCheck": "passed: 254 files / 2263 tests, build and 10 exact trip budgets",
   "browserCheck": "passed: 60 checks / 54 screenshots"
 }

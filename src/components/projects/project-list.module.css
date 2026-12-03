@@ -67,9 +67,15 @@
   .search {
     flex-basis: 100%;
   }
+  .search form {
+    flex-wrap: nowrap;
+  }
   .search form > .searchField {
     max-width: none;
-    flex-basis: 100%;
+    flex-basis: 0;
+  }
+  .search form > button {
+    flex-shrink: 0;
   }
   .nextAction a {
     min-height: var(--control-default);

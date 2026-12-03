@@ -86,6 +86,21 @@ try {
         `${name}: search width`,
       );
     if (width === 390) {
+      const search = root.getByRole("search");
+      if (await search.count()) {
+        const field = await search.locator('input[name="search"]').boundingBox();
+        const button = await search.locator('button[type="submit"]').boundingBox();
+        const bounds = await search.boundingBox();
+        assert.ok(Math.abs(field.y - button.y) < 0.5, `${name}: search must share one row`);
+        assert.ok(Math.abs(field.height - 44) < 0.5, `${name}: search field height`);
+        assert.ok(Math.abs(button.height - 44) < 0.5, `${name}: search button height`);
+        assert.ok(Math.abs(field.x - bounds.x) < 0.5, `${name}: field fills remaining width`);
+        assert.ok(
+          Math.abs(button.x + button.width - bounds.x - bounds.width) < 0.5,
+          `${name}: button aligns to row end`,
+        );
+        assert.ok(field.x + field.width < button.x, `${name}: search controls must not overlap`);
+      }
       for (const control of await root
         .locator('a,button,input:not([type="hidden"]),select')
         .all()) {
