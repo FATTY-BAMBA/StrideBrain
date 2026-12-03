@@ -1,52 +1,151 @@
-.groups,
-.group {
+.groups {
   display: grid;
   gap: var(--space-24);
   min-width: 0;
 }
-.count,
-.empty {
+.page {
+  gap: var(--space-24);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+  justify-content: space-between;
+}
+.search {
+  flex: 1;
+  min-width: min(100%, var(--quote-aside-width));
+}
+.search form > .searchField {
+  position: relative;
+  max-width: var(--quote-aside-width);
+  flex: 1;
+  min-width: 0;
+}
+.searchField input {
+  width: 100%;
+  min-height: var(--control-default);
+  padding: var(--space-8) var(--space-12) var(--space-8) var(--space-40);
+  border: var(--rule-hairline) solid var(--line-control);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+}
+.searchField input::placeholder {
   color: var(--muted);
 }
-.stageForm {
-  display: flex;
+.searchField svg {
+  position: absolute;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  left: var(--space-12);
+  top: var(--space-12);
+  color: var(--muted);
+}
+.searchField input:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+.groups .nextAction {
+  text-align: right;
+}
+.nextAction a {
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 14px 0;
+  gap: var(--space-8);
+  color: var(--accent);
+  font-weight: var(--weight-lead);
 }
-.stageForm select {
-  min-height: 44px;
-  max-width: 100%;
-  padding: 8px;
-  font: inherit;
+.emptyState {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-16);
+}
+@media (max-width: 599px) {
+  .search {
+    flex-basis: 100%;
+  }
+  .search form {
+    flex-wrap: nowrap;
+  }
+  .search form > .searchField {
+    max-width: none;
+    flex-basis: 0;
+  }
+  .search form > button {
+    flex-shrink: 0;
+  }
+  .nextAction a {
+    min-height: var(--control-default);
+  }
+}
+.stageTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control-chip);
+  padding: var(--space-4) var(--space-12);
+  border: var(--rule-hairline) solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
   color: var(--ink);
-  background: var(--canvas);
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-control);
-}
-.stageForm button {
-  min-height: 44px;
-}
-.stageForm p {
-  flex-basis: 100%;
-}
-.stageButton {
-  padding: 10px 16px;
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-control);
-  background: var(--canvas);
-  color: var(--accent-strong);
   font: inherit;
-  font-weight: 600;
   cursor: pointer;
 }
-.stageButton:disabled {
-  opacity: 0.55;
-  cursor: default;
+.stageTrigger svg {
+  width: var(--space-16);
+  height: var(--space-16);
+  color: var(--muted);
 }
-.stageButton:focus-visible,
-.stageForm select:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
+.groups .openRow,
+.groups .openRow:hover {
+  background: var(--accent-tint);
+}
+.panelForm {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-16);
+}
+.panelControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.panelControls select {
+  min-height: var(--control-default);
+  max-width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border: var(--rule-hairline) solid var(--line-control);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+}
+.hint {
+  font-size: var(--text-caption);
+  color: var(--muted);
+}
+.stageTrigger:focus-visible,
+.panelControls select:focus-visible,
+.success:focus {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+@media (max-width: 599px) {
+  .stageTrigger {
+    min-height: var(--control-default);
+  }
+}
+
+.search form {
+  justify-content: flex-end;
+}
+@media (max-width: 599px) {
+  .clearSearch {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-default);
+  }
 }

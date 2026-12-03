@@ -6,9 +6,11 @@ import styles from "./ui.module.css";
 export function FilterForm({
   children,
   loadingLabel,
+  role,
 }: {
   children: ReactNode;
   loadingLabel: string;
+  role?: "search";
 }) {
   const [pending, setPending] = useState(false);
   return (
@@ -16,6 +18,7 @@ export function FilterForm({
       <form
         className={styles.filters}
         method="get"
+        role={role}
         aria-busy={pending}
         onSubmit={() => setPending(true)}
       >

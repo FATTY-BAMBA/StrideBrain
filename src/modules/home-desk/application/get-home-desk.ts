@@ -1,3 +1,5 @@
+import { decisionsFromSources, decisionPriority, type HomeDecision } from "./decision-sources";
+export type { HomeDecision } from "./decision-sources";
 import { directReads, type ReadUnitPort } from "@/repositories/ports/read-unit";
 import { calendarDate } from "@/modules/localization/calendar-date";
 import { homeExamples } from "./home-examples";
@@ -9,7 +11,6 @@ import {
   type ClosedJobDifference,
 } from "@/modules/economics/domain/closed-job-economics-service";
 import { quoteReviewFinding } from "../domain/quote-review-finding";
-import type { StructuredEconomicsClaimDTO } from "@/modules/economics/domain/contracts";
 import type { GetHomeComparison } from "@/modules/home-intelligence/application/get-home-comparison";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import type { ProjectEntryDTO } from "@/modules/projects/application/list-authorized-projects";
@@ -20,21 +21,6 @@ import {
 } from "@/modules/projects/domain/stage-groups";
 import type { HomeDeskRepositoryPort } from "@/repositories/ports/home-desk-repository";
 
-export type HomeDecision = Readonly<{
-  key: string;
-  kind: "CONFIRM_REVIEW" | "REVIEW_QUOTE" | "ISSUE_QUOTE" | "AWAITING_CLIENT" | "DRAFT_QUOTE";
-  project: ProjectEntryDTO;
-  documentNumber?: string;
-  validUntil?: string;
-  canAccept?: boolean;
-  comparisonHint?: "NOT_RUN" | "OUT_OF_DATE";
-  claim?: StructuredEconomicsClaimDTO | undefined;
-  additionalFindingCount?: number | undefined;
-  comparisonRunId?: string | undefined;
-  enrichmentRunId?: string | undefined;
-  proposalKey?: string | undefined;
-  selectedProjectKeys?: readonly string[] | undefined;
-}>;
 export type HomeDesk = Readonly<{
   catalog: FirmLists;
   today: string;
@@ -60,13 +46,6 @@ export type HomeDesk = Readonly<{
   }>[];
 }>;
 export type HomeDeskOutcome = HomeDesk | Readonly<{ kind: "UNAVAILABLE" }>;
-const priority = {
-  CONFIRM_REVIEW: 0,
-  REVIEW_QUOTE: 1,
-  ISSUE_QUOTE: 2,
-  AWAITING_CLIENT: 3,
-  DRAFT_QUOTE: 4,
-} as const;
 
 export class GetHomeDesk {
   constructor(
@@ -171,57 +150,7 @@ export class GetHomeDesk {
         active.map((row) => row.id),
         now,
       );
-      for (const proposal of proposals) {
-        const job = active.find((row) => row.id === proposal.projectId);
-        if (proposal.kind === "ISSUE_QUOTE" || proposal.kind === "AWAITING_CLIENT") {
-          if (
-            job &&
-            proposal.organizationId === context.organizationId &&
-            this.authorization.canReadCommercial(context, job.id, "QUOTE").allowed &&
-            (proposal.kind !== "ISSUE_QUOTE" || context.capabilities.has("quote:issue"))
-          )
-            decisions.push({
-              key: proposal.key,
-              kind: proposal.kind,
-              project: entry(job),
-              ...(proposal.kind === "AWAITING_CLIENT"
-                ? {
-                    documentNumber: proposal.documentNumber,
-                    validUntil: proposal.validUntil,
-                    canAccept: context.capabilities.has("project:update"),
-                  }
-                : {}),
-            });
-          continue;
-        }
-        if (proposal.kind === "DRAFT_QUOTE") {
-          if (
-            job &&
-            proposal.organizationId === context.organizationId &&
-            context.capabilities.has("quote:draft") &&
-            context.capabilities.has("quote:read") &&
-            ["DISCOVERY", "DESIGN", "QUOTE_REVIEW"].includes(job.stage)
-          )
-            decisions.push({ key: proposal.key, kind: "DRAFT_QUOTE", project: entry(job) });
-          continue;
-        }
-        if (
-          !job ||
-          proposal.organizationId !== context.organizationId ||
-          proposal.membershipId !== context.membershipId ||
-          !(Date.parse(proposal.expiresAt) > now.getTime()) ||
-          !this.authorization.canCreateInternalReview(context, job.id).allowed
-        )
-          continue;
-        decisions.push({
-          key: proposal.key,
-          kind: "CONFIRM_REVIEW",
-          project: entry(job),
-          proposalKey: proposal.key,
-          comparisonRunId: proposal.comparisonRunId,
-          enrichmentRunId: proposal.enrichmentRunId,
-        });
-      }
+      decisions.push(...decisionsFromSources(context, active, proposals, now, this.authorization));
     } catch {
       decisionsUnavailable = true;
     }
@@ -300,7 +229,7 @@ export class GetHomeDesk {
     }
     decisions.sort(
       (a, b) =>
-        priority[a.kind] - priority[b.kind] ||
+        decisionPriority[a.kind] - decisionPriority[b.kind] ||
         a.project.businessKey.localeCompare(b.project.businessKey) ||
         a.key.localeCompare(b.key),
     );

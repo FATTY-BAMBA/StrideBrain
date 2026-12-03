@@ -1,0 +1,17 @@
+import type { Locale } from "@/modules/localization/config";
+import type { HomeDecision } from "@/modules/home-desk/application/decision-sources";
+import { decisionPresentation } from "@/modules/home-desk/presentation";
+import { projectListCopy } from "@/modules/localization/project-list";
+export function projectNextStep(item: HomeDecision | null | undefined, locale: Locale) {
+  if (!item) return null;
+  const shared = decisionPresentation(item, locale, []);
+  const copy = projectListCopy(locale);
+  return {
+    ...shared,
+    sentence: item.kind === "ISSUE_QUOTE" ? copy.saved : shared.sentence,
+    label:
+      item.kind === "ISSUE_QUOTE" || (item.kind === "AWAITING_CLIENT" && !item.canAccept)
+        ? copy.openQuote
+        : shared.label,
+  };
+}

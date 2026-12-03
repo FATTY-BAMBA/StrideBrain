@@ -1,0 +1,71 @@
+- table "Projects":
+  - caption: Projects
+  - rowgroup:
+    - row "Job Stage Next step Next action":
+      - columnheader "Job"
+      - columnheader "Stage"
+      - columnheader "Next step"
+      - columnheader "Next action"
+  - rowgroup:
+    - 'row "Active Design Project 01 PRJ-ACTIVE-001 · Horizon Client 09 Change stage: Inquiry A quote draft is saved. Open quote"':
+      - rowheader "Active Design Project 01 PRJ-ACTIVE-001 · Horizon Client 09":
+        - link "Active Design Project 01":
+          - /url: /en/projects/PRJ-ACTIVE-001
+        - text: PRJ-ACTIVE-001 · Horizon Client 09
+      - 'cell "Change stage: Inquiry"':
+        - 'button "Change stage: Inquiry"': Inquiry
+      - cell "A quote draft is saved."
+      - cell "Open quote":
+        - link "Open quote":
+          - /url: /en/projects/PRJ-ACTIVE-001/quote
+    - 'row "Riverside Display Studio J-2611-R7K3 · Aster Retail Taiwan Change stage: Quote Nothing waiting"':
+      - rowheader "Riverside Display Studio J-2611-R7K3 · Aster Retail Taiwan":
+        - link "Riverside Display Studio":
+          - /url: /en/projects/J-2611-R7K3
+        - text: J-2611-R7K3 · Aster Retail Taiwan
+      - 'cell "Change stage: Quote"':
+        - 'button "Change stage: Quote"': Quote
+      - cell "Nothing waiting"
+      - cell
+    - 'row "Xinyi Flagship Renovation PRJ-XINYI-026 · Aster Retail Taiwan Change stage: Quote Nothing waiting"':
+      - rowheader "Xinyi Flagship Renovation PRJ-XINYI-026 · Aster Retail Taiwan":
+        - link "Xinyi Flagship Renovation":
+          - /url: /en/projects/PRJ-XINYI-026
+        - text: PRJ-XINYI-026 · Aster Retail Taiwan
+      - 'cell "Change stage: Quote"':
+        - 'button "Change stage: Quote"': Quote
+      - cell "Nothing waiting"
+      - cell
+    - 'row "Active Design Project 02 PRJ-ACTIVE-002 · Horizon Client 10 Change stage: Confirmed A quote draft is saved. Open quote"':
+      - rowheader "Active Design Project 02 PRJ-ACTIVE-002 · Horizon Client 10":
+        - link "Active Design Project 02":
+          - /url: /en/projects/PRJ-ACTIVE-002
+        - text: PRJ-ACTIVE-002 · Horizon Client 10
+      - 'cell "Change stage: Confirmed"':
+        - 'button "Change stage: Confirmed"': Confirmed
+      - cell "A quote draft is saved."
+      - cell "Open quote":
+        - link "Open quote":
+          - /url: /en/projects/PRJ-ACTIVE-002/quote
+    - 'row "Active Design Project 03 PRJ-ACTIVE-003 · Horizon Client 11 Change stage: Work A quote draft is saved. Open quote"':
+      - rowheader "Active Design Project 03 PRJ-ACTIVE-003 · Horizon Client 11":
+        - link "Active Design Project 03":
+          - /url: /en/projects/PRJ-ACTIVE-003
+        - text: PRJ-ACTIVE-003 · Horizon Client 11
+      - 'cell "Change stage: Work"':
+        - 'button "Change stage: Work"': Work
+      - cell "A quote draft is saved."
+      - cell "Open quote":
+        - link "Open quote":
+          - /url: /en/projects/PRJ-ACTIVE-003/quote
+    - 'row "Active Design Project 04 PRJ-ACTIVE-004 · Horizon Client 12 Change stage: Work A quote draft is saved. Open quote"':
+      - rowheader "Active Design Project 04 PRJ-ACTIVE-004 · Horizon Client 12":
+        - link "Active Design Project 04":
+          - /url: /en/projects/PRJ-ACTIVE-004
+        - text: PRJ-ACTIVE-004 · Horizon Client 12
+      - 'cell "Change stage: Work"':
+        - 'button "Change stage: Work"': Work
+      - cell "A quote draft is saved."
+      - cell "Open quote":
+        - link "Open quote":
+          - /url: /en/projects/PRJ-ACTIVE-004/quote

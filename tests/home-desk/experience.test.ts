@@ -13,6 +13,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { HomeDesk } from "@/modules/home-desk/application/get-home-desk";
 import { stageGroups } from "@/modules/projects/domain/stage-groups";
+import { projectListCopy } from "@/modules/localization/project-list";
+import { projectListQuery } from "@/modules/projects/domain/project-list-query";
 import { homeDeskCopy } from "@/modules/localization/home-desk";
 import { getCatalog } from "@/modules/localization/catalog";
 const boundary = vi.hoisted(() => ({
@@ -40,8 +42,8 @@ vi.mock("@/lib/server/runtime-context", () => ({ resolveServerRuntimeContext: bo
 vi.mock("@/lib/server/home-desk-services", () => ({
   createHomeDeskService: () => ({ execute: boundary.execute }),
 }));
-vi.mock("@/lib/server/project-workspace-services", () => ({
-  createProjectListService: () => ({ execute: boundary.list }),
+vi.mock("@/lib/server/project-list-services", () => ({
+  createPagedProjectListService: () => ({ execute: boundary.list }),
 }));
 import { HomeDeskScreen } from "@/components/home-desk/home-desk";
 import { WorkspaceShell } from "@/components/shell/workspace-shell";
@@ -90,7 +92,17 @@ function render(node: ReactNode) {
 beforeEach(() => {
   boundary.execute.mockResolvedValue(fixture());
   boundary.identity.mockResolvedValue(jobContext());
-  boundary.list.mockResolvedValue({ kind: "AVAILABLE", projects: fixture().projects });
+  boundary.list.mockResolvedValue({
+    kind: "AVAILABLE",
+    projects: fixture().projects,
+    counts: fixture().stageCounts,
+    query: projectListQuery({}),
+    total: 7,
+    open: 7,
+    closed: 0,
+    matched: 7,
+    timezone: "Asia/Taipei",
+  });
   boundary.cookies.mockResolvedValue({ get: () => ({ value: "en" }) });
 });
 it.each(["en", "zh-TW"] as const)(
@@ -156,14 +168,23 @@ it.each(stageGroups)(
         active: stage !== "COMPLETE",
       })),
     );
-    boundary.list.mockResolvedValue({ kind: "AVAILABLE", projects });
+    boundary.list.mockResolvedValue({
+      kind: "AVAILABLE",
+      projects: projects.filter((row) => (group.stages as readonly string[]).includes(row.stage)),
+      counts: fixture().stageCounts,
+      query: projectListQuery({ group: group.key }),
+      total: 8,
+      open: 7,
+      closed: 1,
+      matched: group.stages.length,
+    });
     const host = render(
       await ProjectsPage({
         params: Promise.resolve({ locale: "en" }),
         searchParams: Promise.resolve({ group: group.key, organizationId: "evil" }),
       }),
     );
-    const projectLinks = [...host.querySelectorAll("section[aria-labelledby] tbody a")];
+    const projectLinks = [...host.querySelectorAll("tbody a")];
     expect(projectLinks.map((link) => link.getAttribute("href"))).toEqual(
       group.stages.map((stage) => `/en/projects/${stage}`),
     );
@@ -172,6 +193,7 @@ it.each(stageGroups)(
     );
     expect(boundary.list).toHaveBeenCalledWith(
       expect.objectContaining({ organizationId: "org_horizon" }),
+      { group: group.key, search: "", page: 1, invalidGroup: false },
     );
   },
 );
@@ -184,8 +206,8 @@ it.each(["bad", ["inquiry", "closed"]])(
         searchParams: Promise.resolve({ group }),
       }),
     );
-    expect(host.textContent).toContain(homeDeskCopy("en").invalidGroup);
-    expect(host.querySelector("nav [aria-current]")).toBeNull();
+    expect(host.textContent).toContain(projectListCopy("en").invalidGroup);
+    expect(host.querySelector("nav [aria-current]")?.getAttribute("href")).toBe("/en/projects");
     expect(host.querySelectorAll('a[href^="/en/projects/JOB-"]')).toHaveLength(7);
   },
 );

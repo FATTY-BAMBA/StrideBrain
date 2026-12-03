@@ -4,29 +4,37 @@ export function Table({
   caption,
   headings,
   children,
+  stacked = false,
 }: {
   caption: string;
-  headings: readonly { label: string; numeric?: boolean; action?: boolean }[];
+  headings: readonly { label: string; numeric?: boolean; action?: boolean; hidden?: boolean }[];
+  stacked?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className={styles.scroll} role="region" aria-label={caption} tabIndex={0}>
-      <table className={styles.table}>
+    <div
+      className={`${styles.scroll} ${stacked ? styles.stacked : ""}`}
+      role="region"
+      aria-label={caption}
+      tabIndex={stacked ? undefined : 0}
+    >
+      <table className={styles.table} role={stacked ? "table" : undefined}>
         <caption className={styles.srOnly}>{caption}</caption>
-        <thead>
-          <tr>
-            {headings.map(({ label, numeric, action }) => (
+        <thead role={stacked ? "rowgroup" : undefined}>
+          <tr role={stacked ? "row" : undefined}>
+            {headings.map(({ label, numeric, action, hidden }) => (
               <th
                 key={label}
                 scope="col"
+                role={stacked ? "columnheader" : undefined}
                 className={numeric ? styles.numeric : action ? styles.rowAction : undefined}
               >
-                {label}
+                {hidden ? <span className={styles.srOnly}>{label}</span> : label}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody role={stacked ? "rowgroup" : undefined}>{children}</tbody>
       </table>
     </div>
   );
