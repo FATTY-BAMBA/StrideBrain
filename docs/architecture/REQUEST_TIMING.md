@@ -32,7 +32,7 @@ This is application-server timing, not browser network timing or an entire platf
 
 ## Probes
 
-With the switch off, both routes return 404 without resolving identity or creating a collector.
+With the switch off, both routes return 404 without resolving identity or creating a collector. Missing paths under `/api/diagnostics/` use the same empty 404 for GET, HEAD, OPTIONS, POST, PUT, PATCH and DELETE, regardless of the switch. These catch-all responses have no body, Content-Type, Server-Timing or Cache-Control; they never resolve identity, query the database or create a timing collector. This is limited to the diagnostics namespace, per owner clarification 7473560811. Other missing-path responses are unchanged.
 
 - `GET /api/diagnostics/ping`: 204 with `Server-Timing: total;dur=...`. It does not resolve identity or query the database.
 - `GET /api/diagnostics/request`: uses the same runtime identity resolution as a page. Only a server-resolved `ORGANIZATION_ADMIN` receives 200. Signed-out people, project managers, finance and Viewers receive the same empty 404, without diagnostic headers or probe reads. The browser supplies only its existing session cookie.
@@ -53,6 +53,6 @@ Wrap a new page, server action or route handler with `withRequestTiming` and a l
 
 ## Local verification
 
-`npm run check` runs the existing off-mode trip gate unchanged, then `npm run test:request-timing` against a disposable local database and production build. The timing gate verifies all ten unchanged budgets, one event per HTTP request, the complete output field allowlist, span bounds, two synthetic model calls, after-work capture, and that unit statement counts sum to each flow's wire trip count. Probe role checks run over real local HTTP; unit tests also cover disabled probes and finance denial.
+`npm run check` runs the existing off-mode trip gate unchanged, then `npm run test:request-timing` against a disposable local database and production build. The timing gate verifies all ten unchanged budgets, one event per HTTP request, the complete output field allowlist, span bounds, two synthetic model calls, after-work capture, and that unit statement counts sum to each flow's wire trip count. Real-HTTP checks compare each off/denied probe with two distinct missing paths, including nested paths, for signed-out, owner, project-manager, finance and Viewer sessions. Status, Content-Type, Server-Timing, Cache-Control and complete body are compared without normalization. All seven catch-all methods are checked with the switch both off and on, including absence of database commands and timing records. Enabled ping remains 204 and the enabled owner request remains 200.
 
 The 20-sample local measurements, environment and limitations are in `foundry/tasks/SB-094/verification.md`. Local timings are not predictions of hosted latency. Hosted acceptance remains waiting for the Product Director.

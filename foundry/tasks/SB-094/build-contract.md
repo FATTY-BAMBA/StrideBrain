@@ -9,3 +9,5 @@ Delivery order:
 Records contain only event, generated request ID, static route pattern, request kind, fixed phase names, starts/durations/counts and transaction booleans. No request path/query, cookies, record identifiers, names, model content, SQL or arguments enter the collector. No storage or cross-request timing retention. Logs are emitted once in after(); hosted switch activation belongs only to the Product Director.
 
 No existing assertion or trip budget may be changed. No paid evaluation, hosted changes, migrations or grants. Keep one draft PR pending Product Director hosted acceptance. Ask on the PR and stop if another product decision is missing.
+
+Fix round 1, owner clarification 7473560811: all missing paths under `/api/diagnostics/` return the same empty 404 as off/denied probes, for all seven Next route-handler methods, regardless of the timing switch. No identity, database or timing work in the catch-all. No change outside this namespace. Real HTTP must compare status, Content-Type, Server-Timing, Cache-Control and full body against two missing paths for the off/signed-out/manager/finance/Viewer cases. One push; no paid evaluation or hosted work.

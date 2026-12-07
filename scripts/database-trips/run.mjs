@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+import { verifyDiagnosticResponses } from "./diagnostics.mjs";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,6 +16,7 @@ export async function countDatabaseTrips({
   warmups = 5,
   requestTiming = false,
   verifyDiagnostics = false,
+  diagnosticsOnly = false,
 } = {}) {
   let flow = "Setup",
     step = "database";
@@ -109,25 +110,9 @@ export async function countDatabaseTrips({
       if (!r.ok) throw Error("TRIP_COUNTER_NOT_IDLE");
       return r.json();
     };
-    if (verifyDiagnostics) {
-      const ping = await request("/api/diagnostics/ping");
-      assert.equal(ping.status, requestTiming ? 204 : 404);
-      assert.equal(ping.headers.has("server-timing"), requestTiming);
-      await ping.text();
-      for (const person of ["owner", "manager", "viewer", null]) {
-        const response = await request("/api/diagnostics/request", {
-          headers: person ? { cookie: `__Host-stridebrain_demo_session=${tokens[person]}` } : {},
-        });
-        assert.equal(response.status, requestTiming && person === "owner" ? 200 : 404);
-        assert.equal(response.headers.has("server-timing"), requestTiming && person === "owner");
-        const body = await response.text();
-        if (response.status === 200) {
-          const result = JSON.parse(body);
-          assert.equal(result.phases.filter((phase) => phase.name === "unit-empty").length, 1);
-          assert.equal(result.phases.filter((phase) => phase.name === "unit-second").length, 1);
-        } else assert.equal(body, "");
-      }
-    }
+    if (verifyDiagnostics)
+      await verifyDiagnosticResponses(request, snapshot, tokens, requestTiming);
+    if (diagnosticsOnly) return rows;
     const reset = async () => {
       await snapshot();
       await request("/__timing/reset");

@@ -13,6 +13,7 @@ vi.mock("@/lib/server/prisma", () => ({
 }));
 vi.mock("next/headers", () => ({ headers: mocks.headers }));
 vi.mock("next/server", () => ({ after: mocks.after }));
+import * as missing from "@/app/api/diagnostics/[...missing]/route";
 import { GET as ping } from "@/app/api/diagnostics/ping/route";
 import { GET as request } from "@/app/api/diagnostics/request/route";
 beforeEach(() => {
@@ -85,3 +86,22 @@ it("owner gets two SELECT 1 firm units and only the timing allowlist", async () 
     "unit-second",
   ]);
 });
+
+it.each(["on", "off"])(
+  "missing diagnostics are empty for all methods with timing %s and never read identity",
+  async (value) => {
+    vi.stubEnv("STRIDEBRAIN_REQUEST_TIMING", value);
+    for (const method of ["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"] as const) {
+      const response = missing[method]();
+      expect(response.status).toBe(404);
+      expect(await response.text()).toBe("");
+      for (const header of ["content-type", "server-timing", "cache-control"])
+        expect(response.headers.has(header)).toBe(false);
+    }
+    expect(mocks.identity).not.toHaveBeenCalled();
+    expect(mocks.query).not.toHaveBeenCalled();
+    expect(mocks.unit).not.toHaveBeenCalled();
+    expect(mocks.headers).not.toHaveBeenCalled();
+    expect(mocks.after).not.toHaveBeenCalled();
+  },
+);

@@ -81,6 +81,11 @@ export function verifyTimingRows(rows) {
   }
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await countDatabaseTrips({
+    requestTiming: false,
+    verifyDiagnostics: true,
+    diagnosticsOnly: true,
+  });
   const rows = await countDatabaseTrips({
     samples: 3,
     warmups: 5,

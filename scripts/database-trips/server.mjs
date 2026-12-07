@@ -50,6 +50,7 @@ for (const [role, membership] of Object.entries({
   owner: "membership_horizon_admin",
   viewer: "membership_horizon_viewer",
   manager: "membership_horizon_mei",
+  finance: "membership_horizon_finance",
 })) {
   const t = issueSignedSessionToken(secret);
   tokens[role] = t.token;

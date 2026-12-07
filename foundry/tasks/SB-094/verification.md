@@ -55,3 +55,19 @@ Reproduce using the existing `countDatabaseTrips` harness with `{ samples: 20, w
 - No conclusion about test-site cold starts, regions, network latency or a speed gain follows from these local measurements. Platform startup before the first application entry is outside `totalMs`; the docs distinguish this from browser/network timing.
 - No exhaustive byte-for-byte comparison of every response on main was performed. Off-mode parity is supported by the unchanged existing response/UI/denial assertions, unchanged function bodies, the direct off bypass and unchanged trip gate.
 - Implementation CI passed on `5701e01`: [run 47758736854](https://github.com/FATTY-BAMBA/StrideBrain/actions/runs/47758736854). The final documentation-only commit’s CI result is reported in the Builder comment.
+
+## Fix round 1 — diagnostics missing-path parity
+
+Owner-authored review [7473336416](https://github.com/FATTY-BAMBA/StrideBrain/pull/95#issuecomment-7473336416) and clarification [7473560811](https://github.com/FATTY-BAMBA/StrideBrain/pull/95#issuecomment-7473560811), verified against GitHub author metadata. The clarification approves replacing missing-path responses **only under `/api/diagnostics/`** with the probes' existing empty 404; it does not consume another fix round.
+
+Added a catch-all for GET, HEAD, OPTIONS, POST, PUT, PATCH and DELETE. It returns status 404, no body, and no Content-Type, Server-Timing or Cache-Control. It reads no request, switch, identity or database and creates no timing collector. The ping/request handlers and all production code outside this catch-all are unchanged.
+
+Verified on 7 December 2026:
+
+- `npm run check` passed: **259 files / 2,298 tests**, production build, original off-mode trip gate and timing-on parity across all ten unchanged budgets.
+- Focused probe unit suite: **17/17 passed**, including both switch states and all catch-all methods with identity/database/header/after mocks untouched.
+- Real production HTTP: `/api/diagnostics/does-not-exist` and `/api/diagnostics/another/missing`, all seven methods, signed-out/owner/project-manager/finance/Viewer sessions, switch off and on (**140 missing-path cases**). All are identical empty 404s; no database commands or timing records are added.
+- All **14 off/denied probe responses** were compared against both real missing-path responses: exact status, Content-Type, Server-Timing, Cache-Control and full body, without normalization. The six permitted responses also passed: enabled ping remains 204 for each identity, and the enabled owner request remains 200 with its two SELECT 1 phase labels and no-store header.
+- No existing budget was changed. The prior twenty-sample phase measurements remain historical evidence; they were not repeated for this response-only fix.
+
+No paid evaluation or hosted work. Hosted acceptance remains waiting for the Product Director and the PR remains draft. One fix push; its CI status is reported in the Builder comment.
