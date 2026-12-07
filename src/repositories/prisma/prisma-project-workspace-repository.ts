@@ -24,10 +24,12 @@ type ProjectContextRow = {
   stage: string;
   comparisonClass: string;
   subtype: string;
-  locationCity: string;
+  locationCity: string | null;
   locationDistrict: string | null;
-  areaQuantity: DecimalLike;
-  areaUnit: string;
+  areaQuantity: DecimalLike | null;
+  templateValues?: unknown;
+  templateSnapshot?: unknown;
+  areaUnit: string | null;
   currency: string;
   programmeWeeks: DecimalLike | null;
   targetCompletionAt: Date | null;
@@ -157,6 +159,7 @@ type ActionRow = {
 };
 
 export type PrismaProjectWorkspaceDatabase = {
+  $queryRaw?<T>(strings: TemplateStringsArray, ...values: unknown[]): Promise<T>;
   project: {
     findFirst(args: unknown): Promise<ProjectContextRow | null>;
   };
@@ -301,6 +304,17 @@ export class PrismaProjectWorkspaceRepository implements ProjectWorkspaceReposit
     });
 
     if (!row || row.organizationId !== organizationId) return null;
+    // The joined request projection includes this data in its existing read. Legacy
+    // adapters read the ignored JSON columns explicitly instead of losing presentation.
+    if (row.templateValues === undefined && this.database.$queryRaw) {
+      const [metadata] = await this.database.$queryRaw<
+        Array<{ templateValues: unknown; templateSnapshot: unknown }>
+      >`
+        SELECT to_jsonb(p)->'templateValues' AS "templateValues", to_jsonb(p)->'templateSnapshot' AS "templateSnapshot"
+        FROM "Project" p WHERE p.id=${projectId} AND p."organizationId"=${organizationId} AND p."deletedAt" IS NULL
+      `;
+      if (metadata) Object.assign(row, metadata);
+    }
     const manager = row.assignments[0]?.membership.person ?? null;
     return Object.freeze({
       id: row.id,
@@ -314,7 +328,10 @@ export class PrismaProjectWorkspaceRepository implements ProjectWorkspaceReposit
       subtype: row.subtype,
       locationCity: row.locationCity,
       locationDistrict: row.locationDistrict,
-      areaQuantity: decimalString(row.areaQuantity),
+      areaQuantity: row.areaQuantity === null ? null : decimalString(row.areaQuantity),
+      ...(row.templateValues && (Object.keys(row.templateValues).length > 0 || row.templateSnapshot)
+        ? { templateValues: row.templateValues, templateSnapshot: row.templateSnapshot }
+        : {}),
       areaUnit: row.areaUnit,
       currency: row.currency,
       programmeWeeks: row.programmeWeeks ? decimalString(row.programmeWeeks) : null,

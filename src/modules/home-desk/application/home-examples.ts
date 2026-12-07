@@ -1,8 +1,9 @@
+import { templateCopy } from "@/modules/trade-templates/domain/template";
 import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
 import type { HomeDesk } from "./get-home-desk";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { maySuggestFollowUp } from "@/modules/assistant/domain/follow-ups";
-import { stageGroups, inStageGroup } from "@/modules/projects/domain/stage-groups";
+import { templateStageGroups, inStageGroup } from "@/modules/projects/domain/stage-groups";
 import { homeV2Copy } from "@/modules/localization/home-v2";
 
 /** Uses only the authorized rows already assembled for this reader. */
@@ -12,7 +13,7 @@ export function homeExamples(
   excluded: ReadonlySet<string>,
 ): readonly string[] {
   if (!desk.assistantEnabled) return [];
-  const copy = homeV2Copy(context.locale);
+  const copy = templateCopy(homeV2Copy(context.locale), context.locale, context.firmLists);
   const finding = desk.decisions
     .slice(0, 5)
     .find(
@@ -25,7 +26,7 @@ export function homeExamples(
     );
   const allowed = (text: string): boolean =>
     text.length <= 280 && maySuggestFollowUp(text, context.capabilities);
-  const stage = stageGroups
+  const stage = templateStageGroups(context.firmLists)
     .filter((group) => group.key !== "closed")
     .map((group, order) => ({
       group,

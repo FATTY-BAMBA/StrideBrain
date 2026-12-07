@@ -8,6 +8,7 @@ export const pageRoutes: Readonly<Record<string, readonly string[]>> = {
   "[locale]/sign-in/complete/page.tsx": ["/{locale}/sign-in/complete"],
   "[locale]/no-access/page.tsx": ["/{locale}/no-access"],
   "[locale]/choose-firm/page.tsx": ["/{locale}/choose-firm"],
+  "[locale]/settings/template/page.tsx": ["/{locale}/settings/template"],
   "[locale]/settings/people/page.tsx": ["/{locale}/settings/people"],
   "(redirect)/page.tsx": ["/"],
   "[locale]/[...missing]/page.tsx": ["/{locale}/nothing-here"],

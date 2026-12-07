@@ -2,10 +2,24 @@
   "issue": 98,
   "branch": "build/sb-098-trade-templates",
   "base": "61a5c065e48b4ce63f6c7a020f74d5ae795d7341",
-  "status": "awaiting-interior-settings-clarification",
-  "completedDeliverySteps": [],
+  "status": "built-locally-awaiting-review-and-hosted-acceptance",
+  "completedDeliverySteps": [
+    "schema",
+    "domain",
+    "repository",
+    "application",
+    "experience",
+    "tests"
+  ],
   "hostedAcceptance": "waiting for Product Director",
-  "paidEvaluation": "no allowance specified",
-  "localImplementation": "Uncommitted work in progress; implementation not pushed or ready for review",
-  "clarification": "PR #99 comment 7481173236 read and author verified; remaining interior required-field settings conflict"
+  "paidEvaluation": "not run; no allowance specified",
+  "localImplementation": "Full npm run check and local Chromium evidence passed; implementation ready for draft PR review",
+  "clarification": "Owner-authored PR #99 comments 7481173236 and 7482348108 confirmed and implemented",
+  "verification": {
+    "testFiles": 264,
+    "tests": 2329,
+    "browserEvidence": "passed",
+    "tripBudgets": "unchanged",
+    "hosted": "waiting for Product Director"
+  }
 }

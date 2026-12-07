@@ -67,7 +67,22 @@ export function redactSource(
     ...source,
     label: redactText(source.label, references),
     ...(source.display
-      ? { display: { ...source.display, title: redactText(source.display.title, references) } }
+      ? {
+          display: {
+            ...source.display,
+            title: redactText(source.display.title, references),
+            ...(source.display.fieldLabels
+              ? {
+                  fieldLabels: Object.fromEntries(
+                    Object.entries(source.display.fieldLabels).map(([k, v]) => [
+                      k,
+                      redactText(v, references),
+                    ]),
+                  ),
+                }
+              : {}),
+          },
+        }
       : {}),
     facts: mapFacts(
       source.facts,

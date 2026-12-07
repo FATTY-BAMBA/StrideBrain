@@ -3,6 +3,8 @@ import type { ProjectListQuery } from "@/modules/projects/domain/project-list-qu
 import type { ProjectStage } from "@/modules/projects/domain/job-input";
 import type { ProjectListRecord } from "./project-list-repository";
 export type PagedProjectRecord = ProjectListRecord & {
+  templateValues?: unknown;
+  templateSnapshot?: unknown;
   clientName: string | null;
   completedAt: Date | null;
 };

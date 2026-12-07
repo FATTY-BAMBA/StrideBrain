@@ -1,4 +1,9 @@
 "use client";
+import {
+  tradeTemplate,
+  visibleFields,
+  fieldLabel,
+} from "@/modules/trade-templates/domain/template";
 import { TAIWAN_CITIES, cityLabel } from "@/modules/projects/domain/taiwan-cities";
 
 import { useActionState, useState, useId } from "react";
@@ -36,17 +41,27 @@ export function NewJobForm({
   confirmDraft?: boolean;
 }) {
   const formId = useId();
-  const copy = jobsCopy(locale);
+  const copy = jobsCopy(locale, catalog);
+  const template = tradeTemplate(catalog);
+  const customizedInterior = !!catalog.tradeTemplate && !template.defaultSubtype;
+  const labelFor = (key: JobField) => {
+    const f = template.fields.find((f) => f.binding === key);
+    return catalog.tradeTemplate && f ? fieldLabel(f, locale) : copy[key];
+  };
   const [state, action, pending] = useActionState(createProjectAction, {} as JobActionState);
   const [values, setValues] = useState<Record<string, string>>({
     businessKey,
     clientBusinessKey,
     clientMode: initialDraft?.clientMode ?? (clients.length ? "existing" : "new"),
     ...initialDraft?.values,
+    ...(initialDraft?.templateValues?.item
+      ? { name: initialDraft.values.name ?? initialDraft.templateValues.item }
+      : {}),
     ...(initialDraft?.area
       ? { areaQuantity: areaInFirmUnit(initialDraft.area.squareMetres, catalog.areaDisplayUnit) }
       : {}),
   });
+  const [autoName, setAutoName] = useState(!initialDraft?.values.name);
   const [existingClient, setExistingClient] = useState(initialDraft?.clientBusinessKey ?? "");
   const [categories, setCategories] = useState<readonly string[]>(
     initialDraft?.scopeCategoryIds ?? [],
@@ -101,17 +116,20 @@ export function NewJobForm({
     return (
       <div className={styles.field} key={key}>
         <label htmlFor={`${formId}-${key}`}>
-          {key === "areaQuantity"
+          {key === "areaQuantity" && !customizedInterior
             ? locale === "zh-TW"
               ? `面積（${areaUnitLabel(catalog.areaDisplayUnit)}）`
               : `Area (${areaUnitLabel(catalog.areaDisplayUnit)})`
-            : copy[key]}
+            : labelFor(key)}
         </label>
         <input
           id={`${formId}-${key}`}
           name={key}
           value={values[key] ?? ""}
-          onChange={(event) => change(key, event.target.value)}
+          onChange={(event) => {
+            if (key === "name") setAutoName(false);
+            change(key, event.target.value);
+          }}
           maxLength={maxLength}
           required={!optional}
           inputMode={key === "areaQuantity" ? "decimal" : "text"}
@@ -141,7 +159,7 @@ export function NewJobForm({
   ) {
     return (
       <div className={styles.field} key={key}>
-        <label htmlFor={`${formId}-${key}`}>{copy[key]}</label>
+        <label htmlFor={`${formId}-${key}`}>{labelFor(key)}</label>
         <select
           id={`${formId}-${key}`}
           name={key}
@@ -170,7 +188,7 @@ export function NewJobForm({
         aria-describedby={errorCode(key) ? `${formId}-${key}-error` : undefined}
         aria-invalid={!!errorCode(key)}
       >
-        <legend>{copy[key]}</legend>
+        <legend>{labelFor(key)}</legend>
         {mark(key)}
         {options.map((value) => (
           <label key={value} className={styles.checkbox}>
@@ -221,35 +239,138 @@ export function NewJobForm({
       <fieldset disabled={pending} className={styles.body}>
         <div className={styles.grid}>
           {field("businessKey", 128)}
-          {field("name", 200)}
+          {!customizedInterior && field("name", 200, !!template.defaultSubtype)}
         </div>
         <p className={styles.hint}>
           {copy.keyHelp} {copy.nameHelp}
         </p>
-        <div className={styles.grid}>
-          {select(
-            "subtype",
-            catalog.jobTypes
-              .filter((entry) => entry.active)
-              .map(
-                ({ key }) => [key, projectSubtypeLabel(locale, key, catalog.jobTypes)!] as const,
-              ),
-          )}
-          {field("areaQuantity", 19)}
-          {select(
-            "locationCity",
-            TAIWAN_CITIES.map((city) => [city.key, cityLabel(locale, city.key)] as const),
-          )}
-          {field("locationDistrict", 120, true)}
-        </div>
-        <p className={styles.hint}>
-          {copy.commercialClass} · {copy.taiwanDollar}
-        </p>
-        {categoryFields(
-          "scopeCategoryIds",
-          catalog.workCategories
-            .filter((entry) => entry.active && entry.scopeSelectable)
-            .map((entry) => entry.key),
+        {template.defaultSubtype ? (
+          <div className={styles.grid}>
+            {visibleFields(template)
+              .filter((f) => !f.binding)
+              .map((f) => {
+                const name = `template.${f.key}`,
+                  inputId = `${formId}-${name}`,
+                  issue = state.errors?.templateValues?.[f.key];
+                const props = {
+                  id: inputId,
+                  name,
+                  required: f.required,
+                  "aria-invalid": !!issue,
+                  "aria-describedby": issue ? `${inputId}-error` : undefined,
+                  defaultValue: initialDraft?.templateValues?.[f.key] ?? "",
+                };
+                return (
+                  <div key={f.key} className={styles.field}>
+                    <label htmlFor={inputId}>
+                      {fieldLabel(f, locale)}
+                      {!f.required ? ` (${locale === "zh-TW" ? "選填" : "optional"})` : ""}
+                    </label>
+                    {f.type === "choice" ? (
+                      <select {...props}>
+                        <option value="">{copy.select}</option>
+                        {f.choices?.map((c) => (
+                          <option key={c.key} value={c.key}>
+                            {fieldLabel(c, locale)}
+                          </option>
+                        ))}
+                      </select>
+                    ) : f.type === "textarea" ? (
+                      <textarea {...props} maxLength={4000} rows={3} />
+                    ) : (
+                      <input
+                        {...props}
+                        type={f.type === "date" ? "date" : "text"}
+                        inputMode={f.type === "integer" ? "numeric" : undefined}
+                        maxLength={f.key === "item" ? 200 : 500}
+                        onChange={
+                          f.key === "item"
+                            ? (event) => {
+                                if (autoName)
+                                  setValues((v) => ({ ...v, name: event.target.value }));
+                              }
+                            : undefined
+                        }
+                      />
+                    )}
+                    {issue && (
+                      <small id={`${inputId}-error`} className={styles.error}>
+                        {copy[issue]}
+                      </small>
+                    )}
+                  </div>
+                );
+              })}
+          </div>
+        ) : customizedInterior ? (
+          <div className={styles.grid}>
+            {visibleFields(template).map((f) => {
+              switch (f.binding) {
+                case "name":
+                  return field("name", 200);
+                case "areaQuantity":
+                  return field("areaQuantity", 19);
+                case "locationDistrict":
+                  return field("locationDistrict", 120, !f.required);
+                case "subtype":
+                  return select(
+                    "subtype",
+                    catalog.jobTypes
+                      .filter((e) => e.active)
+                      .map(
+                        (e) => [e.key, firmEntryLabel(catalog.jobTypes, e.key, locale)] as const,
+                      ),
+                  );
+                case "locationCity":
+                  return select(
+                    "locationCity",
+                    TAIWAN_CITIES.map((c) => [c.key, cityLabel(locale, c.key)] as const),
+                  );
+                case "scopeCategoryIds":
+                  return (
+                    <div key={f.key}>
+                      {categoryFields(
+                        "scopeCategoryIds",
+                        catalog.workCategories
+                          .filter((e) => e.active && e.scopeSelectable)
+                          .map((e) => e.key),
+                      )}
+                    </div>
+                  );
+                default:
+                  return null;
+              }
+            })}
+          </div>
+        ) : (
+          <>
+            <div className={styles.grid}>
+              {select(
+                "subtype",
+                catalog.jobTypes
+                  .filter((entry) => entry.active)
+                  .map(
+                    ({ key }) =>
+                      [key, projectSubtypeLabel(locale, key, catalog.jobTypes)!] as const,
+                  ),
+              )}
+              {field("areaQuantity", 19)}
+              {select(
+                "locationCity",
+                TAIWAN_CITIES.map((city) => [city.key, cityLabel(locale, city.key)] as const),
+              )}
+              {field("locationDistrict", 120, true)}
+            </div>
+            <p className={styles.hint}>
+              {copy.commercialClass} · {copy.taiwanDollar}
+            </p>
+            {categoryFields(
+              "scopeCategoryIds",
+              catalog.workCategories
+                .filter((entry) => entry.active && entry.scopeSelectable)
+                .map((entry) => entry.key),
+            )}
+          </>
         )}
         <div className={styles.grid}>
           {select("clientMode", [

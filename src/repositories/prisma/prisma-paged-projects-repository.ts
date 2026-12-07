@@ -1,3 +1,4 @@
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { Prisma, type PrismaClient } from "../../../.generated/prisma/client";
 import { AuthorizationService } from "@/modules/authorization/authorization-service";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
@@ -30,7 +31,9 @@ export class PrismaPagedProjectsRepository implements PagedProjectsRepository {
           : Prisma.sql`false`;
     const where = Prisma.sql`p."organizationId"=${context.organizationId} AND p."deletedAt" IS NULL AND ${scope}`;
     const pattern = literalSearchPattern(query.search);
-    const matches = Prisma.sql`(p."nameEn" ILIKE ${pattern} ESCAPE chr(92) OR p."nameZhTw" ILIKE ${pattern} ESCAPE chr(92) OR p."businessKey" ILIKE ${pattern} ESCAPE chr(92))`;
+    const template = JSON.stringify(tradeTemplate(context.firmLists));
+    const fieldMatches = Prisma.sql`EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN p.stage='COMPLETE' OR p.status IN ('COMPLETED','CLOSED','ARCHIVED') THEN COALESCE(p."templateSnapshot",${template}::jsonb) ELSE ${template}::jsonb END -> 'fields') f WHERE NOT (f->>'hidden')::boolean AND NOT (f ? 'binding') AND ((p."templateValues"->>(f->>'key')) ILIKE ${pattern} ESCAPE chr(92) OR EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(f->'choices','[]'::jsonb)) choice WHERE choice->>'key'=p."templateValues"->>(f->>'key') AND (choice->>'labelEn' ILIKE ${pattern} ESCAPE chr(92) OR choice->>'labelZhTw' ILIKE ${pattern} ESCAPE chr(92)))))`;
+    const matches = Prisma.sql`(p."nameEn" ILIKE ${pattern} ESCAPE chr(92) OR p."nameZhTw" ILIKE ${pattern} ESCAPE chr(92) OR p."businessKey" ILIKE ${pattern} ESCAPE chr(92) OR ${fieldMatches})`;
     const counts = await this.database.$queryRaw<
       { stage: ProjectStage; count: number; matched: number }[]
     >(Prisma.sql`
@@ -68,7 +71,7 @@ export class PrismaPagedProjectsRepository implements PagedProjectsRepository {
       ? Prisma.sql`LEFT JOIN "Client" c ON c.id=p."clientId" AND c."organizationId"=${context.organizationId}`
       : Prisma.empty;
     const rows = await this.database.$queryRaw<PagedProjectRecord[]>(Prisma.sql`
-      SELECT p.id, p."organizationId", p."businessKey", p."nameEn", p."nameZhTw", p.status, p.stage, p."completedAt", ${clientName} AS "clientName"
+      SELECT p."templateValues", p."templateSnapshot", p.id, p."organizationId", p."businessKey", p."nameEn", p."nameZhTw", p.status, p.stage, p."completedAt", ${clientName} AS "clientName"
       FROM "Project" p ${clientJoin}
       WHERE ${where} AND ${view}
       ORDER BY CASE WHEN p.stage IN ('DISCOVERY','DESIGN') THEN 0 WHEN p.stage='QUOTE_REVIEW' THEN 1 WHEN p.stage IN ('APPROVED','PROCUREMENT') THEN 2 WHEN p.stage IN ('CONSTRUCTION','HANDOVER') THEN 3 ELSE 4 END,

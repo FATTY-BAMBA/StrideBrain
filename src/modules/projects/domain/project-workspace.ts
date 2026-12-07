@@ -1,3 +1,4 @@
+import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { DataMode, Role } from "@/modules/runtime-context/contracts";
 
 export type ProjectWorkspaceState =
@@ -163,6 +164,9 @@ export type ProjectWorkspaceDTO = Readonly<{
     status: string;
     stage: string;
     comparisonClass: string;
+    template?: TradeTemplate;
+    templateEditValues?: Readonly<Record<string, string>>;
+    templateFields?: readonly Readonly<{ key: string; label: string; value: string }>[];
     subtype: string;
     subtypeName?: string;
     location: Readonly<{

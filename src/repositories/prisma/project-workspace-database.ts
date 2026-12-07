@@ -14,7 +14,7 @@ export function projectWorkspaceDatabase(db: PrismaClient): PrismaProjectWorkspa
       const organizationId = where.organizationId;
       const [row] = await db.$queryRaw<Row[]>`
         SELECT p.id, p."organizationId", p."businessKey", p."nameEn", p."nameZhTw", p.status, p.stage,
-          p."comparisonClass", p.subtype, p."locationCity", p."locationDistrict", p."areaQuantity"::text,
+          p."templateValues", p."templateSnapshot", p."comparisonClass", p.subtype, p."locationCity", p."locationDistrict", p."areaQuantity"::text,
           p."areaUnit", p.currency, p."programmeWeeks"::text, p."targetCompletionAt", p."metadataAuthority", p."dataClassification",
           jsonb_build_object('businessKey',c."businessKey",'nameEn',c."nameEn",'nameZhTw',c."nameZhTw") AS client,
           COALESCE((SELECT jsonb_agg(a.value ORDER BY a."createdAt") FROM (
@@ -42,7 +42,8 @@ export function projectWorkspaceDatabase(db: PrismaClient): PrismaProjectWorkspa
       return row
         ? {
             ...row,
-            areaQuantity: new Prisma.Decimal(row.areaQuantity.toString()),
+            areaQuantity:
+              row.areaQuantity === null ? null : new Prisma.Decimal(row.areaQuantity.toString()),
             programmeWeeks:
               row.programmeWeeks === null
                 ? null

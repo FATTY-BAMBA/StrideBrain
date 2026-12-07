@@ -1,24 +1,48 @@
 # Verification
 
-## 7 December implementation checkpoint
+## Contract and implementation
 
-Read owner-authored Reviewer comment [7481173236](https://github.com/FATTY-BAMBA/StrideBrain/pull/99#issuecomment-7481173236) and re-read issue #98. Its three print-intake answers are incorporated in local work. No decisions were taken from the linked plan.
+Issue #98 and owner-authored Reviewer comments [7481173236](https://github.com/FATTY-BAMBA/StrideBrain/pull/99#issuecomment-7481173236) and [7482348108](https://github.com/FATTY-BAMBA/StrideBrain/pull/99#issuecomment-7482348108) are implemented. No provisional decisions remain.
 
-Local implementation is **in progress and uncommitted**, not shipped in this checkpoint. It includes the forward schema change and repeatable print fixture, template validation, audited template settings and order-field adapters, nullable-area quote groundwork, print intake, and initial read-model/assistant wiring. Experience integration and acceptance coverage are incomplete. The PR remains documentation-only until that implementation is verified and safe to push.
+- Forward migration adds firm templates, nullable area/unit/city, bounded order values and finished-record presentation snapshots. Existing firms receive the unchanged interior starter. Print provisioning selects the print starter explicitly; no firm-creation UI is introduced.
+- Print intake keeps generated/editable reference and required client. Item supplies an editable default name. It asks for three required print fields, stores no area/city/scopes, starts in Inquiry, and uses uncategorized quote sections with existing calculations and issue rules.
+- Owner Settings edits bilingual labels, required/hidden flags and order, with audit and idempotency. Interior name/type/area/city/scopes and print Item are locked against hiding/unrequiring, with disabled controls and the confirmed lock note. Other roles see read-only Settings and cannot save.
+- Open-record form, list/search, Home, job, quote and assistant presentation read the template. Hidden values are retained but omitted from form/display/search/assistant. Finished jobs retain saved labels. Print has no comparison prompts or run permission.
+- Synthetic 澄光數位印刷 has one owner, one assigned staff member and seven invented orders across all five groups. Repeated seeding preserves owner edits and does not add interior categories/types to the print firm.
+- Metadata uses existing protected Organization/Project rows. The joined request projection carries template values without another query. The legacy adapter explicitly reads its ignored JSON columns; comparison and amount authorization remain unchanged.
 
-## Verified locally
+## Local checks
 
-- Isolated database setup applied the migration and executed seed/verification SQL twice. Added the print firm's Individual client type and prevented repeated seeds from adding interior categories/types to it.
-- Targeted test checkpoint: **3 files, 22 tests passed**, comprising 5 template-domain cases, 4 template PostgreSQL cases and all 13 existing job PostgreSQL tests unchanged. These prove minimal three-field print creation with required client/reference controls, null area/city, DISCOVERY stage, idempotent create, staff denial, locked Item validation, owner audit/replay, frozen finished labels, and cross-firm RLS read denial. Domain coverage also exercises hidden delivery-date retention and restoration.
-- The targeted run preceded the subsequent workspace, assistant and field-editor wiring; it does not verify those later changes.
-- Current local lint passes with the existing prisma.config.ts export warning. Current TypeScript check and git diff --check pass.
-- The attempted full npm run check passed formatting and design tokens, then stopped at six inline type-import lint errors. Those were corrected and lint/typecheck rerun successfully. **The full check has not subsequently passed.**
+Final `npm run check` passed on 7 December 2026 under Node 24 in the local test container: formatting, design tokens, lint (only the existing prisma.config.ts export warning), TypeScript, **264 test files / 2,329 tests**, production build, database-trip budgets and request-timing parity. No tests failed or were skipped. The unchanged assistant replay covered all 118 cases in three rounds with fake/recorded responses. The real Prisma migrate/seed tests and repeatable fixture verification also passed. `git diff --check` passed.
 
-## Not verified / unfinished
+The final local browser evidence run passed after the final wording changes, including an explicit check that print Home and order static text does not say 專案. Screenshot review found and fixed those leftover words and the irrelevant missing-scope warning for a template without scopes. CI for the pushed implementation is reported separately on the PR.
 
-- Full regression suite, production build, database-trip/request-timing gates, CI for implementation, local browser screenshots and complete end-to-end print quote issue flow.
-- Remaining template-driven presentation, edit/search/assistant acceptance cases and final security review.
-- Interior Settings behavior requires the clarification recorded in build-contract.md: the issue allows hiding/optional fields, while the answer says existing interior required fields stay unchanged. This checkpoint does not claim that settings behavior works.
-- No paid provider calls or evaluation. No hosted deployment, migration, seeding, settings change or Test site workflow. Hosted acceptance is waiting for the Product Director; keep PR #99 draft.
+Targeted verification passed 25 tests across six files, including the new domain, PostgreSQL and draft/read-fact cases plus historical document-migration, locale and projection-regression tests. Coverage includes minimal print create/replay; staff denial; cross-firm RLS reads; owner audit/replay; locked Item; interior area/city rejection and rename; finished labels; hidden date retention/edit/search/unhide; field redaction versus typed quantities; and draft/save/issue from Inquiry without comparison.
 
-AGENTS.md requires: “If a decision is not in the issue or the documents, ask in the GitHub thread under the working rule below, then stop.” Ask the remaining interior-settings question on PR #99 and stop; retain local work for continuation.
+Historical migration tests continue to run their original assertions. Current seed files recognize older schemas when those tests replay pre-feature migrations; the print verifier still requires the new schema and seven rows. No prior migration was edited. Initial check failures were corrected in implementation rather than weakening existing assertions.
+
+## Browser evidence
+
+Local Chromium and isolated PostgreSQL only; AI disabled. The evidence runner is `tests/trade-templates/browser.evidence.ts`, run with `npx vitest run --config foundry/tasks/SB-098/evidence.config.ts`.
+
+It saves owner label changes, creates an order with the three required fields and an existing client, follows the list to the saved order, checks no comparison links, checks a finished order retains 紙材, checks renamed stages on list/Home, checks staff Settings is read-only, and checks English intake at 390px without horizontal overflow. The tested keyboard transition is reference → name. Browser page and console errors must be empty. The final capture uses `caret: "initial"` so Playwright does not mutate input styles during hydration. The existing Next development warning about smooth-scroll metadata remains. Screenshot inspection also checks readable controls and template nouns.
+
+- [Owner Settings](screenshots/settings-owner.png)
+- [New print order](screenshots/new-order-zh.png)
+- [Saved order](screenshots/order-zh.png)
+- [Orders](screenshots/orders-zh.png)
+- [Home](screenshots/home-zh.png)
+- [English intake at 390px](screenshots/new-order-en-390.png)
+- [Staff Settings at 390px](screenshots/settings-staff-390.png)
+
+## Database trips
+
+No budget edits. All existing budgets and timing parity passed unchanged. Measured statements: Home 29 (0/1/3/10 comparisons), Projects 17, closed list 10, search 17, Job 38, Quote 32, People 12, Assistant 84, stage change/render 31, quote save/render 144. Timing instrumentation must preserve these counts.
+
+## Not verified
+
+- Hosted acceptance is waiting for the Product Director; PR #99 stays draft. No hosted deployment, migration, seed, setting change or Test site workflow was run.
+- No paid evaluation or live model invocation. New print extraction and assistant facts are covered with deterministic tests; actual provider behavior for print orders is not claimed. Existing assistant replay uses fake/recorded responses, not a paid result.
+- The four-person preview sign-in selector is unchanged. Print-firm tester access uses the existing operator-provisioned company/first-owner process described in `docs/operations/SIGN_IN.md`; it was not configured on the test site. Local synthetic sessions were issued through the existing session service.
+- No physical phone, Safari or screen-reader acceptance. Browser evidence covers local Chromium, the stated 390px layout and keyboard transition; it is not a complete accessibility audit.
+- Print quote draft/save/issue is verified through the real application and PostgreSQL adapters. A human click-through of print quote issue/PDF on the test site remains the Product Director's check.

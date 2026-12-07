@@ -15,6 +15,12 @@ Keep one draft PR. Do not guess missing product decisions. No hosted deployment,
 
 Owner-authored Reviewer comment 7481173236 on PR #99 is the full clarification contract alongside issue #98. Keep generated/editable reference and required client controls. Print name defaults to Item and is editable. Print omits design type/city/scope controls, stores the internal print-order type, has nullable area/city, uses uncategorized quote sections and starts in DISCOVERY. Interior creation stays QUOTE_REVIEW. Hidden print fields are not required; their stored values are retained. Item cannot be hidden or made optional. Finished records retain saved presentation.
 
-## Remaining decision
+## Confirmed Settings decision
 
-The clarification says interior firms keep their existing required fields unchanged. Item 6 also allows owners to hide fields or make them optional, without explicitly limiting this to print fields. Confirm whether interior name, job type, area, city and scopes are locked against hiding/unrequiring (while labels/order remain editable), or whether those rules also become editable and need new missing-context behavior. Do not ship settings that appear to permit changes that intake ignores.
+Owner-authored Reviewer comment [7482348108](https://github.com/FATTY-BAMBA/StrideBrain/pull/99#issuecomment-7482348108) confirms locked fields. Interior name, type, area, city and scopes may be renamed or reordered, but never hidden or made optional. District remains adjustable. Print locks only Item. Settings shows a lock and 「此欄位為系統必要，可改名稱與順序」, with the forbidden controls disabled; the server independently rejects those changes.
+
+## Implementation boundaries
+
+Templates are persisted on Organization, with an interior default for existing/new firms and an explicit print starter in provisioning data. This issue adds no firm-creation UI. Project stores bounded field values and freezes template presentation on finishing. Settings edits stable labels/order/visibility/required flags; it cannot create fields or change types, comparison authority, or stored stage keys.
+
+Print uses existing document calculations and issue rules, with uncategorized sections and no area/comparison prerequisite. No pricing calculation changes. Hidden field values stay stored but are absent from forms, display, search and assistant sources. Reads and writes use fresh membership and tenant-scoped access; writes audit actor, timestamp, input hash and idempotency.

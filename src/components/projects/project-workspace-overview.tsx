@@ -1,4 +1,9 @@
-import { stageGroups } from "@/modules/projects/domain/stage-groups";
+import {
+  fieldLabel,
+  templateCopy,
+  templateWording,
+} from "@/modules/trade-templates/domain/template";
+import { templateStageGroups } from "@/modules/projects/domain/stage-groups";
 import { formatMoney } from "@/modules/finance/format-money";
 import { getValueCopy, stageLabel, warningLabel } from "@/modules/demo-value/copy";
 import { workspaceStateCopies } from "@/modules/localization/workspace-state-copy";
@@ -107,7 +112,18 @@ function formatObservation(
 }
 
 export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspaceOverviewProps) {
-  const labels = copy[locale];
+  const stageGroups = templateStageGroups({
+    ...(workspace.project.template ? { tradeTemplate: workspace.project.template } : {}),
+  });
+  const labels = templateCopy(
+    copy[locale],
+    locale,
+    workspace.project.template ? { tradeTemplate: workspace.project.template } : undefined,
+  );
+  const fieldName = (key: string, fallback: string) => {
+    const f = workspace.project.template?.fields.find((f) => f.key === key);
+    return f ? fieldLabel(f, locale) : fallback;
+  };
   const valueCopy = getValueCopy(locale);
   const actionCopy = getInternalReviewCopy(locale);
   const areaUnit =
@@ -130,17 +146,26 @@ export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspace
       />
       <FactsList
         rows={[
-          {
-            key: "location",
-            label: labels.location,
-            value: projectLocationLabel(locale, workspace.project.location),
-          },
-          {
-            key: "area",
-            label: labels.area,
-            value: `${workspace.project.area.displayValue ?? workspace.project.area.value} ${workspace.project.area.displayUnit ?? areaUnit}`,
-            numeric: true,
-          },
+          ...(workspace.project.location.city
+            ? [
+                {
+                  key: "location",
+                  label: fieldName("locationCity", labels.location),
+                  value: projectLocationLabel(locale, workspace.project.location),
+                },
+              ]
+            : []),
+          ...(workspace.project.area.value
+            ? [
+                {
+                  key: "area",
+                  label: fieldName("areaQuantity", labels.area),
+                  value: `${workspace.project.area.displayValue ?? workspace.project.area.value} ${workspace.project.area.displayUnit ?? areaUnit}`,
+                  numeric: true,
+                },
+              ]
+            : []),
+          ...(workspace.project.templateFields ?? []),
           ...(workspace.project.programmeWeeks
             ? [
                 {
@@ -182,7 +207,15 @@ export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspace
         {workspace.warnings.length ? (
           <ul>
             {workspace.warnings.map((warning) => (
-              <li key={warning}>{warningLabel(locale, warning)}</li>
+              <li key={warning}>
+                {templateWording(
+                  warningLabel(locale, warning),
+                  locale,
+                  workspace.project.template
+                    ? { tradeTemplate: workspace.project.template }
+                    : undefined,
+                )}
+              </li>
             ))}
           </ul>
         ) : (
@@ -233,18 +266,25 @@ export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspace
           </div>
           <FactsList
             rows={[
-              {
-                key: "fact-0",
-                label: labels.scope,
-                value: (
-                  <>
-                    {workspace.project.scopeCategories
-                      .map((category) => category.name.display)
-                      .join(locale === "zh-TW" ? "、" : ", ")}
-                  </>
-                ),
-                numeric: false,
-              },
+              ...(!workspace.project.template ||
+              workspace.project.template.fields.some(
+                (f) => f.binding === "scopeCategoryIds" && !f.hidden,
+              )
+                ? [
+                    {
+                      key: "fact-0",
+                      label: fieldName("scopeCategoryIds", labels.scope),
+                      value: (
+                        <>
+                          {workspace.project.scopeCategories
+                            .map((category) => category.name.display)
+                            .join(locale === "zh-TW" ? "、" : ", ")}
+                        </>
+                      ),
+                      numeric: false,
+                    },
+                  ]
+                : []),
               {
                 key: "fact-1",
                 label: labels.suppliers,

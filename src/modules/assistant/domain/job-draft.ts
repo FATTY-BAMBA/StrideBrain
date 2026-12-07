@@ -1,3 +1,9 @@
+import {
+  tradeTemplate,
+  visibleFields,
+  validateTemplateValues,
+  type TemplateField,
+} from "@/modules/trade-templates/domain/template";
 import { taiwanCityKey } from "@/modules/projects/domain/taiwan-cities";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 import { draftArea } from "@/modules/projects/domain/draft-area";
@@ -17,6 +23,7 @@ export const draftFields = [
 export type DraftField = (typeof draftFields)[number];
 export type DraftTextField = Exclude<DraftField, "scopeCategoryIds" | "area">;
 export type SupportedJobDraft = Readonly<{
+  templateValues?: Readonly<Record<string, string>>;
   values: Partial<Record<DraftTextField | "areaQuantity", string>>;
   scopeCategoryIds: readonly string[];
   area?: Readonly<{ digits: string; unit: string; squareMetres: string }>;
@@ -46,7 +53,33 @@ export function jobDraftSchema(
     clientType: readonly string[];
     scopeCategoryIds: readonly string[];
   }>,
+  templateFields?: readonly TemplateField[],
 ) {
+  if (templateFields?.length)
+    return {
+      type: "object",
+      properties: {
+        name: exact(200),
+        clientName: exact(200),
+        clientType: exact(128, choices.clientType),
+        templateValues: {
+          type: "object",
+          properties: Object.fromEntries(
+            templateFields.map((f) => [
+              f.key,
+              exact(
+                f.type === "textarea" ? 1000 : f.key === "item" ? 200 : 500,
+                f.choices?.map((c) => c.key),
+              ),
+            ]),
+          ),
+          required: templateFields.map((f) => f.key),
+          additionalProperties: false,
+        },
+      },
+      required: ["name", "clientName", "clientType", "templateValues"],
+      additionalProperties: false,
+    };
   return {
     type: "object",
     properties: {
@@ -126,6 +159,75 @@ export function supportJobDraft(
   raw: unknown,
   lists: FirmLists,
 ): SupportedJobDraft | null {
+  const template = tradeTemplate(lists);
+  if (template.fields.some((f) => !f.binding)) {
+    const r = record(raw),
+      fields = visibleFields(template).filter((f) => !f.binding);
+    if (
+      !r ||
+      Object.keys(r).some(
+        (k) => !["name", "clientName", "clientType", "templateValues"].includes(k),
+      )
+    )
+      return null;
+    const rawValues = record(r.templateValues);
+    if (!rawValues || Object.keys(rawValues).some((k) => !fields.some((f) => f.key === k)))
+      return null;
+    const legacy = supportJobDraft(
+      text,
+      {
+        ...Object.fromEntries(draftFields.map((k) => [k, k === "scopeCategoryIds" ? [] : null])),
+        name: r.name,
+        clientName: r.clientName,
+        clientType: r.clientType,
+      },
+      Object.fromEntries(
+        Object.entries(lists).filter(([key]) => key !== "tradeTemplate"),
+      ) as FirmLists,
+    );
+    if (!legacy) return null;
+    const values: Record<string, string> = {},
+      kept = legacy.kept.filter(
+        (k) =>
+          !["area", "subtype", "locationCity", "locationDistrict", "scopeCategoryIds"].includes(k),
+      ),
+      dropped = legacy.dropped.filter(
+        (k) =>
+          !["area", "subtype", "locationCity", "locationDistrict", "scopeCategoryIds"].includes(k),
+      );
+    const normalized = normalizeDraftText(text);
+    for (const field of fields) {
+      const item = record(rawValues[field.key]);
+      const value = typeof item?.value === "string" ? normalizeDraftText(item.value) : "",
+        quote = typeof item?.quote === "string" ? normalizeDraftText(item.quote) : "";
+      const valid =
+        !!quote &&
+        !quote.includes("[removed]") &&
+        normalized.includes(quote) &&
+        !!value &&
+        Object.keys(item!).every((k) => ["value", "quote"].includes(k)) &&
+        (field.choices
+          ? field.choices.some(
+              (c) =>
+                c.key === value &&
+                [c.labelEn, c.labelZhTw, c.key].some((label) =>
+                  quote.toLowerCase().includes(label.toLowerCase()),
+                ),
+            )
+          : value === quote);
+      if (
+        valid &&
+        !validateTemplateValues(
+          { ...template, fields: [{ ...field, required: false }] },
+          { [field.key]: value },
+        ).errors[field.key]
+      ) {
+        values[field.key] = value;
+        kept.push(`template.${field.key}`);
+      } else dropped.push(`template.${field.key}`);
+    }
+    return { ...legacy, templateValues: values, scopeCategoryIds: [], kept, dropped };
+  }
   const jobTypes = lists.jobTypes.filter((entry) => entry.active).map((entry) => entry.key);
   const scopes = lists.workCategories
     .filter((entry) => entry.active && entry.scopeSelectable)

@@ -28,7 +28,14 @@ export async function createProjectAction(
       );
       const result = await createProjectWriteServices(context).create.execute(
         { ...context, locale },
-        input,
+        {
+          ...input,
+          templateValues: Object.fromEntries(
+            [...form.entries()]
+              .filter(([key]) => key.startsWith("template."))
+              .map(([key, value]) => [key.slice(9), value]),
+          ),
+        },
       );
       if (result.kind === "INVALID") return { message: "validation", errors: result.errors };
       if (result.kind === "DUPLICATE")

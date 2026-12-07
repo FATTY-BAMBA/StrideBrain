@@ -1,4 +1,6 @@
 "use client";
+import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
+
 import { useActionState, useId, useState } from "react";
 import { updateProjectStageAction } from "@/app/[locale]/projects/actions";
 import type { Locale } from "@/modules/localization/config";
@@ -7,7 +9,7 @@ import { projectListCopy } from "@/modules/localization/project-list";
 import {
   firstStageOfGroup,
   stageGroup,
-  stageGroups,
+  templateStageGroups,
   type StageGroupKey,
 } from "@/modules/projects/domain/stage-groups";
 import type { EditableProjectStage } from "@/modules/projects/domain/job-input";
@@ -21,7 +23,9 @@ export function ProjectStageForm({
   stage,
   onCancel,
   onSaved,
+  firmLists,
 }: {
+  firmLists?: FirmLists | undefined;
   locale: Locale;
   businessKey: string;
   name: string;
@@ -29,6 +33,7 @@ export function ProjectStageForm({
   onCancel: () => void;
   onSaved: (group: Exclude<StageGroupKey, "closed">) => void;
 }) {
+  const stageGroups = templateStageGroups(firmLists);
   const copy = projectListCopy(locale),
     errors = jobsCopy(locale),
     id = useId();

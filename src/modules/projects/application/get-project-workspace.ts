@@ -1,3 +1,9 @@
+import {
+  tradeTemplate,
+  finishedTemplate,
+  visibleTemplateValues,
+  visibleFields,
+} from "@/modules/trade-templates/domain/template";
 import { directReads, type ReadUnitPort } from "@/repositories/ports/read-unit";
 import { projectLocationLabel } from "@/modules/localization/project-context";
 import { areaInFirmUnit, areaUnitLabel } from "@/modules/firm-lists/domain/area-unit";
@@ -253,7 +259,9 @@ function permissions(
 ): ProjectWorkspacePermissionDTO {
   return Object.freeze({
     role: context.role,
-    canRunComparison: authorization.canRunComparison(context, projectId).allowed,
+    canRunComparison:
+      !!tradeTemplate(context.firmLists).comparisonType &&
+      authorization.canRunComparison(context, projectId).allowed,
     canReadQuote: authorization.canReadCommercial(context, projectId, "QUOTE").allowed,
     canReadForecast: authorization.canReadCommercial(context, projectId, "FORECAST").allowed,
     canReadActual: authorization.canReadCommercial(context, projectId, "ACTUAL").allowed,
@@ -383,7 +391,11 @@ export class GetProjectWorkspace {
     const health = evidenceHealth(allowed(evidenceDecision), evidence, conflicts, now);
     const warnings = new Set<ProjectWorkspaceWarningCode>();
     if (!base.manager) warnings.add("PROJECT_MANAGER_UNRECORDED");
-    if (base.scopes.length === 0) warnings.add("PROJECT_CONTEXT_PARTIAL");
+    const missingScopes =
+      tradeTemplate(lists).fields.some(
+        (f) => f.binding === "scopeCategoryIds" && f.required && !f.hidden,
+      ) && base.scopes.length === 0;
+    if (missingScopes) warnings.add("PROJECT_CONTEXT_PARTIAL");
     for (const warning of activeQuote.warningCodes) warnings.add(warning);
     for (const warning of activeForecast.warningCodes) warnings.add(warning);
     for (const warning of reconciledActual.warningCodes) warnings.add(warning);
@@ -408,7 +420,7 @@ export class GetProjectWorkspace {
       (activeQuote.state === "VALUE" && activeQuote.freshness === "STALE");
     const hasPartialData =
       !base.manager ||
-      base.scopes.length === 0 ||
+      missingScopes ||
       (allowed(quoteDecision) && base.stage === "QUOTE_REVIEW" && quote === null) ||
       (allowed(forecastDecision) && base.stage === "QUOTE_REVIEW" && forecast === null) ||
       (allowed(evidenceDecision) && evidence.length === 0);
@@ -437,22 +449,73 @@ export class GetProjectWorkspace {
         status: base.status,
         stage: base.stage,
         comparisonClass: base.comparisonClass,
+        ...(context.firmLists?.tradeTemplate
+          ? {
+              template: finishedTemplate(
+                tradeTemplate(lists),
+                base.templateSnapshot,
+                base.status,
+                base.stage,
+              ),
+              templateEditValues: Object.fromEntries(
+                visibleFields(
+                  finishedTemplate(
+                    tradeTemplate(lists),
+                    base.templateSnapshot,
+                    base.status,
+                    base.stage,
+                  ),
+                )
+                  .filter((f) => !f.binding)
+                  .map((f) => [
+                    f.key,
+                    (base.templateValues as Record<string, string> | undefined)?.[f.key] ?? "",
+                  ]),
+              ),
+              templateFields: visibleTemplateValues(
+                finishedTemplate(
+                  tradeTemplate(lists),
+                  base.templateSnapshot,
+                  base.status,
+                  base.stage,
+                ),
+                base.templateValues,
+                context.locale,
+              ),
+            }
+          : {}),
         subtype: base.subtype,
         subtypeName:
           projectSubtypeLabel(context.locale, base.subtype, lists.jobTypes) ?? base.subtype,
         location: Object.freeze({
           country: "TW",
-          city: base.locationCity,
-          district: base.locationDistrict ?? undefined,
+          city: base.locationCity ?? "",
+          district: finishedTemplate(
+            tradeTemplate(lists),
+            base.templateSnapshot,
+            base.status,
+            base.stage,
+          ).fields.find((f) => f.binding === "locationDistrict")?.hidden
+            ? undefined
+            : (base.locationDistrict ?? undefined),
           display: projectLocationLabel(context.locale, {
-            city: base.locationCity,
-            district: base.locationDistrict ?? undefined,
+            city: base.locationCity ?? "",
+            district: finishedTemplate(
+              tradeTemplate(lists),
+              base.templateSnapshot,
+              base.status,
+              base.stage,
+            ).fields.find((f) => f.binding === "locationDistrict")?.hidden
+              ? undefined
+              : (base.locationDistrict ?? undefined),
           }),
         }),
         area: Object.freeze({
-          value: base.areaQuantity,
-          unit: base.areaUnit,
-          displayValue: areaInFirmUnit(base.areaQuantity, lists.areaDisplayUnit),
+          value: base.areaQuantity ?? "",
+          unit: base.areaUnit ?? "",
+          displayValue: base.areaQuantity
+            ? areaInFirmUnit(base.areaQuantity, lists.areaDisplayUnit)
+            : "",
           displayUnit: areaUnitLabel(lists.areaDisplayUnit),
         }),
         programmeWeeks: base.programmeWeeks ?? undefined,

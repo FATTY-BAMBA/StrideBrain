@@ -1,0 +1,56 @@
+.form,
+.body {
+  display: grid;
+  gap: var(--space-24);
+}
+.body {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.row {
+  display: grid;
+  gap: var(--space-12);
+  border: 0;
+  border-top: var(--rule-hairline) solid var(--line);
+  padding: var(--space-16) 0;
+  margin: 0;
+  min-width: 0;
+}
+.form label {
+  display: grid;
+  gap: var(--space-4);
+}
+.row label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.form input:not([type="checkbox"]),
+.form select,
+.form textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: var(--control-default);
+  padding: var(--space-8);
+  border: var(--rule-hairline) solid var(--line-control);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+}
+.form button {
+  min-height: var(--control-default);
+  border: var(--rule-hairline) solid var(--line-control);
+  border-radius: var(--radius-control);
+  padding: var(--space-8) var(--space-16);
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+}
+.form .primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  justify-self: start;
+}

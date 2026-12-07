@@ -1,3 +1,4 @@
+import { templateCatalog } from "@/modules/trade-templates/domain/template";
 import { createHash } from "node:crypto";
 import type { Prisma, PrismaClient } from "../../../.generated/prisma/client";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
@@ -37,9 +38,15 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
       pricedUnderId: string | null;
     };
     const [row] = await this.database.$queryRaw<
-      { jobTypes: Job[]; categories: Category[]; quoteUnits: Entry[]; clientTypes: Entry[] }[]
+      {
+        jobTypes: Job[];
+        categories: Category[];
+        quoteUnits: Entry[];
+        clientTypes: Entry[];
+        tradeTemplate: unknown;
+      }[]
     >`
-      SELECT
+      SELECT (SELECT to_jsonb(o)->'tradeTemplate' FROM "Organization" o WHERE id=${organizationId}) AS "tradeTemplate",
         COALESCE((SELECT jsonb_agg(to_jsonb(j) ORDER BY j."sortOrder", j.key) FROM (
           SELECT j.key, j."nameEn", j."nameZhTw", j."sortOrder", j.active,
             COALESCE((SELECT jsonb_agg(jsonb_build_object('toType', jsonb_build_object('key', t.key)) ORDER BY t.key)
@@ -70,7 +77,7 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
       active: e.active,
     });
     return [
-      organization,
+      { ...organization, tradeTemplate: row.tradeTemplate ?? undefined },
       row.jobTypes.map((j) => ({ ...entry(j), relatedTo: j.relatedTo })),
       row.categories.map((c) => ({
         id: c.id,
@@ -145,10 +152,12 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
     const load = () =>
       Promise.all([
         identityOrganization ??
-          this.database.organization.findUnique({
-            where: { id: organizationId },
-            select: { areaDisplayUnit: true },
-          }),
+          this.database.$queryRaw<{ areaDisplayUnit: string; tradeTemplate: unknown }[]>`
+            SELECT o."areaDisplayUnit", to_jsonb(o)->'tradeTemplate' AS "tradeTemplate"
+            FROM "Organization" o WHERE o.id=${organizationId}
+          `.then((rows) =>
+            rows[0] ? { ...rows[0], tradeTemplate: rows[0].tradeTemplate ?? undefined } : null,
+          ),
         this.database.firmJobType.findMany({
           where: { organizationId },
           orderBy: [...orderBy],
@@ -224,6 +233,7 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
       ),
       quoteUnits,
       clientTypes,
+      ...templateCatalog("tradeTemplate" in organization ? organization.tradeTemplate : undefined),
     };
     return { ...data, revision: createHash("sha256").update(JSON.stringify(data)).digest("hex") };
   }

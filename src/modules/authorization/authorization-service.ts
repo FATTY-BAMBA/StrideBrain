@@ -1,3 +1,4 @@
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { Capability, RuntimeContext } from "@/modules/runtime-context/contracts";
 
 export type PublicAuthorizationError =
@@ -113,6 +114,12 @@ export class AuthorizationService {
   }
 
   canRunComparison(context: RuntimeContext, projectId: string): AuthorizationDecision {
+    if (!tradeTemplate(context.firmLists).comparisonType)
+      return {
+        allowed: false,
+        publicError: "PROJECT_UNAVAILABLE",
+        internalReason: "MISSING_CAPABILITY",
+      };
     const project = this.canReadProject(context, projectId);
     if (!project.allowed) return project;
     return capabilityDecision(context, "project:compare", "PROJECT_UNAVAILABLE");
