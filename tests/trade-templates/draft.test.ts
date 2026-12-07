@@ -71,6 +71,20 @@ describe("print message draft and display facts", () => {
       ),
     ).toBeNull();
   });
+  it.each(["deliveryMethod", "notes"])("refuses assistant-private %s in draft output", (key) => {
+    expect(
+      supportJobDraft(
+        "Cards private",
+        {
+          name: null,
+          clientName: null,
+          clientType: null,
+          templateValues: { item: pair("Cards"), [key]: pair("private") },
+        },
+        catalog,
+      ),
+    ).toBeNull();
+  });
   it("server labels reach the fact registry and free text is still redacted", () => {
     const source = redactSource(
       {
@@ -78,7 +92,11 @@ describe("print message draft and display facts", () => {
         label: "Cards",
         href: "/zh-TW/projects/J",
         projectKeys: ["J"],
-        facts: { template_paper: "paper A123456789", template_quantity: "12500000" },
+        facts: {
+          template_paper: "paper A123456789",
+          template_item: "Cards alice@example.invalid",
+          template_quantity: "12500000",
+        },
         typedFactPaths: ["template_quantity"],
         display: {
           kind: "JOB",
@@ -88,11 +106,13 @@ describe("print message draft and display facts", () => {
       },
       ["J"],
     );
+    expect(source.facts.template_item).toBe("Cards [removed]");
     expect(source.facts.template_paper).toContain("[removed]");
     expect(source.facts.template_quantity).toBe("12500000");
     const registry = new AnswerFactRegistry("zh-TW");
     registry.register([source]);
     expect(JSON.stringify(registry.modelSources([source]))).toContain("材質");
     expect(JSON.stringify(registry.modelSources([source]))).not.toContain("A123456789");
+    expect(JSON.stringify(registry.modelSources([source]))).not.toContain("alice@example.invalid");
   });
 });

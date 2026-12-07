@@ -92,7 +92,6 @@ export function TemplateSettings({
                 onChange={(e) =>
                   change(index, {
                     hidden: e.target.checked,
-                    ...(e.target.checked ? { required: false } : {}),
                   })
                 }
               />

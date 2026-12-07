@@ -19,17 +19,62 @@ describeDatabase("Preview handoff with existing PostgreSQL session and authoriza
   it.each(
     (
       [
-        ["owner", "admin", "ORGANIZATION_ADMIN"],
-        ["project-manager", "mei", "PROJECT_MANAGER_ESTIMATOR"],
-        ["finance", "finance", "FINANCIAL_REVIEWER"],
-        ["viewer", "viewer", "VIEWER"],
+        [
+          "owner",
+          "horizon_admin",
+          "ORGANIZATION_ADMIN",
+          "org_horizon",
+          "PRJ-XINYI-026",
+          "CG-ORDER-001",
+        ],
+        [
+          "project-manager",
+          "horizon_mei",
+          "PROJECT_MANAGER_ESTIMATOR",
+          "org_horizon",
+          "PRJ-XINYI-026",
+          "CG-ORDER-001",
+        ],
+        [
+          "finance",
+          "horizon_finance",
+          "FINANCIAL_REVIEWER",
+          "org_horizon",
+          "PRJ-XINYI-026",
+          "CG-ORDER-001",
+        ],
+        ["viewer", "horizon_viewer", "VIEWER", "org_horizon", "PRJ-XINYI-026", "CG-ORDER-001"],
+        [
+          "print-owner",
+          "chengguang_owner",
+          "ORGANIZATION_ADMIN",
+          "org_chengguang",
+          "CG-ORDER-001",
+          "PRJ-XINYI-026",
+        ],
+        [
+          "print-staff",
+          "chengguang_staff",
+          "PROJECT_MANAGER_ESTIMATOR",
+          "org_chengguang",
+          "CG-ORDER-001",
+          "PRJ-XINYI-026",
+        ],
       ] as const
-    ).flatMap(([person, suffix, role]) =>
-      (["en", "zh-TW"] as const).map((locale) => ({ person, suffix, role, locale })),
+    ).flatMap(([person, suffix, role, organization, ownJob, otherJob]) =>
+      (["en", "zh-TW"] as const).map((locale) => ({
+        person,
+        suffix,
+        role,
+        organization,
+        ownJob,
+        otherJob,
+        locale,
+      })),
     ),
   )(
-    "$person enters, resolves Xinyi, denies cross-tenant access, and revokes in $locale",
-    async ({ person, suffix, role, locale }) => {
+    "$person enters, resolves its firm, denies cross-tenant access, and revokes in $locale",
+    async ({ person, suffix, role, organization, ownJob, otherJob, locale }) => {
       const database = getPrismaClient();
       const repository = new PrismaDemoSessionRepository(
         database as unknown as PrismaDemoSessionDatabase,
@@ -68,16 +113,17 @@ describeDatabase("Preview handoff with existing PostgreSQL session and authoriza
       });
       const identityContext = await identity.resolve(protectedRequest);
       const context = identityContext ? await withFirmLists(identityContext) : null;
-      expect(context?.organizationId).toBe("org_horizon");
+      expect(context?.organizationId).toBe(organization);
       expect(context?.role).toBe(role);
-      expect(context?.membershipId).toBe(`membership_horizon_${suffix}`);
-      expect(context?.userId).toBe(`person_horizon_${suffix}`);
+      expect(context?.membershipId).toBe(`membership_${suffix}`);
+      expect(context?.userId).toBe(`person_${suffix}`);
       expect(context?.locale).toBe(locale);
       const sessionId = context!.sessionId;
       if (!sessionId) throw new Error("TRUSTED_SESSION_REQUIRED");
       try {
         const workspace = createProjectWorkspaceService();
-        expect((await workspace.execute(context!, "PRJ-XINYI-026")).kind).toBe("AVAILABLE");
+        expect((await workspace.execute(context!, ownJob)).kind).toBe("AVAILABLE");
+        expect((await workspace.execute(context!, otherJob)).kind).not.toBe("AVAILABLE");
         const foreign = await database.project.findFirstOrThrow({
           where: { organizationId: "org_northern" },
         });

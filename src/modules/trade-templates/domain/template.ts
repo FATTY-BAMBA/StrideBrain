@@ -9,6 +9,7 @@ export type TemplateField = Readonly<{
   hidden: boolean;
   order: number;
   locked: boolean;
+  assistant: boolean;
   binding?: string;
   choices?: readonly Readonly<{ key: string; labelEn: string; labelZhTw: string }>[];
 }>;
@@ -92,7 +93,7 @@ export function editTemplate(current: TradeTemplate, raw: unknown): TradeTemplat
       labelEn: value.labelEn.trim(),
       labelZhTw: value.labelZhTw.trim(),
       hidden: value.hidden,
-      required: value.hidden ? false : value.required,
+      required: value.required,
       order,
     });
   }
@@ -213,4 +214,14 @@ export function templateCopy<T extends Record<string, string>>(
   return Object.fromEntries(
     Object.entries(copy).map(([k, v]) => [k, templateWording(v, locale, catalog)]),
   ) as T;
+}
+
+/** Old finished snapshots are immutable; fall back to the starter's disclosure policy. */
+export function assistantFields(template: TradeTemplate) {
+  const starter = starters.find((t) => t.key === template.key);
+  return visibleFields(template).filter(
+    (field) =>
+      (field.assistant ?? starter?.fields.find((f) => f.key === field.key)?.assistant ?? true) &&
+      starter?.fields.find((f) => f.key === field.key)?.assistant !== false,
+  );
 }

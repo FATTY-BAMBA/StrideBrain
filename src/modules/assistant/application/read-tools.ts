@@ -1,4 +1,8 @@
-import { tradeTemplate, templateCopy } from "@/modules/trade-templates/domain/template";
+import {
+  tradeTemplate,
+  templateCopy,
+  assistantFields,
+} from "@/modules/trade-templates/domain/template";
 import type { SourceDisplay } from "../domain/answer-cards";
 import { priceListCopy } from "@/modules/localization/price-list";
 import type { ReadPriceList } from "@/modules/price-list/application/read-price-list";
@@ -444,6 +448,10 @@ export class AssistantReadTools {
       const result = await this.services.workspace.execute(c, projectKey);
       if (result.kind !== "AVAILABLE") return empty("UNAVAILABLE");
       const j = result.workspace.project;
+      const allowed = new Set(
+        assistantFields(j.template ?? tradeTemplate(catalog)).map((f) => f.key),
+      );
+      const templateFields = (j.templateFields ?? []).filter((f) => allowed.has(f.key));
       const stage = PROJECT_STAGES.find((stage) => stage === j.stage);
       return finish([
         source(
@@ -472,16 +480,14 @@ export class AssistantReadTools {
             ...(j.scopeCategories.length
               ? { scopeCategories: j.scopeCategories.map((s) => s.name.display) }
               : {}),
-            ...Object.fromEntries(
-              (j.templateFields ?? []).map((f) => [`template_${f.key}`, f.value]),
-            ),
+            ...Object.fromEntries(templateFields.map((f) => [`template_${f.key}`, f.value])),
           },
           [projectKey],
           [
             "reference",
             "stage",
             ...(j.area.value ? ["area"] : []),
-            ...(j.templateFields ?? [])
+            ...templateFields
               .filter(
                 (f) =>
                   j.template?.fields.find((t) => t.key === f.key)?.type === "date" ||
@@ -491,7 +497,7 @@ export class AssistantReadTools {
           ],
           {
             fieldLabels: Object.fromEntries(
-              (j.templateFields ?? []).map((f) => [`template_${f.key}`, f.label]),
+              templateFields.map((f) => [`template_${f.key}`, f.label]),
             ),
           },
         ),

@@ -120,6 +120,17 @@ it("owner print intake, renamed screens, frozen labels, staff read-only, keyboar
   });
   await page.goto(`${origin}/zh-TW/settings/template`);
   await page.getByRole("heading", { name: "範本", exact: true }).waitFor();
+  const date = page.getByRole("group", { name: "交貨日期", exact: true });
+  await date.getByLabel("隱藏", { exact: true }).check();
+  expect(await date.getByLabel("必填", { exact: true }).isChecked()).toBe(true);
+  expect(await date.getByLabel("必填", { exact: true }).isDisabled()).toBe(true);
+  await page.getByRole("button", { name: "儲存範本", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "範本已儲存" }).waitFor();
+  await page.reload();
+  expect(await date.getByLabel("必填", { exact: true }).isChecked()).toBe(true);
+  await date.getByLabel("隱藏", { exact: true }).uncheck();
+  expect(await date.getByLabel("必填", { exact: true }).isChecked()).toBe(true);
+  expect(await date.getByLabel("必填", { exact: true }).isEnabled()).toBe(true);
   await page
     .getByRole("group", { name: "紙材", exact: true })
     .getByLabel("繁體中文名稱", { exact: true })

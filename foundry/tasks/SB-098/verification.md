@@ -43,6 +43,18 @@ No budget edits. All existing budgets and timing parity passed unchanged. Measur
 
 - Hosted acceptance is waiting for the Product Director; PR #99 stays draft. No hosted deployment, migration, seed, setting change or Test site workflow was run.
 - No paid evaluation or live model invocation. New print extraction and assistant facts are covered with deterministic tests; actual provider behavior for print orders is not claimed. Existing assistant replay uses fake/recorded responses, not a paid result.
-- The four-person preview sign-in selector is unchanged. Print-firm tester access uses the existing operator-provisioned company/first-owner process described in `docs/operations/SIGN_IN.md`; it was not configured on the test site. Local synthetic sessions were issued through the existing session service.
+- The selector now offers six sample people grouped by company, including the print owner and staff. Local real-session tests verify both firms; hosted sign-in remains for the Product Director to test.
 - No physical phone, Safari or screen-reader acceptance. Browser evidence covers local Chromium, the stated 390px layout and keyboard transition; it is not a complete accessibility audit.
 - Print quote draft/save/issue is verified through the real application and PostgreSQL adapters. A human click-through of print quote issue/PDF on the test site remains the Product Director's check.
+
+## Fix round 1 — review 7485726085
+
+Implemented all three items from the [owner-authored review](https://github.com/FATTY-BAMBA/StrideBrain/pull/99#issuecomment-7485726085).
+
+1. Preview entry has static bilingual company groups and the two print-shop identities. The existing invitation, origin, expiry, attempt budget, strict form keys and one-hour session limit stay in place. The server checks each selected membership/person/firm triple. Real PostgreSQL session tests cover six people in both languages, their own firm, denial of the other firm and sign-out.
+2. Template fields have a server-owned `assistant` policy. Delivery method and notes remain visible/searchable but do not enter `get_job` facts, field labels, typed paths or the draft model's field context/schema. The draft validator refuses excluded fields. Existing frozen snapshots use the starter disclosure policy without rewriting the snapshots. A forward migration updates current stored templates and the default; previous migrations are unchanged. Email addresses in free text are removed before model-visible facts and draft requests. Settings cannot change disclosure policy.
+3. Hiding keeps the recorded required flag; validation ignores a field only while hidden. Unhiding Delivery date restores its required state. Domain, database and local browser regressions cover this behavior.
+
+Final `npm run check` passed: **264 files / 2,337 tests**, none failed or skipped, plus formatting, design tokens, lint (existing prisma.config.ts warning only), TypeScript, production build, unchanged database-trip budgets and request-timing parity. The unchanged 118-case assistant replay passed three deterministic rounds. Targeted database/draft verification passed 13 tests. Local Chromium passed the hide/save/reload/unhide sequence and the existing owner/staff, intake, frozen-label, keyboard and 390px checks. Seven local screenshots were regenerated; three have changed bytes, and the owner Settings image remains identical with Delivery date required after unhiding. No page or console errors; the existing development smooth-scroll warning remains.
+
+The first check caught a duplicate local test variable; the next caught a missing synthetic test value for the new search assertion. Both test setup issues were corrected, then the final full check passed. `git diff --check` passed. Hosted acceptance is still waiting for the Product Director. No hosted work or paid evaluation.

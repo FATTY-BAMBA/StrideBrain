@@ -173,6 +173,9 @@ suite("trade template tenant-bound writes", () => {
       ),
     ).toEqual({ kind: "SAVED" });
     c = { ...(await db.actor("membership_chengguang_owner")), locale: "zh-TW" };
+    await db.sql.query(
+      `UPDATE "Project" SET "templateValues" = "templateValues" || '{"deliveryMethod":"Synthetic address 100 Example Lane","notes":"Synthetic email alice@example.invalid"}'::jsonb WHERE "organizationId"='org_chengguang' AND "businessKey" IN ('CG-ORDER-006','CG-ORDER-007')`,
+    );
     const workspace = await createProjectWorkspaceService(c, false).execute(c, "CG-ORDER-006");
     expect(workspace.kind).toBe("AVAILABLE");
     if (workspace.kind !== "AVAILABLE") throw Error("required");
@@ -181,6 +184,15 @@ suite("trade template tenant-bound writes", () => {
       label: "材質",
       value: "合成銅版紙",
     });
+    for (const key of ["deliveryMethod", "notes"]) {
+      const field = workspace.workspace.project.templateFields?.find((f) => f.key === key);
+      expect(field?.value).toBeTruthy();
+      const found = await createPagedProjectListService(c).execute(
+        c,
+        projectListQuery({ search: field!.value }),
+      );
+      expect(found.kind === "AVAILABLE" && found.matched).toBeGreaterThan(0);
+    }
     expect(workspace.workspace.permissions.canRunComparison).toBe(false);
     expect(workspace.workspace.warnings).not.toContain("PROJECT_CONTEXT_PARTIAL");
     expect(workspace.workspace.project.area.value).toBe("");
@@ -216,6 +228,15 @@ suite("trade template tenant-bound writes", () => {
       arguments: { projectKey: "CG-ORDER-006" },
     });
     expect(job.status).toBe("OK");
+    expect(JSON.stringify(job)).not.toMatch(
+      /template_deliveryMethod|template_notes|Example Lane|alice@example/,
+    );
+    const closedTool = await tools.execute(c, {
+      name: "get_job",
+      arguments: { projectKey: "CG-ORDER-007" },
+    });
+    expect(closedTool.status).toBe("OK");
+    expect(JSON.stringify(closedTool)).not.toMatch(/template_deliveryMethod|template_notes/);
     expect(JSON.stringify(job)).toContain("材質");
     expect(JSON.stringify(job)).toContain("生產中");
     expect(JSON.stringify(job)).not.toMatch(/"area"|面積/);
@@ -260,7 +281,7 @@ suite("trade template tenant-bound writes", () => {
         {
           ...current,
           fields: current.fields.map((f) =>
-            f.key === "deliveryDate" ? { ...f, hidden: false, required: true } : f,
+            f.key === "deliveryDate" ? { ...f, hidden: false } : f,
           ),
         },
         randomUUID(),

@@ -1,4 +1,4 @@
-import { tradeTemplate, visibleFields } from "@/modules/trade-templates/domain/template";
+import { tradeTemplate, assistantFields } from "@/modules/trade-templates/domain/template";
 import { TAIWAN_CITIES } from "@/modules/projects/domain/taiwan-cities";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
@@ -105,7 +105,7 @@ export class DraftJob {
             : jobDraftInstructions,
           ...(tradeTemplate(context.firmLists).defaultSubtype
             ? {
-                templateFields: visibleFields(tradeTemplate(context.firmLists)).filter(
+                templateFields: assistantFields(tradeTemplate(context.firmLists)).filter(
                   (f) => !f.binding,
                 ),
               }

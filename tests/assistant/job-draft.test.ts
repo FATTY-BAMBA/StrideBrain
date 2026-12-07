@@ -1,3 +1,4 @@
+import { printTemplate } from "@/modules/trade-templates/domain/template";
 import { seededFirmLists } from "@/fixtures/firm-lists";
 import { createHash } from "node:crypto";
 import { describe, it, expect, vi } from "vitest";
@@ -333,6 +334,23 @@ describe("client type needs more than relationship words", () => {
   });
 });
 describe("DraftJob fake-model use case", () => {
+  it("omits assistant-private print fields from the actual prompt and redacts email", async () => {
+    const f = setup({
+      name: null,
+      clientName: null,
+      clientType: null,
+      templateValues: { item: quoted("Cards") },
+    });
+    const context = {
+      ...jobContext(),
+      firmLists: { ...seededFirmLists, tradeTemplate: printTemplate },
+    };
+    await f.service.execute(context, "Cards alice@example.invalid");
+    expect(f.model.draftJob).toHaveBeenCalledOnce();
+    const sent = JSON.stringify(f.model.draftJob.mock.calls[0]);
+    expect(sent).not.toMatch(/deliveryMethod|Delivery method|notes|Notes|alice@example/);
+    expect(sent).toContain("[removed]");
+  });
   it("makes one redacted call, matches clients afterwards, meters without retaining text", async () => {
     const f = setup({
       ...emptyDraft(),

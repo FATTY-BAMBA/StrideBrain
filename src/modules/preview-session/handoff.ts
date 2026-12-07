@@ -9,18 +9,42 @@ import { previewInvitation, previewSessionOrigin } from "./config";
 // Test-site identities only; Production Foundation (#42) replaces this handoff.
 // Kept here on the server. The entry form contains role keys and static labels only.
 const SAMPLE_PEOPLE = [
-  { key: "owner", membershipId: "membership_horizon_admin", personId: "person_horizon_admin" },
+  {
+    key: "owner",
+    organizationId: "org_horizon",
+    membershipId: "membership_horizon_admin",
+    personId: "person_horizon_admin",
+  },
   {
     key: "project-manager",
+    organizationId: "org_horizon",
     membershipId: "membership_horizon_mei",
     personId: "person_horizon_mei",
   },
   {
     key: "finance",
+    organizationId: "org_horizon",
     membershipId: "membership_horizon_finance",
     personId: "person_horizon_finance",
   },
-  { key: "viewer", membershipId: "membership_horizon_viewer", personId: "person_horizon_viewer" },
+  {
+    key: "viewer",
+    organizationId: "org_horizon",
+    membershipId: "membership_horizon_viewer",
+    personId: "person_horizon_viewer",
+  },
+  {
+    key: "print-owner",
+    organizationId: "org_chengguang",
+    membershipId: "membership_chengguang_owner",
+    personId: "person_chengguang_owner",
+  },
+  {
+    key: "print-staff",
+    organizationId: "org_chengguang",
+    membershipId: "membership_chengguang_staff",
+    personId: "person_chengguang_staff",
+  },
 ] as const;
 
 const PILOT_INVITATION_CODE = /^STRIDEBRAIN2026-\d{2}-[A-Z0-9]{4}$/;
@@ -161,7 +185,7 @@ export async function handlePreviewSession(
       async getIssuableMembership(id) {
         const membership = await repository.getIssuableMembership(id);
         return membership?.membershipId === person.membershipId &&
-          membership.organizationId === "org_horizon" &&
+          membership.organizationId === person.organizationId &&
           membership.personId === person.personId
           ? membership
           : null;

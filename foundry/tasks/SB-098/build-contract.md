@@ -13,7 +13,7 @@ Keep one draft PR. Do not guess missing product decisions. No hosted deployment,
 
 ## Confirmed intake decisions
 
-Owner-authored Reviewer comment 7481173236 on PR #99 is the full clarification contract alongside issue #98. Keep generated/editable reference and required client controls. Print name defaults to Item and is editable. Print omits design type/city/scope controls, stores the internal print-order type, has nullable area/city, uses uncategorized quote sections and starts in DISCOVERY. Interior creation stays QUOTE_REVIEW. Hidden print fields are not required; their stored values are retained. Item cannot be hidden or made optional. Finished records retain saved presentation.
+Owner-authored Reviewer comment 7481173236 on PR #99 is the full clarification contract alongside issue #98. Keep generated/editable reference and required client controls. Print name defaults to Item and is editable. Print omits design type/city/scope controls, stores the internal print-order type, has nullable area/city, uses uncategorized quote sections and starts in DISCOVERY. Interior creation stays QUOTE_REVIEW. Hidden print fields skip validation while retaining both their stored values and the owner’s required setting. Item cannot be hidden or made optional. Finished records retain saved presentation.
 
 ## Confirmed Settings decision
 
@@ -24,3 +24,7 @@ Owner-authored Reviewer comment [7482348108](https://github.com/FATTY-BAMBA/Stri
 Templates are persisted on Organization, with an interior default for existing/new firms and an explicit print starter in provisioning data. This issue adds no firm-creation UI. Project stores bounded field values and freezes template presentation on finishing. Settings edits stable labels/order/visibility/required flags; it cannot create fields or change types, comparison authority, or stored stage keys.
 
 Print uses existing document calculations and issue rules, with uncategorized sections and no area/comparison prerequisite. No pricing calculation changes. Hidden field values stay stored but are absent from forms, display, search and assistant sources. Reads and writes use fresh membership and tenant-scoped access; writes audit actor, timestamp, input hash and idempotency.
+
+## Fix round 1 contract
+
+Reviewer comment 7485726085 adds the print owner and staff to the existing preview handoff, grouped by firm, with exact server-owned membership/person/firm checks. It introduces a non-editable `assistant` field policy: delivery method and notes remain visible/searchable but never enter assistant field facts or draft context. Other fields retain their existing disclosure behavior; free-text email addresses are redacted. Frozen presentation snapshots are not rewritten. Hide/unhide retains the owner's required setting.

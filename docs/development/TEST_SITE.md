@@ -32,7 +32,9 @@ Enter the invitation code and choose **Person / 體驗人員** before signing in
 | `finance` | Iris Huang — Finance | 黃怡君 — 財務 | The finance person's authorized view |
 | `viewer` | Kai Wu — Viewer | 吳凱 — 檢視者 | Assigned lists without New job or financial figures |
 
-Sign out in the sidebar to choose another person. The invitation is still required for every sign-in. Sessions last at most one hour and never beyond invitation expiry; attempts share the existing limit across all four choices. The options are static copy; the server accepts only the four sample identities after validating the code.
+The selector groups the four Horizon Atelier people under 禾序空間設計 and the two print-shop people under 澄光數位印刷. Choose Lin Yating / 林雅婷 (`print-owner`) for the print-shop owner or Wu Zhihao / 吳志豪 (`print-staff`) for its staff member. Each session belongs only to the selected firm.
+
+Sign out in the sidebar to choose another person. The invitation is still required for every sign-in. Sessions last at most one hour and never beyond invitation expiry; attempts share the existing limit across all six choices. The options are static copy; the server accepts only the six sample identities after validating the code.
 
 Saved comparisons belong to the member who ran them. After changing person, open the comparison and run it again before checking that person's saved findings on Home.
 
@@ -100,7 +102,7 @@ These are accepted for a synthetic test site and must not carry over to a real t
 
 - Before #87 acceptance, the pinned deployment still connects as the database owner. #87 requires the two restricted runtime logins described below.
 - Database connections are encrypted, but the server certificate is not verified against the Supabase certificate authority.
-- Sign-in uses a shared invitation and four allowlisted synthetic sample people. It is test-site sign-in only and is replaced by #42. Other-organization and empty-firm behavior remain covered by automated tests and local browser evidence.
+- Sign-in uses a shared invitation and six allowlisted synthetic sample people. It is test-site sign-in only and is replaced by #42. Other-organization and empty-firm behavior remain covered by automated tests and local browser evidence.
 - The invitation window is longer than the pilot's because the site sits behind Vercel sign-in.
 
 ## Real sign-in and people (#84)

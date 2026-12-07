@@ -1,6 +1,6 @@
 import {
   tradeTemplate,
-  visibleFields,
+  assistantFields,
   validateTemplateValues,
   type TemplateField,
 } from "@/modules/trade-templates/domain/template";
@@ -162,7 +162,7 @@ export function supportJobDraft(
   const template = tradeTemplate(lists);
   if (template.fields.some((f) => !f.binding)) {
     const r = record(raw),
-      fields = visibleFields(template).filter((f) => !f.binding);
+      fields = assistantFields(template).filter((f) => !f.binding);
     if (
       !r ||
       Object.keys(r).some(
