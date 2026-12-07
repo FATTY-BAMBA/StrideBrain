@@ -13,6 +13,7 @@ export const timingRoutes = [
   "/[locale]/no-access",
   "/[locale]/preview",
   "/[locale]/projects",
+  "/[locale]/projects/[projectKey]",
   "/[locale]/projects/[projectKey]/[[...surface]]",
   "/[locale]/projects/[projectKey]/compare",
   "/[locale]/projects/[projectKey]/quote",

@@ -106,5 +106,5 @@ export function postgresAdapter(connectionString: string) {
       );
     },
   });
-  return new PrismaPg(pool);
+  return new PrismaPg(pool, { disposeExternalPool: true });
 }

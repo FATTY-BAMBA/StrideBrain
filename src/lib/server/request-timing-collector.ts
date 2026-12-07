@@ -3,8 +3,16 @@ import { randomUUID } from "node:crypto";
 import { timingRoutes, type TimingRoute } from "./request-timing-routes";
 
 export type TimingKind = "page" | "action" | "route";
-export type PhaseName =
-  "identity" | "connection" | "unit" | "model" | "after" | "unit-empty" | "unit-second";
+const phaseNames = [
+  "identity",
+  "connection",
+  "unit",
+  "model",
+  "after",
+  "unit-empty",
+  "unit-second",
+] as const;
+export type PhaseName = (typeof phaseNames)[number];
 type Span = {
   name: PhaseName;
   startMs: number;
@@ -34,9 +42,11 @@ export class RequestTiming {
     private kind: TimingKind,
   ) {
     if (!timingRoutes.includes(route)) throw new Error("TIMING_ROUTE_INVALID");
+    if (!["page", "action", "route"].includes(kind)) throw new Error("TIMING_KIND_INVALID");
   }
   select(route: TimingRoute, kind: TimingKind) {
     if (!timingRoutes.includes(route)) throw new Error("TIMING_ROUTE_INVALID");
+    if (!["page", "action", "route"].includes(kind)) throw new Error("TIMING_KIND_INVALID");
     if (this.kind === "action" && kind !== "action") return;
     if (kind === "action" || route.length > this.route.length) {
       this.route = route;
@@ -44,6 +54,7 @@ export class RequestTiming {
     }
   }
   start(name: PhaseName, transaction?: boolean) {
+    if (!phaseNames.includes(name)) throw new Error("TIMING_PHASE_INVALID");
     const span: Span = { name, startMs: performance.now() - this.started, durationMs: 0 };
     if (name === "unit") {
       span.statements = 0;

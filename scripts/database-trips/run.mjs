@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,7 +11,12 @@ import { boundedStep, safeError, observe } from "./safety.mjs";
 import { createRun, cleanupRun } from "../../tests/database/lifecycle.ts";
 
 /** Own disposable local database; production HTTP paths, restricted logins, no provider traffic. */
-export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
+export async function countDatabaseTrips({
+  samples = 20,
+  warmups = 5,
+  requestTiming = false,
+  verifyDiagnostics = false,
+} = {}) {
   let flow = "Setup",
     step = "database";
   const deadline = Date.now() + 6 * 60_000;
@@ -55,6 +61,7 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
           TMPDIR: process.env.TMPDIR,
           NODE_ENV: "production",
           NEXT_TELEMETRY_DISABLED: "1",
+          ...(requestTiming ? { STRIDEBRAIN_REQUEST_TIMING: "on" } : {}),
         },
         stdio: ["ignore", "pipe", "pipe", "ipc"],
       },
@@ -102,6 +109,25 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
       if (!r.ok) throw Error("TRIP_COUNTER_NOT_IDLE");
       return r.json();
     };
+    if (verifyDiagnostics) {
+      const ping = await request("/api/diagnostics/ping");
+      assert.equal(ping.status, requestTiming ? 204 : 404);
+      assert.equal(ping.headers.has("server-timing"), requestTiming);
+      await ping.text();
+      for (const person of ["owner", "manager", "viewer", null]) {
+        const response = await request("/api/diagnostics/request", {
+          headers: person ? { cookie: `__Host-stridebrain_demo_session=${tokens[person]}` } : {},
+        });
+        assert.equal(response.status, requestTiming && person === "owner" ? 200 : 404);
+        assert.equal(response.headers.has("server-timing"), requestTiming && person === "owner");
+        const body = await response.text();
+        if (response.status === 200) {
+          const result = JSON.parse(body);
+          assert.equal(result.phases.filter((phase) => phase.name === "unit-empty").length, 1);
+          assert.equal(result.phases.filter((phase) => phase.name === "unit-second").length, 1);
+        } else assert.equal(body, "");
+      }
+    }
     const reset = async () => {
       await snapshot();
       await request("/__timing/reset");
@@ -110,6 +136,7 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
       flow = name;
       const counts = [],
         traces = [],
+        timingSamples = [],
         ms = [];
       for (let i = 0; i < warmups + samples; i++) {
         const elapsed = await bounded("sample", () => work(i, reset), 45_000);
@@ -119,6 +146,7 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
         if (i >= warmups) {
           counts.push(data.queries);
           traces.push(data.transactions);
+          if (requestTiming) timingSamples.push(data.requestTimings);
           ms.push(elapsed);
         }
       }
@@ -128,6 +156,7 @@ export async function countDatabaseTrips({ samples = 20, warmups = 5 } = {}) {
         name,
         roundTrips: counts,
         transactions: traces,
+        ...(requestTiming ? { requestTimings: timingSamples } : {}),
         samples: ms,
         median: (ms[Math.floor((ms.length - 1) / 2)] + ms[Math.floor(ms.length / 2)]) / 2,
         p95: ms[Math.ceil(ms.length * 0.95) - 1],

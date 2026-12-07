@@ -21,7 +21,14 @@ beforeEach(() => {
   mocks.query.mockResolvedValue([{ private: "MUST-NOT-ESCAPE" }]);
 });
 afterEach(() => vi.unstubAllEnvs());
-it("off hides both probes before identity or request APIs", async () => {
+it.each([
+  null,
+  { role: "ORGANIZATION_ADMIN" },
+  { role: "PROJECT_MANAGER_ESTIMATOR" },
+  { role: "VIEWER" },
+  { role: "FINANCIAL_REVIEWER" },
+])("off hides both probes before identity or request APIs: %j", async (identity) => {
+  mocks.identity.mockResolvedValue(identity);
   vi.stubEnv("STRIDEBRAIN_REQUEST_TIMING", "off");
   for (const probe of [ping, request]) {
     const response = await probe();
@@ -32,7 +39,14 @@ it("off hides both probes before identity or request APIs", async () => {
   expect(mocks.headers).not.toHaveBeenCalled();
   expect(mocks.unit).not.toHaveBeenCalled();
 });
-it("on ping is 204 with only total, without identity or database", async () => {
+it.each([
+  null,
+  { role: "ORGANIZATION_ADMIN" },
+  { role: "PROJECT_MANAGER_ESTIMATOR" },
+  { role: "VIEWER" },
+  { role: "FINANCIAL_REVIEWER" },
+])("on ping is 204 with only total, without identity or database: %j", async (identity) => {
+  mocks.identity.mockResolvedValue(identity);
   vi.stubEnv("STRIDEBRAIN_REQUEST_TIMING", "on");
   const response = await ping();
   expect(response.status).toBe(204);

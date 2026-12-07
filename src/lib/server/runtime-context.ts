@@ -31,17 +31,17 @@ type ResolvedIdentity = {
     organization: { id: string; areaDisplayUnit: string };
   } | null;
 };
-const resolveIdentity = cache(async (): Promise<ResolvedIdentity | null> =>
-  timePhase("identity", async () => {
-    const mode = signInMode(process.env);
-    if (mode !== "demo") {
-      const real = await realIdentityState();
-      if (real) {
-        if (!real.context) return null;
-        return { context: real.context, workspaceIdentity: real.workspaceIdentity ?? null };
-      }
-      if (mode === "real") return null;
+const resolveIdentity = cache(async (): Promise<ResolvedIdentity | null> => {
+  const mode = signInMode(process.env);
+  if (mode !== "demo") {
+    const real = await realIdentityState();
+    if (real) {
+      if (!real.context) return null;
+      return { context: real.context, workspaceIdentity: real.workspaceIdentity ?? null };
     }
+    if (mode === "real") return null;
+  }
+  return timePhase("identity", async () => {
     const requestHeaders = await headers();
     const cookieHeader = requestHeaders.get("cookie");
     if (!cookieHeader) return null;
@@ -63,8 +63,8 @@ const resolveIdentity = cache(async (): Promise<ResolvedIdentity | null> =>
     const context = await identity.resolve(request);
     if (!context) return null;
     return { context, workspaceIdentity: repository.getWorkspaceIdentity() };
-  }),
-);
+  });
+});
 export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContext | null> => {
   const identity = await resolveIdentity();
   if (!identity) return null;
