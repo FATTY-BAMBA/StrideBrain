@@ -181,6 +181,8 @@ jobs:
         if: inputs.data == 'reload-seed' || steps.seed.outputs.present == 'false'
         env:
           TEST_SITE_DATABASE_URL: ${{ secrets.TEST_SITE_DATABASE_URL }}
+          # Only the pg guard opts in; Prisma keeps DATABASE_URL below unchanged.
+          STRIDEBRAIN_SYNTHETIC_LIBPQ_COMPAT: "true"
         run: |
           set -euo pipefail
           export DATABASE_URL="${TEST_SITE_DATABASE_URL}?sslmode=require&sslaccept=accept_invalid_certs"

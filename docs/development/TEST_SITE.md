@@ -6,7 +6,7 @@ It is separate from the pilot preview (`stridebrain-sb034-preview`). That previe
 
 ## Put a pull request on the test site
 
-1. GitHub, **Actions**, **Test site**, **Run workflow**.
+1. GitHub, **Actions**, **Test site**, **Run workflow**. If the pull request changes this workflow, choose its branch in **Use workflow from** so the run uses that change; entering the PR number only selects the code checkout.
 2. Enter the pull request number, or leave it empty to take the open pull request with the newest commit.
 3. Choose the data option:
    - `keep` leaves the test data as it is.
@@ -156,3 +156,5 @@ Keep the test site's public environment at `preview` and data mode at `DEMO_SYNT
 The migration principal must own the schema objects, be able to manage the group roles, and read under FORCE RLS (the reviewed shape is non-superuser with CREATEROLE and BYPASSRLS). The local test covers that shape and PostgreSQL API-role privileges; it does not prove hosted role creation, pooler behavior or PostgREST configuration. Verify the exact runtime grants and both login paths before accepting. API-role denial must be checked with the project's public key; check all public tables and the six fixed-search-path functions with Supabase's security checker. Never give the runtime roles BYPASSRLS, owner membership, or extra sign-in-table grants to solve a failure.
 
 The existing SOURCE_LOCKS still coordinate reviews across the whole database. Their cross-firm write contention needs the separate follow-up identified by the reviewer before a second real firm. The current shared shell loader's extra account reads are also recorded for final review, not changed in this continuation.
+
+Test-site database URLs: the standalone synthetic preflight uses the query-free secret; seed-presence uses `sslmode=require&uselibpqcompat=true`; migrations and seed/verify Prisma commands keep `sslmode=require&sslaccept=accept_invalid_certs`, while the seed step sets `STRIDEBRAIN_SYNTHETIC_LIBPQ_COMPAT=true` so only its `pg` guard adds `uselibpqcompat=true` to that same target URL (libpq TLS semantics).
