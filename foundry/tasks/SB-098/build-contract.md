@@ -11,8 +11,10 @@ Follow AGENTS.md delivery order after clarifying the intake contract:
 
 Keep one draft PR. Do not guess missing product decisions. No hosted deployment, migration, seed or settings changes. Hosted acceptance waits for the Product Director.
 
-## Decisions needed
+## Confirmed intake decisions
 
-- How the print fields replace or coexist with today's required name, job type, city, scopes and client fields, and what category choices print quote sections use.
-- Whether a new print order starts in Inquiry or retains today's Quote stage.
-- Whether hidden fields are exempt from required validation, and whether hiding retains existing values.
+Owner-authored Reviewer comment 7481173236 on PR #99 is the full clarification contract alongside issue #98. Keep generated/editable reference and required client controls. Print name defaults to Item and is editable. Print omits design type/city/scope controls, stores the internal print-order type, has nullable area/city, uses uncategorized quote sections and starts in DISCOVERY. Interior creation stays QUOTE_REVIEW. Hidden print fields are not required; their stored values are retained. Item cannot be hidden or made optional. Finished records retain saved presentation.
+
+## Remaining decision
+
+The clarification says interior firms keep their existing required fields unchanged. Item 6 also allows owners to hide fields or make them optional, without explicitly limiting this to print fields. Confirm whether interior name, job type, area, city and scopes are locked against hiding/unrequiring (while labels/order remain editable), or whether those rules also become editable and need new missing-context behavior. Do not ship settings that appear to permit changes that intake ignores.

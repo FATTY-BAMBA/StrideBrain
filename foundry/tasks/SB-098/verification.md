@@ -1,17 +1,24 @@
 # Verification
 
-## Verified by inspection
+## 7 December implementation checkpoint
 
-- Read AGENTS.md before issue #98. Fetched issue #98 and all comments; the issue is owner-authored and has no comments yet.
-- Read architecture/workflow guidance and ADR-005/006. No trade-template contract was found in the repository.
-- Fetched main `61a5c0` and created `build/sb-098-trade-templates` with a clean starting tree.
-- Existing intake requires name, job type, city, nonempty work scopes and client details, in addition to area. Issue #98 specifies the print fields and removes area, but does not define how the remaining design-specific requirements are replaced.
-- Existing stage groups already have five stable keys; their labels can follow the issue's five print labels. Initial creation currently uses QUOTE_REVIEW, so the print initial stage needs confirmation.
-- Required and hidden are independently editable template settings in the issue, without a rule resolving a hidden required field.
-- The linked Claude plan could not be retrieved with the web tool; no decisions were inferred from it.
+Read owner-authored Reviewer comment [7481173236](https://github.com/FATTY-BAMBA/StrideBrain/pull/99#issuecomment-7481173236) and re-read issue #98. Its three print-intake answers are incorporated in local work. No decisions were taken from the linked plan.
 
-## Not built / not verified
+Local implementation is **in progress and uncommitted**, not shipped in this checkpoint. It includes the forward schema change and repeatable print fixture, template validation, audited template settings and order-field adapters, nullable-area quote groundwork, print intake, and initial read-model/assistant wiring. Experience integration and acceptance coverage are incomplete. The PR remains documentation-only until that implementation is verified and safe to push.
 
-Application/schema implementation and tests are pending clarification under AGENTS.md. This checkpoint contains task documentation only. `npm run check` has not been run; this is not a readiness report.
+## Verified locally
 
-No paid evaluation or hosted work. Hosted acceptance is waiting for the Product Director; keep the PR draft.
+- Isolated database setup applied the migration and executed seed/verification SQL twice. Added the print firm's Individual client type and prevented repeated seeds from adding interior categories/types to it.
+- Targeted test checkpoint: **3 files, 22 tests passed**, comprising 5 template-domain cases, 4 template PostgreSQL cases and all 13 existing job PostgreSQL tests unchanged. These prove minimal three-field print creation with required client/reference controls, null area/city, DISCOVERY stage, idempotent create, staff denial, locked Item validation, owner audit/replay, frozen finished labels, and cross-firm RLS read denial. Domain coverage also exercises hidden delivery-date retention and restoration.
+- The targeted run preceded the subsequent workspace, assistant and field-editor wiring; it does not verify those later changes.
+- Current local lint passes with the existing prisma.config.ts export warning. Current TypeScript check and git diff --check pass.
+- The attempted full npm run check passed formatting and design tokens, then stopped at six inline type-import lint errors. Those were corrected and lint/typecheck rerun successfully. **The full check has not subsequently passed.**
+
+## Not verified / unfinished
+
+- Full regression suite, production build, database-trip/request-timing gates, CI for implementation, local browser screenshots and complete end-to-end print quote issue flow.
+- Remaining template-driven presentation, edit/search/assistant acceptance cases and final security review.
+- Interior Settings behavior requires the clarification recorded in build-contract.md: the issue allows hiding/optional fields, while the answer says existing interior required fields stay unchanged. This checkpoint does not claim that settings behavior works.
+- No paid provider calls or evaluation. No hosted deployment, migration, seeding, settings change or Test site workflow. Hosted acceptance is waiting for the Product Director; keep PR #99 draft.
+
+AGENTS.md requires: “If a decision is not in the issue or the documents, ask in the GitHub thread under the working rule below, then stop.” Ask the remaining interior-settings question on PR #99 and stop; retain local work for continuation.
