@@ -1,1 +1,24 @@
-{"issue":94,"branch":"build/sb-094-request-timing","base":"fdc1f2d7e24bbb679b4c0c9106d5c040f9852f8c","status":"in-progress","deliveryStep":1,"completedDeliverySteps":[],"reviewComments":[7472518761],"hostedAcceptance":"waiting for Product Director","paidEvaluation":"not authorized"}
+{
+  "issue": 94,
+  "branch": "build/sb-094-request-timing",
+  "base": "fdc1f2d7e24bbb679b4c0c9106d5c040f9852f8c",
+  "status": "built-awaiting-review-and-hosted-acceptance",
+  "deliveryStep": 4,
+  "completedDeliverySteps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "reviewComments": [
+    7472518761
+  ],
+  "hostedAcceptance": "waiting for Product Director",
+  "paidEvaluation": "not authorized",
+  "pullRequest": 95,
+  "localCheck": "passed on 5701e01: 259 files / 2296 tests, build, unchanged off budgets and on timing parity",
+  "localMeasurement": "20 samples and 5 warmups for each of all 10 flows; five required page records committed",
+  "implementationCi": "passed: https://github.com/FATTY-BAMBA/StrideBrain/actions/runs/47758736854",
+  "finalCi": "documentation-only head result reported in Builder comment",
+  "provisionalDecisions": []
+}
