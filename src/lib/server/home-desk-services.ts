@@ -1,3 +1,5 @@
+import { GetHomeComparisons } from "@/modules/home-intelligence/application/get-home-comparisons";
+import { PrismaHomeComparisonBatchRepository } from "@/repositories/prisma/prisma-home-comparison-batch-repository";
 import { requestReads } from "./request-reads";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { getFirmPrismaClient, runFirmReads } from "./prisma";
@@ -16,5 +18,6 @@ export function createHomeDeskService(context: RuntimeContext, useRequestRecords
     undefined,
     undefined,
     { run: runFirmReads },
+    new GetHomeComparisons(new PrismaHomeComparisonBatchRepository(getFirmPrismaClient(context))),
   );
 }

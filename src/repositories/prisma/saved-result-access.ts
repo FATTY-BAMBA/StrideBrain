@@ -53,6 +53,7 @@ export function canReadSavedProjectRows(
   keys: readonly string[],
   commercialKinds: readonly CommercialKind[] = [],
 ): boolean {
+  if (keys.some((key) => typeof key !== "string")) throw Error("INVALID_SAVED_REFERENCE");
   const authorization = new AuthorizationService();
   return keys.every((key) => {
     const row = rows.find(

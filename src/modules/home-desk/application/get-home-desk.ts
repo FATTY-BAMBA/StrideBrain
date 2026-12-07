@@ -1,3 +1,4 @@
+import type { GetHomeComparisons } from "@/modules/home-intelligence/application/get-home-comparisons";
 import { decisionsFromSources, decisionPriority, type HomeDecision } from "./decision-sources";
 export type { HomeDecision } from "./decision-sources";
 import { directReads, type ReadUnitPort } from "@/repositories/ports/read-unit";
@@ -55,6 +56,7 @@ export class GetHomeDesk {
     private readonly authorization = new AuthorizationService(),
     private readonly economics = new ClosedJobEconomicsService(),
     private readonly reads: ReadUnitPort = directReads,
+    private readonly batchComparisons?: Pick<GetHomeComparisons, "execute">,
   ) {}
   async execute(context: RuntimeContext): Promise<HomeDeskOutcome> {
     let loaded;
@@ -156,13 +158,16 @@ export class GetHomeDesk {
     }
     if (context.capabilities.has("project:compare")) {
       try {
-        const compared = new Set(
-          await this.repository.listComparedProjectIds(
-            context,
-            active.map((row) => row.id),
-          ),
-        );
-        // Sequential bounded per-job reads avoid an unbounded database fan-out.
+        const outcomes = await this.batchComparisons?.execute(context, active);
+        const compared = outcomes
+          ? new Set(outcomes.keys())
+          : new Set(
+              await this.repository.listComparedProjectIds(
+                context,
+                active.map((row) => row.id),
+              ),
+            );
+        // Decisions retain their existing order; production reads all saved outcomes together.
         for (const job of active) {
           const project = entry(job);
           if (
@@ -188,7 +193,9 @@ export class GetHomeDesk {
           try {
             // Reuse the strict saved-result read already needed for findings. Home never
             // prepares the panel's reference suggestions or runs a comparison.
-            const saved = await this.comparisons.execute(context, job.businessKey);
+            const saved = outcomes
+              ? (outcomes.get(job.id) ?? null)
+              : await this.comparisons.execute(context, job.businessKey);
             if (!saved || saved.kind !== "AVAILABLE") {
               if (canShowHint && (!saved || saved.kind === "OUT_OF_DATE"))
                 decisions[issueIndex] = {

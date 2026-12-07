@@ -2,11 +2,22 @@
   "issue": 96,
   "branch": "build/sb-096-home-comparisons",
   "base": "4bac48aaecd44394fcfbd0befd9377535eae26b4",
-  "status": "awaiting-clarification",
-  "deliveryStep": 1,
-  "completedDeliverySteps": [],
+  "status": "awaiting-review",
+  "deliveryStep": 3,
+  "completedDeliverySteps": [
+    1,
+    2,
+    3
+  ],
   "hostedAcceptance": "waiting for Product Director",
   "paidEvaluation": "not authorized",
   "pullRequest": 97,
-  "blockingQuestion": "Preserve null/NOT_RUN for unreadable or invalid saved comparisons, or normalize them to UNAVAILABLE despite the unchanged-output gate?"
+  "clarification": "Owner comment 7474750110: option 1; preserve null vs thrown-error outcomes.",
+  "localCheck": "npm run check passed: 261 files, 2313 tests, HTTP and request-timing gates",
+  "homeHttpStatements": {
+    "0": 29,
+    "1": 29,
+    "3": 29,
+    "10": 29
+  }
 }

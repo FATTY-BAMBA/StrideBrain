@@ -1,5 +1,15 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+vi.mock("@/app/[locale]/home-chat-actions", () => ({ askHomeAction: vi.fn() }));
+vi.mock("@/app/[locale]/job-draft-actions", () => ({
+  draftJobFromHome: vi.fn(),
+  draftJobFromNewPage: vi.fn(),
+}));
+import { HomeDeskScreen } from "@/components/home-desk/home-desk";
+import { GetHomeDesk } from "@/modules/home-desk/application/get-home-desk";
+import { createHomeDeskService as realHome } from "@/lib/server/home-desk-services";
 import { randomUUID } from "node:crypto";
-import { beforeAll, afterAll, describe, expect, it } from "vitest";
+import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
 import { assistantDatabase } from "../assistant/database-fixture";
 import { createComparisonServices } from "../database/context-services";
 import { getPrismaClient } from "../database/owner-prisma";
@@ -76,7 +86,7 @@ suite("batched saved comparisons preserve scalar authorization and freshness", (
   it("retains quote-source and related-type freshness checks", async () => {
     const owner = await db.actor();
     const row = await getPrismaClient().project.findFirstOrThrow({
-      where: { businessKey: keys[0] },
+      where: { businessKey: keys[0]! },
     });
     await getPrismaClient().project.update({
       where: { id: row.id },
@@ -88,6 +98,22 @@ suite("batched saved comparisons preserve scalar authorization and freshness", (
       await getPrismaClient().project.update({
         where: { id: row.id },
         data: { updatedAt: row.updatedAt },
+      });
+    }
+    const quoteVersion = await getPrismaClient().quoteVersion.findFirstOrThrow({
+      where: { quote: { projectId: row.id }, supersededById: null },
+      orderBy: { versionNumber: "desc" },
+    });
+    await getPrismaClient().quoteVersion.update({
+      where: { id: quoteVersion.id },
+      data: { createdAt: new Date(quoteVersion.createdAt.getTime() + 1000) },
+    });
+    try {
+      expect((await compare(owner)).get(row.id)).toEqual({ kind: "OUT_OF_DATE" });
+    } finally {
+      await getPrismaClient().quoteVersion.update({
+        where: { id: quoteVersion.id },
+        data: { createdAt: quoteVersion.createdAt },
       });
     }
     const type = await getPrismaClient().firmJobType.findFirstOrThrow({
@@ -124,7 +150,7 @@ suite("batched saved comparisons preserve scalar authorization and freshness", (
       const context = await db.actor(member);
       const client = getPrismaClient();
       const row = await client.comparisonRun.findFirstOrThrow({
-        where: { activeProject: { businessKey: keys[0] } },
+        where: { activeProject: { businessKey: keys[0]! } },
       });
       const original = row.resultSnapshot!;
       try {
@@ -143,6 +169,18 @@ suite("batched saved comparisons preserve scalar authorization and freshness", (
         const broken = await compare(context);
         if (context.capabilities.has("project:compare") && broken.has(row.activeProjectId))
           expect(broken.get(row.activeProjectId)).toEqual({ kind: "UNAVAILABLE" });
+        const malformedReference = JSON.parse(JSON.stringify(original));
+        malformedReference.result.defaultSelectedProjectKeys = [42];
+        await client.comparisonRun.update({
+          where: { id: row.id },
+          data: { resultSnapshot: malformedReference },
+        });
+        const invalidReference = await compare(context);
+        if (
+          context.capabilities.has("project:compare") &&
+          invalidReference.has(row.activeProjectId)
+        )
+          expect(invalidReference.get(row.activeProjectId)).toEqual({ kind: "UNAVAILABLE" });
         const unreadable = JSON.parse(JSON.stringify(original));
         unreadable.result.defaultSelectedProjectKeys = ["NOT-READABLE"];
         unreadable.result.activeContext.permissionFingerprint = permissionFingerprint(
@@ -175,4 +213,87 @@ suite("batched saved comparisons preserve scalar authorization and freshness", (
     );
     expect([...result]).toEqual([]);
   });
+  it.each(members)(
+    "renders identical Home output before and after batching for %s",
+    async (member) => {
+      const context = await db.actor(member);
+      const client = getPrismaClient();
+      const row = await client.comparisonRun.findFirstOrThrow({
+        where: { activeProject: { businessKey: keys[0]! } },
+      });
+      const original = row.resultSnapshot!;
+      const scalarHome = (
+        repository = new PrismaHomeDeskRepository(getFirmPrismaClient(context)),
+      ) =>
+        new GetHomeDesk(
+          repository,
+          createComparisonServices().getHomeComparison,
+          undefined,
+          undefined,
+          undefined,
+          { run: runFirmReads },
+        );
+      const verify = async (scenario: string, before = scalarHome(), after = realHome(context)) => {
+        for (const locale of ["en", "zh-TW"] as const) {
+          const viewer = { ...context, locale };
+          const expected = await before.execute(viewer);
+          const actual = await after.execute(viewer);
+          expect(actual, scenario).toEqual(expected);
+          expect(
+            renderToStaticMarkup(createElement(HomeDeskScreen, { locale, outcome: actual })),
+            scenario,
+          ).toBe(
+            renderToStaticMarkup(createElement(HomeDeskScreen, { locale, outcome: expected })),
+          );
+        }
+      };
+      try {
+        await verify("unchanged saved comparisons");
+        await client.comparisonRun.update({
+          where: { id: row.id },
+          data: { resultSnapshot: { schemaVersion: "invalid" } },
+        });
+        await verify("rejected envelope stays null");
+        const unreadable = JSON.parse(JSON.stringify(original));
+        unreadable.result.defaultSelectedProjectKeys = ["NOT-READABLE"];
+        await client.comparisonRun.update({
+          where: { id: row.id },
+          data: { resultSnapshot: unreadable },
+        });
+        await verify("unreadable source stays null");
+        const broken = JSON.parse(JSON.stringify(original));
+        broken.result.matches = [{ project: null }];
+        await client.comparisonRun.update({
+          where: { id: row.id },
+          data: { resultSnapshot: broken },
+        });
+        await verify("one malformed job stays isolated");
+        const oldRepository = new PrismaHomeDeskRepository(getFirmPrismaClient(context));
+        vi.spyOn(oldRepository, "listComparedProjectIds").mockRejectedValue(Error("READ_FAILED"));
+        const batchRepository = new PrismaHomeComparisonBatchRepository(
+          getFirmPrismaClient(context),
+        );
+        vi.spyOn(batchRepository, "load").mockRejectedValue(Error("READ_FAILED"));
+        const failed = new GetHomeDesk(
+          new PrismaHomeDeskRepository(getFirmPrismaClient(context)),
+          createComparisonServices().getHomeComparison,
+          undefined,
+          undefined,
+          undefined,
+          { run: runFirmReads },
+          new GetHomeComparisons(batchRepository),
+        );
+        await verify(
+          "whole read failure keeps the rest of Home",
+          scalarHome(oldRepository),
+          failed,
+        );
+      } finally {
+        await client.comparisonRun.update({
+          where: { id: row.id },
+          data: { resultSnapshot: original },
+        });
+      }
+    },
+  );
 });

@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { countDatabaseTrips } from "../../scripts/database-trips/run.mjs";
 // Independent parity gate; the existing off-switch budget assertions stay untouched.
 const budgets = {
-  Home: 27,
+  Home: 29,
   Projects: 17,
   "Job list, closed": 10,
   "Job list, search": 17,

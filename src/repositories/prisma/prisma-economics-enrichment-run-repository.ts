@@ -1,7 +1,10 @@
 import { canReadSavedProjects, type SavedResultProjectReader } from "./saved-result-access";
 import { sha256 } from "@/modules/comparisons/application/fingerprints";
 import { decimalFromString, decimalToString } from "@/modules/finance/fixed-decimal";
-import { AuthorizationService } from "@/modules/authorization/authorization-service";
+import {
+  AuthorizationService,
+  type CommercialKind,
+} from "@/modules/authorization/authorization-service";
 import {
   ECONOMICS_CALCULATION_VERSION,
   EVIDENCE_AUTHORITY_POLICY_VERSION,
@@ -260,10 +263,7 @@ export class PrismaEconomicsEnrichmentRunRepository implements EconomicsEnrichme
 export async function authorizeEconomicsResult(
   context: RuntimeContext,
   row: EnrichmentReadRow | null,
-  canReadProjects: (
-    keys: readonly string[],
-    kinds: readonly import("@/modules/authorization/authorization-service").CommercialKind[],
-  ) => Promise<boolean>,
+  canReadProjects: (keys: readonly string[], kinds: readonly CommercialKind[]) => Promise<boolean>,
   readIdentity: () => Promise<Pick<EnrichmentReadRow, "organizationId" | "claims"> | null>,
   authorization = new AuthorizationService(),
 ): Promise<Stage5EconomicsResult | null> {

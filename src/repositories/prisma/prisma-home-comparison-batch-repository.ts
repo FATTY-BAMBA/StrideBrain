@@ -95,6 +95,7 @@ export class PrismaHomeComparisonBatchRepository implements HomeComparisonBatchR
     // job is evaluated again inside its isolated read, not allowed to abort other jobs.
     const references = new Set<string>();
     const collect = async (keys: readonly string[]) => {
+      if (keys.some((key) => typeof key !== "string")) throw Error("INVALID_SAVED_REFERENCE");
       keys.forEach((key) => references.add(key));
       return false;
     };
