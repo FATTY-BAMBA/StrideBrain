@@ -1,5 +1,5 @@
 import { readUnits } from "./read-unit-scope";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { postgresAdapter } from "./timed-pg-adapter";
 import { PrismaClient, type Prisma } from "../../../.generated/prisma/client";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 const globalPrisma = globalThis as typeof globalThis & { __stridebrainPrisma?: PrismaClient };
@@ -7,7 +7,7 @@ function database(): PrismaClient {
   const value = process.env.DATABASE_URL;
   if (!value) throw new Error("DATABASE_CONFIGURATION_REQUIRED");
   return (globalPrisma.__stridebrainPrisma ??= new PrismaClient({
-    adapter: new PrismaPg({ connectionString: value }),
+    adapter: postgresAdapter(value),
   }));
 }
 const operation = Symbol("firm-operation");

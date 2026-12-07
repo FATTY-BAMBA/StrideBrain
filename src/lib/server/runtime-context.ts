@@ -1,3 +1,4 @@
+import { timePhase } from "./request-timing-collector";
 import { registerRequestIdentity } from "./request-reads";
 import type { WorkspaceAccountRecord } from "@/repositories/ports/workspace-account-repository";
 import { signInMode } from "@/modules/sign-in/domain/policy";
@@ -30,38 +31,40 @@ type ResolvedIdentity = {
     organization: { id: string; areaDisplayUnit: string };
   } | null;
 };
-const resolveIdentity = cache(async (): Promise<ResolvedIdentity | null> => {
-  const mode = signInMode(process.env);
-  if (mode !== "demo") {
-    const real = await realIdentityState();
-    if (real) {
-      if (!real.context) return null;
-      return { context: real.context, workspaceIdentity: real.workspaceIdentity ?? null };
+const resolveIdentity = cache(async (): Promise<ResolvedIdentity | null> =>
+  timePhase("identity", async () => {
+    const mode = signInMode(process.env);
+    if (mode !== "demo") {
+      const real = await realIdentityState();
+      if (real) {
+        if (!real.context) return null;
+        return { context: real.context, workspaceIdentity: real.workspaceIdentity ?? null };
+      }
+      if (mode === "real") return null;
     }
-    if (mode === "real") return null;
-  }
-  const requestHeaders = await headers();
-  const cookieHeader = requestHeaders.get("cookie");
-  if (!cookieHeader) return null;
+    const requestHeaders = await headers();
+    const cookieHeader = requestHeaders.get("cookie");
+    if (!cookieHeader) return null;
 
-  const request = new Request(
-    new URL("/internal/runtime-context", getServerEnvironment().appOrigin),
-    { headers: { cookie: cookieHeader } },
-  );
-  if (!readCookieValue(request)) return null;
+    const request = new Request(
+      new URL("/internal/runtime-context", getServerEnvironment().appOrigin),
+      { headers: { cookie: cookieHeader } },
+    );
+    if (!readCookieValue(request)) return null;
 
-  const database = getIdentityPrismaClient() as unknown as PrismaDemoSessionDatabase;
-  const repository = new PrismaDemoSessionRepository(database);
-  const identity = new SignedDemoIdentityContext(
-    repository,
-    getDemoSessionSecret(),
-    undefined,
-    getServerEnvironment().dataMode,
-  );
-  const context = await identity.resolve(request);
-  if (!context) return null;
-  return { context, workspaceIdentity: repository.getWorkspaceIdentity() };
-});
+    const database = getIdentityPrismaClient() as unknown as PrismaDemoSessionDatabase;
+    const repository = new PrismaDemoSessionRepository(database);
+    const identity = new SignedDemoIdentityContext(
+      repository,
+      getDemoSessionSecret(),
+      undefined,
+      getServerEnvironment().dataMode,
+    );
+    const context = await identity.resolve(request);
+    if (!context) return null;
+    return { context, workspaceIdentity: repository.getWorkspaceIdentity() };
+  }),
+);
 export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContext | null> => {
   const identity = await resolveIdentity();
   if (!identity) return null;

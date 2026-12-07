@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import type { Route } from "next";
 import { notFound, redirect } from "next/navigation";
 import { realIdentityState } from "@/lib/server/real-identity";
@@ -10,13 +11,15 @@ export default async function Complete({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ returnTo?: string }>;
 }) {
-  if (signInMode(process.env) === "demo") notFound();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const state = await realIdentityState();
-  if (!state) redirect(`/${locale}/sign-in`);
-  const next = sameSiteReturn((await searchParams).returnTo, locale);
-  if (!state.choices.length) redirect(`/${locale}/no-access`);
-  if (!state.context) redirect(`/${locale}/choose-firm?returnTo=${encodeURIComponent(next)}`);
-  redirect(next as Route);
+  return withRequestTiming("/[locale]/sign-in/complete", "page", async () => {
+    if (signInMode(process.env) === "demo") notFound();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const state = await realIdentityState();
+    if (!state) redirect(`/${locale}/sign-in`);
+    const next = sameSiteReturn((await searchParams).returnTo, locale);
+    if (!state.choices.length) redirect(`/${locale}/no-access`);
+    if (!state.context) redirect(`/${locale}/choose-firm?returnTo=${encodeURIComponent(next)}`);
+    redirect(next as Route);
+  });
 }

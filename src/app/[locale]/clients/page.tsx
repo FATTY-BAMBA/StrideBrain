@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import Link from "next/link";
 import { Table, NameCell } from "@/components/ui/table";
@@ -22,78 +23,82 @@ export default async function ClientsPage({
   params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requirePageIdentity();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const c = clientRecordsCopy(locale),
-    query = await searchParams,
-    context = await resolveServerRuntimeContext();
-  if (!context?.capabilities.has("client:read")) notFound();
-  const search = query.search ?? "",
-    page = query.page === undefined ? 1 : Number(query.page);
-  const result = await createClientServices(context).list.execute(
-    { ...context, locale },
-    { search, page },
-  );
-  const href = (n: number) =>
-    `/${locale}/clients?${new URLSearchParams({ page: String(n), search: typeof search === "string" ? search : "" })}` as Route;
-  return (
-    <div className={styles.page}>
-      <PageHeader
-        context={designSystemCopy(locale).workspace}
-        title={c.title}
-        description={c.description}
-      />
-      <FilterForm loadingLabel={designSystemCopy(locale).loading}>
-        <Field
-          id="client-search"
-          label={c.search}
-          type="search"
-          name="search"
-          maxLength={100}
-          defaultValue={typeof search === "string" ? search : ""}
+  return withRequestTiming("/[locale]/clients", "page", async () => {
+    await requirePageIdentity();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const c = clientRecordsCopy(locale),
+      query = await searchParams,
+      context = await resolveServerRuntimeContext();
+    if (!context?.capabilities.has("client:read")) notFound();
+    const search = query.search ?? "",
+      page = query.page === undefined ? 1 : Number(query.page);
+    const result = await createClientServices(context).list.execute(
+      { ...context, locale },
+      { search, page },
+    );
+    const href = (n: number) =>
+      `/${locale}/clients?${new URLSearchParams({ page: String(n), search: typeof search === "string" ? search : "" })}` as Route;
+    return (
+      <div className={styles.page}>
+        <PageHeader
+          context={designSystemCopy(locale).workspace}
+          title={c.title}
+          description={c.description}
         />
-        <Button type="submit" variant="primary">
-          {c.searchButton}
-        </Button>
-      </FilterForm>
-      {result.kind === "AVAILABLE" ? (
-        <>
-          {result.clients.length ? (
-            <Table
-              caption={c.title}
-              headings={[{ label: designSystemCopy(locale).name }, { label: c.reference }]}
-            >
-              {result.clients.map((client) => {
-                const name = locale === "zh-TW" ? client.nameZhTw : client.nameEn;
-                return (
-                  <tr key={client.businessKey}>
-                    <NameCell>
-                      <Link
-                        href={
-                          `/${locale}/clients/${encodeURIComponent(client.businessKey)}` as Route
-                        }
-                      >
-                        {name}
-                      </Link>
-                      {!client.active ? <small className={styles.marker}>{c.retired}</small> : null}
-                    </NameCell>
-                    <td>{client.businessKey}</td>
-                  </tr>
-                );
-              })}
-            </Table>
-          ) : (
-            <EmptyState title={c.empty} />
-          )}
-          <nav className={styles.pagination} aria-label={c.title}>
-            {page > 1 && <Link href={href(page - 1)}>{c.previous}</Link>}
-            {result.hasMore && <Link href={href(page + 1)}>{c.next}</Link>}
-          </nav>
-        </>
-      ) : (
-        <Notice tone="error">{c.FAILED}</Notice>
-      )}
-    </div>
-  );
+        <FilterForm loadingLabel={designSystemCopy(locale).loading}>
+          <Field
+            id="client-search"
+            label={c.search}
+            type="search"
+            name="search"
+            maxLength={100}
+            defaultValue={typeof search === "string" ? search : ""}
+          />
+          <Button type="submit" variant="primary">
+            {c.searchButton}
+          </Button>
+        </FilterForm>
+        {result.kind === "AVAILABLE" ? (
+          <>
+            {result.clients.length ? (
+              <Table
+                caption={c.title}
+                headings={[{ label: designSystemCopy(locale).name }, { label: c.reference }]}
+              >
+                {result.clients.map((client) => {
+                  const name = locale === "zh-TW" ? client.nameZhTw : client.nameEn;
+                  return (
+                    <tr key={client.businessKey}>
+                      <NameCell>
+                        <Link
+                          href={
+                            `/${locale}/clients/${encodeURIComponent(client.businessKey)}` as Route
+                          }
+                        >
+                          {name}
+                        </Link>
+                        {!client.active ? (
+                          <small className={styles.marker}>{c.retired}</small>
+                        ) : null}
+                      </NameCell>
+                      <td>{client.businessKey}</td>
+                    </tr>
+                  );
+                })}
+              </Table>
+            ) : (
+              <EmptyState title={c.empty} />
+            )}
+            <nav className={styles.pagination} aria-label={c.title}>
+              {page > 1 && <Link href={href(page - 1)}>{c.previous}</Link>}
+              {result.hasMore && <Link href={href(page + 1)}>{c.next}</Link>}
+            </nav>
+          </>
+        ) : (
+          <Notice tone="error">{c.FAILED}</Notice>
+        )}
+      </div>
+    );
+  });
 }

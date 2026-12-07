@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import type { Route } from "next";
 import { createProjectWorkspaceService } from "@/lib/server/project-workspace-services";
@@ -46,213 +47,219 @@ function safeStateKind(value: string | undefined): SafeStateKind | null {
 }
 
 export default async function ComparisonPage({ params, searchParams }: ComparisonPageProps) {
-  await requirePageIdentity();
-  const { locale: rawLocale, projectKey } = await params;
-  if (!isSupportedLocale(rawLocale)) notFound();
+  return withRequestTiming("/[locale]/projects/[projectKey]/compare", "page", async () => {
+    await requirePageIdentity();
+    const { locale: rawLocale, projectKey } = await params;
+    if (!isSupportedLocale(rawLocale)) notFound();
 
-  const search = await searchParams;
-  const route = parseComparisonRouteSearch(search);
-  const actionRoute = parseInternalReviewRoute(search);
-  const context = await resolveServerRuntimeContext();
+    const search = await searchParams;
+    const route = parseComparisonRouteSearch(search);
+    const actionRoute = parseInternalReviewRoute(search);
+    const context = await resolveServerRuntimeContext();
 
-  const workspace = context
-    ? await createProjectWorkspaceService(context).execute(
-        { ...context, locale: rawLocale },
+    const workspace = context
+      ? await createProjectWorkspaceService(context).execute(
+          { ...context, locale: rawLocale },
+          projectKey,
+        )
+      : null;
+    const closed =
+      workspace?.kind === "AVAILABLE" && workspace.workspace.project.stage === "COMPLETE";
+    if (closed && context && !route.comparisonRunId) {
+      const saved = await createComparisonServices(context).getHomeComparison.execute(
+        context,
         projectKey,
-      )
-    : null;
-  const closed =
-    workspace?.kind === "AVAILABLE" && workspace.workspace.project.stage === "COMPLETE";
-  if (closed && context && !route.comparisonRunId) {
-    const saved = await createComparisonServices(context).getHomeComparison.execute(
-      context,
-      projectKey,
-    );
-    if (saved?.kind === "AVAILABLE")
-      redirect(
-        comparisonHref(rawLocale, projectKey, {
-          comparisonRunId: saved.comparison.run.id,
-          economicsRunId: saved.economics?.run.id,
-          selectedProjectKeys:
-            saved.economics?.selectedProjectKeys ?? saved.comparison.defaultSelectedProjectKeys,
-        }) as Route,
       );
-  }
-  return (
-    <div className="foundation-page">
-      {await (async () => {
-        if (!context?.firmLists) {
-          return (
-            <ComparisonState
-              closed={closed}
-              locale={rawLocale}
-              projectKey={projectKey}
-              kind="SESSION_REQUIRED"
-            />
-          );
-        }
-
-        if (!route.comparisonRunId) {
-          const stateKind = safeStateKind(route.outcome);
-          if (stateKind) {
+      if (saved?.kind === "AVAILABLE")
+        redirect(
+          comparisonHref(rawLocale, projectKey, {
+            comparisonRunId: saved.comparison.run.id,
+            economicsRunId: saved.economics?.run.id,
+            selectedProjectKeys:
+              saved.economics?.selectedProjectKeys ?? saved.comparison.defaultSelectedProjectKeys,
+          }) as Route,
+        );
+    }
+    return (
+      <div className="foundation-page">
+        {await (async () => {
+          if (!context?.firmLists) {
             return (
               <ComparisonState
                 closed={closed}
                 locale={rawLocale}
                 projectKey={projectKey}
-                kind={stateKind}
-                requestId={route.requestId}
-                missingFields={route.missingFields}
+                kind="SESSION_REQUIRED"
               />
             );
           }
-          return <ComparisonStart closed={closed} locale={rawLocale} projectKey={projectKey} />;
-        }
 
-        const services = createComparisonServices(context);
-        const structural = await services.getComparison.execute(context, route.comparisonRunId);
-        if (structural.kind !== "COMPLETE") {
+          if (!route.comparisonRunId) {
+            const stateKind = safeStateKind(route.outcome);
+            if (stateKind) {
+              return (
+                <ComparisonState
+                  closed={closed}
+                  locale={rawLocale}
+                  projectKey={projectKey}
+                  kind={stateKind}
+                  requestId={route.requestId}
+                  missingFields={route.missingFields}
+                />
+              );
+            }
+            return <ComparisonStart closed={closed} locale={rawLocale} projectKey={projectKey} />;
+          }
+
+          const services = createComparisonServices(context);
+          const structural = await services.getComparison.execute(context, route.comparisonRunId);
+          if (structural.kind !== "COMPLETE") {
+            return (
+              <ComparisonState
+                closed={closed}
+                locale={rawLocale}
+                projectKey={projectKey}
+                kind="UNAVAILABLE"
+                requestId={structural.requestId}
+              />
+            );
+          }
+          if (structural.result.activeContext.projectKey !== projectKey) {
+            return (
+              <ComparisonState
+                closed={closed}
+                locale={rawLocale}
+                projectKey={projectKey}
+                kind="UNAVAILABLE"
+                requestId={context.requestId}
+              />
+            );
+          }
+
+          const economics = route.economicsRunId
+            ? await services.getEconomics.execute(context, route.economicsRunId)
+            : null;
+          if (economics && economics.run.comparisonRunId !== structural.result.run.id) {
+            return (
+              <ComparisonState
+                closed={closed}
+                locale={rawLocale}
+                projectKey={projectKey}
+                kind="UNAVAILABLE"
+                requestId={context.requestId}
+              />
+            );
+          }
+
+          if (!economics && (route.outcome === "FAILED" || route.outcome === "ECONOMICS_FAILED")) {
+            return (
+              <ComparisonState
+                closed={closed}
+                locale={rawLocale}
+                projectKey={projectKey}
+                kind="ECONOMICS_FAILED"
+                requestId={route.requestId}
+              />
+            );
+          }
+
+          const freshness = await services.getFreshness.check(
+            context,
+            structural.result,
+            economics,
+          );
+          const view = buildComparisonExperience({
+            catalog: context.firmLists,
+            stage4: structural.result,
+            ...(economics ? { economics } : {}),
+            locale: rawLocale,
+            requestedSelectedProjectKeys: route.selectedProjectKeys,
+          });
+          const evidenceSelection = parseEvidenceSelection({
+            comparisonRunId: route.comparisonRunId,
+            economicsRunId: route.economicsRunId,
+            evidenceMode: route.evidenceMode,
+            evidenceClaimKey: route.evidenceClaimKey,
+            evidenceCandidateProjectKey: route.evidenceCandidateProjectKey,
+            evidenceFactorKey: route.evidenceFactorKey,
+            evidenceSourceKey: route.evidenceSourceKey,
+            evidenceConflictKey: route.evidenceConflictKey,
+          });
+          let evidencePanel: EvidencePanelOutcome | undefined;
+          if (
+            route.evidenceMode &&
+            ((!actionRoute.proposalKey && !actionRoute.actionKey && !actionRoute.errorKind) ||
+              actionRoute.evidenceActive)
+          ) {
+            evidencePanel = evidenceSelection
+              ? await services.getEvidencePanel.execute(
+                  context,
+                  evidenceSelection,
+                  rawLocale,
+                  freshness,
+                )
+              : Object.freeze({ kind: "UNAVAILABLE" as const, requestId: context.requestId });
+          }
+          const actionServices = createInternalReviewServices(context);
+          const [availability, prepared, receipt] = await Promise.all([
+            economics && freshness.state === "CURRENT"
+              ? actionServices.availability(context, projectKey, {
+                  comparisonRunId: structural.result.run.id,
+                  enrichmentRunId: economics.run.id,
+                })
+              : Promise.resolve(
+                  !structural.result.activeContext.activeQuoteVersionKey
+                    ? ("NO_QUOTE_VERSION" as const)
+                    : ("UNAVAILABLE" as const),
+                ),
+            actionRoute.proposalKey
+              ? actionServices.reopenProposal(context, actionRoute.proposalKey, rawLocale)
+              : Promise.resolve(undefined),
+            actionRoute.actionKey
+              ? actionServices.getReceipt(context, actionRoute.actionKey, rawLocale)
+              : Promise.resolve(undefined),
+          ]);
+          const safeProposal =
+            prepared?.kind === "PREPARED" &&
+            (prepared.proposal.project.projectKey !== projectKey ||
+              prepared.proposal.comparisonRunId !== route.comparisonRunId ||
+              prepared.proposal.enrichmentRunId !== route.economicsRunId)
+              ? { kind: "PROPOSAL_NOT_AUTHORIZED" as const, requestId: context.requestId }
+              : prepared;
+          const safeReceipt =
+            receipt?.kind === "AVAILABLE" &&
+            (receipt.receipt.project.projectKey !== projectKey ||
+              receipt.receipt.comparisonRunId !== route.comparisonRunId ||
+              receipt.receipt.enrichmentRunId !== route.economicsRunId)
+              ? { kind: "ACTION_NOT_AUTHORIZED" as const, requestId: context.requestId }
+              : receipt;
           return (
-            <ComparisonState
+            <ComparisonExperienceClient
               closed={closed}
-              locale={rawLocale}
-              projectKey={projectKey}
-              kind="UNAVAILABLE"
-              requestId={structural.requestId}
+              view={view}
+              freshness={freshness}
+              evidencePanel={evidencePanel}
+              evidenceSelection={evidenceSelection}
+              evidenceReturnId={route.evidenceReturnId}
+              internalReview={{
+                locale: rawLocale,
+                projectKey,
+                comparisonRunId: route.comparisonRunId,
+                enrichmentRunId: route.economicsRunId ?? "",
+                canPrepare: availability === "READY",
+                unavailableReason:
+                  availability === "NO_QUOTE_VERSION" || availability === "NOTHING_TO_REVIEW"
+                    ? availability
+                    : undefined,
+                returnContext: reviewReturnContext(search),
+                route: actionRoute,
+                proposalOutcome: safeProposal,
+                receiptOutcome: safeReceipt,
+              }}
             />
           );
-        }
-        if (structural.result.activeContext.projectKey !== projectKey) {
-          return (
-            <ComparisonState
-              closed={closed}
-              locale={rawLocale}
-              projectKey={projectKey}
-              kind="UNAVAILABLE"
-              requestId={context.requestId}
-            />
-          );
-        }
-
-        const economics = route.economicsRunId
-          ? await services.getEconomics.execute(context, route.economicsRunId)
-          : null;
-        if (economics && economics.run.comparisonRunId !== structural.result.run.id) {
-          return (
-            <ComparisonState
-              closed={closed}
-              locale={rawLocale}
-              projectKey={projectKey}
-              kind="UNAVAILABLE"
-              requestId={context.requestId}
-            />
-          );
-        }
-
-        if (!economics && (route.outcome === "FAILED" || route.outcome === "ECONOMICS_FAILED")) {
-          return (
-            <ComparisonState
-              closed={closed}
-              locale={rawLocale}
-              projectKey={projectKey}
-              kind="ECONOMICS_FAILED"
-              requestId={route.requestId}
-            />
-          );
-        }
-
-        const freshness = await services.getFreshness.check(context, structural.result, economics);
-        const view = buildComparisonExperience({
-          catalog: context.firmLists,
-          stage4: structural.result,
-          ...(economics ? { economics } : {}),
-          locale: rawLocale,
-          requestedSelectedProjectKeys: route.selectedProjectKeys,
-        });
-        const evidenceSelection = parseEvidenceSelection({
-          comparisonRunId: route.comparisonRunId,
-          economicsRunId: route.economicsRunId,
-          evidenceMode: route.evidenceMode,
-          evidenceClaimKey: route.evidenceClaimKey,
-          evidenceCandidateProjectKey: route.evidenceCandidateProjectKey,
-          evidenceFactorKey: route.evidenceFactorKey,
-          evidenceSourceKey: route.evidenceSourceKey,
-          evidenceConflictKey: route.evidenceConflictKey,
-        });
-        let evidencePanel: EvidencePanelOutcome | undefined;
-        if (
-          route.evidenceMode &&
-          ((!actionRoute.proposalKey && !actionRoute.actionKey && !actionRoute.errorKind) ||
-            actionRoute.evidenceActive)
-        ) {
-          evidencePanel = evidenceSelection
-            ? await services.getEvidencePanel.execute(
-                context,
-                evidenceSelection,
-                rawLocale,
-                freshness,
-              )
-            : Object.freeze({ kind: "UNAVAILABLE" as const, requestId: context.requestId });
-        }
-        const actionServices = createInternalReviewServices(context);
-        const [availability, prepared, receipt] = await Promise.all([
-          economics && freshness.state === "CURRENT"
-            ? actionServices.availability(context, projectKey, {
-                comparisonRunId: structural.result.run.id,
-                enrichmentRunId: economics.run.id,
-              })
-            : Promise.resolve(
-                !structural.result.activeContext.activeQuoteVersionKey
-                  ? ("NO_QUOTE_VERSION" as const)
-                  : ("UNAVAILABLE" as const),
-              ),
-          actionRoute.proposalKey
-            ? actionServices.reopenProposal(context, actionRoute.proposalKey, rawLocale)
-            : Promise.resolve(undefined),
-          actionRoute.actionKey
-            ? actionServices.getReceipt(context, actionRoute.actionKey, rawLocale)
-            : Promise.resolve(undefined),
-        ]);
-        const safeProposal =
-          prepared?.kind === "PREPARED" &&
-          (prepared.proposal.project.projectKey !== projectKey ||
-            prepared.proposal.comparisonRunId !== route.comparisonRunId ||
-            prepared.proposal.enrichmentRunId !== route.economicsRunId)
-            ? { kind: "PROPOSAL_NOT_AUTHORIZED" as const, requestId: context.requestId }
-            : prepared;
-        const safeReceipt =
-          receipt?.kind === "AVAILABLE" &&
-          (receipt.receipt.project.projectKey !== projectKey ||
-            receipt.receipt.comparisonRunId !== route.comparisonRunId ||
-            receipt.receipt.enrichmentRunId !== route.economicsRunId)
-            ? { kind: "ACTION_NOT_AUTHORIZED" as const, requestId: context.requestId }
-            : receipt;
-        return (
-          <ComparisonExperienceClient
-            closed={closed}
-            view={view}
-            freshness={freshness}
-            evidencePanel={evidencePanel}
-            evidenceSelection={evidenceSelection}
-            evidenceReturnId={route.evidenceReturnId}
-            internalReview={{
-              locale: rawLocale,
-              projectKey,
-              comparisonRunId: route.comparisonRunId,
-              enrichmentRunId: route.economicsRunId ?? "",
-              canPrepare: availability === "READY",
-              unavailableReason:
-                availability === "NO_QUOTE_VERSION" || availability === "NOTHING_TO_REVIEW"
-                  ? availability
-                  : undefined,
-              returnContext: reviewReturnContext(search),
-              route: actionRoute,
-              proposalOutcome: safeProposal,
-              receiptOutcome: safeReceipt,
-            }}
-          />
-        );
-      })()}
-    </div>
-  );
+        })()}
+      </div>
+    );
+  });
 }

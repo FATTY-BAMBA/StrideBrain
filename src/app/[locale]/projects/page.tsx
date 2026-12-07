@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { stageGroups } from "@/modules/projects/domain/stage-groups";
 import type { Route } from "next";
@@ -25,163 +26,170 @@ export default async function ProjectsPage({
   params: Promise<{ locale: string }>;
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requirePageIdentity();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const catalog = getCatalog(locale),
-    copy = projectListCopy(locale);
-  const query = projectListQuery((await searchParams) ?? {});
-  let outcome: GetProjectListOutcome = { kind: "UNAVAILABLE" };
-  let canCreate = false,
-    canUpdate = false;
-  try {
-    const identity = await resolveServerRuntimeContext();
-    if (identity) {
-      outcome = await createPagedProjectListService(identity).execute(
-        { ...identity, locale },
-        query,
-      );
-      canCreate =
-        identity.capabilities.has("project:read") && identity.capabilities.has("project:create");
-      canUpdate =
-        identity.capabilities.has("project:read") && identity.capabilities.has("project:update");
+  return withRequestTiming("/[locale]/projects", "page", async () => {
+    await requirePageIdentity();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const catalog = getCatalog(locale),
+      copy = projectListCopy(locale);
+    const query = projectListQuery((await searchParams) ?? {});
+    let outcome: GetProjectListOutcome = { kind: "UNAVAILABLE" };
+    let canCreate = false,
+      canUpdate = false;
+    try {
+      const identity = await resolveServerRuntimeContext();
+      if (identity) {
+        outcome = await createPagedProjectListService(identity).execute(
+          { ...identity, locale },
+          query,
+        );
+        canCreate =
+          identity.capabilities.has("project:read") && identity.capabilities.has("project:create");
+        canUpdate =
+          identity.capabilities.has("project:read") && identity.capabilities.has("project:update");
+      }
+    } catch {
+      /* Identity/list failures remain non-disclosing. */
     }
-  } catch {
-    /* Identity/list failures remain non-disclosing. */
-  }
-  const base = `/${locale}/projects`;
-  const newJob = (
-    <Link className={`${ui.button} ${ui.primary}`} href={`${base}/new` as Route}>
-      {copy.newJob}
-    </Link>
-  );
-  const empty = outcome.kind === "AVAILABLE" && outcome.total === 0;
-  const href = (page: number) => {
-    const search = new URLSearchParams();
-    if (query.search) search.set("search", query.search);
-    else if (query.group) search.set("group", query.group);
-    search.set("page", String(page));
-    return `${base}?${search}` as Route;
-  };
-  return (
-    <div className={`${ui.page} ${styles.page}`}>
-      <PageHeader
-        context={
-          outcome.kind === "AVAILABLE"
-            ? copy.context
-                .replace("{open}", String(outcome.open))
-                .replace("{closed}", String(outcome.closed))
-            : catalog["projects.eyebrow"]
-        }
-        title={catalog["projects.title"]}
-        actions={canCreate && !empty ? newJob : undefined}
-      />
-      {empty ? (
-        <section className={styles.emptyState} role="status">
-          <h2>{canCreate ? copy.empty : copy.noAccess}</h2>
-          {canCreate ? (
-            <>
-              <p>{copy.first}</p>
-              {newJob}
-            </>
-          ) : null}
-        </section>
-      ) : (
-        <>
-          {outcome.kind === "AVAILABLE" ? (
-            <>
-              <div className={styles.filters}>
-                <FilterNav
-                  label={copy.filter}
-                  items={[
-                    {
-                      href: base,
-                      label: copy.open,
-                      count: outcome.open,
-                      active: !query.search && !query.group,
-                    },
-                    ...stageGroups.map((group) => ({
-                      href: `${base}?group=${group.key}`,
-                      label: group[locale],
-                      count: outcome.counts.find((row) => row.key === group.key)?.count ?? 0,
-                      active: !query.search && query.group === group.key,
-                      divider: group.key === "closed",
-                    })),
-                  ]}
-                />
-                <div className={styles.search}>
-                  <FilterForm role="search" loadingLabel={copy.loading}>
-                    <div className={styles.searchField}>
-                      <label className={ui.srOnly} htmlFor="project-search">
-                        {copy.search}
-                      </label>
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <circle cx="10" cy="10" r="7" />
-                        <path d="m15 15 6 6" />
-                      </svg>
-                      <input
-                        key={query.search}
-                        id="project-search"
-                        name="search"
-                        type="search"
-                        maxLength={100}
-                        defaultValue={query.search}
-                        placeholder={copy.placeholder}
-                      />
-                    </div>
-                    <button className={`${ui.button} ${ui.secondary}`} type="submit">
-                      {copy.searchButton}
-                    </button>
-                  </FilterForm>
+    const base = `/${locale}/projects`;
+    const newJob = (
+      <Link className={`${ui.button} ${ui.primary}`} href={`${base}/new` as Route}>
+        {copy.newJob}
+      </Link>
+    );
+    const empty = outcome.kind === "AVAILABLE" && outcome.total === 0;
+    const href = (page: number) => {
+      const search = new URLSearchParams();
+      if (query.search) search.set("search", query.search);
+      else if (query.group) search.set("group", query.group);
+      search.set("page", String(page));
+      return `${base}?${search}` as Route;
+    };
+    return (
+      <div className={`${ui.page} ${styles.page}`}>
+        <PageHeader
+          context={
+            outcome.kind === "AVAILABLE"
+              ? copy.context
+                  .replace("{open}", String(outcome.open))
+                  .replace("{closed}", String(outcome.closed))
+              : catalog["projects.eyebrow"]
+          }
+          title={catalog["projects.title"]}
+          actions={canCreate && !empty ? newJob : undefined}
+        />
+        {empty ? (
+          <section className={styles.emptyState} role="status">
+            <h2>{canCreate ? copy.empty : copy.noAccess}</h2>
+            {canCreate ? (
+              <>
+                <p>{copy.first}</p>
+                {newJob}
+              </>
+            ) : null}
+          </section>
+        ) : (
+          <>
+            {outcome.kind === "AVAILABLE" ? (
+              <>
+                <div className={styles.filters}>
+                  <FilterNav
+                    label={copy.filter}
+                    items={[
+                      {
+                        href: base,
+                        label: copy.open,
+                        count: outcome.open,
+                        active: !query.search && !query.group,
+                      },
+                      ...stageGroups.map((group) => ({
+                        href: `${base}?group=${group.key}`,
+                        label: group[locale],
+                        count: outcome.counts.find((row) => row.key === group.key)?.count ?? 0,
+                        active: !query.search && query.group === group.key,
+                        divider: group.key === "closed",
+                      })),
+                    ]}
+                  />
+                  <div className={styles.search}>
+                    <FilterForm role="search" loadingLabel={copy.loading}>
+                      <div className={styles.searchField}>
+                        <label className={ui.srOnly} htmlFor="project-search">
+                          {copy.search}
+                        </label>
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                        >
+                          <circle cx="10" cy="10" r="7" />
+                          <path d="m15 15 6 6" />
+                        </svg>
+                        <input
+                          key={query.search}
+                          id="project-search"
+                          name="search"
+                          type="search"
+                          maxLength={100}
+                          defaultValue={query.search}
+                          placeholder={copy.placeholder}
+                        />
+                      </div>
+                      <button className={`${ui.button} ${ui.secondary}`} type="submit">
+                        {copy.searchButton}
+                      </button>
+                    </FilterForm>
+                  </div>
                 </div>
-              </div>
-              {query.invalidGroup ? <Notice>{copy.invalidGroup}</Notice> : null}
-              {query.search ? (
-                <>
-                  <p>
-                    {(outcome.matched === 1 ? copy.oneResult : copy.results)
-                      .replace("{n}", String(outcome.matched))
-                      .replace("{q}", () => query.search)}
-                  </p>
-                  {outcome.matched ? (
-                    <Link className={styles.clearSearch} href={base as Route}>
-                      {copy.clear}
-                    </Link>
-                  ) : (
-                    <section className={styles.emptyState} role="status">
-                      <h2>{copy.noMatch.replace("{q}", () => query.search)}</h2>
-                      <p>{copy.searchHint}</p>
-                      <Link className={`${ui.button} ${ui.secondary}`} href={base as Route}>
+                {query.invalidGroup ? <Notice>{copy.invalidGroup}</Notice> : null}
+                {query.search ? (
+                  <>
+                    <p>
+                      {(outcome.matched === 1 ? copy.oneResult : copy.results)
+                        .replace("{n}", String(outcome.matched))
+                        .replace("{q}", () => query.search)}
+                    </p>
+                    {outcome.matched ? (
+                      <Link className={styles.clearSearch} href={base as Route}>
                         {copy.clear}
                       </Link>
-                    </section>
-                  )}
-                </>
-              ) : null}
-            </>
-          ) : null}
-          <ProjectList
-            key={`${query.group ?? "open"}:${query.search}:${query.page}`}
-            locale={locale}
-            outcome={outcome}
-            canUpdate={canUpdate}
-          />
-          {outcome.kind === "AVAILABLE" && (query.page > 1 || outcome.hasMore) ? (
-            <nav className={ui.actions} aria-label={copy.job}>
-              {query.page > 1 ? (
-                <Link className={ui.button} href={href(query.page - 1)}>
-                  {copy.previous}
-                </Link>
-              ) : null}
-              {outcome.hasMore ? (
-                <Link className={ui.button} href={href(query.page + 1)}>
-                  {copy.nextPage}
-                </Link>
-              ) : null}
-            </nav>
-          ) : null}
-        </>
-      )}
-    </div>
-  );
+                    ) : (
+                      <section className={styles.emptyState} role="status">
+                        <h2>{copy.noMatch.replace("{q}", () => query.search)}</h2>
+                        <p>{copy.searchHint}</p>
+                        <Link className={`${ui.button} ${ui.secondary}`} href={base as Route}>
+                          {copy.clear}
+                        </Link>
+                      </section>
+                    )}
+                  </>
+                ) : null}
+              </>
+            ) : null}
+            <ProjectList
+              key={`${query.group ?? "open"}:${query.search}:${query.page}`}
+              locale={locale}
+              outcome={outcome}
+              canUpdate={canUpdate}
+            />
+            {outcome.kind === "AVAILABLE" && (query.page > 1 || outcome.hasMore) ? (
+              <nav className={ui.actions} aria-label={copy.job}>
+                {query.page > 1 ? (
+                  <Link className={ui.button} href={href(query.page - 1)}>
+                    {copy.previous}
+                  </Link>
+                ) : null}
+                {outcome.hasMore ? (
+                  <Link className={ui.button} href={href(query.page + 1)}>
+                    {copy.nextPage}
+                  </Link>
+                ) : null}
+              </nav>
+            ) : null}
+          </>
+        )}
+      </div>
+    );
+  });
 }

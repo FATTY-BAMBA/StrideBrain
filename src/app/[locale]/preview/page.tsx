@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { signInMode } from "@/modules/sign-in/domain/policy";
 import { notFound } from "next/navigation";
 import { PreviewEntry } from "@/components/demo-value/preview-entry";
@@ -13,15 +14,17 @@ export default async function PreviewPage({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ unavailable?: string }>;
 }) {
-  if (signInMode(process.env) === "real") notFound();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const search = await searchParams;
-  return (
-    <PreviewEntry
-      locale={locale}
-      available={Boolean(previewInvitation(process.env, new Date()))}
-      failed={search.unavailable === "1"}
-    />
-  );
+  return withRequestTiming("/[locale]/preview", "page", async () => {
+    if (signInMode(process.env) === "real") notFound();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const search = await searchParams;
+    return (
+      <PreviewEntry
+        locale={locale}
+        available={Boolean(previewInvitation(process.env, new Date()))}
+        failed={search.unavailable === "1"}
+      />
+    );
+  });
 }

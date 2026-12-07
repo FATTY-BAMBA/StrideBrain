@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { notFound } from "next/navigation";
 import { FoundationPage } from "@/components/ui/foundation-page";
@@ -8,11 +9,13 @@ export default async function CustomerCarePage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  await requirePageIdentity();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const c = assistantCopy(locale);
-  return (
-    <FoundationPage eyebrow={c.planned} title={c.customerCare} description={c.careDescription} />
-  );
+  return withRequestTiming("/[locale]/customer-care", "page", async () => {
+    await requirePageIdentity();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const c = assistantCopy(locale);
+    return (
+      <FoundationPage eyebrow={c.planned} title={c.customerCare} description={c.careDescription} />
+    );
+  });
 }

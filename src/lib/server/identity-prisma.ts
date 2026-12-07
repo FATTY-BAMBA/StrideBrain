@@ -1,4 +1,4 @@
-import { PrismaPg } from "@prisma/adapter-pg";
+import { postgresAdapter } from "./timed-pg-adapter";
 import { PrismaClient } from "../../../.generated/prisma/client";
 const globalIdentity = globalThis as typeof globalThis & {
   __stridebrainIdentityPrisma?: PrismaClient;
@@ -8,7 +8,7 @@ export function getIdentityPrismaClient(): PrismaClient {
   const value = process.env.STRIDEBRAIN_IDENTITY_DATABASE_URL;
   if (!value) throw new Error("IDENTITY_DATABASE_CONFIGURATION_REQUIRED");
   if (globalIdentity.__stridebrainIdentityPrisma) return globalIdentity.__stridebrainIdentityPrisma;
-  const base = new PrismaClient({ adapter: new PrismaPg({ connectionString: value }) });
+  const base = new PrismaClient({ adapter: postgresAdapter(value) });
   let verification: Promise<void> | undefined;
   const verify = () =>
     (verification ??= base.$queryRaw<{ allowed: boolean }[]>`

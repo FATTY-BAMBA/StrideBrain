@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
@@ -11,37 +12,39 @@ import { isSupportedLocale } from "@/modules/localization/config";
 import { jobsCopy } from "@/modules/localization/jobs";
 
 export default async function NewProjectPage({ params }: { params: Promise<{ locale: string }> }) {
-  await requirePageIdentity();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const copy = jobsCopy(locale);
-  const context = await resolveServerRuntimeContext().catch(() => null);
-  const allowed =
-    context &&
-    context.firmLists &&
-    context.capabilities.has("project:create") &&
-    context.capabilities.has("project:read");
-  if (!allowed) notFound();
-  const clients = allowed
-    ? await createProjectWriteServices(context).listClients.execute({ ...context, locale })
-    : null;
-  return (
-    <FoundationPage eyebrow={copy.newJob} title={copy.newJob} description={copy.description}>
-      {allowed && clients?.kind === "AVAILABLE" ? (
-        <DraftableNewJob
-          locale={locale}
-          enabled={await jobDraftAvailable(context)}
-          initialForm={{
-            idempotencyKey: randomUUID(),
-            businessKey: generateJobReference(),
-            clientBusinessKey: generateClientReference(),
-            catalog: context.firmLists!,
-            clients: clients.clients,
-          }}
-        />
-      ) : (
-        <p role="status">{copy.clientsUnavailable}</p>
-      )}
-    </FoundationPage>
-  );
+  return withRequestTiming("/[locale]/projects/new", "page", async () => {
+    await requirePageIdentity();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const copy = jobsCopy(locale);
+    const context = await resolveServerRuntimeContext().catch(() => null);
+    const allowed =
+      context &&
+      context.firmLists &&
+      context.capabilities.has("project:create") &&
+      context.capabilities.has("project:read");
+    if (!allowed) notFound();
+    const clients = allowed
+      ? await createProjectWriteServices(context).listClients.execute({ ...context, locale })
+      : null;
+    return (
+      <FoundationPage eyebrow={copy.newJob} title={copy.newJob} description={copy.description}>
+        {allowed && clients?.kind === "AVAILABLE" ? (
+          <DraftableNewJob
+            locale={locale}
+            enabled={await jobDraftAvailable(context)}
+            initialForm={{
+              idempotencyKey: randomUUID(),
+              businessKey: generateJobReference(),
+              clientBusinessKey: generateClientReference(),
+              catalog: context.firmLists!,
+              clients: clients.clients,
+            }}
+          />
+        ) : (
+          <p role="status">{copy.clientsUnavailable}</p>
+        )}
+      </FoundationPage>
+    );
+  });
 }

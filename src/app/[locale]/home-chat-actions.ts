@@ -1,4 +1,6 @@
 "use server";
+import { withRequestTiming } from "@/lib/server/request-timing";
+
 import { assistantCopy } from "@/modules/localization/assistant";
 
 import { scheduleAssistantTurnTiming } from "@/lib/server/assistant-turn-timing";
@@ -686,98 +688,102 @@ export async function askHomeAction(
   previous: HomeChatState,
   formData: FormData,
 ): Promise<HomeChatState> {
-  const startedAt = new Date();
-  const rawLocale = formData.get("locale"),
-    rawMessage = formData.get("message"),
-    rawProject = formData.get("projectKey");
-  let attempted = false;
-  const confirmed = formData.get("confirmedProjectKey");
-  if (
-    formData.getAll("confirmedProjectKey").length > 1 ||
-    (confirmed !== null &&
-      (typeof confirmed !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(confirmed)))
-  )
-    return previous;
-  if (
-    typeof rawLocale === "string" &&
-    isSupportedLocale(rawLocale) &&
-    typeof rawMessage === "string" &&
-    rawMessage.trim() &&
-    rawMessage.length <= 280 &&
-    (rawProject === null ||
-      (typeof rawProject === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(rawProject)))
-  ) {
-    try {
-      const runtime = await resolveServerRuntimeContext();
-      if (runtime) scheduleAssistantTurnTiming(runtime, startedAt);
-      if (runtime && assistantConfigured()) {
-        const { createAssistantServices } = await import("@/lib/server/assistant-services");
-        const result = await createAssistantServices(runtime).ask.execute(
-          { ...runtime, locale: rawLocale },
+  return withRequestTiming("/[locale]", "action", async () => {
+    const startedAt = new Date();
+    const rawLocale = formData.get("locale"),
+      rawMessage = formData.get("message"),
+      rawProject = formData.get("projectKey");
+    let attempted = false;
+    const confirmed = formData.get("confirmedProjectKey");
+    if (
+      formData.getAll("confirmedProjectKey").length > 1 ||
+      (confirmed !== null &&
+        (typeof confirmed !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(confirmed)))
+    )
+      return previous;
+    if (
+      typeof rawLocale === "string" &&
+      isSupportedLocale(rawLocale) &&
+      typeof rawMessage === "string" &&
+      rawMessage.trim() &&
+      rawMessage.length <= 280 &&
+      (rawProject === null ||
+        (typeof rawProject === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(rawProject)))
+    ) {
+      try {
+        const runtime = await resolveServerRuntimeContext();
+        if (runtime) scheduleAssistantTurnTiming(runtime, startedAt);
+        if (runtime && assistantConfigured()) {
+          const { createAssistantServices } = await import("@/lib/server/assistant-services");
+          const result = await createAssistantServices(runtime).ask.execute(
+            { ...runtime, locale: rawLocale },
+            {
+              question: rawMessage.trim(),
+              previousQuestions: previous.turns
+                .filter(
+                  (t) => t.role === "user" && typeof t.text === "string" && t.text.length <= 280,
+                )
+                .slice(-9)
+                .map((t) => t.text),
+              ...(typeof rawProject === "string" ? { projectKey: rawProject } : {}),
+              ...(typeof confirmed === "string" ? { confirmedProjectKey: confirmed } : {}),
+            },
+          );
+          if (result.kind === "ANSWER") {
+            const now = Date.now();
+            return append(previous, [
+              { id: `user-${now}`, role: "user", text: rawMessage.trim() },
+              {
+                id: `assistant-${now}`,
+                role: "assistant",
+                text: result.answer.text,
+                ai: true,
+                aiSources: result.sources.map((s) => ({
+                  sourceId: s.sourceId,
+                  label: s.label,
+                  href: s.href as Route,
+                })),
+                aiFollowUps: result.questionChips ? [] : result.answer.followUps,
+                ...(result.questionChips ? { aiQuestionChips: result.questionChips } : {}),
+                ...(result.answer.presentation
+                  ? { aiPresentation: result.answer.presentation }
+                  : {}),
+                ...(result.action
+                  ? { action: { ...result.action, href: result.action.href as Route } }
+                  : {}),
+              },
+            ]);
+          }
+          attempted = result.reason !== "DISABLED" && result.reason !== "NO_KEY";
+        }
+      } catch {
+        attempted = true;
+      }
+    }
+    if (!attempted) return askKeywordAction(previous, formData);
+    if (
+      typeof rawMessage !== "string" ||
+      typeof rawLocale !== "string" ||
+      !isSupportedLocale(rawLocale)
+    )
+      return previous;
+    const now = Date.now(),
+      copy = assistantCopy(rawLocale);
+    return append(previous, [
+      { id: `user-${now}`, role: "user", text: rawMessage.trim() },
+      {
+        id: `assistant-${now}`,
+        role: "assistant",
+        ai: true,
+        text: copy.failedAnswer,
+        aiQuestionChips: [
           {
+            label: copy.retry,
             question: rawMessage.trim(),
-            previousQuestions: previous.turns
-              .filter(
-                (t) => t.role === "user" && typeof t.text === "string" && t.text.length <= 280,
-              )
-              .slice(-9)
-              .map((t) => t.text),
-            ...(typeof rawProject === "string" ? { projectKey: rawProject } : {}),
             ...(typeof confirmed === "string" ? { confirmedProjectKey: confirmed } : {}),
           },
-        );
-        if (result.kind === "ANSWER") {
-          const now = Date.now();
-          return append(previous, [
-            { id: `user-${now}`, role: "user", text: rawMessage.trim() },
-            {
-              id: `assistant-${now}`,
-              role: "assistant",
-              text: result.answer.text,
-              ai: true,
-              aiSources: result.sources.map((s) => ({
-                sourceId: s.sourceId,
-                label: s.label,
-                href: s.href as Route,
-              })),
-              aiFollowUps: result.questionChips ? [] : result.answer.followUps,
-              ...(result.questionChips ? { aiQuestionChips: result.questionChips } : {}),
-              ...(result.answer.presentation ? { aiPresentation: result.answer.presentation } : {}),
-              ...(result.action
-                ? { action: { ...result.action, href: result.action.href as Route } }
-                : {}),
-            },
-          ]);
-        }
-        attempted = result.reason !== "DISABLED" && result.reason !== "NO_KEY";
-      }
-    } catch {
-      attempted = true;
-    }
-  }
-  if (!attempted) return askKeywordAction(previous, formData);
-  if (
-    typeof rawMessage !== "string" ||
-    typeof rawLocale !== "string" ||
-    !isSupportedLocale(rawLocale)
-  )
-    return previous;
-  const now = Date.now(),
-    copy = assistantCopy(rawLocale);
-  return append(previous, [
-    { id: `user-${now}`, role: "user", text: rawMessage.trim() },
-    {
-      id: `assistant-${now}`,
-      role: "assistant",
-      ai: true,
-      text: copy.failedAnswer,
-      aiQuestionChips: [
-        {
-          label: copy.retry,
-          question: rawMessage.trim(),
-          ...(typeof confirmed === "string" ? { confirmedProjectKey: confirmed } : {}),
-        },
-      ],
-    },
-  ]);
+        ],
+      },
+    ]);
+  });
 }
