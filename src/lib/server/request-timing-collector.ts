@@ -32,7 +32,6 @@ export const requestTimingEnabled = () => process.env.STRIDEBRAIN_REQUEST_TIMING
 /** Contains only the output allowlist. No request, context, SQL or provider data is accepted. */
 export class RequestTiming {
   readonly requestId = randomUUID();
-  private readonly started = performance.now();
   private readonly phases: Span[] = [];
   private totalMs: number | undefined;
   private finished = false;
@@ -40,6 +39,7 @@ export class RequestTiming {
   constructor(
     private route: TimingRoute,
     private kind: TimingKind,
+    private readonly started = performance.now(),
   ) {
     if (!timingRoutes.includes(route)) throw new Error("TIMING_ROUTE_INVALID");
     if (!["page", "action", "route"].includes(kind)) throw new Error("TIMING_KIND_INVALID");

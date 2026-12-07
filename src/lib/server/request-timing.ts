@@ -7,7 +7,7 @@ import {
   timePhase,
   type TimingKind,
 } from "./request-timing-collector";
-import type { TimingRoute } from "./request-timing-routes";
+import { actionTimingRoute, type TimingRoute } from "./request-timing-routes";
 
 // The request-owned headers object bridges actions and their React render. Weak keys
 // cannot retain a request; explicit deletion and finish also release all spans.
@@ -35,10 +35,12 @@ export async function withRequestTiming<T>(
   work: () => Promise<T>,
 ): Promise<T> {
   if (!requestTimingEnabled()) return work();
+  const enteredAt = performance.now();
   const key = await headers();
+  if (kind === "action") route = actionTimingRoute(key.get("x-stridebrain-page-path"), route);
   let collector = requests.get(key);
   if (!collector) {
-    collector = new RequestTiming(route, kind);
+    collector = new RequestTiming(route, kind, enteredAt);
     requests.set(key, collector);
     const current = collector;
     after(async () => {

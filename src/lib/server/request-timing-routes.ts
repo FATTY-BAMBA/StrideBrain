@@ -41,3 +41,30 @@ export const timingRoutes = [
   "/api/sign-in/logout",
 ] as const;
 export type TimingRoute = (typeof timingRoutes)[number];
+
+// Shared actions can be posted from several pages. Match only to this allowlist;
+// the actual path is transient input, never a collector value or log fallback.
+const pagePatterns = timingRoutes
+  .filter((route) => !route.startsWith("/api/"))
+  .map((route) => {
+    const parts = route.split("/").filter(Boolean);
+    const pattern = parts
+      .map((part) => {
+        if (part.startsWith("[[...")) return "(?:/[^?#]*)?";
+        if (part.startsWith("[...")) return "/[^?#]+";
+        if (part.startsWith("[")) return "/[^/?#]+";
+        return "/" + part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      })
+      .join("");
+    return {
+      route,
+      match: new RegExp(`^${pattern}/?$`),
+      specificity: parts.filter((part) => !part.startsWith("[")).length,
+    };
+  })
+  .sort((a, b) => b.specificity - a.specificity || b.route.length - a.route.length);
+export function actionTimingRoute(pagePath: string | null, fallback: TimingRoute): TimingRoute {
+  if (!pagePath) return fallback;
+  const path = pagePath.split("?", 1)[0]!;
+  return pagePatterns.find((entry) => entry.match.test(path))?.route ?? fallback;
+}
