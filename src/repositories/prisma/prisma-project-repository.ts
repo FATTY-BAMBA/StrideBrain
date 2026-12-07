@@ -74,9 +74,7 @@ export class PrismaProjectRepository implements ProjectRepositoryPort {
 
     if (!row) return null;
 
-    const hasOrganizationWideProjectRead = context.role === "ORGANIZATION_ADMIN";
-    const hasProjectAssignment = context.assignedProjectIds?.has(row.id) === true;
-    if (!hasOrganizationWideProjectRead && !hasProjectAssignment) return null;
+    if (!canReadComparisonProject(context, row.id)) return null;
 
     return {
       id: row.id,
@@ -85,4 +83,12 @@ export class PrismaProjectRepository implements ProjectRepositoryPort {
       recordVersion: row.updatedAt.getTime(),
     };
   }
+}
+
+/** The comparison entry point retains its original assigned-project boundary. */
+export function canReadComparisonProject(context: RuntimeContext, projectId: string): boolean {
+  return (
+    context.capabilities.has("project:read") &&
+    (context.role === "ORGANIZATION_ADMIN" || context.assignedProjectIds?.has(projectId) === true)
+  );
 }

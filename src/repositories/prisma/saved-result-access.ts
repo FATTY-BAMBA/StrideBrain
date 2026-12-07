@@ -40,6 +40,20 @@ export async function canReadSavedProjects(
       status: true,
     },
   });
+  return canReadSavedProjectRows(rows, context, keys, commercialKinds);
+}
+
+export type SavedResultProjectRow = Awaited<
+  ReturnType<SavedResultProjectReader["project"]["findMany"]>
+>[number];
+
+export function canReadSavedProjectRows(
+  rows: readonly SavedResultProjectRow[],
+  context: RuntimeContext,
+  keys: readonly string[],
+  commercialKinds: readonly CommercialKind[] = [],
+): boolean {
+  if (keys.some((key) => typeof key !== "string")) throw Error("INVALID_SAVED_REFERENCE");
   const authorization = new AuthorizationService();
   return keys.every((key) => {
     const row = rows.find(

@@ -1,3 +1,4 @@
+import { seedComparedHomeJobs, setComparedHomeJobs } from "./home-fixture.mjs";
 import { safeError } from "./safety.mjs";
 // Next may log database errors itself. Never forward their messages, SQL or values.
 console.error = (...args) => {
@@ -44,6 +45,7 @@ INSERT INTO "QuoteVersion" (id,"organizationId","quoteId","versionNumber",status
 INSERT INTO "QuoteItem" (id,"organizationId","quoteVersionId","lineNumber","categoryId","descriptionEn","descriptionZhTw",quantity,unit,"unitPrice",amount,"authorityState") SELECT 'trip_'||i.id,i."organizationId",'qv_trip_draft',i."lineNumber",i."categoryId",i."descriptionEn",i."descriptionZhTw",i.quantity,i.unit,i."unitPrice",i.amount,i."authorityState" FROM "QuoteItem" i JOIN "QuoteVersion" v ON v.id=i."quoteVersionId" JOIN "Quote" q ON q.id=v."quoteId" WHERE q."projectId"='prj_xinyi_026' AND v."supersededById" IS NULL ON CONFLICT DO NOTHING;
 UPDATE "Project" SET stage='DESIGN' WHERE "businessKey"='PRJ-ACTIVE-001';
 `);
+await seedComparedHomeJobs(db);
 const secret = randomUUID() + randomUUID();
 const tokens = {};
 for (const [role, membership] of Object.entries({
@@ -174,6 +176,16 @@ const next = require("next")({ dev: false, dir: root, hostname: "127.0.0.1", por
 await next.prepare();
 const handler = next.getRequestHandler();
 createServer(async (req, res) => {
+  if (req.url?.startsWith("/__timing/home-count/")) {
+    try {
+      await setComparedHomeJobs(db, Number(req.url.split("/").at(-1)));
+      res.end("ok");
+    } catch {
+      res.statusCode = 400;
+      res.end("INVALID_HOME_COUNT");
+    }
+    return;
+  }
   if (req.url === "/__timing/reset") {
     requestTimings = [];
     queryCount = 0;
@@ -216,4 +228,3 @@ createServer(async (req, res) => {
   res.once("close", done);
   return handler(req, res);
 }).listen(port, "127.0.0.1", () => console.log("TRIP_SERVER_READY"));
-await db.end();

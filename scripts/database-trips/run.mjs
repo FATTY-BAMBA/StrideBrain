@@ -147,8 +147,29 @@ export async function countDatabaseTrips({
         p95: ms[Math.ceil(ms.length * 0.95) - 1],
       });
     }
+    for (const comparedJobs of [0, 1, 3, 10]) {
+      const selected = await request(`/__timing/home-count/${comparedJobs}`);
+      if (!selected.ok) throw Error("HOME_FIXTURE_COUNT_FAILED");
+      await measure("Home", async (_i, reset) => {
+        await reset();
+        const start = performance.now();
+        const r = await request("/en", {
+          headers: { cookie: `__Host-stridebrain_demo_session=${tokens.owner}` },
+        });
+        const html = await r.text();
+        if (
+          !r.ok ||
+          html.includes("The comparison with past jobs is out of date") ||
+          html.includes("Some decisions are unavailable") ||
+          html.includes("The saved comparison is out of date") ||
+          html.includes("Saved findings are unavailable")
+        )
+          throw Error("HOME_FIXTURE_NOT_CURRENT");
+        return performance.now() - start;
+      });
+      rows.at(-1).comparedJobs = comparedJobs;
+    }
     for (const [name, path] of Object.entries({
-      Home: "/en",
       Projects: "/en/projects",
       "Job list, closed": "/en/projects?group=closed",
       "Job list, search": "/en/projects?search=PRJ-ACTIVE-001",

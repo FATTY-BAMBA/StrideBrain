@@ -9,7 +9,7 @@ import { AuthorizationService } from "@/modules/authorization/authorization-serv
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import type { ComparisonRunRepositoryPort } from "@/repositories/ports/comparison-run-repository";
 
-type ComparisonRunReadRow = Readonly<{
+export type ComparisonRunReadRow = Readonly<{
   id: string;
   organizationId: string;
   activeProjectId: string;
@@ -205,23 +205,38 @@ export class PrismaComparisonRunRepository implements ComparisonRunRepositoryPor
         resultSnapshot: true,
       },
     });
-    if (!row || row.organizationId !== context.organizationId) return null;
-
-    const decision = this.authorization.canRunComparison(context, row.activeProjectId);
-    if (!decision.allowed) return null;
-    const result = resultFromSnapshot(row.resultSnapshot);
-    if (
-      !result ||
-      !(await canReadSavedProjects(this.database, context, [
-        ...result.matches.map((match) => match.project.projectKey),
-        ...result.broaderMatches.map((match) => match.project.projectKey),
-        ...result.defaultSelectedProjectKeys,
-        ...[...result.matches, ...result.broaderMatches].flatMap(
-          (match) => match.equivalentWithinTwoPoints,
-        ),
-      ]))
-    )
-      return null;
-    return result;
+    return authorizeComparisonResult(
+      context,
+      row,
+      (keys) => canReadSavedProjects(this.database, context, keys),
+      this.authorization,
+    );
   }
+}
+
+export async function authorizeComparisonResult(
+  context: RuntimeContext,
+  row: ComparisonRunReadRow | null,
+  canReadProjects: (keys: readonly string[]) => Promise<boolean>,
+  authorization = new AuthorizationService(),
+): Promise<Stage4ComparisonResult | null> {
+  if (!context.capabilities.has("project:compare")) return null;
+  if (!row || row.organizationId !== context.organizationId) return null;
+
+  const decision = authorization.canRunComparison(context, row.activeProjectId);
+  if (!decision.allowed) return null;
+  const result = resultFromSnapshot(row.resultSnapshot);
+  if (
+    !result ||
+    !(await canReadProjects([
+      ...result.matches.map((match) => match.project.projectKey),
+      ...result.broaderMatches.map((match) => match.project.projectKey),
+      ...result.defaultSelectedProjectKeys,
+      ...[...result.matches, ...result.broaderMatches].flatMap(
+        (match) => match.equivalentWithinTwoPoints,
+      ),
+    ]))
+  )
+    return null;
+  return result;
 }
