@@ -39,7 +39,7 @@ type ProfileDocumentRow = Readonly<{
   versions: readonly Readonly<{ id: string }>[];
 }>;
 
-type ProfileProjectRow = Readonly<{
+export type ProfileProjectRow = Readonly<{
   id: string;
   organizationId: string;
   businessKey: string;
@@ -185,7 +185,7 @@ function evidenceFor(
   return unique(subjectIds.flatMap((subjectId) => map.get(`${subjectType}:${subjectId}`) ?? []));
 }
 
-function mapProfile(
+export function mapProfile(
   row: ProfileProjectRow,
   evidence: ReadonlyMap<string, readonly string[]>,
 ): ComparisonProjectProfile {

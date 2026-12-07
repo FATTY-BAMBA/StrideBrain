@@ -40,6 +40,19 @@ export async function canReadSavedProjects(
       status: true,
     },
   });
+  return canReadSavedProjectRows(rows, context, keys, commercialKinds);
+}
+
+export type SavedResultProjectRow = Awaited<
+  ReturnType<SavedResultProjectReader["project"]["findMany"]>
+>[number];
+
+export function canReadSavedProjectRows(
+  rows: readonly SavedResultProjectRow[],
+  context: RuntimeContext,
+  keys: readonly string[],
+  commercialKinds: readonly CommercialKind[] = [],
+): boolean {
   const authorization = new AuthorizationService();
   return keys.every((key) => {
     const row = rows.find(

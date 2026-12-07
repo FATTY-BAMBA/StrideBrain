@@ -1,3 +1,4 @@
+import type { HomeComparisonReaders } from "@/repositories/ports/home-comparison-batch-repository";
 import type { ProjectRepositoryPort } from "@/repositories/ports/project-repository";
 import type { ActiveProjectContextService } from "@/modules/comparisons/application/active-project-context-service";
 import { permissionFingerprint } from "@/modules/comparisons/application/fingerprints";
@@ -28,38 +29,52 @@ export class GetHomeComparison {
     context: RuntimeContext,
     projectKey: string,
   ): Promise<HomeComparisonOutcome | null> {
-    if (!context.capabilities.has("project:compare")) return null;
-    const project = await this.projects.getAuthorizedByBusinessKey(context, projectKey);
-    if (
-      !project ||
-      project.organizationId !== context.organizationId ||
-      !new AuthorizationService().canRunComparison(context, project.id).allowed
-    )
-      return null;
-    const projectId = project.id;
-    const ids = await this.latest.findLatest(context, projectId);
-    if (!ids) return null;
-    const comparison = await this.comparisons.getAuthorizedResult(context, ids.comparisonRunId);
-    if (!comparison) return null;
-    if (
-      comparison.activeContext.projectKey !== projectKey ||
-      comparison.activeContext.permissionFingerprint !== permissionFingerprint(context, projectId)
-    )
-      return { kind: "OUT_OF_DATE" };
-    const current = await this.activeContext.resolve(context, projectId);
-    if (!current) return { kind: "UNAVAILABLE" };
-    if (
-      comparison.activeContext.sourceFingerprint !== current.context.sourceFingerprint ||
-      comparison.activeContext.relatedTypeFingerprint !== current.context.relatedTypeFingerprint
-    )
-      return { kind: "OUT_OF_DATE" };
-    const economics = ids.enrichmentRunId
-      ? await this.economics.getAuthorizedResult(context, ids.enrichmentRunId)
-      : null;
-    return {
-      kind: "AVAILABLE",
-      comparison,
-      ...(economics?.run.comparisonRunId === comparison.run.id ? { economics } : {}),
-    };
+    return readHomeComparison(context, projectKey, {
+      projects: this.projects,
+      latest: this.latest,
+      comparisons: this.comparisons,
+      economics: this.economics,
+      activeContext: this.activeContext,
+    });
   }
+}
+/** Single implementation of the ordered checks for both scalar and batched reads. */
+export async function readHomeComparison(
+  context: RuntimeContext,
+  projectKey: string,
+  readers: HomeComparisonReaders,
+): Promise<HomeComparisonOutcome | null> {
+  if (!context.capabilities.has("project:compare")) return null;
+  const project = await readers.projects.getAuthorizedByBusinessKey(context, projectKey);
+  if (
+    !project ||
+    project.organizationId !== context.organizationId ||
+    !new AuthorizationService().canRunComparison(context, project.id).allowed
+  )
+    return null;
+  const projectId = project.id;
+  const ids = await readers.latest.findLatest(context, projectId);
+  if (!ids) return null;
+  const comparison = await readers.comparisons.getAuthorizedResult(context, ids.comparisonRunId);
+  if (!comparison) return null;
+  if (
+    comparison.activeContext.projectKey !== projectKey ||
+    comparison.activeContext.permissionFingerprint !== permissionFingerprint(context, projectId)
+  )
+    return { kind: "OUT_OF_DATE" };
+  const current = await readers.activeContext.resolve(context, projectId);
+  if (!current) return { kind: "UNAVAILABLE" };
+  if (
+    comparison.activeContext.sourceFingerprint !== current.context.sourceFingerprint ||
+    comparison.activeContext.relatedTypeFingerprint !== current.context.relatedTypeFingerprint
+  )
+    return { kind: "OUT_OF_DATE" };
+  const economics = ids.enrichmentRunId
+    ? await readers.economics.getAuthorizedResult(context, ids.enrichmentRunId)
+    : null;
+  return {
+    kind: "AVAILABLE",
+    comparison,
+    ...(economics?.run.comparisonRunId === comparison.run.id ? { economics } : {}),
+  };
 }

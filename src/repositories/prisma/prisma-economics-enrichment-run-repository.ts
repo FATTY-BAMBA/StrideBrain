@@ -12,7 +12,7 @@ import {
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import type { EconomicsEnrichmentRunRepositoryPort } from "@/repositories/ports/economics-enrichment-run-repository";
 
-type EnrichmentReadRow = Readonly<{
+export type EnrichmentReadRow = Readonly<{
   id: string;
   organizationId: string;
   activeProjectId: string;
@@ -235,66 +235,82 @@ export class PrismaEconomicsEnrichmentRunRepository implements EconomicsEnrichme
         resultSnapshot: true,
       },
     });
-    if (!row || row.organizationId !== context.organizationId || !isAccessScope(row.accessScope)) {
-      return null;
-    }
-
-    const available = currentScope(context, row.activeProjectId, this.authorization);
-    if (!available || ACCESS_RANK[available] < ACCESS_RANK[row.accessScope]) return null;
-
-    const result = resultFromSnapshot(row.resultSnapshot);
-    if (!result) return null;
-    if (
-      !(await canReadSavedProjects(
-        this.database,
-        context,
-        [...result.selectedProjectKeys, ...result.supplierOffers.map((offer) => offer.projectKey)],
-        row.accessScope === "FULL_ACTUAL"
-          ? ["QUOTE", "FORECAST", "ACTUAL"]
-          : row.accessScope === "QUOTE_AND_FORECAST"
-            ? ["QUOTE", "FORECAST"]
-            : row.accessScope === "QUOTE_ONLY"
-              ? ["QUOTE"]
-              : [],
-      ))
-    )
-      return null;
-    if (result.evidenceBundles.length > 0 && !context.capabilities.has("evidence:read"))
-      return null;
-    const needsIdentity = result.claims.some(
-      (claim) =>
-        (claim.kind === "CATEGORY_QUOTED_VARIANCE" ||
-          claim.kind === "CATEGORY_FORECAST_ACTUAL_VARIANCE" ||
-          claim.kind === "CATEGORY_ACTUAL_INSUFFICIENT") &&
-        !claim.categoryId,
-    );
-    const identityRow = needsIdentity
-      ? await this.database.economicsEnrichmentRun.findFirst({
+    return authorizeEconomicsResult(
+      context,
+      row,
+      (keys, kinds) => canReadSavedProjects(this.database, context, keys, kinds),
+      () =>
+        this.database.economicsEnrichmentRun.findFirst({
           where: {
             id: enrichmentRunId,
             organizationId: context.organizationId,
-            activeProjectId: row.activeProjectId,
+            activeProjectId: row?.activeProjectId,
             status: "COMPLETED",
           },
           select: {
             organizationId: true,
             claims: { select: { claimKey: true, originalClaimKey: true, categoryId: true } },
           },
-        })
-      : null;
-    if (needsIdentity && identityRow?.organizationId !== context.organizationId) return null;
-    // Historical snapshots keep their original keys so receipts retain their
-    // link targets. Attach category metadata without decoding a key or rewriting history.
-    return {
-      ...result,
-      claims: result.claims.map((claim) => {
-        if (claim.categoryId) return claim;
-        const identity = identityRow?.claims?.find(
-          (stored) =>
-            stored.claimKey === claim.claimKey || stored.originalClaimKey === claim.claimKey,
-        );
-        return identity?.categoryId ? { ...claim, categoryId: identity.categoryId } : claim;
-      }),
-    };
+        }),
+      this.authorization,
+    );
   }
+}
+
+export async function authorizeEconomicsResult(
+  context: RuntimeContext,
+  row: EnrichmentReadRow | null,
+  canReadProjects: (
+    keys: readonly string[],
+    kinds: readonly import("@/modules/authorization/authorization-service").CommercialKind[],
+  ) => Promise<boolean>,
+  readIdentity: () => Promise<Pick<EnrichmentReadRow, "organizationId" | "claims"> | null>,
+  authorization = new AuthorizationService(),
+): Promise<Stage5EconomicsResult | null> {
+  if (!context.capabilities.has("project:compare")) return null;
+  if (!row || row.organizationId !== context.organizationId || !isAccessScope(row.accessScope)) {
+    return null;
+  }
+
+  const available = currentScope(context, row.activeProjectId, authorization);
+  if (!available || ACCESS_RANK[available] < ACCESS_RANK[row.accessScope]) return null;
+
+  const result = resultFromSnapshot(row.resultSnapshot);
+  if (!result) return null;
+  if (
+    !(await canReadProjects(
+      [...result.selectedProjectKeys, ...result.supplierOffers.map((offer) => offer.projectKey)],
+      row.accessScope === "FULL_ACTUAL"
+        ? ["QUOTE", "FORECAST", "ACTUAL"]
+        : row.accessScope === "QUOTE_AND_FORECAST"
+          ? ["QUOTE", "FORECAST"]
+          : row.accessScope === "QUOTE_ONLY"
+            ? ["QUOTE"]
+            : [],
+    ))
+  )
+    return null;
+  if (result.evidenceBundles.length > 0 && !context.capabilities.has("evidence:read")) return null;
+  const needsIdentity = result.claims.some(
+    (claim) =>
+      (claim.kind === "CATEGORY_QUOTED_VARIANCE" ||
+        claim.kind === "CATEGORY_FORECAST_ACTUAL_VARIANCE" ||
+        claim.kind === "CATEGORY_ACTUAL_INSUFFICIENT") &&
+      !claim.categoryId,
+  );
+  const identityRow = needsIdentity ? await readIdentity() : null;
+  if (needsIdentity && identityRow?.organizationId !== context.organizationId) return null;
+  // Historical snapshots keep their original keys so receipts retain their
+  // link targets. Attach category metadata without decoding a key or rewriting history.
+  return {
+    ...result,
+    claims: result.claims.map((claim) => {
+      if (claim.categoryId) return claim;
+      const identity = identityRow?.claims?.find(
+        (stored) =>
+          stored.claimKey === claim.claimKey || stored.originalClaimKey === claim.claimKey,
+      );
+      return identity?.categoryId ? { ...claim, categoryId: identity.categoryId } : claim;
+    }),
+  };
 }
