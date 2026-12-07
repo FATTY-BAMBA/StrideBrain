@@ -13,7 +13,7 @@
   ],
   "hostedAcceptance": "waiting for Product Director",
   "paidEvaluation": "not run; no allowance specified",
-  "localImplementation": "Fix round 3: full npm run check passed (266 files / 2341 tests), including used-database seed/verify CLI and restrictive-FK guard; hosted acceptance pending Product Director",
+  "localImplementation": "Authorized round 4: measured repeated CLI startup cost; invariant now runs canonical SQL with unchanged checks and timeout; full check passed, post-push CI reported in PR comment",
   "clarification": "Owner-authored PR #99 comments 7481173236 and 7482348108 confirmed and implemented",
   "verification": {
     "testFiles": 266,
@@ -22,6 +22,7 @@
     "tripBudgets": "unchanged",
     "hosted": "waiting for Product Director"
   },
-  "reviewRound": 3,
-  "reviewComment": 7491129880
+  "reviewRound": 4,
+  "reviewComment": 7499251669,
+  "extraRoundAuthorization": "Product Director: CI reseed timeout regression only"
 }
