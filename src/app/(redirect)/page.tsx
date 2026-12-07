@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import {
@@ -6,6 +7,8 @@ import {
 } from "@/modules/localization/locale-preference";
 
 export default async function RootPage() {
-  const preference = (await cookies()).get(LOCALE_PREFERENCE_COOKIE)?.value;
-  redirect(`/${preferredLocale(preference)}`);
+  return withRequestTiming("/", "page", async () => {
+    const preference = (await cookies()).get(LOCALE_PREFERENCE_COOKIE)?.value;
+    redirect(`/${preferredLocale(preference)}`);
+  });
 }

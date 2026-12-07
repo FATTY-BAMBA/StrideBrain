@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { notFound, redirect } from "next/navigation";
 import { HomeDeskScreen } from "@/components/home-desk/home-desk";
@@ -7,13 +8,15 @@ import { isSupportedLocale } from "@/modules/localization/config";
 import { previewSessionOrigin } from "@/modules/preview-session/config";
 
 export default async function DecisionsPage({ params }: { params: Promise<{ locale: string }> }) {
-  await requirePageIdentity();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const identity = await resolveServerRuntimeContext().catch(() => null);
-  if (!identity && previewSessionOrigin(process.env)) redirect(`/${locale}/preview`);
-  const outcome = identity
-    ? await createHomeDeskService(identity).execute({ ...identity, locale })
-    : { kind: "UNAVAILABLE" as const };
-  return <HomeDeskScreen locale={locale} outcome={outcome} complete />;
+  return withRequestTiming("/[locale]/decisions", "page", async () => {
+    await requirePageIdentity();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const identity = await resolveServerRuntimeContext().catch(() => null);
+    if (!identity && previewSessionOrigin(process.env)) redirect(`/${locale}/preview`);
+    const outcome = identity
+      ? await createHomeDeskService(identity).execute({ ...identity, locale })
+      : { kind: "UNAVAILABLE" as const };
+    return <HomeDeskScreen locale={locale} outcome={outcome} complete />;
+  });
 }

@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import Link from "next/link";
 import type { Route } from "next";
@@ -21,54 +22,56 @@ export default async function PricesPage({
   params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requirePageIdentity();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const context = await resolveServerRuntimeContext();
-  if (!context?.capabilities.has("quote:read") || !context.capabilities.has("project:read"))
-    notFound();
-  const c = priceListCopy(locale),
-    search = await searchParams;
-  const page =
-    search.page === undefined
-      ? 1
-      : typeof search.page === "string" && /^\d{1,5}$/.test(search.page)
-        ? Number(search.page)
-        : 0;
-  const term = search.search ?? "";
-  const result = await createPriceListService(context).execute(
-    { ...context, locale },
-    { mode: "LIST", search: term, unit: "", page, projectKey: null },
-  );
-  const href = (page: number) =>
-    `/${locale}/quotes/prices?${new URLSearchParams({ page: String(page), search: typeof term === "string" ? term : "" })}` as Route;
-  return (
-    <div className={ui.page}>
-      <PageHeader context={c.quotes} title={c.title} description={c.description} />
-      <QuoteListNav locale={locale} active="prices" canReadPrices />
-      <FilterForm loadingLabel={c.loading}>
-        <Field
-          id="price-search"
-          name="search"
-          label={c.search}
-          maxLength={500}
-          defaultValue={typeof term === "string" ? term : ""}
-        />
-        <Button type="submit" variant="primary">
-          {c.searchAction}
-        </Button>
-      </FilterForm>
-      {result.kind === "AVAILABLE" ? (
-        <>
-          <PriceListTable rows={result.rows} locale={locale} />
-          <nav className={ui.pagination} aria-label={c.title}>
-            {page > 1 && <Link href={href(page - 1)}>{c.previous}</Link>}
-            {result.hasMore && <Link href={href(page + 1)}>{c.next}</Link>}
-          </nav>
-        </>
-      ) : (
-        <Notice tone="error">{result.kind === "INVALID" ? c.invalid : c.unavailable}</Notice>
-      )}
-    </div>
-  );
+  return withRequestTiming("/[locale]/quotes/prices", "page", async () => {
+    await requirePageIdentity();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const context = await resolveServerRuntimeContext();
+    if (!context?.capabilities.has("quote:read") || !context.capabilities.has("project:read"))
+      notFound();
+    const c = priceListCopy(locale),
+      search = await searchParams;
+    const page =
+      search.page === undefined
+        ? 1
+        : typeof search.page === "string" && /^\d{1,5}$/.test(search.page)
+          ? Number(search.page)
+          : 0;
+    const term = search.search ?? "";
+    const result = await createPriceListService(context).execute(
+      { ...context, locale },
+      { mode: "LIST", search: term, unit: "", page, projectKey: null },
+    );
+    const href = (page: number) =>
+      `/${locale}/quotes/prices?${new URLSearchParams({ page: String(page), search: typeof term === "string" ? term : "" })}` as Route;
+    return (
+      <div className={ui.page}>
+        <PageHeader context={c.quotes} title={c.title} description={c.description} />
+        <QuoteListNav locale={locale} active="prices" canReadPrices />
+        <FilterForm loadingLabel={c.loading}>
+          <Field
+            id="price-search"
+            name="search"
+            label={c.search}
+            maxLength={500}
+            defaultValue={typeof term === "string" ? term : ""}
+          />
+          <Button type="submit" variant="primary">
+            {c.searchAction}
+          </Button>
+        </FilterForm>
+        {result.kind === "AVAILABLE" ? (
+          <>
+            <PriceListTable rows={result.rows} locale={locale} />
+            <nav className={ui.pagination} aria-label={c.title}>
+              {page > 1 && <Link href={href(page - 1)}>{c.previous}</Link>}
+              {result.hasMore && <Link href={href(page + 1)}>{c.next}</Link>}
+            </nav>
+          </>
+        ) : (
+          <Notice tone="error">{result.kind === "INVALID" ? c.invalid : c.unavailable}</Notice>
+        )}
+      </div>
+    );
+  });
 }

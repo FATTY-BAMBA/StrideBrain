@@ -1,7 +1,7 @@
 import { betterAuth, APIError } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { emailOTP } from "better-auth/plugins/email-otp";
-import { after } from "next/server";
+import { timedAfter } from "./request-timing";
 import { getIdentityPrismaClient } from "./identity-prisma";
 import { realSignInSettings } from "@/lib/env/sign-in";
 import { PrismaRealIdentity } from "@/repositories/prisma/prisma-real-identity";
@@ -21,7 +21,7 @@ export function createRealAuth(
   const identity = new PrismaRealIdentity(db);
   const mail =
     overrides?.mail ?? new ResendSignInMail(settings.resendKey, settings.sender, settings.replyTo);
-  const schedule = overrides?.schedule ?? after;
+  const schedule = overrides?.schedule ?? timedAfter;
   async function requireKnownUser(userId: string) {
     const user = await db.authUser.findUnique({
       where: { id: userId },

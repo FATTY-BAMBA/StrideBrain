@@ -1,14 +1,21 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { notFound } from "next/navigation";
 import { FoundationPage } from "@/components/ui/foundation-page";
 import { assistantCopy } from "@/modules/localization/assistant";
 import { isSupportedLocale } from "@/modules/localization/config";
 export default async function KnowledgePage({ params }: { params: Promise<{ locale: string }> }) {
-  await requirePageIdentity();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const c = assistantCopy(locale);
-  return (
-    <FoundationPage eyebrow={c.planned} title={c.knowledge} description={c.knowledgeDescription} />
-  );
+  return withRequestTiming("/[locale]/knowledge", "page", async () => {
+    await requirePageIdentity();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const c = assistantCopy(locale);
+    return (
+      <FoundationPage
+        eyebrow={c.planned}
+        title={c.knowledge}
+        description={c.knowledgeDescription}
+      />
+    );
+  });
 }

@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { PageHeader } from "@/components/ui/page-header";
 import ui from "@/components/ui/ui.module.css";
@@ -13,39 +14,41 @@ export default async function QuotePage({
 }: {
   params: Promise<{ locale: string; projectKey: string }>;
 }) {
-  await requirePageIdentity();
-  const { locale, projectKey } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const context = await resolveServerRuntimeContext();
-  const [view, issue] = context
-    ? await Promise.all([
-        Promise.resolve()
-          .then(() =>
-            createQuoteDraftServices(context).read.execute({ ...context, locale }, projectKey),
-          )
-          .catch(() => null),
-        Promise.resolve()
-          .then(() =>
-            createQuoteIssueServices(context).read.execute({ ...context, locale }, projectKey),
-          )
-          .catch(() => null),
-      ])
-    : [null, null];
-  return (
-    <div className={ui.page}>
-      {view?.kind === "AVAILABLE" ? (
-        <QuoteWorkspace
-          key={`${locale}:${projectKey}:${view.saved?.status ?? "DRAFT"}`}
-          view={view}
-          issue={issue?.kind === "AVAILABLE" ? issue : null}
-          locale={locale}
-        />
-      ) : (
-        <>
-          <PageHeader context="StrideBrain" title={quoteDraftCopy(locale).title} />
-          <p role="status">{quoteDraftCopy(locale).UNAVAILABLE}</p>
-        </>
-      )}
-    </div>
-  );
+  return withRequestTiming("/[locale]/projects/[projectKey]/quote", "page", async () => {
+    await requirePageIdentity();
+    const { locale, projectKey } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const context = await resolveServerRuntimeContext();
+    const [view, issue] = context
+      ? await Promise.all([
+          Promise.resolve()
+            .then(() =>
+              createQuoteDraftServices(context).read.execute({ ...context, locale }, projectKey),
+            )
+            .catch(() => null),
+          Promise.resolve()
+            .then(() =>
+              createQuoteIssueServices(context).read.execute({ ...context, locale }, projectKey),
+            )
+            .catch(() => null),
+        ])
+      : [null, null];
+    return (
+      <div className={ui.page}>
+        {view?.kind === "AVAILABLE" ? (
+          <QuoteWorkspace
+            key={`${locale}:${projectKey}:${view.saved?.status ?? "DRAFT"}`}
+            view={view}
+            issue={issue?.kind === "AVAILABLE" ? issue : null}
+            locale={locale}
+          />
+        ) : (
+          <>
+            <PageHeader context="StrideBrain" title={quoteDraftCopy(locale).title} />
+            <p role="status">{quoteDraftCopy(locale).UNAVAILABLE}</p>
+          </>
+        )}
+      </div>
+    );
+  });
 }

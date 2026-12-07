@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import type { Metadata } from "next";
 import { signInMode } from "@/modules/sign-in/domain/policy";
 import { realIdentityState } from "@/lib/server/real-identity";
@@ -53,41 +54,43 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
 }
 
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
-  const { locale: rawLocale } = await params;
-  if (!isSupportedLocale(rawLocale)) {
-    notFound();
-  }
+  return withRequestTiming("/[locale]", "page", async () => {
+    const { locale: rawLocale } = await params;
+    if (!isSupportedLocale(rawLocale)) {
+      notFound();
+    }
 
-  const locale = rawLocale;
-  const catalog = getCatalog(locale);
-  const mode = signInMode(process.env);
-  const account = await loadWorkspaceAccount(locale);
-  const identity = mode !== "demo" ? await realIdentityState() : null;
-  const context = await resolveServerRuntimeContext().catch(() => null);
+    const locale = rawLocale;
+    const catalog = getCatalog(locale);
+    const mode = signInMode(process.env);
+    const account = await loadWorkspaceAccount(locale);
+    const identity = mode !== "demo" ? await realIdentityState() : null;
+    const context = await resolveServerRuntimeContext().catch(() => null);
 
-  return (
-    <html lang={htmlLanguage(locale)}>
-      <body>
-        <IdentityFrame
-          locale={locale}
-          mode={mode}
-          year={new Date().getFullYear()}
-          standalone={children}
-          workspace={
-            <WorkspaceShell
-              dataMode={context?.dataMode}
-              realSignIn={Boolean(identity)}
-              canSwitchFirm={(identity?.choices.length ?? 0) > 1}
-              canReadClients={context?.capabilities.has("client:read") ?? false}
-              locale={locale}
-              catalog={catalog}
-              account={account}
-            >
-              {children}
-            </WorkspaceShell>
-          }
-        />
-      </body>
-    </html>
-  );
+    return (
+      <html lang={htmlLanguage(locale)}>
+        <body>
+          <IdentityFrame
+            locale={locale}
+            mode={mode}
+            year={new Date().getFullYear()}
+            standalone={children}
+            workspace={
+              <WorkspaceShell
+                dataMode={context?.dataMode}
+                realSignIn={Boolean(identity)}
+                canSwitchFirm={(identity?.choices.length ?? 0) > 1}
+                canReadClients={context?.capabilities.has("client:read") ?? false}
+                locale={locale}
+                catalog={catalog}
+                account={account}
+              >
+                {children}
+              </WorkspaceShell>
+            }
+          />
+        </body>
+      </html>
+    );
+  });
 }

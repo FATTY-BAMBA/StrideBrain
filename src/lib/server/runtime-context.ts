@@ -1,3 +1,4 @@
+import { timePhase } from "./request-timing-collector";
 import { registerRequestIdentity } from "./request-reads";
 import type { WorkspaceAccountRecord } from "@/repositories/ports/workspace-account-repository";
 import { signInMode } from "@/modules/sign-in/domain/policy";
@@ -40,27 +41,29 @@ const resolveIdentity = cache(async (): Promise<ResolvedIdentity | null> => {
     }
     if (mode === "real") return null;
   }
-  const requestHeaders = await headers();
-  const cookieHeader = requestHeaders.get("cookie");
-  if (!cookieHeader) return null;
+  return timePhase("identity", async () => {
+    const requestHeaders = await headers();
+    const cookieHeader = requestHeaders.get("cookie");
+    if (!cookieHeader) return null;
 
-  const request = new Request(
-    new URL("/internal/runtime-context", getServerEnvironment().appOrigin),
-    { headers: { cookie: cookieHeader } },
-  );
-  if (!readCookieValue(request)) return null;
+    const request = new Request(
+      new URL("/internal/runtime-context", getServerEnvironment().appOrigin),
+      { headers: { cookie: cookieHeader } },
+    );
+    if (!readCookieValue(request)) return null;
 
-  const database = getIdentityPrismaClient() as unknown as PrismaDemoSessionDatabase;
-  const repository = new PrismaDemoSessionRepository(database);
-  const identity = new SignedDemoIdentityContext(
-    repository,
-    getDemoSessionSecret(),
-    undefined,
-    getServerEnvironment().dataMode,
-  );
-  const context = await identity.resolve(request);
-  if (!context) return null;
-  return { context, workspaceIdentity: repository.getWorkspaceIdentity() };
+    const database = getIdentityPrismaClient() as unknown as PrismaDemoSessionDatabase;
+    const repository = new PrismaDemoSessionRepository(database);
+    const identity = new SignedDemoIdentityContext(
+      repository,
+      getDemoSessionSecret(),
+      undefined,
+      getServerEnvironment().dataMode,
+    );
+    const context = await identity.resolve(request);
+    if (!context) return null;
+    return { context, workspaceIdentity: repository.getWorkspaceIdentity() };
+  });
 });
 export const resolveServerRuntimeContext = cache(async (): Promise<RuntimeContext | null> => {
   const identity = await resolveIdentity();

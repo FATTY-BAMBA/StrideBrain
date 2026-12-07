@@ -1,4 +1,6 @@
 "use server";
+import { withRequestTiming } from "@/lib/server/request-timing";
+
 import { randomUUID } from "node:crypto";
 import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
 import { createJobDraftService } from "@/lib/server/job-draft-services";
@@ -41,8 +43,12 @@ async function draft(
   }
 }
 export async function draftJobFromHome(locale: string, text: unknown) {
-  return draft(locale, text, 280);
+  return withRequestTiming("/[locale]", "action", async () => {
+    return draft(locale, text, 280);
+  });
 }
 export async function draftJobFromNewPage(locale: string, text: unknown) {
-  return draft(locale, text, 1000);
+  return withRequestTiming("/[locale]", "action", async () => {
+    return draft(locale, text, 1000);
+  });
 }

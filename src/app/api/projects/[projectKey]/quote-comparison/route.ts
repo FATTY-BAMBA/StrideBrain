@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { getServerEnvironment } from "@/lib/env/server-env";
 import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
 import { createComparisonServices } from "@/lib/server/comparison-services";
@@ -56,8 +57,12 @@ async function respond(request: Request, params: Params, action: "READ" | "RUN")
   }
 }
 export async function GET(request: Request, params: Params) {
-  return respond(request, params, "READ");
+  return withRequestTiming("/api/projects/[projectKey]/quote-comparison", "route", async () => {
+    return respond(request, params, "READ");
+  });
 }
 export async function POST(request: Request, params: Params) {
-  return respond(request, params, "RUN");
+  return withRequestTiming("/api/projects/[projectKey]/quote-comparison", "route", async () => {
+    return respond(request, params, "RUN");
+  });
 }

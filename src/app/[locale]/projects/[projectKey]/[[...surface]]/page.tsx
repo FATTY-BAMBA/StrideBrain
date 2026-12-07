@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { FactsList } from "@/components/ui/facts-list";
@@ -42,125 +43,127 @@ export default async function ProjectWorkspacePage({
   params,
   searchParams,
 }: ProjectWorkspacePageProps) {
-  await requirePageIdentity();
-  const { locale: rawLocale, projectKey, surface: surfaceSegments } = await params;
-  if (!isSupportedLocale(rawLocale)) notFound();
+  return withRequestTiming("/[locale]/projects/[projectKey]/[[...surface]]", "page", async () => {
+    await requirePageIdentity();
+    const { locale: rawLocale, projectKey, surface: surfaceSegments } = await params;
+    if (!isSupportedLocale(rawLocale)) notFound();
 
-  const surface = resolveSurface(surfaceSegments);
-  if (!surface) notFound();
+    const surface = resolveSurface(surfaceSegments);
+    if (!surface) notFound();
 
-  if (surface === "actions") {
-    const context = await resolveServerRuntimeContext();
-    const route = parseInternalReviewRoute(await searchParams);
-    const services = context ? createInternalReviewServices(context) : null;
-    const [listOutcome, receiptOutcome] =
-      context && services
-        ? await Promise.all([
-            services.listProjectActions(context, projectKey, rawLocale),
-            route.actionKey
-              ? services.getReceipt(context, route.actionKey, rawLocale)
-              : Promise.resolve(undefined),
-          ])
-        : [{ kind: "ACTION_NOT_AUTHORIZED" as const, requestId: "" }, undefined];
-    const safeReceipt =
-      receiptOutcome?.kind === "AVAILABLE" &&
-      receiptOutcome.receipt.project.projectKey !== projectKey
-        ? { kind: "ACTION_NOT_AUTHORIZED" as const, requestId: context?.requestId ?? "" }
-        : receiptOutcome;
-    return (
-      <div className="foundation-page">
-        <ProjectActions
-          locale={rawLocale}
-          projectKey={projectKey}
-          listOutcome={listOutcome}
-          receiptOutcome={safeReceipt}
-          route={route}
-        />
-      </div>
-    );
-  }
-
-  if (surface === "overview") {
-    const context = await resolveServerRuntimeContext();
-    if (!context) {
-      const catalog = getCatalog(rawLocale);
+    if (surface === "actions") {
+      const context = await resolveServerRuntimeContext();
+      const route = parseInternalReviewRoute(await searchParams);
+      const services = context ? createInternalReviewServices(context) : null;
+      const [listOutcome, receiptOutcome] =
+        context && services
+          ? await Promise.all([
+              services.listProjectActions(context, projectKey, rawLocale),
+              route.actionKey
+                ? services.getReceipt(context, route.actionKey, rawLocale)
+                : Promise.resolve(undefined),
+            ])
+          : [{ kind: "ACTION_NOT_AUTHORIZED" as const, requestId: "" }, undefined];
+      const safeReceipt =
+        receiptOutcome?.kind === "AVAILABLE" &&
+        receiptOutcome.receipt.project.projectKey !== projectKey
+          ? { kind: "ACTION_NOT_AUTHORIZED" as const, requestId: context?.requestId ?? "" }
+          : receiptOutcome;
       return (
-        <FoundationPage
-          eyebrow={catalog["project.eyebrow"]}
-          title={catalog["project.unavailableTitle"]}
-          description={catalog["project.unavailableDescription"]}
-        />
+        <div className="foundation-page">
+          <ProjectActions
+            locale={rawLocale}
+            projectKey={projectKey}
+            listOutcome={listOutcome}
+            receiptOutcome={safeReceipt}
+            route={route}
+          />
+        </div>
       );
     }
-    if (context) {
-      const outcome = await createProjectWorkspaceService(context).execute(
-        { ...context, locale: rawLocale },
-        projectKey,
-      );
-      if (outcome.kind === "AVAILABLE") {
-        const [policy, address] = await Promise.all([
-          createAssistantControlServices(context)
-            .repository.jobPolicy(context, projectKey)
-            .catch(() => null),
-          createProjectWriteServices(context)
-            .siteAddress.read(context, projectKey)
-            .catch(() => null),
-        ]);
+
+    if (surface === "overview") {
+      const context = await resolveServerRuntimeContext();
+      if (!context) {
+        const catalog = getCatalog(rawLocale);
         return (
-          <div className="foundation-page">
-            <ProjectWorkspaceOverview locale={rawLocale} workspace={outcome.workspace} />
-            {(address || policy) && (
-              <section className={ui.page} aria-labelledby="job-settings-title">
-                <SectionHeading id="job-settings-title">
-                  {designSystemCopy(rawLocale).jobSettings}
-                </SectionHeading>
-                <div className={ui.factsWidth}>
-                  {!context.capabilities.has("project:update") ? (
-                    <FactsList
-                      rows={[
-                        ...(address
-                          ? [
-                              {
-                                key: "address",
-                                label: quoteDocumentCopy(rawLocale).siteAddress,
-                                value: address.siteAddress || "—",
-                              },
-                            ]
-                          : []),
-                        ...(policy
-                          ? [
-                              {
-                                key: "assistant",
-                                label: assistantCopy(rawLocale).exclude,
-                                value: policy.excluded
-                                  ? assistantCopy(rawLocale).on
-                                  : assistantCopy(rawLocale).off,
-                              },
-                            ]
-                          : []),
-                      ]}
-                    />
-                  ) : (
-                    <>
-                      {address && <SiteAddressForm locale={rawLocale} value={address} />}
-                      {policy && (
-                        <AssistantControl
-                          locale={rawLocale}
-                          enabled={policy.excluded}
-                          projectKey={projectKey}
-                          canManage={context.capabilities.has("project:update")}
-                        />
-                      )}
-                    </>
-                  )}
-                </div>
-              </section>
-            )}
-          </div>
+          <FoundationPage
+            eyebrow={catalog["project.eyebrow"]}
+            title={catalog["project.unavailableTitle"]}
+            description={catalog["project.unavailableDescription"]}
+          />
         );
       }
+      if (context) {
+        const outcome = await createProjectWorkspaceService(context).execute(
+          { ...context, locale: rawLocale },
+          projectKey,
+        );
+        if (outcome.kind === "AVAILABLE") {
+          const [policy, address] = await Promise.all([
+            createAssistantControlServices(context)
+              .repository.jobPolicy(context, projectKey)
+              .catch(() => null),
+            createProjectWriteServices(context)
+              .siteAddress.read(context, projectKey)
+              .catch(() => null),
+          ]);
+          return (
+            <div className="foundation-page">
+              <ProjectWorkspaceOverview locale={rawLocale} workspace={outcome.workspace} />
+              {(address || policy) && (
+                <section className={ui.page} aria-labelledby="job-settings-title">
+                  <SectionHeading id="job-settings-title">
+                    {designSystemCopy(rawLocale).jobSettings}
+                  </SectionHeading>
+                  <div className={ui.factsWidth}>
+                    {!context.capabilities.has("project:update") ? (
+                      <FactsList
+                        rows={[
+                          ...(address
+                            ? [
+                                {
+                                  key: "address",
+                                  label: quoteDocumentCopy(rawLocale).siteAddress,
+                                  value: address.siteAddress || "—",
+                                },
+                              ]
+                            : []),
+                          ...(policy
+                            ? [
+                                {
+                                  key: "assistant",
+                                  label: assistantCopy(rawLocale).exclude,
+                                  value: policy.excluded
+                                    ? assistantCopy(rawLocale).on
+                                    : assistantCopy(rawLocale).off,
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
+                    ) : (
+                      <>
+                        {address && <SiteAddressForm locale={rawLocale} value={address} />}
+                        {policy && (
+                          <AssistantControl
+                            locale={rawLocale}
+                            enabled={policy.excluded}
+                            projectKey={projectKey}
+                            canManage={context.capabilities.has("project:update")}
+                          />
+                        )}
+                      </>
+                    )}
+                  </div>
+                </section>
+              )}
+            </div>
+          );
+        }
+      }
     }
-  }
 
-  notFound();
+    notFound();
+  });
 }

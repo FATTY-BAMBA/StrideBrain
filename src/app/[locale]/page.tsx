@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { assistantConfigured } from "@/lib/server/assistant-availability";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { notFound, redirect } from "next/navigation";
@@ -15,27 +16,29 @@ export default async function Page({
   params: Promise<{ locale: string }>;
   searchParams?: Promise<{ project?: string | string[] }>;
 }) {
-  await requirePageIdentity();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  if (
-    previewSessionOrigin(process.env) &&
-    !(await resolveServerRuntimeContext().catch(() => null))
-  ) {
-    redirect(`/${locale}/preview`);
-  }
-  const identity = await resolveServerRuntimeContext().catch(() => null);
-  const outcome = identity
-    ? await createHomeDeskService(identity).execute({ ...identity, locale })
-    : { kind: "UNAVAILABLE" as const };
-  const requested = (await searchParams)?.project;
-  return (
-    <HomeDeskScreen
-      locale={locale}
-      outcome={outcome}
-      assistantConfigured={assistantConfigured()}
-      canDraftJob={await jobDraftAvailable(identity)}
-      requestedProject={typeof requested === "string" ? requested : undefined}
-    />
-  );
+  return withRequestTiming("/[locale]", "page", async () => {
+    await requirePageIdentity();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    if (
+      previewSessionOrigin(process.env) &&
+      !(await resolveServerRuntimeContext().catch(() => null))
+    ) {
+      redirect(`/${locale}/preview`);
+    }
+    const identity = await resolveServerRuntimeContext().catch(() => null);
+    const outcome = identity
+      ? await createHomeDeskService(identity).execute({ ...identity, locale })
+      : { kind: "UNAVAILABLE" as const };
+    const requested = (await searchParams)?.project;
+    return (
+      <HomeDeskScreen
+        locale={locale}
+        outcome={outcome}
+        assistantConfigured={assistantConfigured()}
+        canDraftJob={await jobDraftAvailable(identity)}
+        requestedProject={typeof requested === "string" ? requested : undefined}
+      />
+    );
+  });
 }

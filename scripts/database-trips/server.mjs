@@ -9,6 +9,19 @@ import { createRequire } from "node:module";
 import { writeFileSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
+let requestTimings = [];
+const originalInfo = console.info;
+console.info = (...args) => {
+  if (process.env.STRIDEBRAIN_REQUEST_TIMING === "on" && typeof args[0] === "string") {
+    try {
+      const record = JSON.parse(args[0]);
+      if (record.event === "REQUEST_TIMING") requestTimings.push(record);
+    } catch {
+      /* Other framework messages are not timing records. */
+    }
+  }
+  originalInfo(...args);
+};
 const root = process.cwd();
 const statePath = process.argv[2];
 const port = Number(process.argv[3]);
@@ -36,6 +49,8 @@ const tokens = {};
 for (const [role, membership] of Object.entries({
   owner: "membership_horizon_admin",
   viewer: "membership_horizon_viewer",
+  manager: "membership_horizon_mei",
+  finance: "membership_horizon_finance",
 })) {
   const t = issueSignedSessionToken(secret);
   tokens[role] = t.token;
@@ -160,6 +175,7 @@ await next.prepare();
 const handler = next.getRequestHandler();
 createServer(async (req, res) => {
   if (req.url === "/__timing/reset") {
+    requestTimings = [];
     queryCount = 0;
     modelCalls = 0;
     trace = [];
@@ -178,7 +194,14 @@ createServer(async (req, res) => {
       await new Promise((r) => setTimeout(r, 20));
     }
     res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ queries: queryCount, modelCalls, transactions: trace }));
+    res.end(
+      JSON.stringify({
+        queries: queryCount,
+        modelCalls,
+        transactions: trace,
+        ...(process.env.STRIDEBRAIN_REQUEST_TIMING === "on" ? { requestTimings } : {}),
+      }),
+    );
     return;
   }
   pendingResponses++;

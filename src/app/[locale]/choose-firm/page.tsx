@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { PostForm } from "@/components/sign-in/post-form";
 import { notFound, redirect } from "next/navigation";
 import { realIdentityState } from "@/lib/server/real-identity";
@@ -14,33 +15,35 @@ export default async function ChooseFirm({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ returnTo?: string }>;
 }) {
-  if (signInMode(process.env) === "demo") notFound();
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) notFound();
-  const state = await realIdentityState();
-  if (!state) redirect(`/${locale}/sign-in`);
-  if (!state.choices.length) redirect(`/${locale}/no-access`);
-  const next = sameSiteReturn((await searchParams).returnTo, locale);
-  return (
-    <section className={styles.sheetBlocks}>
-      <IdentityHeading title={signInCopy(locale).firms} />
-      <div className={styles.firms}>
-        {state.choices.map((m) => (
-          <PostForm locale={locale} key={m.id} action="/api/sign-in/firm">
-            <input type="hidden" name="locale" value={locale} />
-            <input type="hidden" name="returnTo" value={next} />
-            <Button
-              type="submit"
-              className={styles.fullWidth}
-              variant="secondary"
-              name="membershipId"
-              value={m.id}
-            >
-              {locale === "en" ? m.organization.nameEn : m.organization.nameZhTw}
-            </Button>
-          </PostForm>
-        ))}
-      </div>
-    </section>
-  );
+  return withRequestTiming("/[locale]/choose-firm", "page", async () => {
+    if (signInMode(process.env) === "demo") notFound();
+    const { locale } = await params;
+    if (!isSupportedLocale(locale)) notFound();
+    const state = await realIdentityState();
+    if (!state) redirect(`/${locale}/sign-in`);
+    if (!state.choices.length) redirect(`/${locale}/no-access`);
+    const next = sameSiteReturn((await searchParams).returnTo, locale);
+    return (
+      <section className={styles.sheetBlocks}>
+        <IdentityHeading title={signInCopy(locale).firms} />
+        <div className={styles.firms}>
+          {state.choices.map((m) => (
+            <PostForm locale={locale} key={m.id} action="/api/sign-in/firm">
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="returnTo" value={next} />
+              <Button
+                type="submit"
+                className={styles.fullWidth}
+                variant="secondary"
+                name="membershipId"
+                value={m.id}
+              >
+                {locale === "en" ? m.organization.nameEn : m.organization.nameZhTw}
+              </Button>
+            </PostForm>
+          ))}
+        </div>
+      </section>
+    );
+  });
 }

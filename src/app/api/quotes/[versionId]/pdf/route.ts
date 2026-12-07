@@ -1,3 +1,4 @@
+import { withRequestTiming } from "@/lib/server/request-timing";
 import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
 import { createQuoteIssueServices } from "@/lib/server/quote-issue-services";
 import { renderQuotePdf } from "@/modules/quote-issue/infrastructure/render-quote-pdf";
@@ -58,11 +59,15 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ versionId: string }> },
 ) {
-  return document(request, params, false);
+  return withRequestTiming("/api/quotes/[versionId]/pdf", "route", async () => {
+    return document(request, params, false);
+  });
 }
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ versionId: string }> },
 ) {
-  return document(request, params, true);
+  return withRequestTiming("/api/quotes/[versionId]/pdf", "route", async () => {
+    return document(request, params, true);
+  });
 }
