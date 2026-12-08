@@ -56,3 +56,11 @@ Saved structural results re-resolve all saved past-job references, including bro
 ## Public API privileges
 
 The forward API-privilege migration revokes PUBLIC function execution, including its global default. Revoking only anon/authenticated was insufficient because they inherited PUBLIC access. Existing effective runtime function permissions are retained explicitly; no runtime grant is widened. The local non-superuser migrate-deploy test creates Supabase-style API-role defaults first, then verifies that existing objects and newly created probes grant no API access. This is a local PostgreSQL simulation, not a hosted PostgREST or pooler test.
+
+## Production bootstrap (#100)
+
+The Product Director runs `scripts/production/setup-roles.sql` before the first migration. The existing NOLOGIN groups remain `stridebrain_app` and `stridebrain_identity`. Approved login names (PR #102 comment 7506287712) are `stridebrain_app_login` and `stridebrain_identity_login`, each INHERIT and a member only of its own group. No object grants go directly to these logins. Both are NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION and NOBYPASSRLS. The script never sets a password and rejects incompatible existing role shapes.
+
+`stridebrain_operator` is the separate migration login: NOSUPERUSER, NOCREATEDB, CREATEROLE, NOREPLICATION, BYPASSRLS. It has CREATE on the target database (the first migration creates the public schema), USAGE/CREATE on public, and ADMIN membership in the two groups so migrations can maintain grants. The bootstrap administrator retains membership in the operator so it can configure that owner’s default privileges. The operator owns the objects it migrates, including the session-check function. Both runtime factories still refuse it. Its credential belongs only to GitHub's approved production environment, never Vercel. No existing migration is rewritten.
+
+Local bootstrap, real migrate-deploy and runtime-denial tests cover this arrangement. Hosted pooler verification is still waiting for the Product Director; local evidence is not a substitute. See `docs/development/PRODUCTION.md` for the exact setup and acceptance record.

@@ -1,0 +1,33 @@
+name: Production migrations
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-migrations
+  cancel-in-progress: false
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Director must configure required reviewer and main-only deployment branches first.
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies without production credentials
+        run: npm ci --no-audit --no-fund
+      - name: Apply migrations with verified TLS (never seed)
+        env:
+          NEXT_PUBLIC_STRIDEBRAIN_ENV: production
+          STRIDEBRAIN_DATA_MODE: TENANT_PRIVATE
+          DATABASE_URL: ${{ secrets.PRODUCTION_MIGRATION_DATABASE_URL }}
+          STRIDEBRAIN_DATABASE_CA: ${{ secrets.PRODUCTION_DATABASE_CA }}
+        run: node scripts/production/migrate.mjs

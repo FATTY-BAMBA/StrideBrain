@@ -21,6 +21,11 @@ export async function assertSyntheticDatabase(env = process.env) {
       "SELECT rolsuper OR rolbypassrls AS allowed FROM pg_roles WHERE rolname=current_user",
     );
     if (!role.rows[0]?.allowed) throw new Error("REFUSED");
+    // The bootstrap marker is a database object, never a caller-overridable session setting.
+    const marker = await db.query(
+      "SELECT to_regnamespace('stridebrain_production') IS NOT NULL AS private",
+    );
+    if (marker.rows[0]?.private) throw new Error("REFUSED");
     const exists = await db.query(
       `SELECT to_regclass('public."Organization"') IS NOT NULL AS present`,
     );
