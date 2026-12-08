@@ -1,13 +1,14 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
+import { databaseConnection } from "../env/database-tls";
 import { currentRequestTiming } from "./request-timing";
 import { requestTimingEnabled, timingScope } from "./request-timing-collector";
 
 /** Observe the existing driver commands, including setup and transaction boundaries.
  * No SQL or parameters leave this function, and no extra command is sent. */
 export function postgresAdapter(connectionString: string) {
-  if (!requestTimingEnabled()) return new PrismaPg({ connectionString });
-  const pool = new pg.Pool({ connectionString });
+  if (!requestTimingEnabled()) return new PrismaPg(databaseConnection(connectionString));
+  const pool = new pg.Pool(databaseConnection(connectionString));
   const connect = pool.connect.bind(pool);
   pool.connect = new Proxy(connect, {
     apply(target, receiver, args: unknown[]) {

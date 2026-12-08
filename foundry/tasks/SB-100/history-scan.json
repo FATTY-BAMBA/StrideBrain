@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-08",
+  "scanner": "gitleaks 8.30.1 (official release checksum verified)",
+  "scope": "git --all after fetching all origin heads and tags; non-shallow checkout",
+  "commitsScanned": 647,
+  "bytesScanned": 90925394,
+  "findings": 3391,
+  "rules": {
+    "generic-api-key": 3391
+  },
+  "classification": "Generic key matches in synthetic fixtures/tests/evidence: business/project/quote/claim/proposal/assignee/source identifiers, record hashes, idempotency UUIDs and source-file SHA checksums. No provider credential or private-key detector findings. No confirmed live credential found.",
+  "limits": "Pattern scan and contextual field review are not proof of absence of arbitrary customer content, image content, inaccessible refs, deleted unreachable objects, or secrets unknown to the scanner. Director must confirm before onboarding; no history rewrite performed."
+}

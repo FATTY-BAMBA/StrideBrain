@@ -1,9 +1,16 @@
 {
   "issue": 100,
-  "status": "awaiting clarification",
+  "status": "ready-for-review",
   "branch": "build/sb-100-production-site",
   "hostedAcceptance": "waiting for Product Director",
   "decision": "Sentry EU approved in 7506181684",
   "pullRequest": 102,
-  "blocker": "Issue names runtime logins identically to existing NOLOGIN group roles; confirm separate login names."
+  "roleDecision": "approved in owner comment 7506287712",
+  "handledOwnerCommentIds": [
+    7506181684,
+    7506287712
+  ],
+  "fixRounds": 0,
+  "automationId": "ec830989-38d8-4544-bdbf-d845b5dfddf6",
+  "localCheck": "npm run check passed: 271 files, 2351 tests, build and performance budgets"
 }

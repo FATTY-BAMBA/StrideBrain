@@ -1,4 +1,5 @@
 "use client";
+import { ErrorReporter } from "@/lib/telemetry/error-reporter";
 
 import { useParams } from "next/navigation";
 
@@ -18,6 +19,7 @@ export default function ComparisonError({ error, reset }: ComparisonErrorProps) 
 
   return (
     <section className={styles.statePanel} aria-labelledby="comparison-error-title">
+      <ErrorReporter {...(error ? { error } : {})} />
       <p className={styles.eyebrow}>{copy.eyebrow}</p>
       <h1 id="comparison-error-title">{copy.failedTitle}</h1>
       <p>{copy.failedDescription}</p>

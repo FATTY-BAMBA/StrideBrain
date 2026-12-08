@@ -24,8 +24,8 @@ it.each(["en", "zh-TW"] as const)(
     expect(host.querySelector("a")?.getAttribute("href")).toBe(`/${locale}`);
     const reset = vi.fn();
     const element = ErrorPage({ reset });
-    expect(element.props.reset).toBe(reset);
-    expect(element.props.area).toBe("workspace");
+    expect(element.props.children[1].props.reset).toBe(reset);
+    expect(element.props.children[1].props.area).toBe("workspace");
   },
 );
 it("offers real language links before hydration", () => {
