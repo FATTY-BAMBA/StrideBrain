@@ -2,7 +2,7 @@
   "issue": 101,
   "branch": "build/sb-101-print-flow",
   "base": "9aead11",
-  "status": "awaiting-review",
+  "status": "awaiting-hosted-acceptance",
   "sourceOwnerCommentIds": [
     7506161611,
     7506714761,
@@ -18,6 +18,9 @@
   "browserEvidence": "passed: synthetic owner and Viewer, en/zh-TW, 390px, modal keyboard, one A4 page",
   "fixRoundDate": "2026-12-08",
   "handledReviewCommentIds": [
-    7517088148
-  ]
+    7517088148,
+    7531499731
+  ],
+  "reviewAcceptedCommit": "7e24540",
+  "reviewAcceptanceCommentId": 7531499731
 }
