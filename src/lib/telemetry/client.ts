@@ -8,7 +8,7 @@ export function reportClientError(error: unknown) {
   }
   const event = safeErrorEvent(error, crypto.randomUUID(), "production");
   const value = event.exception.values[0]!;
-  // No message, path, form values or request metadata leave the browser.
+  // No message, arbitrary path, form values or request metadata leave the browser.
   void fetch("/api/error-report", {
     method: "POST",
     headers: { "content-type": "application/json" },

@@ -1,5 +1,8 @@
 import { expect, it, vi, afterEach } from "vitest";
-import { safeErrorEvent } from "@/lib/telemetry/event";
+vi.mock("@/lib/telemetry/throttle", () => ({
+  allowClientErrorReport: vi.fn().mockResolvedValue(true),
+}));
+import { safeErrorEvent, safeFrameFilename } from "@/lib/telemetry/event";
 import { sendErrorEvent } from "@/lib/telemetry/sentry";
 import { POST } from "@/app/api/error-report/route";
 afterEach(() => {
@@ -74,13 +77,17 @@ it("client receiver re-scrubs forged fields; denies foreign origins and oversize
             type: privateText,
             message: privateText,
             headers: privateText,
-            frames: [{ filename: privateText, lineno: 42, colno: 9 }],
+            frames: [
+              { filename: privateText, lineno: 42, colno: 9 },
+              { filename: "/_next/static/chunks/app/page-abc.js", lineno: 10, colno: 2 },
+            ],
           }),
         ),
       )
     ).status,
   ).toBe(204);
   expect(send.mock.calls[0]![1].body).not.toContain(privateText);
+  expect(send.mock.calls[0]![1].body).toContain("/_next/static/chunks/app/page-abc.js");
   expect((await POST(request("{}", "https://other.invalid"))).status).toBe(403);
   expect((await POST(request("x".repeat(4097)))).status).toBe(413);
   send.mockRejectedValue(new Error(privateText));
@@ -116,4 +123,31 @@ it("server hook sends only the scrubbed event and proxy replaces a forged reques
   expect(body).toContain(requestId);
   expect(body).not.toContain(privateText);
   expect(body).not.toContain("private-customer");
+});
+
+it("retains only built chunk paths, without function names or customer-bearing locations", () => {
+  const paths = [
+    "/_next/static/chunks/app/[locale]/projects/[projectKey]/page-abc123.js",
+    ".next/server/app/[locale]/(workspace)/@modal/page.js",
+  ];
+  for (const path of paths) {
+    expect(safeFrameFilename(path)).toBe(path);
+    const error = new Error();
+    error.stack = `Error\n at privateCustomerFunction (${path}:12:34)`;
+    expect(
+      safeErrorEvent(error, crypto.randomUUID(), "production").exception.values[0]!.stacktrace
+        .frames,
+    ).toEqual([{ filename: path, lineno: 12, colno: 34 }]);
+  }
+  expect(safeFrameFilename("https://example.invalid" + paths[0])).toBe(paths[0]);
+  expect(safeFrameFilename("/var/task/" + paths[1])).toBe(paths[1]);
+  for (const path of [
+    paths[0] + "?q=林美玲",
+    paths[0] + "#customer",
+    "/_next/static/chunks/alice@example.invalid.js",
+    "/clients/林美玲.js",
+    "/_next/static/chunks/../secret.js",
+    "/_next/static/chunks/" + "a".repeat(200) + ".js",
+  ])
+    expect(safeFrameFilename(path)).toBe("application");
 });

@@ -12,6 +12,21 @@ const errorTypes = new Set([
 export const validRequestId = (value: unknown): value is string =>
   typeof value === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+/** Retain only built assets; query/hash-bearing or non-asset locations are discarded. */
+export function safeFrameFilename(value: unknown): string {
+  if (typeof value !== "string" || /[?#]/.test(value)) return "application";
+  let path = value.replace(/^https?:\/\/[^/]+(?=\/_next\/)/, "");
+  if (/^(?:\/[A-Za-z0-9_.-]+)*\/\.next\/server\//.test(path))
+    path = path.slice(path.indexOf(".next/server/"));
+  if (
+    path.length > 200 ||
+    !/^(?:\/_next\/static\/chunks\/|\.next\/server\/)[A-Za-z0-9_\-./\[\]@()]+\.js$/.test(path) ||
+    path.split("/").some((part) => part === ".." || part === ".") ||
+    /[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(path)
+  )
+    return "application";
+  return path;
+}
 export function safeErrorEvent(
   error: unknown,
   requestId: string,
@@ -25,7 +40,20 @@ export function safeErrorEvent(
     .flatMap((line) => {
       const match = /:(\d{1,7}):(\d{1,7})\)?$/.exec(line);
       return match
-        ? [{ filename: "application", lineno: Number(match[1]), colno: Number(match[2]) }]
+        ? [
+            {
+              filename: safeFrameFilename(
+                line
+                  .slice(0, match.index)
+                  .trim()
+                  .replace(/^at\s+/, "")
+                  .split(" (")
+                  .at(-1),
+              ),
+              lineno: Number(match[1]),
+              colno: Number(match[2]),
+            },
+          ]
         : [];
     })
     .reverse();
