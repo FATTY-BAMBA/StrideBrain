@@ -153,6 +153,13 @@ suite("private quote routes through a running Next HTTP server", () => {
             expect(html).not.toMatch(/NT\$[0-9]/);
             continue;
           }
+          // The ticket inventory targets the print firm. These Horizon sessions must be denied;
+          // authorized owner/Viewer ticket rendering is covered by artwork browser evidence.
+          if (path.endsWith("/CG-ORDER-001/ticket")) {
+            expect(response.status, path).toBe(404);
+            expect(html).not.toContain("synthetic-v2.pdf");
+            continue;
+          }
           const denied =
             role === "viewer" && (/\/clients(?:\/|$)/.test(path) || path.endsWith("/projects/new"));
           // Real-sign-in pages are deliberately absent in default demo mode.

@@ -5,7 +5,7 @@ const test = process.env.DATABASE_URL ? it : it.skip;
 const quote = (name: string) => `"${name.replaceAll('"', '""')}"`;
 /** Isolate RLS from business validation. Operator setup is transactionally rolled back;
  * every attempted write runs as stridebrain_app. The test refuses non-worker databases. */
-test("all 46 firm tables reject foreign INSERT and own-row UPDATE into another firm", async () => {
+test("all 48 firm tables reject foreign INSERT and own-row UPDATE into another firm", async () => {
   const run = workerRun();
   if (!run) throw new Error("MANAGED_TEST_DATABASE_REQUIRED");
   const expected = workerDatabaseName(run);
@@ -22,7 +22,7 @@ test("all 46 firm tables reject foreign INSERT and own-row UPDATE into another f
         `SELECT table_name FROM information_schema.columns WHERE table_schema='public' AND column_name='organizationId' AND table_name IN (SELECT tablename FROM pg_tables WHERE schemaname='public') ORDER BY table_name`,
       )
     ).rows;
-    expect(tables).toHaveLength(46);
+    expect(tables).toHaveLength(48);
     await db.query(`TRUNCATE ${tables.map((t) => quote(t.table_name)).join(",")} CASCADE`);
     for (const { table_name: table } of tables) {
       await db.query(`ALTER TABLE ${quote(table)} DISABLE TRIGGER ALL`);

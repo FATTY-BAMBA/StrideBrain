@@ -148,3 +148,13 @@ Options: keep this repository public with no private data/secrets and retain the
 | Test site and frozen demo regression | Waiting for Product Director |
 
 No row marked “Waiting” is satisfied by local tests or a green CI result.
+
+## Print artwork Storage (#101)
+
+Product Director only: provision a **private** Supabase Storage bucket. Production needs Pro; raise the global Storage file-size limit to 500 MB and set the bucket limit to 500 MB. Keep the test bucket at 50 MB. Allow all MIME types. Do not add public read/write policies. Configure `STRIDEBRAIN_STORAGE_URL` (project origin), `STRIDEBRAIN_STORAGE_BUCKET`, and server-only `STRIDEBRAIN_STORAGE_KEY` in the appropriate environment; never use a NEXT_PUBLIC key. No agent provisions or seeds hosted storage.
+
+Uploads go directly from the browser to Storage. Standard signed-upload grants expire after Supabase's fixed two hours; TUS uses the same token in `x-signature`, 6 MiB chunks and no upsert. Downloads are attachments with 600-second signed URLs. Application permission checks precede each grant. Cancellation refuses finalization; a cancelled/expired partial object is never a version. Storage administrators may remove abandoned objects only after the two-hour grant expires and after verifying no ArtworkVersion references the path. Never remove an approved or recorded object manually.
+
+On a synthetic environment only, after the database fixture is seeded and the bucket configured, the Director runs `npm run db:seed-artwork` to upload the two tiny synthetic PDFs referenced by the fixture. The command refuses a private database. No automatic hosted workflow runs it. Existing objects must have the expected size and are never overwritten.
+
+The starter catalogue in `src/modules/trade-templates/domain/starters.json` contains `interior-design`, `print-shop`, and `industrial-print`. Provision an industrial firm with the third starter JSON, preserving its ordered fields, disclosure policy and approval words. There is no third seed firm.

@@ -1,3 +1,4 @@
+import { artworkApproval, tradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
 import type { FirmWorkCategory } from "@/modules/firm-lists/domain/contracts";
@@ -37,6 +38,17 @@ export function decisionPresentation(
   catalog?: { tradeTemplate?: TradeTemplate },
 ) {
   const copy = homeDeskCopy(locale, catalog);
+  if (item.kind === "ARTWORK") {
+    const p = artworkApproval(tradeTemplate(catalog));
+    return {
+      sentence:
+        locale === "zh-TW" ? (p?.blockedZhTw ?? "不可開印") : (p?.blockedEn ?? "Do not print"),
+      label:
+        locale === "zh-TW" ? (p?.actionZhTw ?? "確認印刷檔案") : (p?.actionEn ?? "Confirm artwork"),
+      href: `/${locale}/projects/${encodeURIComponent(item.project.businessKey)}#artwork-title`,
+      moreFindings: null,
+    };
+  }
   const hasFinding =
     !!item.claim &&
     isVisibleFinding(item.claim) &&

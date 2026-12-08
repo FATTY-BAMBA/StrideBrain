@@ -74,7 +74,12 @@ function documentFor(view: Available): QuoteDocumentDraft {
   return view.saved?.document
     ? { sections: view.saved.document.sections, discount: view.saved.document.discount }
     : {
-        sections: [newSection()],
+        sections: [
+          {
+            ...newSection(),
+            title: tradeTemplate(view.job.catalog).usesArea ? "" : (view.job.item ?? view.job.name),
+          },
+        ],
         discount: { label: "", amount: "0" },
       };
 }
@@ -90,7 +95,18 @@ export function QuoteDocumentEditor({
   preparation?: Extract<PrepareDraftOutcome, { kind: "PREPARED" }> | null;
 }) {
   const copy = templateCopy(quoteDocumentCopy(locale), locale, initial.job.catalog),
-    draftCopy = quoteDraftCopy(locale),
+    draftCopy = {
+      ...quoteDraftCopy(locale),
+      ...(!tradeTemplate(initial.job.catalog).usesArea
+        ? {
+            move:
+              locale === "zh-TW"
+                ? `將${tradeTemplate(initial.job.catalog).jobNameZhTw}移至${tradeTemplate(initial.job.catalog).stages.find((s) => s.key === "quote")!.labelZhTw}`
+                : `Move ${tradeTemplate(initial.job.catalog).jobNameEn.toLowerCase()} to ${tradeTemplate(initial.job.catalog).stages.find((s) => s.key === "quote")!.labelEn}`,
+            moved: locale === "zh-TW" ? "階段已更新。" : "Stage updated.",
+          }
+        : {}),
+    },
     issueCopy = quoteIssueCopy(locale),
     router = useRouter();
   const workspaceRef = useRef<HTMLElement>(null);

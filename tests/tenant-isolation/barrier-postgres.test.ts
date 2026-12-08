@@ -46,7 +46,7 @@ suite("restricted login catalogue coverage", () => {
           `SELECT c.table_name FROM information_schema.columns c JOIN information_schema.tables t USING (table_schema,table_name) WHERE c.table_schema='public' AND c.column_name='organizationId' AND t.table_type='BASE TABLE' ORDER BY c.table_name`,
         )
       ).rows;
-      expect(tables).toHaveLength(46);
+      expect(tables).toHaveLength(48);
       for (const { table_name } of tables) {
         await app.query("BEGIN");
         try {

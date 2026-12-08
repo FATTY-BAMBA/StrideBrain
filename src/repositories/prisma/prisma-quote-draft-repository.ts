@@ -93,10 +93,19 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
       ? (context.firmLists ?? null)
       : await new PrismaFirmListsRepository(this.tx).read(context);
     if (!catalog) return null;
+    const item =
+      catalog.tradeTemplate && !catalog.tradeTemplate.usesArea
+        ? ((
+            await this.tx.$queryRaw<
+              { item: string | null }[]
+            >`SELECT "templateValues"->>'item' AS item FROM "Project" WHERE id=${row.id} AND "organizationId"=${organizationId}`
+          )[0]?.item ?? undefined)
+        : undefined;
     const details = await this.clientDetails(context, row.clientId);
     const zh = context.locale === "zh-TW";
     return {
       catalog,
+      ...(item ? { item } : {}),
       id: row.id,
       organizationId: row.organizationId,
       businessKey: row.businessKey,

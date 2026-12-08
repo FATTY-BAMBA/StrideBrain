@@ -1389,3 +1389,39 @@ model IdentityLink {
   @@unique([organizationId, personId])
   @@unique([authUserId, organizationId])
 }
+
+model ArtworkUpload {
+ id String @id
+ organizationId String
+ projectId String
+ membershipId String
+ fileName String @db.VarChar(200)
+ mimeType String @db.VarChar(200)
+ sizeBytes Int
+ objectPath String @unique
+ expiresAt DateTime @db.Timestamptz
+ cancelledAt DateTime? @db.Timestamptz
+ recordedAt DateTime? @db.Timestamptz
+ createdAt DateTime @default(now()) @db.Timestamptz
+ @@unique([id, organizationId])
+}
+model ArtworkVersion {
+ id String @id
+ organizationId String
+ projectId String
+ versionNumber Int
+ fileName String @db.VarChar(200)
+ mimeType String? @db.VarChar(200)
+ sizeBytes Int?
+ objectPath String? @unique
+ externalUrl String? @db.VarChar(2048)
+ uploadedBy String
+ createdAt DateTime @default(now()) @db.Timestamptz
+ approved Boolean @default(false)
+ approvedBy String?
+ approvedAt DateTime? @db.Timestamptz
+ removalRequestedAt DateTime? @db.Timestamptz
+ removedAt DateTime? @db.Timestamptz
+ @@unique([id, organizationId])
+ @@unique([organizationId, projectId, versionNumber])
+}

@@ -1,7 +1,35 @@
 # Verification — 8 December 2026
 
-Early draft only. Read AGENTS.md, issue #101 and both owner-authored Reviewer additions (7506161611, 7506714761); reviewed existing capabilities/template contracts and confirmed current main 9aead11. No application code, schema or files changed.
+Implementation follows issue #101, additions 7506161611 / 7506714761 and owner-authored answer 7508318988. Base main: 9aead11. PR #104 stays draft; hosted acceptance is waiting for the Product Director. No real files, paid evaluation, hosted deployment, migration, seed or settings changes.
 
-Waiting for clarification on upload/link permissions and removal of an approved file, including an order already in production. Proposed rules are in build-contract.md; they are not implemented or treated as accepted.
+## Built
 
-Not verified: implementation, storage transport, concurrency, role/cross-company denials, full check, CI for implementation, screenshots/A4, 90-second flow or hosted acceptance. No real files, hosted work or paid evaluation.
+- Flat immutable artwork versions, audited/idempotent writes, one approved version per order, owner-only byte removal after explicit unapproval, and production-stage approval guard. Unapproval during production retains the stage and blocks ticket/order/list with the template's words; Home offers its approval action.
+- Direct private Storage uploads, TUS above 6 MiB, progress/cancel/resume, server verification before finalization, HTTPS external versions and 600-second attachment downloads. Finance/Viewer read-only; assigned PM/owner can write. Version metadata cannot be repointed, and runtime roles have no DELETE grant on either artwork table.
+- Price/contact-free production ticket; phone/tablet layout and A4 print CSS. File icons avoid fetching artwork just to render the list. External versions show their host and changeability warning.
+- Industrial-print starter, ordered fields/stages and template approval words; no third seed firm. Print order cleanup, delivery-address wording and current-item first quote section. Interior defaults remain unchanged.
+- Two 604-byte synthetic PDFs, database fixture/verification, explicit synthetic storage-seed command and Director-only Storage runbook.
+
+## Checks
+
+`npm run check` passed on the final implementation in the disposable local Node 24/PostgreSQL container: formatting, design-token gate, lint, typecheck, **276 test files / 2,369 tests**, optimized Next build, database-trip budgets and request-timing/diagnostic parity. No skipped tests; no budget raised. The existing prisma.config.ts default-export lint warning remains. The focused artwork suite also passed all 13 tests.
+
+CI for the pushed commit is reported in the Builder comment; this file records the local evidence before that push.
+
+Local Playwright: passed with zero page errors. Owner approval dialog Escape/focus return, English at 390px with no horizontal overflow, zh-TW ticket, Viewer ticket/read-only controls, and blocked ticket. The Chromium PDF is one A4 page (594.96 × 841.92 pt); Poppler render visually inspected. This is browser-generated print output, not a physical print or hosted acceptance.
+
+Evidence: [order](screenshots/order-zh.png), [English phone ticket](screenshots/ticket-en-390.png), [Viewer](screenshots/ticket-viewer-390.png), [blocked ticket](screenshots/ticket-blocked-390.png), [zh-TW ticket](screenshots/ticket-zh-tablet.png), [A4 render](screenshots/ticket-a4.png), [A4 PDF](screenshots/ticket-a4.pdf). Reproduce with `npx vitest run --config vitest.artwork-evidence.config.ts` against a disposable local PostgreSQL server, with Playwright Chromium installed.
+
+Regression coverage includes incomplete/mismatched objects, idempotent completion and rejection of replay keys from another order, approval replacement audit, immutable metadata, approved-file removal refusal, unapproval in production, stage refusal/unlock, owner/assigned PM success, Finance/Viewer/unassigned PM denial, cross-firm upload/download denial, new industrial firm form/list/stages/ticket, current-item quote title, Taipei timestamps, storage HTTP contract, and upload interruption/resume/cancel callbacks, including cancellation before a grant arrives.
+
+## Database trips
+
+No existing budget is raised. Print Home/list adds one set-based approval query. Entering a production stage reads the current firm template (+1 read); printing adds a project row lock and approved-version lookup to serialize against unapproval. Interior overview does not load artwork. A print quote reads current `templateValues.item` once so edits, not the old project name, supply the initial section title; interior quotes add no item read. Artwork read/write/download are new flows with explicit authorization reads.
+
+## Not verified / Director acceptance
+
+- No hosted acceptance. The Director must configure the private bucket and server-only credentials, provision synthetic fixture bytes, then exercise the test site.
+- Supabase's actual hosted HTTP/TUS transport, 40 MB upload, dropped network on a real device, 500 MB production plan/limit and signed-URL expiry on the service have not been exercised. Local HTTP contract tests and mocked TUS callback tests are not a hosted transport result.
+- Supabase upload grants use its fixed two-hour lifetime; no upsert. Cancelled/expired uploads cannot finalize, but abandoned byte objects need operator cleanup after grants expire, excluding all recorded version paths. Downloads expire in ten minutes.
+- Browser resume is for a dropped connection in the current page, not navigation or browser restart. External content is intentionally not locked or fetched by the server.
+- The 90-second paste-to-issued-PDF target and physical printing are not measured. No paid assistant run was requested or made.

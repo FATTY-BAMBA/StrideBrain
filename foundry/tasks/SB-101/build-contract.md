@@ -18,9 +18,6 @@
 4. Bilingual upload/version/order/ticket experience, starter data and quote speed changes.
 5. Denial, interruption/resume, privacy and template regression tests; local screenshots/A4 evidence; full check and CI. Record any database-trip change with its reason.
 
-## Unresolved authorization/lifecycle decisions
+## Accepted authorization/lifecycle decisions
 
-1. Roles permitted to upload and add external-link versions are not specified. Proposal: owner and assigned project manager only; Finance/Viewer read-only, consistent with project:update.
-2. Owner removal of an approved file is not specified. Proposal: refuse removal until approval is explicitly removed with a reason; keep version/audit and never silently clear approval. Confirmation is needed for orders already in production too.
-
-No implementation until these decisions are answered in the working PR, per AGENTS.md.
+Owner-authored PR comment 7508318988 accepts owner and assigned project manager uploads/links/version recording; Finance and Viewer read/download only. Owner removal requires explicit unapproval with a reason first. Unapproval during production leaves the stage unchanged and immediately blocks ticket/order/list, with the approval action on Home. The confirmation warns using template production words. No fix round used.

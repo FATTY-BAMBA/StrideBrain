@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/server/artwork-services", () => ({
+  artworkServices: () => ({ read: async () => null }),
+}));
 vi.mock("@/lib/server/assistant-services", () => ({
   createAssistantControlServices: () => ({ repository: { jobPolicy: async () => null } }),
 }));
@@ -32,7 +35,10 @@ describe("Stage 8 workspace locale restoration", () => {
       membershipId: "trusted-member",
       requestId: "request-1",
     });
-    mocks.execute.mockResolvedValue({ kind: "AVAILABLE", workspace: { openActions: [] } });
+    mocks.execute.mockResolvedValue({
+      kind: "AVAILABLE",
+      workspace: { project: {}, openActions: [] },
+    });
   });
 
   it("uses validated route locale for overview action titles without changing trusted identity", async () => {

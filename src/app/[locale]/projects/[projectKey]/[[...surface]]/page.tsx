@@ -1,3 +1,6 @@
+import { ArtworkPanel } from "@/components/artwork/artwork-panel";
+import { artworkServices } from "@/lib/server/artwork-services";
+import { artworkApproval } from "@/modules/trade-templates/domain/template";
 import { templateWording } from "@/modules/trade-templates/domain/template";
 import { ProjectFields } from "@/components/trade-templates/project-fields";
 import { withRequestTiming } from "@/lib/server/request-timing";
@@ -110,9 +113,21 @@ export default async function ProjectWorkspacePage({
               .siteAddress.read(context, projectKey)
               .catch(() => null),
           ]);
+          const artwork =
+            outcome.workspace.project.template &&
+            artworkApproval(outcome.workspace.project.template)
+              ? await artworkServices(context).read({ ...context, locale: rawLocale }, projectKey)
+              : null;
           return (
             <div className="foundation-page">
               <ProjectWorkspaceOverview locale={rawLocale} workspace={outcome.workspace} />
+              {artwork && (
+                <ArtworkPanel
+                  view={artwork}
+                  locale={rawLocale}
+                  maxBytes={artworkServices(context).maxBytes}
+                />
+              )}
               {outcome.workspace.project?.template?.fields.some((f) => !f.binding) &&
                 context.capabilities.has("project:update") && (
                   <ProjectFields
@@ -135,7 +150,10 @@ export default async function ProjectWorkspacePage({
                     {!context.capabilities.has("project:update") ? (
                       <FactsList
                         rows={[
-                          ...(address
+                          ...(address &&
+                          !outcome.workspace.project.template?.fields.some(
+                            (f) => f.key === "deliveryMethod",
+                          )
                             ? [
                                 {
                                   key: "address",
@@ -163,7 +181,10 @@ export default async function ProjectWorkspacePage({
                       />
                     ) : (
                       <>
-                        {address && <SiteAddressForm locale={rawLocale} value={address} />}
+                        {address &&
+                          !outcome.workspace.project.template?.fields.some(
+                            (f) => f.key === "deliveryMethod",
+                          ) && <SiteAddressForm locale={rawLocale} value={address} />}
                         {policy && (
                           <AssistantControl
                             locale={rawLocale}

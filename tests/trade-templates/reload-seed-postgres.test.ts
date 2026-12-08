@@ -29,6 +29,8 @@ test("full CLI reload covers every used tenant table and preserves other synthet
     // confirmed Northern proposal/action/receipt. Populate every remaining base
     // table, then assert coverage from PostgreSQL's catalog rather than a fixed list.
     await db.sql.query(`
+      INSERT INTO "ArtworkUpload" (id,"organizationId","projectId","membershipId","fileName","mimeType","sizeBytes","objectPath","expiresAt") SELECT 'used_upload','org_horizon',id,'membership_horizon_admin','synthetic.pdf','application/pdf',100,'org/org_horizon/used-upload',now()+interval '2 hours' FROM "Project" WHERE "organizationId"='org_horizon' LIMIT 1;
+      INSERT INTO "ArtworkVersion" (id,"organizationId","projectId","versionNumber","fileName","externalUrl","uploadedBy") SELECT 'used_artwork','org_horizon',id,1,'Synthetic link','https://example.invalid/synthetic','membership_horizon_admin' FROM "Project" WHERE "organizationId"='org_horizon' LIMIT 1;
       INSERT INTO "AssistantTurnTiming" (id,"organizationId","membershipId","requestId","startedAt","completedAt","serverDurationMs") VALUES
        ('used_timing','org_horizon','membership_horizon_admin','used-turn',now(),now(),1),
        ('preserved_timing','org_chengguang','membership_chengguang_owner','preserved-turn',now(),now(),1);

@@ -104,6 +104,7 @@ export function ProjectStageForm({
         </button>
       </div>
       <p className={styles.hint}>{copy.closeHint}</p>
+      {state.detail && <p role="alert">{state.detail}</p>}
       {state.message && state.message !== "updated" ? (
         <p role="alert">{errors[state.message]}</p>
       ) : null}
