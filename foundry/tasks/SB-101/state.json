@@ -3,8 +3,13 @@
   "branch": "build/sb-101-print-flow",
   "base": "0151e8d",
   "status": "awaiting-clarification",
-  "sourceOwnerCommentIds": [7506161611, 7506714761],
+  "sourceOwnerCommentIds": [
+    7506161611,
+    7506714761
+  ],
   "fixRounds": 0,
   "hostedAcceptance": "waiting for Product Director",
-  "files": "synthetic only"
+  "files": "synthetic only",
+  "pullRequest": 104,
+  "automationId": "ec830989-38d8-4544-bdbf-d845b5dfddf6"
 }
