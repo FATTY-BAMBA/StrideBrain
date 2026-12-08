@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { SupabaseArtworkStorage } from "@/lib/storage/supabase-artwork-storage";
 afterEach(() => vi.unstubAllGlobals());
 it("uses private signed upload, exact object metadata and ten-minute attachment download", async () => {
-  const path = "org/synthetic/orders/order/version/art.pdf";
+  const path = "org/synthetic/orders/order/version/file.PDF";
   const requests: { url: string; init: RequestInit }[] = [];
   vi.stubGlobal(
     "fetch",
@@ -33,7 +33,10 @@ it("uses private signed upload, exact object metadata and ten-minute attachment 
   });
   expect(requests[0]!.init.headers).not.toHaveProperty("x-upsert");
   expect(await storage.info(path)).toEqual({ size: 100 });
-  expect(await storage.download(path)).toContain("download=");
+  const originalFileName = "山嵐咖啡海報 v2.PDF";
+  const downloadUrl = await storage.download(path, originalFileName);
+  expect(new URL(downloadUrl).searchParams.get("download")).toBe(originalFileName);
+  expect(new URL(downloadUrl).searchParams.get("token")).toBe("synthetic");
   expect(JSON.parse(String(requests[2]!.init.body))).toEqual({ expiresIn: 600 });
   expect(
     requests.every((r) => r.init.signal instanceof AbortSignal && r.init.redirect === "error"),

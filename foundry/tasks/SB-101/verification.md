@@ -33,3 +33,13 @@ No existing budget is raised. Print Home/list adds one set-based approval query.
 - Supabase upload grants use its fixed two-hour lifetime; no upsert. Cancelled/expired uploads cannot finalize, but abandoned byte objects need operator cleanup after grants expire, excluding all recorded version paths. Downloads expire in ten minutes.
 - Browser resume is for a dropped connection in the current page, not navigation or browser restart. External content is intentionally not locked or fetched by the server.
 - The 90-second paste-to-issued-PDF target and physical printing are not measured. No paid assistant run was requested or made.
+
+## Fix round 1 — 8 December 2026
+
+Owner-authored review [7517088148](https://github.com/FATTY-BAMBA/StrideBrain/pull/104#issuecomment-7517088148) is implemented: new object keys contain only trusted ids and `file` plus a valid ASCII extension, while the original Chinese filename remains in metadata and the signed-download filename. Existing versions and paths are unchanged. No migration changes.
+
+The pinned Storage SDK double-encodes the download query value; the adapter sets only that parameter once after signing. The regression verifies the decoded original Chinese name, unchanged token, and 600-second expiry.
+
+Verified: all 19 artwork tests pass, including `山嵐咖啡海報 v2.PDF` producing an ASCII key ending `/file.PDF`; absent, non-ASCII, punctuation and overlong extensions producing `/file`; database prepare/complete/read/download preserving the original name; existing authorization and approval tests. `npm run check` passed on the final code with one worker: 276 files / 2,375 tests, optimized build, unchanged database-trip budgets and request-timing checks. The first four-worker attempt failed 21 tests under local contention: timeouts, two timing budgets, and follow-on database/state failures. The unchanged suite then passed with `VITEST_MAX_WORKERS=1`; no retry flag, timeout, assertion or budget was relaxed.
+
+Not verified in this round: hosted Storage/upload/download transport, browser download behavior against the service, or test-site acceptance. No hosted configuration or synthetic storage seeding was performed. Prior screenshot evidence remains applicable to the unchanged screen layout; screenshots were not regenerated. No paid evaluation.

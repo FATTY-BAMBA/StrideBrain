@@ -25,7 +25,9 @@ export class ArtworkService {
         return { kind: "UNAVAILABLE" as const };
       return {
         kind: "DOWNLOAD" as const,
-        url: version.externalUrl ?? (await this.storage().download(version.objectPath!)),
+        url:
+          version.externalUrl ??
+          (await this.storage().download(version.objectPath!, version.fileName)),
       };
     }
     if (!mayWriteArtwork(c)) return { kind: "UNAVAILABLE" as const };

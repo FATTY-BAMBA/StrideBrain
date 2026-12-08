@@ -6,13 +6,18 @@
   "sourceOwnerCommentIds": [
     7506161611,
     7506714761,
-    7508318988
+    7508318988,
+    7517088148
   ],
-  "fixRounds": 0,
+  "fixRounds": 1,
   "hostedAcceptance": "waiting for Product Director",
   "files": "synthetic only",
   "pullRequest": 104,
   "automationId": "ec830989-38d8-4544-bdbf-d845b5dfddf6",
-  "localCheck": "passed: 276 files, 2369 tests, build, database-trip and request-timing gates",
-  "browserEvidence": "passed: synthetic owner and Viewer, en/zh-TW, 390px, modal keyboard, one A4 page"
+  "localCheck": "passed: 276 files, 2375 tests, build, database-trip and request-timing gates; VITEST_MAX_WORKERS=1",
+  "browserEvidence": "passed: synthetic owner and Viewer, en/zh-TW, 390px, modal keyboard, one A4 page",
+  "fixRoundDate": "2026-12-08",
+  "handledReviewCommentIds": [
+    7517088148
+  ]
 }

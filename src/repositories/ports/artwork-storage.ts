@@ -8,6 +8,6 @@ export type UploadGrant = {
 export interface ArtworkStoragePort {
   upload(path: string): Promise<UploadGrant>;
   info(path: string): Promise<{ size: number } | null>;
-  download(path: string): Promise<string>;
+  download(path: string, originalFileName: string): Promise<string>;
   remove(path: string): Promise<void>;
 }

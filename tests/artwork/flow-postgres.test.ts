@@ -65,7 +65,7 @@ suite("synthetic artwork transaction and disclosure", () => {
     const grant = await a.run(key, {
       idempotencyKey: prepareKey,
       operation: "prepare",
-      fileName: "synthetic.pdf",
+      fileName: "山嵐咖啡海報 v2.PDF",
       mimeType: "application/pdf",
       sizeBytes: 100,
     });
@@ -74,12 +74,16 @@ suite("synthetic artwork transaction and disclosure", () => {
       await a.run("CG-ORDER-001", {
         operation: "prepare",
         idempotencyKey: prepareKey,
-        fileName: "synthetic.pdf",
+        fileName: "山嵐咖啡海報 v2.PDF",
         mimeType: "application/pdf",
         sizeBytes: 100,
       }),
     ).toEqual({ kind: "CONFLICT" });
     if (grant.kind !== "UPLOAD") throw Error();
+    expect(grant.path).toMatch(/^[A-Za-z0-9/_.-]+$/);
+    expect(grant.path).toBe(
+      `org/${a.c.organizationId}/orders/prj_chengguang_3/${grant.versionId}/file.PDF`,
+    );
     storage.info.mockResolvedValueOnce(null);
     expect(await a.run(key, { operation: "complete", versionId: grant.versionId })).toEqual({
       kind: "INCOMPLETE",
@@ -96,6 +100,11 @@ suite("synthetic artwork transaction and disclosure", () => {
     };
     expect((await a.run(key, command)).kind).toBe("SAVED");
     expect((await a.run(key, command)).kind).toBe("SAVED");
+    expect((await a.service.read(a.c, key))!.versions[0]!.fileName).toBe("山嵐咖啡海報 v2.PDF");
+    expect((await a.run(key, { operation: "download", versionId: grant.versionId })).kind).toBe(
+      "DOWNLOAD",
+    );
+    expect(storage.download).toHaveBeenLastCalledWith(grant.path, "山嵐咖啡海報 v2.PDF");
     expect((await a.run(key, { operation: "approve", versionId: grant.versionId })).kind).toBe(
       "SAVED",
     );

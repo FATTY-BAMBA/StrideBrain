@@ -6,7 +6,7 @@ import {
   isTemplate,
   finishedTemplate,
 } from "@/modules/trade-templates/domain/template";
-import { mayWriteArtwork, safeFileName } from "@/modules/artwork/domain/policy";
+import { mayWriteArtwork, artworkObjectPath } from "@/modules/artwork/domain/policy";
 import type {
   ArtworkRepositoryPort,
   ArtworkCommand,
@@ -161,7 +161,7 @@ export class PrismaArtworkRepository implements ArtworkRepositoryPort {
         let path: string | undefined;
         let previousApprovedVersionId: string | null = null;
         if (input.operation === "prepare") {
-          path = `org/${c.organizationId}/orders/${p.id}/${id}/${safeFileName(input.fileName)}`;
+          path = artworkObjectPath(c.organizationId, p.id, id, input.fileName!);
           await tx.artworkUpload.create({
             data: {
               id,

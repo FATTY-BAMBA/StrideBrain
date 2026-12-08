@@ -21,3 +21,7 @@
 ## Accepted authorization/lifecycle decisions
 
 Owner-authored PR comment 7508318988 accepts owner and assigned project manager uploads/links/version recording; Finance and Viewer read/download only. Owner removal requires explicit unapproval with a reason first. Unapproval during production leaves the stage unchanged and immediately blocks ticket/order/list, with the approval action on Home. The confirmation warns using template production words. No fix round used.
+
+## Fix round 1 — object keys and download names
+
+Owner-authored PR comment 7517088148 requires new object keys to use `org/<org>/orders/<project>/<versionId>/file<.ext>`, retaining the original extension only when it matches `^\.[A-Za-z0-9]{1,10}$`. The original filename stays in version metadata and is passed to the ten-minute signed-download option. Existing version rows and object paths are not rewritten.

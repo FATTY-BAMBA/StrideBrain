@@ -50,3 +50,13 @@ export function fileMetadata(raw: unknown, maxBytes: number) {
       }
     : null;
 }
+
+export function artworkObjectPath(
+  organizationId: string,
+  projectId: string,
+  versionId: string,
+  fileName: string,
+): string {
+  const extension = /\.[A-Za-z0-9]{1,10}$/.exec(fileName)?.[0] ?? "";
+  return `org/${organizationId}/orders/${projectId}/${versionId}/file${extension}`;
+}

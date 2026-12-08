@@ -45,12 +45,15 @@ export class SupabaseArtworkStorage implements ArtworkStoragePort {
       ? { size: data.size }
       : null;
   }
-  async download(path: string) {
+  async download(path: string, originalFileName: string) {
     const { data, error } = await this.storage
       .from(this.bucket)
-      .createSignedUrl(path, 600, { download: true });
+      .createSignedUrl(path, 600, { download: originalFileName });
     if (error || !data) throw Error("STORAGE_UNAVAILABLE");
-    return data.signedUrl;
+    // The pinned SDK encodes URLSearchParams a second time; set this parameter once.
+    const url = new URL(data.signedUrl);
+    url.searchParams.set("download", originalFileName);
+    return url.href;
   }
   async remove(path: string) {
     const { error } = await this.storage.from(this.bucket).remove([path]);
