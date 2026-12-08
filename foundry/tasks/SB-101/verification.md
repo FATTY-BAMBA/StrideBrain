@@ -20,7 +20,7 @@ Local Playwright: passed with zero page errors. Owner approval dialog Escape/foc
 
 Evidence: [order](screenshots/order-zh.png), [English phone ticket](screenshots/ticket-en-390.png), [Viewer](screenshots/ticket-viewer-390.png), [blocked ticket](screenshots/ticket-blocked-390.png), [zh-TW ticket](screenshots/ticket-zh-tablet.png), [A4 render](screenshots/ticket-a4.png), [A4 PDF](screenshots/ticket-a4.pdf). Reproduce with `npx vitest run --config vitest.artwork-evidence.config.ts` against a disposable local PostgreSQL server, with Playwright Chromium installed.
 
-Regression coverage includes incomplete/mismatched objects, idempotent completion and rejection of replay keys from another order, approval replacement audit, immutable metadata, approved-file removal refusal, unapproval in production, stage refusal/unlock, owner/assigned PM success, Finance/Viewer/unassigned PM denial, cross-firm upload/download denial, new industrial firm form/list/stages/ticket, current-item quote title, Taipei timestamps, storage HTTP contract, and upload interruption/resume/cancel callbacks, including cancellation before a grant arrives.
+Regression coverage includes incomplete/mismatched objects, idempotent completion and rejection of replay keys from another order, approval replacement audit, immutable metadata, approved-file removal refusal, unapproval in production, stage refusal/unlock, owner/assigned PM success, Finance/Viewer/unassigned PM denial, cross-firm upload/download denial, new industrial firm form/list/stages/ticket and frozen labels on finished tickets, current-item quote title, Taipei timestamps, storage HTTP contract, and upload interruption/resume/cancel callbacks, including cancellation before a grant arrives.
 
 ## Database trips
 

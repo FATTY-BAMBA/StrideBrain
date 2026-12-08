@@ -327,5 +327,19 @@ suite("synthetic artwork transaction and disclosure", () => {
     expect(
       renderToStaticMarkup(createElement(ProductionTicket, { view, locale: "zh-TW" })),
     ).toContain("不可量產");
+    const frozen = {
+      ...template,
+      fields: template.fields.map((f) =>
+        f.key === "item" ? { ...f, labelZhTw: "已儲存品項標籤" } : f,
+      ),
+    };
+    await db.sql.query(
+      "UPDATE \"Project\" SET stage='COMPLETE',\"templateSnapshot\"=$1::jsonb WHERE id='industrial_job'",
+      [JSON.stringify(frozen)],
+    );
+    const finished = (await a.service.read(a.c, "IND-001"))!;
+    expect(
+      renderToStaticMarkup(createElement(ProductionTicket, { view: finished, locale: "zh-TW" })),
+    ).toContain("已儲存品項標籤");
   });
 });

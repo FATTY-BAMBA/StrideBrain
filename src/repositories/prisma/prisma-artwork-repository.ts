@@ -1,7 +1,11 @@
 import { randomUUID, createHash } from "node:crypto";
 import type { Prisma, PrismaClient } from "../../../.generated/prisma/client";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
-import { artworkApproval, isTemplate } from "@/modules/trade-templates/domain/template";
+import {
+  artworkApproval,
+  isTemplate,
+  finishedTemplate,
+} from "@/modules/trade-templates/domain/template";
 import { mayWriteArtwork, safeFileName } from "@/modules/artwork/domain/policy";
 import type {
   ArtworkRepositoryPort,
@@ -46,6 +50,7 @@ export class PrismaArtworkRepository implements ArtworkRepositoryPort {
         id: true,
         businessKey: true,
         stage: true,
+        status: true,
         client: { select: { organizationId: true, nameEn: true, nameZhTw: true } },
         organization: { select: { tradeTemplate: true } },
       },
@@ -62,8 +67,8 @@ export class PrismaArtworkRepository implements ArtworkRepositoryPort {
       const p = await this.project(tx, c, key);
       if (!p) return null;
       const fields = await tx.$queryRaw<
-        { templateValues: Record<string, string> }[]
-      >`SELECT "templateValues" FROM "Project" WHERE id=${p.id} AND "organizationId"=${c.organizationId}`;
+        { templateValues: Record<string, string>; templateSnapshot: unknown }[]
+      >`SELECT "templateValues", "templateSnapshot" FROM "Project" WHERE id=${p.id} AND "organizationId"=${c.organizationId}`;
       const rows = await tx.artworkVersion.findMany({
         where: { organizationId: c.organizationId, projectId: p.id },
         orderBy: { versionNumber: "desc" },
@@ -90,7 +95,7 @@ export class PrismaArtworkRepository implements ArtworkRepositoryPort {
         reference: p.businessKey,
         stage: p.stage,
         clientName: c.locale === "zh-TW" ? p.client.nameZhTw : p.client.nameEn,
-        template: p.template,
+        template: finishedTemplate(p.template, fields[0]?.templateSnapshot, p.status, p.stage),
         values: fields[0]?.templateValues ?? {},
         canWrite: mayWriteArtwork(c),
         canRemove: mayWriteArtwork(c) && c.role === "ORGANIZATION_ADMIN",
