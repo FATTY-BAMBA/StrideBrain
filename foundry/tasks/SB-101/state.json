@@ -1,0 +1,10 @@
+{
+  "issue": 101,
+  "branch": "build/sb-101-print-flow",
+  "base": "0151e8d",
+  "status": "awaiting-clarification",
+  "sourceOwnerCommentIds": [7506161611, 7506714761],
+  "fixRounds": 0,
+  "hostedAcceptance": "waiting for Product Director",
+  "files": "synthetic only"
+}
