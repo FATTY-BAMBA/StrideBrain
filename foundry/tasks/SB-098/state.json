@@ -1,0 +1,28 @@
+{
+  "issue": 98,
+  "branch": "build/sb-098-trade-templates",
+  "base": "61a5c065e48b4ce63f6c7a020f74d5ae795d7341",
+  "status": "built-locally-awaiting-review-and-hosted-acceptance",
+  "completedDeliverySteps": [
+    "schema",
+    "domain",
+    "repository",
+    "application",
+    "experience",
+    "tests"
+  ],
+  "hostedAcceptance": "waiting for Product Director",
+  "paidEvaluation": "not run; no allowance specified",
+  "localImplementation": "Authorized round 4: measured repeated CLI startup cost; invariant now runs canonical SQL with unchanged checks and timeout; full check passed, post-push CI reported in PR comment",
+  "clarification": "Owner-authored PR #99 comments 7481173236 and 7482348108 confirmed and implemented",
+  "verification": {
+    "testFiles": 266,
+    "tests": 2341,
+    "browserEvidence": "passed",
+    "tripBudgets": "unchanged",
+    "hosted": "waiting for Product Director"
+  },
+  "reviewRound": 4,
+  "reviewComment": 7499251669,
+  "extraRoundAuthorization": "Product Director: CI reseed timeout regression only"
+}

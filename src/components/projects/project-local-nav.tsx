@@ -13,25 +13,39 @@ import {
 } from "@/modules/navigation/project-navigation";
 
 type ProjectLocalNavProps = {
+  comparisonEnabled?: boolean;
+  jobNoun?: string;
   locale: Locale;
   projectKey: string;
   labels: Pick<Catalog, `nav.${ProjectSurfaceKey}`>;
 };
 
-export function ProjectLocalNav({ locale, projectKey, labels }: ProjectLocalNavProps) {
+export function ProjectLocalNav({
+  locale,
+  projectKey,
+  labels,
+  comparisonEnabled = true,
+  jobNoun,
+}: ProjectLocalNavProps) {
   const pathname = usePathname();
 
   return (
     <Tabs
-      label={locale === "zh-TW" ? "專案工作區導覽" : "Project workspace navigation"}
-      items={projectNavigation.map((item) => {
-        const href = projectSurfaceHref(locale, projectKey, item);
-        return {
-          href: href as Route,
-          label: labels[item.labelKey as keyof typeof labels],
-          active: pathname === href,
-        };
-      })}
+      label={
+        locale === "zh-TW"
+          ? `${jobNoun ?? "專案"}工作區導覽`
+          : `${jobNoun ?? "Project"} workspace navigation`
+      }
+      items={projectNavigation
+        .filter((item) => comparisonEnabled || item.key !== "compare")
+        .map((item) => {
+          const href = projectSurfaceHref(locale, projectKey, item);
+          return {
+            href: href as Route,
+            label: labels[item.labelKey as keyof typeof labels],
+            active: pathname === href,
+          };
+        })}
     />
   );
 }

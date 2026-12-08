@@ -18,7 +18,7 @@ FROM "Organization" o CROSS JOIN (VALUES
  ('CORPORATE_OFFICE','Corporate office','企業辦公室',4,false),
  ('WORKPLACE_RENOVATION','Workplace renovation','辦公空間改裝',5,false),
  ('BOUTIQUE_HOSPITALITY','Boutique hospitality','精品旅宿',6,false)
-) v(key,en,zh,position,active) ON CONFLICT ("organizationId",key) DO NOTHING;
+) v(key,en,zh,position,active) WHERE (NOT (to_jsonb(o) ? 'tradeTemplate') OR to_jsonb(o)->'tradeTemplate'->>'comparisonType' IS NOT NULL) ON CONFLICT ("organizationId",key) DO NOTHING;
 -- Preserve any additional stored key without inventing a translation or offering it on new jobs.
 INSERT INTO "FirmJobType" (id,"organizationId",key,"nameEn","nameZhTw","sortOrder",active,"updatedAt")
 SELECT md5(p."organizationId"||':job-type:'||p.subtype),p."organizationId",p.subtype,p.subtype,p.subtype,9999,false,CURRENT_TIMESTAMP
@@ -35,7 +35,7 @@ JOIN "FirmJobType" b ON b."organizationId"=o.id AND b.key=v.b
 ON CONFLICT ("organizationId","fromTypeId","toTypeId") DO NOTHING;
 INSERT INTO "FirmQuoteUnit" (id,"organizationId",key,"nameEn","nameZhTw","sortOrder",active,"updatedAt")
 SELECT md5(o.id||':quote-unit:'||v.key),o.id,v.key,v.en,v.zh,v.position,true,CURRENT_TIMESTAMP
-FROM "Organization" o CROSS JOIN (VALUES ('lot','lot','式',0),('m2','m²','平方公尺',1)) v(key,en,zh,position)
+FROM "Organization" o CROSS JOIN (VALUES ('lot','lot','式',0),('m2','m²','平方公尺',1)) v(key,en,zh,position) WHERE COALESCE((to_jsonb(o)->'tradeTemplate'->>'usesArea')::boolean,true)
 ON CONFLICT ("organizationId",key) DO NOTHING;
 INSERT INTO "FirmQuoteUnit" (id,"organizationId",key,"nameEn","nameZhTw","sortOrder",active,"updatedAt")
 SELECT md5(q."organizationId"||':quote-unit:'||q.unit),q."organizationId",q.unit,q.unit,q.unit,9999,false,CURRENT_TIMESTAMP

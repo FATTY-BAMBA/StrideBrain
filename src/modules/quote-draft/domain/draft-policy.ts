@@ -18,8 +18,8 @@ import { scopesForCommercialCategory } from "@/modules/projects/domain/job-input
 export const QUOTE_DRAFT_POLICY_VERSION = "QUOTE-DRAFT-1.0" as const;
 export type DraftJob = Readonly<{
   catalog: FirmLists;
-  area: string;
-  areaUnit: string;
+  area: string | null;
+  areaUnit: string | null;
   currency: string;
   scopeCategoryIds: readonly string[];
   commercialCategoryIds: readonly string[];
@@ -56,6 +56,9 @@ export function prepareDraftPolicy(
     calculatedAt: string;
   }>,
 ): readonly DraftSuggestion[] {
+  const area = input.job.area,
+    areaUnit = input.job.areaUnit;
+  if (!area || !areaUnit) return [];
   return orderQuoteLines(
     [...new Set(input.job.commercialCategoryIds)].map((categoryId) => ({ categoryId })),
     input.job.catalog.workCategories,
@@ -80,8 +83,8 @@ export function prepareDraftPolicy(
     const basis: DraftBasis = {
       policyVersion: QUOTE_DRAFT_POLICY_VERSION,
       calculatedAt: input.calculatedAt,
-      area: input.job.area,
-      areaUnit: input.job.areaUnit,
+      area,
+      areaUnit,
       scopeCategoryIds: [...input.job.scopeCategoryIds].sort(),
       count,
       requiredCount: REQUIRED_HISTORY_COUNT,
@@ -98,7 +101,7 @@ export function prepareDraftPolicy(
             suggestedAmount: decimalToString(
               multiply(
                 divide(
-                  multiply(unitRate(history.medianNormalizedAmount!), quantity(input.job.area), 9),
+                  multiply(unitRate(history.medianNormalizedAmount!), quantity(area), 9),
                   money("1000"),
                   0,
                   "HALF_UP",
@@ -131,6 +134,8 @@ export function basisOutOfDate(basis: DraftBasis, job: DraftJob, categoryId: str
   const before = draftCoverage(categoryId, basis.scopeCategoryIds, job.catalog.workCategories);
   const current = draftCoverage(categoryId, job.scopeCategoryIds, job.catalog.workCategories);
   return (
+    !job.area ||
+    !job.areaUnit ||
     quantity(basis.area).atoms !== quantity(job.area).atoms ||
     basis.areaUnit !== job.areaUnit ||
     !job.commercialCategoryIds.includes(categoryId) ||

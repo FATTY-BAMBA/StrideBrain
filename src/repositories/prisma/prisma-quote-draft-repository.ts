@@ -118,7 +118,7 @@ export class PrismaQuoteDraftSession implements QuoteDraftSessionPort {
             }
           : {}),
       },
-      area: row.areaQuantity.toFixed(3),
+      area: row.areaQuantity?.toFixed(3) ?? null,
       areaUnit: row.areaUnit,
       currency: row.currency,
       commercialCategoryIds: row.commercialCategoryIds,

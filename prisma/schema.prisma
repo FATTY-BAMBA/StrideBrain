@@ -122,6 +122,7 @@ enum EvidenceSubjectType {
 }
 
 model Organization {
+  tradeTemplate Json @default(dbgenerated())
   identityLinks IdentityLink[]
   areaDisplayUnit String @default("m2")
   assistantEnabled Boolean @default(false)
@@ -409,6 +410,9 @@ model Client {
 }
 
 model Project {
+  /// Accessed through tenant-scoped template adapters; not copied by generic project clones.
+  templateValues Json @default("{}") @ignore
+  templateSnapshot Json? @ignore
   siteAddress        String?            @db.VarChar(200)
   aiExcluded Boolean @default(false)
   id                 String             @id
@@ -421,11 +425,11 @@ model Project {
   subtype            String
   status             ProjectStatus
   stage              ProjectStage
-  locationCity       String
+  locationCity       String?
   locationCityBeforeCanonicalization String?
   locationDistrict   String?
-  areaQuantity       Decimal            @db.Decimal(18, 3)
-  areaUnit           String
+  areaQuantity       Decimal?           @db.Decimal(18, 3)
+  areaUnit           String?
   currency           String             @default("TWD")
   commercialCategoryIds String[]        @default([])
   programmeWeeks     Decimal?           @db.Decimal(8, 2)

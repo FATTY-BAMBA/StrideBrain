@@ -1,4 +1,5 @@
 "use client";
+import { tradeTemplate, templateCopy } from "@/modules/trade-templates/domain/template";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useReportQuoteUnsavedChanges } from "@/components/assistant/job-chat-state";
 import { useRouter } from "next/navigation";
@@ -88,7 +89,7 @@ export function QuoteDocumentEditor({
   locale: Locale;
   preparation?: Extract<PrepareDraftOutcome, { kind: "PREPARED" }> | null;
 }) {
-  const copy = quoteDocumentCopy(locale),
+  const copy = templateCopy(quoteDocumentCopy(locale), locale, initial.job.catalog),
     draftCopy = quoteDraftCopy(locale),
     issueCopy = quoteIssueCopy(locale),
     router = useRouter();
@@ -894,7 +895,7 @@ export function QuoteDocumentEditor({
               <p>{copy.limit}</p>
             </div>
           )}
-          {view.canReadAmounts && (
+          {view.canReadAmounts && tradeTemplate(view.job.catalog).comparisonType && (
             <QuoteComparisonPanel
               key={currentVersion ?? "unsaved"}
               locale={locale}

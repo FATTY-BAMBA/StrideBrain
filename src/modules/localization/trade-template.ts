@@ -1,0 +1,43 @@
+import type { Locale } from "./config";
+const en = {
+  title: "Template",
+  description:
+    "Choose the words and fields your team uses. Finished jobs keep their saved presentation.",
+  fields: "Fields",
+  stages: "Stages",
+  english: "English label",
+  chinese: "Traditional Chinese label",
+  required: "Required",
+  hidden: "Hidden",
+  up: "Move up",
+  down: "Move down",
+  save: "Save template",
+  saving: "Saving…",
+  readonly: "Only the owner can change this template.",
+  locked: "This field is needed by the system. You can change its name and order.",
+  SAVED: "Template saved.",
+  INVALID: "Check the labels and field settings.",
+  CONFLICT: "The template changed. Reload the page before trying again.",
+  UNAVAILABLE: "The template could not be saved. Try again.",
+};
+const zh = {
+  title: "範本",
+  description: "設定團隊使用的名稱與欄位。已完成的紀錄保留儲存時的顯示方式。",
+  fields: "欄位",
+  stages: "階段",
+  english: "英文名稱",
+  chinese: "繁體中文名稱",
+  required: "必填",
+  hidden: "隱藏",
+  up: "上移",
+  down: "下移",
+  save: "儲存範本",
+  saving: "儲存中…",
+  readonly: "只有負責人可以修改範本。",
+  locked: "此欄位為系統必要，可改名稱與順序",
+  SAVED: "範本已儲存。",
+  INVALID: "請檢查名稱與欄位設定。",
+  CONFLICT: "範本已變更，請重新載入頁面後再試。",
+  UNAVAILABLE: "無法儲存範本，請再試一次。",
+};
+export const templateCopy = (locale: Locale) => (locale === "zh-TW" ? zh : en);

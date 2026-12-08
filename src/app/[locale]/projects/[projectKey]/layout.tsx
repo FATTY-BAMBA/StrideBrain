@@ -1,3 +1,4 @@
+import { tradeTemplate, templateCopy } from "@/modules/trade-templates/domain/template";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -38,16 +39,30 @@ export default async function JobLayout({
   if (!isSupportedLocale(locale)) return children;
   const member = await authorizedMember(projectKey);
   if (!member) notFound();
+  const context = await resolveServerRuntimeContext(),
+    template = tradeTemplate(context?.firmLists);
   return (
     <JobChatStateProvider key={`${locale}:${projectKey}`}>
       <div className={styles.navigation}>
-        <ProjectLocalNav locale={locale} projectKey={projectKey} labels={getCatalog(locale)} />
+        <ProjectLocalNav
+          locale={locale}
+          projectKey={projectKey}
+          labels={templateCopy(getCatalog(locale), locale, context?.firmLists)}
+          comparisonEnabled={!!template.comparisonType}
+          {...(context?.firmLists?.tradeTemplate
+            ? { jobNoun: locale === "zh-TW" ? template.jobNameZhTw : template.jobNameEn }
+            : {})}
+        />
         {member && (
           <JobChatPanel
             key={member.id}
             locale={locale}
             projectKey={projectKey}
             canReadQuote={member.canReadQuote}
+            template={template}
+            {...(context?.firmLists?.tradeTemplate
+              ? { jobNoun: locale === "zh-TW" ? template.jobNameZhTw : template.jobNameEn }
+              : {})}
           />
         )}
       </div>

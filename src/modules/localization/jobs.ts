@@ -1,3 +1,5 @@
+import { tradeTemplate, templateWording } from "@/modules/trade-templates/domain/template";
+import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 import type { FirmWorkCategory } from "@/modules/firm-lists/domain/contracts";
 import { firmEntryLabel } from "@/modules/firm-lists/domain/contracts";
 import type { Locale } from "./config";
@@ -121,8 +123,22 @@ const zh: Record<keyof typeof en, string> = {
   keyHelp: "已自動產生專案編號，可自行編輯。請使用英文字母、數字、連字號或底線。",
   clientKeyHelp: "已自動產生客戶編號，可自行編輯。",
 };
-export function jobsCopy(locale: Locale): Record<keyof typeof en, string> {
-  return locale === "zh-TW" ? zh : en;
+export function jobsCopy(
+  locale: Locale,
+  catalog?: FirmLists | null,
+): Record<keyof typeof en, string> {
+  const base = locale === "zh-TW" ? zh : en;
+  if (!catalog?.tradeTemplate) return base;
+  const copy = Object.fromEntries(
+    Object.entries(base).map(([k, v]) => [k, templateWording(v, locale, catalog)]),
+  ) as Record<keyof typeof en, string>;
+  const t = tradeTemplate(catalog);
+  if (!t.comparisonType)
+    copy.description =
+      locale === "zh-TW"
+        ? "填寫訂單與客戶資料。新訂單將顯示於「" + t.stages[0]!.labelZhTw + "」。"
+        : "Enter the order and client details. New orders start in " + t.stages[0]!.labelEn + ".";
+  return copy;
 }
 
 /** Category recognition only narrows an already-supported chat intent. */

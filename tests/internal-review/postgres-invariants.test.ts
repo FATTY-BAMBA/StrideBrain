@@ -1,7 +1,9 @@
+import { Client } from "pg";
+import { fixturePaths } from "../database/lifecycle";
 import { execFileSync } from "node:child_process";
 import { withFirmLists } from "../firm-lists/with-firm-lists";
 import { randomUUID } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -2142,16 +2144,30 @@ describePostgres("Stage 8 independent PostgreSQL invariants", () => {
       unrelatedOrganization,
     );
     const environment = { ...process.env, DATABASE_URL: testDatabaseUrl };
-    for (let iteration = 0; iteration < 2; iteration += 1) {
-      for (const script of ["db:seed", "db:verify"]) {
-        execFileSync("npm", ["run", script], {
+    // This invariant exercises the complete SQL reset against accumulated real
+    // actions. The used-database test and CI base-database steps separately run
+    // the actual npm/Prisma commands. Avoid 66 redundant CLI startups here.
+    const reset = new Client({ connectionString: testDatabaseUrl });
+    const timings: Array<{ iteration: number; script: string; ms: number }> = [];
+    await reset.connect();
+    try {
+      for (let iteration = 0; iteration < 2; iteration += 1) {
+        execFileSync(process.execPath, ["scripts/assert-synthetic-database.mjs"], {
           env: environment,
           cwd: process.cwd(),
           stdio: "pipe",
           timeout: 90_000,
         });
+        for (const script of ["db:seed", "db:verify"] as const) {
+          const started = performance.now();
+          for (const path of fixturePaths(script)) await reset.query(readFileSync(path, "utf8"));
+          timings.push({ iteration, script, ms: performance.now() - started });
+        }
       }
+    } finally {
+      await reset.end();
     }
+    console.log("INTERNAL_REVIEW_RESEED_SQL_MS", JSON.stringify(timings));
     const triggers = await database.$queryRawUnsafe<Array<{ name: string; enabled: string }>>(
       `SELECT tgname AS name, tgenabled::text AS enabled FROM pg_trigger WHERE tgname IN ('AuditEvent_append_only','Action_stage8_immutable','ProposedAction_stage8_immutable','InternalReviewReceipt_immutable') ORDER BY tgname`,
     );

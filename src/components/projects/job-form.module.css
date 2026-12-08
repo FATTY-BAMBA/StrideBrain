@@ -47,7 +47,8 @@
   font-weight: 600;
 }
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
@@ -58,7 +59,8 @@
   font: inherit;
 }
 .field input[aria-invalid="true"],
-.field select[aria-invalid="true"] {
+.field select[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
   border-color: var(--danger);
 }
 .categories {
@@ -127,7 +129,8 @@
 }
 .primary:focus-visible,
 .field input:focus-visible,
-.field select:focus-visible {
+.field select:focus-visible,
+.field textarea:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }

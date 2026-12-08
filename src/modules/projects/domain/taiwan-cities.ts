@@ -144,7 +144,8 @@ export const TAIWAN_CITIES = [
 ] as const;
 export type TaiwanCityKey = (typeof TAIWAN_CITIES)[number]["key"];
 const normalize = (value: string) => value.normalize("NFKC").trim().toLowerCase();
-export function taiwanCity(value: string) {
+export function taiwanCity(value: string | null) {
+  if (value === null) return undefined;
   const text = normalize(value);
   return TAIWAN_CITIES.find((city) =>
     [city.key, city.nameEn, city.nameZhTw, ...city.aliases].some(
@@ -152,7 +153,7 @@ export function taiwanCity(value: string) {
     ),
   );
 }
-export function taiwanCityKey(value: string): TaiwanCityKey | null {
+export function taiwanCityKey(value: string | null): TaiwanCityKey | null {
   return taiwanCity(value)?.key ?? null;
 }
 export function cityLabel(locale: Locale, value: string): string {

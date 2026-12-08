@@ -7,6 +7,10 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function redactText(value: string, preserved: readonly string[] = []): string {
   const redactFreeText = (text: string) =>
     text
+      .replace(
+        /[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?)+/gi,
+        "[removed]",
+      )
       .replace(/[A-ZＡ-Ｚ][1289１２８９][0-9０-９]{8}/gi, "[removed]")
       .replace(
         /[0-9０-９]{4}-[0-9０-９]{2}-[0-9０-９]{2}|[0-9０-９](?:[ -]?[0-9０-９]){7,18}/g,
@@ -67,7 +71,22 @@ export function redactSource(
     ...source,
     label: redactText(source.label, references),
     ...(source.display
-      ? { display: { ...source.display, title: redactText(source.display.title, references) } }
+      ? {
+          display: {
+            ...source.display,
+            title: redactText(source.display.title, references),
+            ...(source.display.fieldLabels
+              ? {
+                  fieldLabels: Object.fromEntries(
+                    Object.entries(source.display.fieldLabels).map(([k, v]) => [
+                      k,
+                      redactText(v, references),
+                    ]),
+                  ),
+                }
+              : {}),
+          },
+        }
       : {}),
     facts: mapFacts(
       source.facts,

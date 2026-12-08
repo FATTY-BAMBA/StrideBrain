@@ -20,7 +20,7 @@ SELECT md5(o.id||':work-category:'||v.key),o.id,v.key,v.en,v.zh,v.position,v.act
  ('SIGNAGE','Signage and display installation','標示與展示安裝',6,true,ARRAY['signage','display installation','標示','招牌','展示安裝']::TEXT[]),
  ('COORDINATION','Site coordination and handover','現場協調與交付',7,true,ARRAY['coordination','handover','協調','交付','交接']::TEXT[]),
  ('GENERAL_TRADES','General trades','一般工程',8,false,ARRAY[]::TEXT[])
-) v(key,en,zh,position,active,aliases) ON CONFLICT ("organizationId",key) DO NOTHING;
+) v(key,en,zh,position,active,aliases) WHERE (NOT (to_jsonb(o) ? 'tradeTemplate') OR to_jsonb(o)->'tradeTemplate'->>'comparisonType' IS NOT NULL) ON CONFLICT ("organizationId",key) DO NOTHING;
 -- Retain other already-stored scope/pricing keys without guessing a bilingual meaning.
 INSERT INTO "FirmWorkCategory" (id,"organizationId",key,"nameEn","nameZhTw","sortOrder",active,"updatedAt")
 SELECT md5(q."organizationId"||':work-category:'||q.key),q."organizationId",q.key,q.key,q.key,9999,false,CURRENT_TIMESTAMP

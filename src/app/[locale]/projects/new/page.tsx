@@ -16,8 +16,8 @@ export default async function NewProjectPage({ params }: { params: Promise<{ loc
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
-    const copy = jobsCopy(locale);
     const context = await resolveServerRuntimeContext().catch(() => null);
+    const copy = jobsCopy(locale, context?.firmLists);
     const allowed =
       context &&
       context.firmLists &&

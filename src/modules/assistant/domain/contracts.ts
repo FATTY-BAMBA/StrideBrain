@@ -1,3 +1,4 @@
+import type { TemplateField } from "@/modules/trade-templates/domain/template";
 import type { AnswerPresentation, SourceDisplay } from "./answer-cards";
 import type { AnswerSelection } from "./fact-answers";
 import type { Locale } from "@/modules/localization/config";
@@ -75,6 +76,7 @@ export interface JobDraftModelPort {
   draftJob(
     input: Readonly<{
       instructions: string;
+      templateFields?: readonly TemplateField[];
       text: string;
       cities: readonly Readonly<{ en: string; zhTw: string; aliases: readonly string[] }>[];
       choices: Readonly<

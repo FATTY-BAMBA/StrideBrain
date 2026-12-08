@@ -1,3 +1,4 @@
+import { tradeTemplate, validateTemplateValues } from "@/modules/trade-templates/domain/template";
 import { createHash, randomUUID } from "node:crypto";
 import type { PrismaClient, Prisma } from "../../../.generated/prisma/client";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
@@ -77,7 +78,11 @@ export class PrismaProjectWriteRepository
     const fingerprint = createHash("sha256")
       .update(
         JSON.stringify(
-          [...JOB_FIELDS, "commercialCategoryIds" as const].map((key) => [key, input[key]]),
+          [
+            ...JOB_FIELDS,
+            "commercialCategoryIds" as const,
+            ...(input.templateValues ? ["templateValues" as const] : []),
+          ].map((key) => [key, input[key]]),
         ),
       )
       .digest("hex");
@@ -137,6 +142,14 @@ export class PrismaProjectWriteRepository
             )
         )
           return { kind: "CONFLICT" };
+        const template = tradeTemplate(lists);
+        const fields = validateTemplateValues(template, input.templateValues);
+        if (
+          Object.keys(fields.errors).length ||
+          input.comparisonClass !== (template.comparisonType ?? "NONE") ||
+          (template.defaultSubtype && input.subtype !== template.defaultSubtype)
+        )
+          return { kind: "CONFLICT" };
         const duplicate = await tx.project.findUnique({
           where: { organizationId_businessKey: { organizationId, businessKey: input.businessKey } },
           select: { id: true },
@@ -176,14 +189,14 @@ export class PrismaProjectWriteRepository
             nameZhTw: input.name,
             comparisonClass: input.comparisonClass,
             subtype: input.subtype,
-            areaQuantity: input.areaQuantity,
-            areaUnit: input.areaUnit,
+            areaQuantity: template.usesArea ? input.areaQuantity : null,
+            areaUnit: template.usesArea ? input.areaUnit : null,
             currency: input.currency,
-            locationCity: input.locationCity,
+            locationCity: input.locationCity || null,
             locationDistrict: input.locationDistrict || null,
             commercialCategoryIds: [...input.commercialCategoryIds],
             status: "ACTIVE",
-            stage: "QUOTE_REVIEW",
+            stage: template.initialStage,
             metadataAuthority: "HUMAN_REVIEWED",
             dataClassification: context.dataMode,
             scopes: {
@@ -207,6 +220,8 @@ export class PrismaProjectWriteRepository
             },
           },
         });
+        if (input.templateValues)
+          await tx.$executeRaw`UPDATE "Project" SET "templateValues"=${JSON.stringify(fields.values)}::jsonb WHERE id=${projectId} AND "organizationId"=${organizationId}`;
         await tx.auditEvent.create({
           data: {
             id: randomUUID(),
@@ -219,7 +234,7 @@ export class PrismaProjectWriteRepository
               projectId,
               businessKey: input.businessKey,
               clientId: client.id,
-              stage: "QUOTE_REVIEW",
+              stage: template.initialStage,
               metadataAuthority: "HUMAN_REVIEWED",
               inputFingerprint: fingerprint,
             },

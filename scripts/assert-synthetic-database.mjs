@@ -1,11 +1,19 @@
 import { Client } from "pg";
 import { pathToFileURL } from "node:url";
 
+/** Test-site opt-in changes only pg's TLS parsing, never the target database. */
+export function syntheticDatabaseUrl(env = process.env) {
+  if (env.STRIDEBRAIN_SYNTHETIC_LIBPQ_COMPAT !== "true") return env.DATABASE_URL;
+  const url = new URL(env.DATABASE_URL);
+  url.searchParams.set("uselibpqcompat", "true");
+  return url.toString();
+}
+
 /** Operator-only preflight. Fail closed; never include connection details in errors. */
 export async function assertSyntheticDatabase(env = process.env) {
   if ((env.STRIDEBRAIN_DATA_MODE ?? "DEMO_SYNTHETIC") !== "DEMO_SYNTHETIC")
     throw new Error("SYNTHETIC_DATABASE_REQUIRED");
-  const db = new Client({ connectionString: env.DATABASE_URL });
+  const db = new Client({ connectionString: syntheticDatabaseUrl(env) });
   try {
     await db.connect();
     // A restricted runtime login cannot prove the absence of private firms.

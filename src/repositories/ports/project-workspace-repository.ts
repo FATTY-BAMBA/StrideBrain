@@ -12,10 +12,12 @@ export type ProjectWorkspaceBaseRecord = Readonly<{
   stage: string;
   comparisonClass: string;
   subtype: string;
-  locationCity: string;
+  locationCity: string | null;
   locationDistrict: string | null;
-  areaQuantity: string;
-  areaUnit: string;
+  areaQuantity: string | null;
+  templateValues?: unknown;
+  templateSnapshot?: unknown;
+  areaUnit: string | null;
   currency: string;
   programmeWeeks: string | null;
   targetCompletionAt: Date | null;

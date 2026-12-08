@@ -76,9 +76,14 @@ test("every seed refuses any private firm; the CLI preflight also refuses restri
       });
       await db.query("ROLLBACK");
     }
-    const run = (url: string, mode: string) =>
+    const run = (url: string, mode: string, compat = "false") =>
       spawnSync(process.execPath, ["scripts/assert-synthetic-database.mjs"], {
-        env: { ...process.env, DATABASE_URL: url, STRIDEBRAIN_DATA_MODE: mode },
+        env: {
+          ...process.env,
+          DATABASE_URL: url,
+          STRIDEBRAIN_DATA_MODE: mode,
+          STRIDEBRAIN_SYNTHETIC_LIBPQ_COMPAT: compat,
+        },
         encoding: "utf8",
       });
     for (const [url, mode] of [
@@ -86,14 +91,25 @@ test("every seed refuses any private firm; the CLI preflight also refuses restri
       [ownerUrl, "TENANT_PRIVATE"],
       [process.env.DATABASE_URL!, "DEMO_SYNTHETIC"],
     ]) {
-      const outcome = run(url!, mode!);
-      expect(outcome.status).toBe(1);
-      expect(outcome.stderr.trim()).toBe("SYNTHETIC_DATABASE_REQUIRED");
+      for (const compat of ["false", "true"]) {
+        const outcome = run(url!, mode!, compat);
+        expect(outcome.status).toBe(1);
+        expect(outcome.stderr.trim()).toBe("SYNTHETIC_DATABASE_REQUIRED");
+      }
     }
     await db.query(
       `UPDATE "Organization" SET "dataClassification"='DEMO_SYNTHETIC' WHERE id='org_northern'`,
     );
-    expect(run(ownerUrl, "DEMO_SYNTHETIC").status).toBe(0);
+    for (const compat of ["false", "true"]) {
+      expect(run(ownerUrl, "DEMO_SYNTHETIC", compat).status).toBe(0);
+      const unreachable = run(
+        "postgresql://synthetic:synthetic@127.0.0.1:1/unreachable?connect_timeout=1",
+        "DEMO_SYNTHETIC",
+        compat,
+      );
+      expect(unreachable.status).toBe(1);
+      expect(unreachable.stderr.trim()).toBe("SYNTHETIC_DATABASE_REQUIRED");
+    }
   } finally {
     await db.end();
   }

@@ -1,3 +1,4 @@
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { HomeComparisonReaders } from "@/repositories/ports/home-comparison-batch-repository";
 import type { ProjectRepositoryPort } from "@/repositories/ports/project-repository";
 import type { ActiveProjectContextService } from "@/modules/comparisons/application/active-project-context-service";
@@ -44,7 +45,11 @@ export async function readHomeComparison(
   projectKey: string,
   readers: HomeComparisonReaders,
 ): Promise<HomeComparisonOutcome | null> {
-  if (!context.capabilities.has("project:compare")) return null;
+  if (
+    !tradeTemplate(context.firmLists).comparisonType ||
+    !context.capabilities.has("project:compare")
+  )
+    return null;
   const project = await readers.projects.getAuthorizedByBusinessKey(context, projectKey);
   if (
     !project ||

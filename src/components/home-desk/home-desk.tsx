@@ -31,7 +31,7 @@ export function DecisionList({
   desk: HomeDesk;
   complete?: boolean;
 }) {
-  const copy = homeDeskCopy(locale);
+  const copy = homeDeskCopy(locale, desk.catalog);
   const items = complete ? desk.decisions : desk.decisions.slice(0, 5);
   return (
     <>
@@ -42,7 +42,12 @@ export function DecisionList({
       {items.length || desk.findingsNotices.length ? (
         <RowList panel>
           {items.map((item) => {
-            const view = decisionPresentation(item, locale, desk.catalog.workCategories);
+            const view = decisionPresentation(
+              item,
+              locale,
+              desk.catalog.workCategories,
+              desk.catalog,
+            );
             const hasFinding =
               !!item.claim &&
               isVisibleFinding(item.claim) &&
@@ -123,7 +128,7 @@ export function HomeDeskScreen({
   canDraftJob?: boolean;
   assistantConfigured?: boolean;
 }) {
-  const copy = homeDeskCopy(locale);
+  const copy = homeDeskCopy(locale, outcome.kind === "AVAILABLE" ? outcome.catalog : undefined);
   if (outcome.kind !== "AVAILABLE")
     return (
       <section className={styles.page}>
@@ -172,12 +177,19 @@ export function HomeDeskScreen({
         <>
           <p>{copy.empty}</p>
           {desk.canCreate && canDraftJob ? (
-            <HomeChat locale={locale} variant="home" canDraftJob canReadQuote={desk.canReadQuote} />
+            <HomeChat
+              template={desk.catalog.tradeTemplate}
+              locale={locale}
+              variant="home"
+              canDraftJob
+              canReadQuote={desk.canReadQuote}
+            />
           ) : null}
         </>
       ) : (
         <>
           <HomeChat
+            template={desk.catalog.tradeTemplate}
             locale={locale}
             variant="home"
             canReadQuote={desk.canReadQuote}
@@ -204,7 +216,12 @@ export function HomeDeskScreen({
                 <SectionHeading id="stages-title" rule={false}>
                   {copy.stages}
                 </SectionHeading>
-                <StageCounts locale={locale} counts={desk.stageCounts} variant="strip" />
+                <StageCounts
+                  catalog={desk.catalog}
+                  locale={locale}
+                  counts={desk.stageCounts}
+                  variant="strip"
+                />
               </section>
 
               <section className={styles.section} aria-labelledby="learned-title">

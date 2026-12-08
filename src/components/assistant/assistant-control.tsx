@@ -1,4 +1,5 @@
 "use client";
+import { templateCopy, type TradeTemplate } from "@/modules/trade-templates/domain/template";
 import { Button } from "@/components/ui/button";
 import { useRef, useState, useTransition } from "react";
 import { setAssistantControlAction } from "@/app/[locale]/assistant-actions";
@@ -9,13 +10,19 @@ export function AssistantControl({
   enabled,
   projectKey,
   canManage,
+  template,
 }: {
   locale: Locale;
   enabled: boolean;
   projectKey?: string;
   canManage: boolean;
+  template?: TradeTemplate | undefined;
 }) {
-  const copy = assistantCopy(locale),
+  const copy = templateCopy(
+      assistantCopy(locale),
+      locale,
+      template ? { tradeTemplate: template } : undefined,
+    ),
     [value, setValue] = useState(enabled),
     [message, setMessage] = useState(""),
     [pending, start] = useTransition(),

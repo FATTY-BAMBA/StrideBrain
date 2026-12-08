@@ -1,3 +1,4 @@
+import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { AreaDisplayUnit } from "./area-unit";
 import type { Locale } from "@/modules/localization/config";
 
@@ -17,6 +18,7 @@ export type FirmWorkCategory = FirmListEntry &
   }>;
 export type FirmLists = Readonly<{
   revision: string;
+  tradeTemplate?: TradeTemplate;
   areaDisplayUnit: AreaDisplayUnit;
   clientTypes: readonly FirmListEntry[];
   jobTypes: readonly FirmJobType[];

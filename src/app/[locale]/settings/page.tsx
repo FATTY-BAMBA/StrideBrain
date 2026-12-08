@@ -45,6 +45,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         {signInMode(process.env) !== "demo" && context?.role === "ORGANIZATION_ADMIN" && (
           <Link href={`/${locale}/settings/people`}>{locale === "en" ? "People" : "成員"}</Link>
         )}
+        {context?.capabilities.has("project:read") && (
+          <Link href={`/${locale}/settings/template`}>
+            {locale === "zh-TW" ? "範本" : "Template"}
+          </Link>
+        )}
         <section className="settings-language">
           <h2>{locale === "en" ? "Language" : "語言"}</h2>
           <nav aria-label={locale === "en" ? "Language" : "語言"}>

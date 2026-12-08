@@ -1,0 +1,286 @@
+[
+  {
+    "key": "interior-design",
+    "revision": 1,
+    "jobNameEn": "Job",
+    "jobNameZhTw": "專案",
+    "usesArea": true,
+    "comparisonType": "COMMERCIAL_INTERIOR_FIT_OUT",
+    "initialStage": "QUOTE_REVIEW",
+    "defaultSubtype": null,
+    "fields": [
+      {
+        "key": "name",
+        "labelEn": "Job name",
+        "labelZhTw": "專案名稱",
+        "type": "text",
+        "required": true,
+        "hidden": false,
+        "order": 0,
+        "locked": true,
+        "binding": "name",
+        "assistant": true
+      },
+      {
+        "key": "subtype",
+        "labelEn": "Job type",
+        "labelZhTw": "專案類型",
+        "type": "choice",
+        "required": true,
+        "hidden": false,
+        "order": 1,
+        "locked": true,
+        "binding": "subtype",
+        "assistant": true
+      },
+      {
+        "key": "areaQuantity",
+        "labelEn": "Area",
+        "labelZhTw": "面積",
+        "type": "decimal",
+        "required": true,
+        "hidden": false,
+        "order": 2,
+        "locked": true,
+        "binding": "areaQuantity",
+        "assistant": true
+      },
+      {
+        "key": "locationCity",
+        "labelEn": "City",
+        "labelZhTw": "縣市",
+        "type": "choice",
+        "required": true,
+        "hidden": false,
+        "order": 3,
+        "locked": true,
+        "binding": "locationCity",
+        "assistant": true
+      },
+      {
+        "key": "locationDistrict",
+        "labelEn": "District",
+        "labelZhTw": "行政區",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 4,
+        "locked": false,
+        "binding": "locationDistrict",
+        "assistant": true
+      },
+      {
+        "key": "scopeCategoryIds",
+        "labelEn": "Scope categories",
+        "labelZhTw": "施作範圍",
+        "type": "multi-choice",
+        "required": true,
+        "hidden": false,
+        "order": 5,
+        "locked": true,
+        "binding": "scopeCategoryIds",
+        "assistant": true
+      }
+    ],
+    "stages": [
+      {
+        "key": "inquiry",
+        "labelEn": "Inquiry",
+        "labelZhTw": "詢問"
+      },
+      {
+        "key": "quote",
+        "labelEn": "Quote",
+        "labelZhTw": "報價"
+      },
+      {
+        "key": "confirmed",
+        "labelEn": "Confirmed",
+        "labelZhTw": "確認"
+      },
+      {
+        "key": "work",
+        "labelEn": "Work",
+        "labelZhTw": "執行"
+      },
+      {
+        "key": "closed",
+        "labelEn": "Closed",
+        "labelZhTw": "結案"
+      }
+    ]
+  },
+  {
+    "key": "print-shop",
+    "revision": 1,
+    "jobNameEn": "Order",
+    "jobNameZhTw": "訂單",
+    "usesArea": false,
+    "comparisonType": null,
+    "initialStage": "DISCOVERY",
+    "defaultSubtype": "print-order",
+    "fields": [
+      {
+        "key": "item",
+        "labelEn": "Item",
+        "labelZhTw": "品項",
+        "type": "text",
+        "required": true,
+        "hidden": false,
+        "order": 0,
+        "locked": true,
+        "assistant": true
+      },
+      {
+        "key": "finishedSize",
+        "labelEn": "Finished size",
+        "labelZhTw": "成品尺寸",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 1,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "paper",
+        "labelEn": "Paper",
+        "labelZhTw": "紙材",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 2,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "sides",
+        "labelEn": "Printing sides",
+        "labelZhTw": "單面／雙面",
+        "type": "choice",
+        "required": false,
+        "hidden": false,
+        "order": 3,
+        "locked": false,
+        "choices": [
+          {
+            "key": "single",
+            "labelEn": "Single-sided",
+            "labelZhTw": "單面"
+          },
+          {
+            "key": "double",
+            "labelEn": "Double-sided",
+            "labelZhTw": "雙面"
+          }
+        ],
+        "assistant": true
+      },
+      {
+        "key": "quantity",
+        "labelEn": "Quantity",
+        "labelZhTw": "數量",
+        "type": "integer",
+        "required": true,
+        "hidden": false,
+        "order": 4,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "finishing",
+        "labelEn": "Finishing",
+        "labelZhTw": "後加工",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 5,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "deliveryDate",
+        "labelEn": "Delivery date",
+        "labelZhTw": "交貨日期",
+        "type": "date",
+        "required": true,
+        "hidden": false,
+        "order": 6,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "deliveryMethod",
+        "labelEn": "Delivery method",
+        "labelZhTw": "交貨方式",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 7,
+        "locked": false,
+        "assistant": false
+      },
+      {
+        "key": "artwork",
+        "labelEn": "Artwork",
+        "labelZhTw": "稿件",
+        "type": "choice",
+        "required": false,
+        "hidden": false,
+        "order": 8,
+        "locked": false,
+        "choices": [
+          {
+            "key": "provided",
+            "labelEn": "File provided",
+            "labelZhTw": "有檔案"
+          },
+          {
+            "key": "design-needed",
+            "labelEn": "Design needed",
+            "labelZhTw": "需設計"
+          }
+        ],
+        "assistant": true
+      },
+      {
+        "key": "notes",
+        "labelEn": "Notes",
+        "labelZhTw": "備註",
+        "type": "textarea",
+        "required": false,
+        "hidden": false,
+        "order": 9,
+        "locked": false,
+        "assistant": false
+      }
+    ],
+    "stages": [
+      {
+        "key": "inquiry",
+        "labelEn": "Inquiry",
+        "labelZhTw": "詢價"
+      },
+      {
+        "key": "quote",
+        "labelEn": "Quote",
+        "labelZhTw": "報價"
+      },
+      {
+        "key": "confirmed",
+        "labelEn": "Artwork confirmation",
+        "labelZhTw": "確認稿件"
+      },
+      {
+        "key": "work",
+        "labelEn": "Printing",
+        "labelZhTw": "印製中"
+      },
+      {
+        "key": "closed",
+        "labelEn": "Delivered",
+        "labelZhTw": "已交貨"
+      }
+    ]
+  }
+]

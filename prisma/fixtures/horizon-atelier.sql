@@ -41,6 +41,9 @@ ALTER TABLE "QuoteVersion" DISABLE TRIGGER "QuoteVersion_issued_immutable";
 ALTER TABLE "QuoteItem" DISABLE TRIGGER "QuoteItem_issued_immutable";
 
 DO $$ BEGIN
+  IF to_regclass('public."AssistantTurnTiming"') IS NOT NULL THEN
+    EXECUTE 'DELETE FROM "AssistantTurnTiming" WHERE "organizationId" IN (''org_horizon'', ''org_northern'')';
+  END IF;
   IF to_regclass('public."AssistantUsage"') IS NOT NULL THEN
     EXECUTE 'DELETE FROM "AssistantUsage" WHERE "organizationId" IN (''org_horizon'', ''org_northern'')';
   END IF;
@@ -50,6 +53,10 @@ DELETE FROM "InternalReviewReceipt" WHERE "organizationId" IN ('org_horizon', 'o
 DELETE FROM "AuditEvent" WHERE "organizationId" IN ('org_horizon', 'org_northern');
 DELETE FROM "Action" WHERE "organizationId" IN ('org_horizon', 'org_northern');
 DELETE FROM "ProposedAction" WHERE "organizationId" IN ('org_horizon', 'org_northern');
+
+-- Remove run lineage before its active project/quote; dependent claims, factors,
+-- candidates and economics rows cascade together after action/receipt cleanup.
+DELETE FROM "ComparisonRun" WHERE "organizationId" IN ('org_horizon', 'org_northern');
 
 DELETE FROM "QuoteVersion" WHERE "organizationId" IN ('org_horizon', 'org_northern');
 
