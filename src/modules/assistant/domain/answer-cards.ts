@@ -12,6 +12,8 @@ export type SourceDisplay = Readonly<{
     | "AWAITING_LIST"
     | "CLOSED_LIST"
     | "ITEM_LIST";
+  jobNoun?: string;
+  fieldLabels?: Readonly<Record<string, string>>;
   title: string;
   reference?: string;
   unit?: string;
@@ -92,7 +94,12 @@ export function cardLink(source: AssistantSource, locale: Locale) {
     return { href: source.href, label: zh ? "開啟比較" : "Open comparison" };
   if (kind === "CATEGORY_PRICES")
     return { href: source.href, label: zh ? "開啟報價" : "Open quote" };
-  return { href: source.href, label: zh ? "開啟專案" : "Open job" };
+  return {
+    href: source.href,
+    label: zh
+      ? `開啟${source.display?.jobNoun ?? "專案"}`
+      : `Open ${source.display?.jobNoun ?? "job"}`,
+  };
 }
 export function listFactPaths(source: AssistantSource): readonly string[] | null {
   switch (displayIdentity(source).kind) {
@@ -119,7 +126,9 @@ export function listCountText(source: AssistantSource, count: number, locale: Lo
     return locale === "zh-TW" ? `${count} 份報價` : `${count} quote${count === 1 ? "" : "s"}`;
   if (kind === "ITEM_LIST")
     return locale === "zh-TW" ? `${count} 個項目` : `${count} item${count === 1 ? "" : "s"}`;
-  return locale === "zh-TW" ? `${count} 個專案` : `${count} job${count === 1 ? "" : "s"}`;
+  return locale === "zh-TW"
+    ? `${count} 個${source.display?.jobNoun ?? "專案"}`
+    : `${count} ${source.display?.jobNoun ?? "job"}${count === 1 ? "" : "s"}`;
 }
 export function emptyListText(source: AssistantSource, locale: Locale): string {
   switch (displayIdentity(source).kind) {
@@ -128,7 +137,9 @@ export function emptyListText(source: AssistantSource, locale: Locale): string {
         ? "目前沒有等待客戶回覆的報價。"
         : "No quotes are awaiting the client right now.";
     case "JOB_LIST":
-      return locale === "zh-TW" ? "目前沒有符合條件的專案。" : "No jobs match right now.";
+      return locale === "zh-TW"
+        ? `目前沒有符合條件的${source.display?.jobNoun ?? "專案"}。`
+        : `No ${source.display?.jobNoun ?? "job"}s match right now.`;
     case "CLOSED_LIST":
       return locale === "zh-TW"
         ? "目前沒有可顯示的已結案專案。"

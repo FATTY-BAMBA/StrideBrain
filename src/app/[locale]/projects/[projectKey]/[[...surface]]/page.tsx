@@ -1,3 +1,5 @@
+import { templateWording } from "@/modules/trade-templates/domain/template";
+import { ProjectFields } from "@/components/trade-templates/project-fields";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -111,10 +113,23 @@ export default async function ProjectWorkspacePage({
           return (
             <div className="foundation-page">
               <ProjectWorkspaceOverview locale={rawLocale} workspace={outcome.workspace} />
+              {outcome.workspace.project?.template?.fields.some((f) => !f.binding) &&
+                context.capabilities.has("project:update") && (
+                  <ProjectFields
+                    locale={rawLocale}
+                    projectKey={projectKey}
+                    template={outcome.workspace.project.template}
+                    values={outcome.workspace.project.templateEditValues ?? {}}
+                  />
+                )}
               {(address || policy) && (
                 <section className={ui.page} aria-labelledby="job-settings-title">
                   <SectionHeading id="job-settings-title">
-                    {designSystemCopy(rawLocale).jobSettings}
+                    {templateWording(
+                      designSystemCopy(rawLocale).jobSettings,
+                      rawLocale,
+                      context.firmLists,
+                    )}
                   </SectionHeading>
                   <div className={ui.factsWidth}>
                     {!context.capabilities.has("project:update") ? (
@@ -133,7 +148,11 @@ export default async function ProjectWorkspacePage({
                             ? [
                                 {
                                   key: "assistant",
-                                  label: assistantCopy(rawLocale).exclude,
+                                  label: templateWording(
+                                    assistantCopy(rawLocale).exclude,
+                                    rawLocale,
+                                    context.firmLists,
+                                  ),
                                   value: policy.excluded
                                     ? assistantCopy(rawLocale).on
                                     : assistantCopy(rawLocale).off,
@@ -149,6 +168,7 @@ export default async function ProjectWorkspacePage({
                           <AssistantControl
                             locale={rawLocale}
                             enabled={policy.excluded}
+                            template={context.firmLists?.tradeTemplate}
                             projectKey={projectKey}
                             canManage={context.capabilities.has("project:update")}
                           />

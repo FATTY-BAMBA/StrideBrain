@@ -1,0 +1,59 @@
+{
+  "scope": "PD-authorized round 4, CI regression only",
+  "failedCiRun": 47887223760,
+  "failedCiTestMs": 192960,
+  "unchangedTimeoutMs": 180000,
+  "localDiagnostic": {
+    "method": "Run full internal-review invariant suite alongside used-database CLI regression, 2 workers; at reseed checkpoint execute old and current reset prefixes through Organization deletion with ROLLBACK; then execute unchanged CLI cycles. Separate PostgreSQL activity sampler at 200 ms. Synthetic local databases only.",
+    "resetPrefixMs": {
+      "withoutComparisonRunDelete": 323.464751,
+      "withComparisonRunDelete": 459.656291
+    },
+    "cliMs": [
+      {
+        "iteration": 0,
+        "script": "db:seed",
+        "ms": 22028.242301
+      },
+      {
+        "iteration": 0,
+        "script": "db:verify",
+        "ms": 22544.724094
+      },
+      {
+        "iteration": 1,
+        "script": "db:seed",
+        "ms": 19429.993842
+      },
+      {
+        "iteration": 1,
+        "script": "db:verify",
+        "ms": 23771.954428
+      }
+    ],
+    "testMs": 88900,
+    "prismaCliLaunches": 66,
+    "activity": {
+      "samples": 623,
+      "activeObservations": 38,
+      "blockedObservations": 0,
+      "maxActiveQueryMs": 524.878,
+      "waitObservations": {
+        "IO": 2,
+        "Timeout": 8
+      }
+    }
+  },
+  "conclusion": "Measured cost is repeated npm/npx/Prisma process startup, not the reset SQL. No lock wait reproduced; current reset remains below half a second. CI does not contain per-query timings, so the local probe is the direct SQL/lock evidence.",
+  "fix": "Keep guard, every canonical SQL fixture in order, both cycles, all assertions, and 180s timeout in internal-review invariant; retain exact npm/Prisma CLI coverage in used-database regression and CI service-base steps.",
+  "afterFixLocal": {
+    "invariantTestMs": 1559,
+    "sqlPhasesMs": [
+      708.015542,
+      85.349167,
+      124.669291,
+      77.234083
+    ],
+    "timeoutMs": 180000
+  }
+}

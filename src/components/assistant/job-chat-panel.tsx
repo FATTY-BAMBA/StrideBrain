@@ -1,4 +1,5 @@
 "use client";
+import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import { useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/modules/localization/config";
@@ -12,10 +13,14 @@ export function JobChatPanel({
   locale,
   projectKey,
   canReadQuote = false,
+  jobNoun,
+  template,
 }: {
   locale: Locale;
   projectKey: string;
   canReadQuote?: boolean;
+  jobNoun?: string;
+  template?: TradeTemplate | undefined;
 }) {
   const pathname = usePathname(),
     id = useId();
@@ -26,7 +31,10 @@ export function JobChatPanel({
   );
   const unsaved = useQuoteUnsavedChanges();
   const open = disclosure.path === pathname && disclosure.open;
-  const label = locale === "zh-TW" ? "詢問這個專案" : "Ask about this job";
+  const label =
+    locale === "zh-TW"
+      ? `詢問這個${jobNoun ?? "專案"}`
+      : `Ask about this ${(jobNoun ?? "job").toLowerCase()}`;
   return (
     <section className={styles.panel} hidden={!visible} aria-label={label}>
       <button
@@ -41,6 +49,7 @@ export function JobChatPanel({
       <div id={id} hidden={!open}>
         <HomeChat
           locale={locale}
+          template={template}
           projectKey={projectKey}
           canReadQuote={canReadQuote}
           quoteHasUnsavedChanges={unsaved}

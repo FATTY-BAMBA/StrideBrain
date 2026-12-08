@@ -1,3 +1,4 @@
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import type { ProjectListRecord } from "@/repositories/ports/project-list-repository";
 import type { HomeComparisonBatchRepositoryPort } from "@/repositories/ports/home-comparison-batch-repository";
@@ -9,7 +10,11 @@ export class GetHomeComparisons {
     context: RuntimeContext,
     projects: readonly ProjectListRecord[],
   ): Promise<ReadonlyMap<string, HomeComparisonOutcome | null>> {
-    if (!context.capabilities.has("project:compare")) return new Map();
+    if (
+      !tradeTemplate(context.firmLists).comparisonType ||
+      !context.capabilities.has("project:compare")
+    )
+      return new Map();
     // Database failures propagate to Home's existing outer catch.
     const batch = await this.repository.load(context, projects);
     const outcomes = new Map<string, HomeComparisonOutcome | null>();

@@ -1,6 +1,8 @@
+import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
+import { templateCopy } from "@/modules/trade-templates/domain/template";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
-import { stageGroups } from "@/modules/projects/domain/stage-groups";
+import { templateStageGroups } from "@/modules/projects/domain/stage-groups";
 import type { Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,8 +32,8 @@ export default async function ProjectsPage({
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
-    const catalog = getCatalog(locale),
-      copy = projectListCopy(locale);
+    let firmLists: FirmLists | undefined;
+
     const query = projectListQuery((await searchParams) ?? {});
     let outcome: GetProjectListOutcome = { kind: "UNAVAILABLE" };
     let canCreate = false,
@@ -39,6 +41,7 @@ export default async function ProjectsPage({
     try {
       const identity = await resolveServerRuntimeContext();
       if (identity) {
+        firmLists = identity.firmLists;
         outcome = await createPagedProjectListService(identity).execute(
           { ...identity, locale },
           query,
@@ -51,6 +54,9 @@ export default async function ProjectsPage({
     } catch {
       /* Identity/list failures remain non-disclosing. */
     }
+    const catalog = templateCopy(getCatalog(locale), locale, firmLists),
+      copy = projectListCopy(locale, firmLists);
+    const stageGroups = templateStageGroups(firmLists);
     const base = `/${locale}/projects`;
     const newJob = (
       <Link className={`${ui.button} ${ui.primary}`} href={`${base}/new` as Route}>
@@ -168,6 +174,7 @@ export default async function ProjectsPage({
               </>
             ) : null}
             <ProjectList
+              firmLists={firmLists}
               key={`${query.group ?? "open"}:${query.search}:${query.page}`}
               locale={locale}
               outcome={outcome}

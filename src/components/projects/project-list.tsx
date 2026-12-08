@@ -1,4 +1,7 @@
 "use client";
+import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
+
+import { templateCopy } from "@/modules/trade-templates/domain/template";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -8,7 +11,7 @@ import type { Locale } from "@/modules/localization/config";
 import type { GetProjectListOutcome } from "@/modules/projects/application/get-project-list";
 import {
   stageGroup,
-  stageGroups,
+  templateStageGroups,
   type StageGroupKey,
 } from "@/modules/projects/domain/stage-groups";
 import { projectNextStep } from "@/modules/projects/presentation";
@@ -22,10 +25,12 @@ export function ProjectList({
   locale,
   outcome,
   canUpdate = false,
+  firmLists,
 }: {
   locale: Locale;
   outcome: GetProjectListOutcome;
   canUpdate?: boolean;
+  firmLists?: FirmLists | undefined;
 }) {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [success, setSuccess] = useState<{
@@ -44,8 +49,9 @@ export function ProjectList({
     setOpenKey(null);
     triggers.current.get(key)?.focus();
   };
-  const catalog = getCatalog(locale);
-  const copy = projectListCopy(locale);
+  const stageGroups = templateStageGroups(firmLists);
+  const catalog = templateCopy(getCatalog(locale), locale, firmLists);
+  const copy = projectListCopy(locale, firmLists);
   if (outcome.kind !== "AVAILABLE")
     return (
       <section className="empty-state" role="status">
@@ -84,7 +90,7 @@ export function ProjectList({
           }
         >
           {outcome.projects.map((project) => {
-            const next = projectNextStep(project.nextStep, locale);
+            const next = projectNextStep(project.nextStep, locale, firmLists);
             return (
               <Fragment key={project.businessKey}>
                 <tr
@@ -103,6 +109,11 @@ export function ProjectList({
                       {project.businessKey}
                       {project.clientName ? ` · ${project.clientName}` : ""}
                     </span>
+                    {project.templateFields?.map((f) => (
+                      <span className={ui.marker} key={f.key}>
+                        {f.label}：{f.value}
+                      </span>
+                    ))}
                   </NameCell>
                   {closed ? (
                     <td role="cell">{project.completedAt ?? "—"}</td>
@@ -119,7 +130,10 @@ export function ProjectList({
                             }}
                             aria-label={copy.change.replace(
                               "{stage}",
-                              stageGroup(project.stage)[locale],
+                              project.templateStageLabel ??
+                                stageGroups.find((g) => g.key === stageGroup(project.stage).key)![
+                                  locale
+                                ],
                             )}
                             aria-expanded={openKey === project.businessKey}
                             aria-controls={`${prefix}-${encodeURIComponent(project.businessKey)}`}
@@ -135,7 +149,10 @@ export function ProjectList({
                               )
                             }
                           >
-                            {stageGroup(project.stage)[locale]}
+                            {project.templateStageLabel ??
+                              stageGroups.find((g) => g.key === stageGroup(project.stage).key)![
+                                locale
+                              ]}
                             <svg
                               viewBox="0 0 24 24"
                               aria-hidden="true"
@@ -146,7 +163,8 @@ export function ProjectList({
                             </svg>
                           </button>
                         ) : (
-                          stageGroup(project.stage)[locale]
+                          (project.templateStageLabel ??
+                          stageGroups.find((g) => g.key === stageGroup(project.stage).key)![locale])
                         )}
                       </td>
                       <td role="cell">
@@ -179,6 +197,7 @@ export function ProjectList({
                   >
                     <td role="cell" colSpan={4}>
                       <ProjectStageForm
+                        firmLists={firmLists}
                         key={`${project.businessKey}:${project.stage}`}
                         locale={locale}
                         businessKey={project.businessKey}

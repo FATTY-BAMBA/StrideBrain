@@ -1,3 +1,4 @@
+import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { ProjectStage } from "./job-input";
 
 /** Display grouping only; persisted ProjectStage values do not change. */
@@ -34,3 +35,14 @@ export const firstStageOfGroup = {
   confirmed: "APPROVED",
   work: "CONSTRUCTION",
 } as const satisfies Record<Exclude<StageGroupKey, "closed">, ProjectStage>;
+
+export function templateStageGroups(
+  catalog?: {
+    tradeTemplate?: TradeTemplate;
+  } | null,
+) {
+  return stageGroups.map((g) => {
+    const label = catalog?.tradeTemplate?.stages.find((s) => s.key === g.key);
+    return label ? { ...g, en: label.labelEn, "zh-TW": label.labelZhTw } : g;
+  });
+}

@@ -324,6 +324,7 @@ async function readFinancials(
     select: { id: true, primaryEvidenceId: true, conflictingEvidenceId: true },
   });
   for (const project of projects) {
+    if (!project.areaQuantity || !project.areaUnit) continue;
     const projectId = project.id;
     const chosen = selected.find((s) => s.projectId === projectId);
     const quote = quotes.find((q) => q.id === chosen?.quoteId) ?? null;

@@ -1,3 +1,8 @@
+import {
+  tradeTemplate,
+  finishedTemplate,
+  visibleTemplateValues,
+} from "@/modules/trade-templates/domain/template";
 import { AuthorizationService } from "@/modules/authorization/authorization-service";
 import {
   decisionsFromSources,
@@ -18,6 +23,8 @@ export type ProjectListPage = {
   projects: readonly (ProjectEntryDTO & {
     nameEn: string;
     nameZhTw: string;
+    templateFields?: readonly { key: string; label: string; value: string }[];
+    templateStageLabel?: string;
     clientName: string | null;
     completedAt: string | null;
     nextStep: HomeDecision | null;
@@ -102,6 +109,29 @@ export class GetProjectList {
       hasMore: query.page * PROJECT_PAGE_SIZE < matched,
       nextStepsUnavailable,
       projects: rows.map((row) => ({
+        ...(context.firmLists?.tradeTemplate
+          ? {
+              templateFields: visibleTemplateValues(
+                finishedTemplate(
+                  tradeTemplate(context.firmLists),
+                  row.templateSnapshot,
+                  row.status,
+                  row.stage,
+                ),
+                row.templateValues,
+                context.locale,
+              ),
+              templateStageLabel:
+                finishedTemplate(
+                  tradeTemplate(context.firmLists),
+                  row.templateSnapshot,
+                  row.status,
+                  row.stage,
+                ).stages.find((g) =>
+                  inStageGroup(row.stage, g.key as (typeof stageGroups)[number]["key"]),
+                )?.[context.locale === "zh-TW" ? "labelZhTw" : "labelEn"] ?? "",
+            }
+          : {}),
         businessKey: row.businessKey,
         nameEn: row.nameEn,
         nameZhTw: row.nameZhTw,

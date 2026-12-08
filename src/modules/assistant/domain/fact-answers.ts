@@ -151,8 +151,8 @@ export class AnswerFactRegistry {
   constructor(private readonly locale: Locale) {}
 
   register(sources: readonly AssistantSource[]): void {
-    const labels = assistantFactLabels(this.locale);
     for (const source of sources) {
+      const labels = { ...assistantFactLabels(this.locale), ...source.display?.fieldLabels };
       if (this.sources.has(source.sourceId)) continue;
       this.sources.set(source.sourceId, source);
       const alias = `s${this.aliases.size + 1}`;

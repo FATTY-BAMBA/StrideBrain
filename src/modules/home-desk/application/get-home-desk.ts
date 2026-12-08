@@ -1,3 +1,4 @@
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { GetHomeComparisons } from "@/modules/home-intelligence/application/get-home-comparisons";
 import { decisionsFromSources, decisionPriority, type HomeDecision } from "./decision-sources";
 export type { HomeDecision } from "./decision-sources";
@@ -156,7 +157,10 @@ export class GetHomeDesk {
     } catch {
       decisionsUnavailable = true;
     }
-    if (context.capabilities.has("project:compare")) {
+    if (
+      tradeTemplate(context.firmLists).comparisonType &&
+      context.capabilities.has("project:compare")
+    ) {
       try {
         const outcomes = await this.batchComparisons?.execute(context, active);
         const compared = outcomes

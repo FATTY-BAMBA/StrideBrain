@@ -1,3 +1,4 @@
+import { tradeTemplate, validateTemplateValues } from "@/modules/trade-templates/domain/template";
 import { TAIWAN_CITIES } from "./taiwan-cities";
 import type { FirmLists, FirmWorkCategory } from "@/modules/firm-lists/domain/contracts";
 import {
@@ -57,8 +58,11 @@ export const JOB_FIELDS = [
 ] as const;
 export type JobField = (typeof JOB_FIELDS)[number];
 export type FieldError = "required" | "invalid" | "tooLong" | "duplicate" | "clientUnavailable";
-export type JobErrors = Partial<Record<JobField, FieldError>>;
+export type JobErrors = Partial<Record<JobField, FieldError>> & {
+  templateValues?: Record<string, FieldError>;
+};
 export type CreateProjectInput = Readonly<{
+  templateValues?: Readonly<Record<string, string>>;
   businessKey: string;
   name: string;
   comparisonClass: string;
@@ -87,6 +91,9 @@ export function validateCreateProject(
   const values =
     raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
   const errors: JobErrors = {};
+  const template = tradeTemplate(lists);
+  const configured = validateTemplateValues(template, values.templateValues);
+  if (Object.keys(configured.errors).length) errors.templateValues = configured.errors;
   function text(key: JobField, max: number, required = true): string {
     const value = values[key];
     if (typeof value !== "string") {
@@ -121,28 +128,46 @@ export function validateCreateProject(
     return [...value].sort();
   }
   const clientMode = choice("clientMode", ["existing", "new"]) as "existing" | "new";
-  const scopeCategoryIds = categories(
-    "scopeCategoryIds",
-    lists.workCategories
-      .filter((entry) => entry.active && entry.scopeSelectable)
-      .map((entry) => entry.key),
-  );
+  const scopeCategoryIds = template.fields.some(
+    (f) => f.binding === "scopeCategoryIds" && !f.hidden,
+  )
+    ? categories(
+        "scopeCategoryIds",
+        lists.workCategories.filter((e) => e.active && e.scopeSelectable).map((e) => e.key),
+      )
+    : [];
   const input: CreateProjectInput = {
     businessKey: text("businessKey", 128),
-    name: text("name", 200),
-    comparisonClass: choice("comparisonClass", [JOB_FIXED_VALUES.comparisonClass]),
-    subtype: choice(
-      "subtype",
-      lists.jobTypes.filter((entry) => entry.active).map((entry) => entry.key),
-    ),
-    areaQuantity: areaToSquareMetres(text("areaQuantity", 19), lists.areaDisplayUnit) ?? "",
-    areaUnit: JOB_FIXED_VALUES.areaUnit,
+    name: template.defaultSubtype
+      ? text("name", 200, false) || configured.values.item || ""
+      : text("name", 200),
+    comparisonClass: template.comparisonType ?? "NONE",
+    subtype:
+      template.defaultSubtype ??
+      choice(
+        "subtype",
+        lists.jobTypes.filter((entry) => entry.active).map((entry) => entry.key),
+      ),
+    areaQuantity: template.usesArea
+      ? (areaToSquareMetres(text("areaQuantity", 19), lists.areaDisplayUnit) ?? "")
+      : "",
+    areaUnit: template.usesArea ? JOB_FIXED_VALUES.areaUnit : "",
     currency: choice("currency", [JOB_FIXED_VALUES.currency]),
-    locationCity: choice(
-      "locationCity",
-      TAIWAN_CITIES.map((city) => city.key),
-    ),
-    locationDistrict: text("locationDistrict", 120, false),
+    locationCity: template.defaultSubtype
+      ? ""
+      : choice(
+          "locationCity",
+          TAIWAN_CITIES.map((city) => city.key),
+        ),
+    locationDistrict:
+      template.defaultSubtype ||
+      template.fields.find((f) => f.binding === "locationDistrict")?.hidden
+        ? ""
+        : text(
+            "locationDistrict",
+            120,
+            template.fields.find((f) => f.binding === "locationDistrict")?.required ?? false,
+          ),
     scopeCategoryIds,
     commercialCategoryIds: commercialCategoriesForScope(scopeCategoryIds, lists.workCategories),
     clientMode,
@@ -156,9 +181,14 @@ export function validateCreateProject(
           )
         : "",
     idempotencyKey: text("idempotencyKey", 36),
+    ...(template.fields.some((f) => !f.binding) ? { templateValues: configured.values } : {}),
   };
-  choice("areaUnit", [lists.areaDisplayUnit]);
-  if (!input.areaQuantity) errors.areaQuantity = errors.areaQuantity ?? "invalid";
+  if (template.usesArea) {
+    choice("areaUnit", [lists.areaDisplayUnit]);
+    choice("comparisonClass", [template.comparisonType ?? JOB_FIXED_VALUES.comparisonClass]);
+  }
+  if (template.usesArea && !input.areaQuantity)
+    errors.areaQuantity = errors.areaQuantity ?? "invalid";
   for (const key of ["businessKey", "clientBusinessKey"] as const)
     if (input[key] && !BUSINESS_KEY.test(input[key])) errors[key] = "invalid";
   // The static creation route owns this path segment.

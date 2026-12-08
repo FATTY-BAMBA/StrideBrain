@@ -1,3 +1,4 @@
+import { templateCopy } from "@/modules/trade-templates/domain/template";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import type { Metadata } from "next";
 import { signInMode } from "@/modules/sign-in/domain/policy";
@@ -82,7 +83,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                 canSwitchFirm={(identity?.choices.length ?? 0) > 1}
                 canReadClients={context?.capabilities.has("client:read") ?? false}
                 locale={locale}
-                catalog={catalog}
+                catalog={templateCopy(catalog, locale, context?.firmLists)}
                 account={account}
               >
                 {children}

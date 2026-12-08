@@ -6,7 +6,7 @@ It is separate from the pilot preview (`stridebrain-sb034-preview`). That previe
 
 ## Put a pull request on the test site
 
-1. GitHub, **Actions**, **Test site**, **Run workflow**.
+1. GitHub, **Actions**, **Test site**, **Run workflow**. If the pull request changes this workflow, choose its branch in **Use workflow from** so the run uses that change; entering the PR number only selects the code checkout.
 2. Enter the pull request number, or leave it empty to take the open pull request with the newest commit.
 3. Choose the data option:
    - `keep` leaves the test data as it is.
@@ -32,7 +32,9 @@ Enter the invitation code and choose **Person / 體驗人員** before signing in
 | `finance` | Iris Huang — Finance | 黃怡君 — 財務 | The finance person's authorized view |
 | `viewer` | Kai Wu — Viewer | 吳凱 — 檢視者 | Assigned lists without New job or financial figures |
 
-Sign out in the sidebar to choose another person. The invitation is still required for every sign-in. Sessions last at most one hour and never beyond invitation expiry; attempts share the existing limit across all four choices. The options are static copy; the server accepts only the four sample identities after validating the code.
+The selector groups the four Horizon Atelier people under 禾序空間設計 and the two print-shop people under 澄光數位印刷. Choose Lin Yating / 林雅婷 (`print-owner`) for the print-shop owner or Wu Zhihao / 吳志豪 (`print-staff`) for its staff member. Each session belongs only to the selected firm.
+
+Sign out in the sidebar to choose another person. The invitation is still required for every sign-in. Sessions last at most one hour and never beyond invitation expiry; attempts share the existing limit across all six choices. The options are static copy; the server accepts only the six sample identities after validating the code.
 
 Saved comparisons belong to the member who ran them. After changing person, open the comparison and run it again before checking that person's saved findings on Home.
 
@@ -100,7 +102,7 @@ These are accepted for a synthetic test site and must not carry over to a real t
 
 - Before #87 acceptance, the pinned deployment still connects as the database owner. #87 requires the two restricted runtime logins described below.
 - Database connections are encrypted, but the server certificate is not verified against the Supabase certificate authority.
-- Sign-in uses a shared invitation and four allowlisted synthetic sample people. It is test-site sign-in only and is replaced by #42. Other-organization and empty-firm behavior remain covered by automated tests and local browser evidence.
+- Sign-in uses a shared invitation and six allowlisted synthetic sample people. It is test-site sign-in only and is replaced by #42. Other-organization and empty-firm behavior remain covered by automated tests and local browser evidence.
 - The invitation window is longer than the pilot's because the site sits behind Vercel sign-in.
 
 ## Real sign-in and people (#84)
@@ -154,3 +156,5 @@ Keep the test site's public environment at `preview` and data mode at `DEMO_SYNT
 The migration principal must own the schema objects, be able to manage the group roles, and read under FORCE RLS (the reviewed shape is non-superuser with CREATEROLE and BYPASSRLS). The local test covers that shape and PostgreSQL API-role privileges; it does not prove hosted role creation, pooler behavior or PostgREST configuration. Verify the exact runtime grants and both login paths before accepting. API-role denial must be checked with the project's public key; check all public tables and the six fixed-search-path functions with Supabase's security checker. Never give the runtime roles BYPASSRLS, owner membership, or extra sign-in-table grants to solve a failure.
 
 The existing SOURCE_LOCKS still coordinate reviews across the whole database. Their cross-firm write contention needs the separate follow-up identified by the reviewer before a second real firm. The current shared shell loader's extra account reads are also recorded for final review, not changed in this continuation.
+
+Test-site database URLs: the standalone synthetic preflight uses the query-free secret; seed-presence uses `sslmode=require&uselibpqcompat=true`; migrations and seed/verify Prisma commands keep `sslmode=require&sslaccept=accept_invalid_certs`, while the seed step sets `STRIDEBRAIN_SYNTHETIC_LIBPQ_COMPAT=true` so only its `pg` guard adds `uselibpqcompat=true` to that same target URL (libpq TLS semantics).

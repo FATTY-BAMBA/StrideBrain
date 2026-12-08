@@ -21,7 +21,7 @@ export function DraftableNewJob({
 }) {
   const [result, setResult] = useState<JobDraftActionState>();
   const [pending, start] = useTransition();
-  const copy = jobDraftCopy(locale);
+  const copy = jobDraftCopy(locale, initialForm.catalog);
   // A failed attempt never replaces a person's current form.
   const [filled, setFilled] = useState<JobDraftActionState>();
   const form = filled?.form ?? initialForm;
@@ -59,7 +59,9 @@ export function DraftableNewJob({
           </button>
         </form>
       ) : null}
-      {result ? <p role="status">{jobDraftMessage(locale, result.outcome)}</p> : null}
+      {result ? (
+        <p role="status">{jobDraftMessage(locale, result.outcome, initialForm.catalog)}</p>
+      ) : null}
       <NewJobForm key={form.idempotencyKey} locale={locale} {...form} initialDraft={draft} />
     </>
   );

@@ -29,9 +29,14 @@ describe("controlled Preview bilingual entry", () => {
         ["project-manager", copy.projectManager],
         ["finance", copy.finance],
         ["viewer", copy.viewer],
+        ["print-owner", copy.printOwner],
+        ["print-staff", copy.printStaff],
       ])
         expect(html).toContain(`<option value="${key}">${label}</option>`);
-      expect(html.match(/<option /g)).toHaveLength(4);
+      expect(html).toContain(`<optgroup label="${copy.horizon}">`);
+      expect(html).toContain(`<optgroup label="${copy.printShop}">`);
+      expect(html).not.toMatch(/org_chengguang|membership_chengguang|person_chengguang/);
+      expect(html.match(/<option /g)).toHaveLength(6);
       expect(html.match(/type="submit"/g)).toHaveLength(1);
       const logout = renderToStaticMarkup(createElement(LeavePreview, { locale }));
       expect(logout).toContain(copy.leave);

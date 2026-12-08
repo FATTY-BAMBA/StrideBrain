@@ -1,3 +1,8 @@
+import {
+  tradeTemplate,
+  templateCopy,
+  assistantFields,
+} from "@/modules/trade-templates/domain/template";
 import type { SourceDisplay } from "../domain/answer-cards";
 import { priceListCopy } from "@/modules/localization/price-list";
 import type { ReadPriceList } from "@/modules/price-list/application/read-price-list";
@@ -18,7 +23,11 @@ import type { GetHomeDesk } from "@/modules/home-desk/application/get-home-desk"
 import type { GetQuotedHistory } from "@/modules/quote-draft/application/get-quoted-history";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import type { AssistantRepositoryPort } from "@/repositories/ports/assistant-repository";
-import { inStageGroup, parseStageGroup, stageGroups } from "@/modules/projects/domain/stage-groups";
+import {
+  inStageGroup,
+  parseStageGroup,
+  templateStageGroups,
+} from "@/modules/projects/domain/stage-groups";
 import { PROJECT_STAGES } from "@/modules/projects/domain/job-input";
 import { categoryLabel, projectStageLabel } from "@/modules/localization/jobs";
 import { claimFindingText } from "@/modules/economics/presentation/claim-findings";
@@ -40,6 +49,7 @@ const jobParameters = {
   additionalProperties: false,
 };
 export function assistantTools(lists: FirmLists): readonly ToolDefinition[] {
+  const stageGroups = templateStageGroups(lists);
   const pricing = lists.workCategories
     .filter((entry) => !entry.pricedUnderKey)
     .map((entry) => entry.key);
@@ -172,7 +182,8 @@ export class AssistantReadTools {
   async execute(c: RuntimeContext, call: ToolCall): Promise<ToolResult> {
     if (!c.capabilities.has("project:read") || !c.firmLists) return empty("UNAVAILABLE");
     const catalog = c.firmLists;
-    const copy = assistantFactCopy(c.locale);
+    const stageGroups = templateStageGroups(catalog);
+    const copy = templateCopy(assistantFactCopy(c.locale), c.locale, catalog);
     const definition = assistantTools(c.firmLists).find((t) => t.name === call.name),
       args = record(call.arguments);
     if (!definition || !args) return empty("UNAVAILABLE");
@@ -211,6 +222,14 @@ export class AssistantReadTools {
       subjectProjectKeys: typeof projectKey === "string" ? [projectKey] : projectKeys,
       typedFactPaths,
       display: {
+        ...(catalog.tradeTemplate
+          ? {
+              jobNoun:
+                c.locale === "zh-TW"
+                  ? tradeTemplate(catalog).jobNameZhTw
+                  : tradeTemplate(catalog).jobNameEn.toLowerCase(),
+            }
+          : {}),
         kind:
           call.name === "get_quote_status" || call.name === "list_awaiting_client"
             ? "QUOTE"
@@ -393,7 +412,11 @@ export class AssistantReadTools {
           {
             reference: j.businessKey,
             name: j.name,
-            stage: projectStageLabel(c.locale, j.stage),
+            stage:
+              j.stageLabel ??
+              (catalog?.tradeTemplate
+                ? stageGroups.find((g) => inStageGroup(j.stage, g.key))?.[c.locale]
+                : projectStageLabel(c.locale, j.stage)),
             stageGroup: stageGroups.find((g) => inStageGroup(j.stage, g.key))?.[c.locale],
           },
           [j.businessKey],
@@ -425,6 +448,10 @@ export class AssistantReadTools {
       const result = await this.services.workspace.execute(c, projectKey);
       if (result.kind !== "AVAILABLE") return empty("UNAVAILABLE");
       const j = result.workspace.project;
+      const allowed = new Set(
+        assistantFields(j.template ?? tradeTemplate(catalog)).map((f) => f.key),
+      );
+      const templateFields = (j.templateFields ?? []).filter((f) => allowed.has(f.key));
       const stage = PROJECT_STAGES.find((stage) => stage === j.stage);
       return finish([
         source(
@@ -434,16 +461,45 @@ export class AssistantReadTools {
           {
             reference: projectKey,
             name: j.name.display,
-            stage: stage ? projectStageLabel(c.locale, stage) : j.stage,
-            city: cityLabel(c.locale, j.location.city),
-            area: {
-              value: j.area.displayValue ?? formatQuoteArea(j.area.value),
-              unit: j.area.displayUnit ?? (j.area.unit === "m2" ? "m²" : j.area.unit),
-            },
-            scopeCategories: j.scopeCategories.map((s) => s.name.display),
+            stage: j.template
+              ? templateStageGroups({ tradeTemplate: j.template }).find((g) =>
+                  (g.stages as readonly string[]).includes(j.stage),
+                )?.[c.locale]
+              : stage
+                ? projectStageLabel(c.locale, stage)
+                : j.stage,
+            ...(j.location.city ? { city: cityLabel(c.locale, j.location.city) } : {}),
+            ...(j.area.value
+              ? {
+                  area: {
+                    value: j.area.displayValue ?? formatQuoteArea(j.area.value),
+                    unit: j.area.displayUnit ?? (j.area.unit === "m2" ? "m²" : j.area.unit),
+                  },
+                }
+              : {}),
+            ...(j.scopeCategories.length
+              ? { scopeCategories: j.scopeCategories.map((s) => s.name.display) }
+              : {}),
+            ...Object.fromEntries(templateFields.map((f) => [`template_${f.key}`, f.value])),
           },
           [projectKey],
-          ["reference", "stage", "area"],
+          [
+            "reference",
+            "stage",
+            ...(j.area.value ? ["area"] : []),
+            ...templateFields
+              .filter(
+                (f) =>
+                  j.template?.fields.find((t) => t.key === f.key)?.type === "date" ||
+                  j.template?.fields.find((t) => t.key === f.key)?.type === "integer",
+              )
+              .map((f) => `template_${f.key}`),
+          ],
+          {
+            fieldLabels: Object.fromEntries(
+              templateFields.map((f) => [`template_${f.key}`, f.label]),
+            ),
+          },
         ),
       ]);
     }
@@ -582,6 +638,11 @@ export class AssistantReadTools {
         ),
       );
     }
+    if (
+      !tradeTemplate(catalog).comparisonType &&
+      ["get_saved_comparison", "get_comparison_category_price_ranges"].includes(call.name)
+    )
+      return empty("UNAVAILABLE");
     if (call.name === "get_saved_comparison" && typeof projectKey === "string") {
       const saved = await this.services.comparison.execute(c, projectKey);
       if (!saved) return { ...empty("NO_RECORDS"), comparisonProjectKey: projectKey };

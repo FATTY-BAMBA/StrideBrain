@@ -8,6 +8,7 @@ export type ProjectEntryDTO = Readonly<{
   name: string;
   active: boolean;
   stage: ProjectStage;
+  stageLabel?: string;
 }>;
 
 export type ProjectListOutcome =
@@ -42,6 +43,7 @@ export class ListAuthorizedProjects {
             name: context.locale === "zh-TW" ? row.nameZhTw : row.nameEn,
             active: row.status === "ACTIVE",
             stage: row.stage,
+            ...(row.stageLabel ? { stageLabel: row.stageLabel } : {}),
           }),
         );
       return Object.freeze({ kind: "AVAILABLE", projects: Object.freeze(projects) });

@@ -1,3 +1,4 @@
+import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
 import type { FirmWorkCategory } from "@/modules/firm-lists/domain/contracts";
 import { formatMoney } from "@/modules/finance/format-money";
@@ -33,8 +34,9 @@ export function decisionPresentation(
   item: HomeDecision,
   locale: Locale,
   categories: readonly FirmWorkCategory[],
+  catalog?: { tradeTemplate?: TradeTemplate },
 ) {
-  const copy = homeDeskCopy(locale);
+  const copy = homeDeskCopy(locale, catalog);
   const hasFinding =
     !!item.claim &&
     isVisibleFinding(item.claim) &&

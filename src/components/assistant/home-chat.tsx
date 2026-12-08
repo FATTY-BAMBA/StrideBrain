@@ -1,5 +1,6 @@
 "use client";
 
+import { templateCopy, type TradeTemplate } from "@/modules/trade-templates/domain/template";
 import Link from "next/link";
 import { homeV2Copy } from "@/modules/localization/home-v2";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import { NewJobForm } from "@/components/projects/new-job-form";
 
 type HomeChatProps = {
   locale: Locale;
+  template?: TradeTemplate | undefined;
   projectKey?: string | undefined;
   canDraftJob?: boolean;
   canReadQuote?: boolean;
@@ -41,6 +43,7 @@ export function HomeChat(props: HomeChatProps) {
 }
 function HomeChatSession({
   locale,
+  template,
   projectKey,
   canDraftJob = false,
   canReadQuote = false,
@@ -52,7 +55,8 @@ function HomeChatSession({
   focusComposer,
 }: HomeChatProps & { onClear: () => void; focusComposer: boolean }) {
   const home = variant === "home";
-  const homeCopy = homeV2Copy(locale);
+  const catalog = template ? { tradeTemplate: template } : undefined;
+  const homeCopy = templateCopy(homeV2Copy(locale), locale, catalog);
   const id = useId(),
     formRef = useRef<HTMLFormElement>(null),
     threadRef = useRef<HTMLDivElement>(null);
@@ -77,7 +81,7 @@ function HomeChatSession({
       threadRef.current.scrollTop = threadRef.current.scrollHeight;
     }
   }, [jobPanelOpen, latestTurnId, pending]);
-  function draftAction(data: FormData) {
+  function handleDraftAction(data: FormData) {
     const text = data.get("message");
     if (typeof text !== "string" || !text.trim() || text.length > 280) return;
     const now = Date.now();
@@ -96,14 +100,14 @@ function HomeChatSession({
         {
           id: draftId,
           role: "assistant",
-          text: jobDraftMessage(locale, result.outcome),
+          text: jobDraftMessage(locale, result.outcome, result.form?.catalog),
           draftResult: result,
           draftRequest: text,
         },
       ]);
     });
   }
-  const copy =
+  const copy = templateCopy(
     locale === "zh-TW"
       ? {
           label: "詢問 StrideBrain",
@@ -128,7 +132,10 @@ function HomeChatSession({
           savedDraft: "Answers use the last saved draft.",
           send: "Ask",
           thinking: "Checking company records…",
-        };
+        },
+    locale,
+    catalog,
+  );
 
   return (
     <section className={`${styles.chat} ${home ? styles.homeChat : ""}`} aria-label={copy.label}>
@@ -337,7 +344,7 @@ function HomeChatSession({
 
         {pending ? (
           <p className={styles.thinking}>
-            {drafting ? jobDraftCopy(locale).pending : copy.thinking}
+            {drafting ? jobDraftCopy(locale, catalog).pending : copy.thinking}
           </p>
         ) : null}
       </div>
@@ -381,10 +388,10 @@ function HomeChatSession({
             <button
               type="submit"
               className={home ? ui.button : undefined}
-              formAction={draftAction}
+              formAction={handleDraftAction}
               disabled={pending}
             >
-              {home ? homeCopy.turnIntoJob : jobDraftCopy(locale).create}
+              {home ? homeCopy.turnIntoJob : jobDraftCopy(locale, catalog).create}
             </button>
           ) : null}
         </div>

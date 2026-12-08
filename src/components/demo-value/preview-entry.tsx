@@ -33,10 +33,16 @@ export function PreviewEntry({
           />
           <label htmlFor="person">{copy.person}</label>
           <select id="person" name="person" required defaultValue="owner">
-            <option value="owner">{copy.owner}</option>
-            <option value="project-manager">{copy.projectManager}</option>
-            <option value="finance">{copy.finance}</option>
-            <option value="viewer">{copy.viewer}</option>
+            <optgroup label={copy.horizon}>
+              <option value="owner">{copy.owner}</option>
+              <option value="project-manager">{copy.projectManager}</option>
+              <option value="finance">{copy.finance}</option>
+              <option value="viewer">{copy.viewer}</option>
+            </optgroup>
+            <optgroup label={copy.printShop}>
+              <option value="print-owner">{copy.printOwner}</option>
+              <option value="print-staff">{copy.printStaff}</option>
+            </optgroup>
           </select>
           <button type="submit">{copy.enter}</button>
         </form>
