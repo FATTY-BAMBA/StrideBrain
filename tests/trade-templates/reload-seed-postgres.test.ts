@@ -3,6 +3,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
 import { expect, it, vi } from "vitest";
+import { fixturePaths } from "../database/lifecycle";
 import { assistantDatabase } from "../assistant/database-fixture";
 import { getFirmPrismaClient } from "@/lib/server/prisma";
 import { ManageTradeTemplate } from "@/modules/trade-templates/application/manage-template";
@@ -23,9 +24,14 @@ test("full CLI reload tolerates normal use and preserves print records", async (
       timeout: 90000,
       maxBuffer: 4 * 1024 * 1024,
     });
+  // Intermediate checks use the same canonical SQL without starting Prisma
+  // nineteen times per pass. Both seed runs and final verification stay real CLI.
+  const verifySql = async () => {
+    for (const path of fixturePaths("db:verify")) await db.sql.query(readFileSync(path, "utf8"));
+  };
   try {
     await cli("db:seed");
-    await cli("db:verify");
+    await verifySql();
     // Normal use in preserved and reset firms. Verify before reseeding too: the
     // Horizon reset must not conceal a broken verifier for editable firm lists.
     await db.sql.query(`
@@ -45,7 +51,7 @@ test("full CLI reload tolerates normal use and preserves print records", async (
       INSERT INTO "Project" (id,"organizationId","businessKey","clientId","nameEn","nameZhTw","comparisonClass",subtype,status,stage,"locationCity","areaQuantity","areaUnit","updatedAt")
        VALUES ('used_project','org_horizon','SYN-RELOAD-JOB','client_horizon_01','Synthetic new job','合成新專案','COMMERCIAL_INTERIOR_FIT_OUT','RETAIL_FLAGSHIP','ACTIVE','QUOTE_REVIEW','臺北市',100,'m2',now());
     `);
-    await cli("db:verify");
+    await verifySql();
     // The canonical fixtures insert the existing business records, including a
     // confirmed Northern proposal/action/receipt. Populate every remaining base
     // table, then assert coverage from PostgreSQL's catalog rather than a fixed list.
