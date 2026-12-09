@@ -11,7 +11,7 @@ import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 vi.mock("server-only", () => ({}));
 const test = process.env.DATABASE_URL ? it : it.skip;
 const exec = promisify(execFile);
-test("full CLI reload covers every used tenant table and preserves uncategorized print quote lines", async () => {
+test("full CLI reload tolerates normal use and preserves print records", async () => {
   const db = await assistantDatabase();
   const cli = (script: string) =>
     exec("npm", ["run", script], {
@@ -25,6 +25,27 @@ test("full CLI reload covers every used tenant table and preserves uncategorized
     });
   try {
     await cli("db:seed");
+    await cli("db:verify");
+    // Normal use in preserved and reset firms. Verify before reseeding too: the
+    // Horizon reset must not conceal a broken verifier for editable firm lists.
+    await db.sql.query(`
+      INSERT INTO "Project" (id,"organizationId","businessKey","clientId","nameEn","nameZhTw","comparisonClass",subtype,status,stage,"locationCity","areaQuantity","areaUnit","templateValues","updatedAt")
+       VALUES ('preserved_print_order','org_chengguang','SYN-RELOAD-ORDER','client_chengguang_synthetic','Synthetic new order','合成新訂單','NONE','print-order','ACTIVE','QUOTE_REVIEW',NULL,NULL,NULL,'{"item":"Synthetic poster","quantity":"100"}',now());
+      INSERT INTO "ArtworkVersion" (id,"organizationId","projectId","versionNumber","fileName","externalUrl","uploadedBy") VALUES
+       ('preserved_artwork_v3','org_chengguang','prj_chengguang_1',3,'Synthetic third artwork','https://example.invalid/third-artwork','membership_chengguang_owner'),
+       ('preserved_artwork_order3','org_chengguang','prj_chengguang_3',1,'Synthetic first artwork','https://example.invalid/first-artwork','membership_chengguang_owner');
+      UPDATE "ArtworkVersion" SET approved=false,"approvedBy"=NULL,"approvedAt"=NULL WHERE id='artwork_chengguang_v2';
+      INSERT INTO "FirmJobType" (id,"organizationId",key,"nameEn","nameZhTw","sortOrder",active,"updatedAt") VALUES
+       ('used_job_type','org_horizon','SYN-NEW-TYPE','Synthetic new type','合成新類型',20,true,now()),
+       ('preserved_job_type','org_chengguang','SYN-NEW-TYPE','Synthetic new type','合成新類型',20,true,now());
+      UPDATE "FirmJobType" SET active=false WHERE ("organizationId"='org_horizon' AND key='RETAIL_SHOWROOM') OR id='type_chengguang_print';
+      INSERT INTO "FirmJobTypeRelation" (id,"organizationId","fromTypeId","toTypeId")
+       SELECT 'used_type_relation','org_horizon',id,'used_job_type' FROM "FirmJobType" WHERE "organizationId"='org_horizon' AND key='RETAIL_FLAGSHIP';
+      UPDATE "Organization" SET "areaDisplayUnit"='ping' WHERE id='org_chengguang';
+      INSERT INTO "Project" (id,"organizationId","businessKey","clientId","nameEn","nameZhTw","comparisonClass",subtype,status,stage,"locationCity","areaQuantity","areaUnit","updatedAt")
+       VALUES ('used_project','org_horizon','SYN-RELOAD-JOB','client_horizon_01','Synthetic new job','合成新專案','COMMERCIAL_INTERIOR_FIT_OUT','RETAIL_FLAGSHIP','ACTIVE','QUOTE_REVIEW','臺北市',100,'m2',now());
+    `);
+    await cli("db:verify");
     // The canonical fixtures insert the existing business records, including a
     // confirmed Northern proposal/action/receipt. Populate every remaining base
     // table, then assert coverage from PostgreSQL's catalog rather than a fixed list.
@@ -57,6 +78,8 @@ test("full CLI reload covers every used tenant table and preserves uncategorized
       INSERT INTO "QuoteItem" (id,"organizationId","quoteVersionId","sectionId","lineNumber","categoryId",description,"descriptionEn","descriptionZhTw",quantity,unit,"unitPrice",amount,"authorityState")
        VALUES ('preserved_print_line_1','org_chengguang','preserved_print_version','preserved_print_section',1,NULL,'Synthetic poster','Synthetic poster','合成海報',1,'張',100,100,'HUMAN_REVIEWED'),
               ('preserved_print_line_2','org_chengguang','preserved_print_version','preserved_print_section',2,NULL,'Synthetic card','Synthetic card','合成卡片',1,'張',100,100,'HUMAN_REVIEWED');
+      INSERT INTO "EvidenceReference" (id,"organizationId","subjectType","subjectId","claimKey",locator,"supportedValue","authorityState","observationType")
+       SELECT 'evidence_'||id,'org_chengguang','QUOTE_ITEM',id,'quote-draft:line','{}','{"amount":100,"currency":"TWD"}','HUMAN_REVIEWED','QUOTED_PRICE' FROM "QuoteItem" WHERE "quoteVersionId"='preserved_print_version';
     `);
     const printLines = async () =>
       (
@@ -99,6 +122,69 @@ test("full CLI reload covers every used tenant table and preserves uncategorized
     await cli("db:seed");
     await cli("db:verify");
     expect(await printLines()).toEqual(preservedPrintLines);
+    expect(
+      (await db.sql.query(`SELECT id FROM "Project" WHERE id='preserved_print_order'`)).rows,
+    ).toHaveLength(1);
+    expect(
+      (
+        await db.sql.query(
+          `SELECT id FROM "ArtworkVersion" WHERE id IN ('preserved_artwork_v3','preserved_artwork_order3')`,
+        )
+      ).rows,
+    ).toHaveLength(2);
+    expect(
+      (await db.sql.query(`SELECT approved FROM "ArtworkVersion" WHERE id='artwork_chengguang_v2'`))
+        .rows[0].approved,
+    ).toBe(false);
+    expect(
+      (await db.sql.query(`SELECT active FROM "FirmJobType" WHERE id='type_chengguang_print'`))
+        .rows[0].active,
+    ).toBe(false);
+    expect(
+      (await db.sql.query(`SELECT active FROM "FirmJobType" WHERE id='preserved_job_type'`)).rows[0]
+        .active,
+    ).toBe(true);
+    expect(
+      (await db.sql.query(`SELECT "areaDisplayUnit" FROM "Organization" WHERE id='org_chengguang'`))
+        .rows[0].areaDisplayUnit,
+    ).toBe("ping");
+    // Counterexamples on non-fixture rows: scoping the fixture checks must not
+    // turn off the all-row design-field, category or financial integrity gates.
+    const assertRejected = async (file: string, mutate: string, message: string) => {
+      await db.sql.query("BEGIN");
+      try {
+        await db.sql.query(mutate);
+        await expect(db.sql.query(readFileSync(`prisma/fixtures/${file}`, "utf8"))).rejects.toThrow(
+          message,
+        );
+      } finally {
+        await db.sql.query("ROLLBACK");
+      }
+    };
+    await assertRejected(
+      "verify-trade-templates.sql",
+      `UPDATE "Project" SET "locationCity"='臺北市' WHERE id='preserved_print_order'`,
+      "print order design fields",
+    );
+    await assertRejected(
+      "verify-trade-templates.sql",
+      `INSERT INTO "FirmWorkCategory" (id,"organizationId",key,"nameEn","nameZhTw","sortOrder","updatedAt") VALUES ('invented_print_category','org_chengguang','INVENTED','Synthetic','合成',999,now())`,
+      "print pricing categories invented",
+    );
+    await assertRejected(
+      "verify-print-artwork.sql",
+      `DELETE FROM "ArtworkVersion" WHERE id='artwork_chengguang_v1'`,
+      "ARTWORK_SEED_VERSIONS",
+    );
+    await db.sql.query(
+      `UPDATE "QuoteVersion" SET "discountAmount"=10,"amountBeforeTax"=190,"taxAmount"=9.5,"totalAmount"=199.5 WHERE id='preserved_print_version'`,
+    );
+    await db.sql.query(readFileSync("prisma/fixtures/verify-horizon.sql", "utf8"));
+    await assertRejected(
+      "verify-horizon.sql",
+      `UPDATE "QuoteVersion" SET "amountBeforeTax"=180,"taxAmount"=9,"totalAmount"=189 WHERE id='preserved_print_version'`,
+      "Quote line reconciliation failures",
+    );
     expect(
       (await db.sql.query(`SELECT id FROM "AssistantTurnTiming" WHERE id='used_timing'`)).rows,
     ).toEqual([]);

@@ -8,21 +8,24 @@
     7506714761,
     7508318988,
     7517088148,
-    7540118940
+    7540118940,
+    7542292639
   ],
-  "fixRounds": 2,
+  "fixRounds": 3,
   "hostedAcceptance": "waiting for Product Director",
   "files": "synthetic only",
   "pullRequest": 104,
   "automationId": "ec830989-38d8-4544-bdbf-d845b5dfddf6",
-  "localCheck": "passed: 276 files, 2375 tests, build, database-trip and request-timing gates; VITEST_MAX_WORKERS=1",
+  "localCheck": "passed round 3: 276 files, 2375 tests, build, database-trip and request-timing gates; VITEST_MAX_WORKERS=1",
   "browserEvidence": "passed: synthetic owner and Viewer, en/zh-TW, 390px, modal keyboard, one A4 page",
   "fixRoundDate": "2026-12-09",
   "handledReviewCommentIds": [
     7517088148,
     7531499731,
-    7540118940
+    7540118940,
+    7542292639
   ],
   "reviewAcceptedCommit": "7e24540",
-  "reviewAcceptanceCommentId": 7531499731
+  "reviewAcceptanceCommentId": 7531499731,
+  "additionalFixRoundRequiresDirector": true
 }
