@@ -22,6 +22,7 @@ SELECT md5(o.id||':work-category:'||v.key),o.id,v.key,v.en,v.zh,v.position,v.act
  ('GENERAL_TRADES','General trades','一般工程',8,false,ARRAY[]::TEXT[])
 ) v(key,en,zh,position,active,aliases) WHERE (NOT (to_jsonb(o) ? 'tradeTemplate') OR to_jsonb(o)->'tradeTemplate'->>'comparisonType' IS NOT NULL) ON CONFLICT ("organizationId",key) DO NOTHING;
 -- Retain other already-stored scope/pricing keys without guessing a bilingual meaning.
+-- Print quote lines have no category; absent keys must not create catalogue rows.
 INSERT INTO "FirmWorkCategory" (id,"organizationId",key,"nameEn","nameZhTw","sortOrder",active,"updatedAt")
 SELECT md5(q."organizationId"||':work-category:'||q.key),q."organizationId",q.key,q.key,q.key,9999,false,CURRENT_TIMESTAMP
 FROM (
@@ -33,6 +34,6 @@ FROM (
  UNION SELECT "organizationId","categoryId" FROM "SupplierOfferItem"
  UNION SELECT "organizationId","categoryId" FROM "Supplier"
  UNION SELECT "organizationId","categoryId" FROM "Material"
-) q ON CONFLICT ("organizationId",key) DO NOTHING;
+) q WHERE q.key IS NOT NULL ON CONFLICT ("organizationId",key) DO NOTHING;
 
 COMMIT;

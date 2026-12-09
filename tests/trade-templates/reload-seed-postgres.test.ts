@@ -11,7 +11,7 @@ import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 vi.mock("server-only", () => ({}));
 const test = process.env.DATABASE_URL ? it : it.skip;
 const exec = promisify(execFile);
-test("full CLI reload covers every used tenant table and preserves other synthetic firms", async () => {
+test("full CLI reload covers every used tenant table and preserves uncategorized print quote lines", async () => {
   const db = await assistantDatabase();
   const cli = (script: string) =>
     exec("npm", ["run", script], {
@@ -45,6 +45,28 @@ test("full CLI reload covers every used tenant table and preserves other synthet
       INSERT INTO "QuoteSection" (id,"organizationId","quoteVersionId",position,title)
        SELECT 'used_section',"organizationId",id,1,'Synthetic section' FROM "QuoteVersion" WHERE "organizationId"='org_horizon' AND status='DRAFT' LIMIT 1;
     `);
+    // Print lines deliberately have no category. They survive the Horizon reset,
+    // so every later fixture must tolerate their nullable keys on reload.
+    await db.sql.query(`
+      INSERT INTO "Quote" (id,"organizationId","businessKey","projectId")
+       VALUES ('preserved_print_quote','org_chengguang','SYN-RELOAD-QUOTE','prj_chengguang_1');
+      INSERT INTO "QuoteVersion" (id,"organizationId","quoteId","versionNumber",status,"authorityState","amountBeforeTax","taxAmount","totalAmount","documentFormatVersion")
+       VALUES ('preserved_print_version','org_chengguang','preserved_print_quote',1,'DRAFT','HUMAN_REVIEWED',200,10,210,2);
+      INSERT INTO "QuoteSection" (id,"organizationId","quoteVersionId",position,title,"categoryId")
+       VALUES ('preserved_print_section','org_chengguang','preserved_print_version',1,'Synthetic print items',NULL);
+      INSERT INTO "QuoteItem" (id,"organizationId","quoteVersionId","sectionId","lineNumber","categoryId",description,"descriptionEn","descriptionZhTw",quantity,unit,"unitPrice",amount,"authorityState")
+       VALUES ('preserved_print_line_1','org_chengguang','preserved_print_version','preserved_print_section',1,NULL,'Synthetic poster','Synthetic poster','合成海報',1,'張',100,100,'HUMAN_REVIEWED'),
+              ('preserved_print_line_2','org_chengguang','preserved_print_version','preserved_print_section',2,NULL,'Synthetic card','Synthetic card','合成卡片',1,'張',100,100,'HUMAN_REVIEWED');
+    `);
+    const printLines = async () =>
+      (
+        await db.sql.query(
+          `SELECT id,"categoryId",amount FROM "QuoteItem" WHERE "quoteVersionId"='preserved_print_version' ORDER BY "lineNumber"`,
+        )
+      ).rows;
+    const preservedPrintLines = await printLines();
+    expect(preservedPrintLines).toHaveLength(2);
+    expect(preservedPrintLines.every((line) => line.categoryId === null)).toBe(true);
     // #98 history is an AuditEvent, not a separate table. Exercise the real write.
     for (const member of ["membership_horizon_admin", "membership_chengguang_owner"]) {
       const actor = await db.actor(member),
@@ -76,6 +98,7 @@ test("full CLI reload covers every used tenant table and preserves other synthet
     ).rows[0];
     await cli("db:seed");
     await cli("db:verify");
+    expect(await printLines()).toEqual(preservedPrintLines);
     expect(
       (await db.sql.query(`SELECT id FROM "AssistantTurnTiming" WHERE id='used_timing'`)).rows,
     ).toEqual([]);

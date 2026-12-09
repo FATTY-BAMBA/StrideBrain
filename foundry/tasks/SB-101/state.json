@@ -2,24 +2,26 @@
   "issue": 101,
   "branch": "build/sb-101-print-flow",
   "base": "9aead11",
-  "status": "awaiting-hosted-acceptance",
+  "status": "awaiting-review",
   "sourceOwnerCommentIds": [
     7506161611,
     7506714761,
     7508318988,
-    7517088148
+    7517088148,
+    7540118940
   ],
-  "fixRounds": 1,
+  "fixRounds": 2,
   "hostedAcceptance": "waiting for Product Director",
   "files": "synthetic only",
   "pullRequest": 104,
   "automationId": "ec830989-38d8-4544-bdbf-d845b5dfddf6",
   "localCheck": "passed: 276 files, 2375 tests, build, database-trip and request-timing gates; VITEST_MAX_WORKERS=1",
   "browserEvidence": "passed: synthetic owner and Viewer, en/zh-TW, 390px, modal keyboard, one A4 page",
-  "fixRoundDate": "2026-12-08",
+  "fixRoundDate": "2026-12-09",
   "handledReviewCommentIds": [
     7517088148,
-    7531499731
+    7531499731,
+    7540118940
   ],
   "reviewAcceptedCommit": "7e24540",
   "reviewAcceptanceCommentId": 7531499731

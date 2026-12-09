@@ -47,3 +47,13 @@ Not verified in this round: hosted Storage/upload/download transport, browser do
 ## Reviewer acceptance — 9 December 2026 (Asia/Taipei)
 
 Owner-authored [comment 7531499731](https://github.com/FATTY-BAMBA/StrideBrain/pull/104#issuecomment-7531499731) verifies fix round 1 on `7e24540`, confirms green CI, and accepts the ASCII object keys, original filenames and download-parameter correction. No further code fix requested; the fix-round count remains one. Hosted acceptance waits for the Product Director's private test-site bucket, three Storage variables and synthetic artwork seed. This record changes documentation/state only; the accepted code and its test evidence are unchanged.
+
+## Fix round 2 — 9 December 2026 (Asia/Taipei)
+
+Owner-authored review [7540118940](https://github.com/FATTY-BAMBA/StrideBrain/pull/104#issuecomment-7540118940) reports a hosted `reload-seed` failure on uncategorized print quote lines. The work-category backfill now filters `q.key IS NOT NULL` after the union, covering nullable scalar keys and null array elements without inventing a category. No existing migration or hosted data changed.
+
+Reviewed every SQL file in the canonical `db:seed` command for `UNION`/`unnest` key backfills: `firm-work-categories.sql` is the only matching writer. The adjacent `firm-job-types-and-units.sql` and `firm-client-types.sql` backfills use non-null `Project.subtype`, `QuoteItem.unit`, and `Client.clientType`; no other fixture required this change. Verification-only unions do not insert catalogue rows.
+
+The existing full CLI used-database test now seeds, inserts a synthetic print quote with two null-category lines and a null-category section, then runs `db:seed` and `db:verify` again. It verifies that the print lines and their amounts survive unchanged, alongside its existing tenant-preservation and trigger checks. Before the fix it reproduced the exact failing row `(null, org_chengguang, null, null, null, 9999, ...)`. After the filter, both focused tests pass, including the full CLI reseed and verification (65 seconds). `npm run check` also passed with `VITEST_MAX_WORKERS=1`: 276 files / 2,375 tests, optimized build, unchanged database-trip budgets and request-timing gates. No tests skipped or limits relaxed. CI for the pushed commit is reported in the Builder comment.
+
+Not verified: hosted reload or hosted acceptance. The reviewer reports that the Product Director has configured the test bucket and Preview variables; this is reported context, not agent verification. The Director must rerun the Test site workflow. No hosted action or paid evaluation was performed. No UI changes or new screenshots.
