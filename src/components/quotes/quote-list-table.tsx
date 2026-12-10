@@ -11,18 +11,22 @@ import styles from "@/components/ui/ui.module.css";
 export function QuoteListTable({
   rows,
   locale,
+  emptyMessage,
+  jobLabel,
 }: {
   rows: readonly QuoteListRow[];
   locale: Locale;
+  emptyMessage?: string;
+  jobLabel?: string;
 }) {
   const c = quoteListCopy(locale);
-  if (!rows.length) return <EmptyState title={c.empty} />;
+  if (!rows.length) return <EmptyState title={emptyMessage ?? c.empty} />;
   return (
     <Table
       caption={c.title}
       headings={[
         { label: c.number },
-        { label: c.job },
+        { label: jobLabel ?? c.job },
         { label: c.client },
         { label: c.status },
         { label: c.total, numeric: true },

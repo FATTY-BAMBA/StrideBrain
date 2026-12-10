@@ -1,6 +1,6 @@
 "use client";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { Route } from "next";
@@ -25,6 +25,7 @@ import { quoteIssueCopy, quoteIssueBlockerText } from "@/modules/localization/qu
 import { quoteDocumentCopy } from "@/modules/localization/quote-document";
 import { categoryLabel } from "@/modules/localization/jobs";
 import { formatMoney } from "@/modules/finance/format-money";
+import { Badge } from "@/components/ui/badge";
 import styles from "./quote-issue.module.css";
 export type IssueView = Extract<
   Awaited<ReturnType<GetQuoteIssue["execute"]>>,
@@ -37,7 +38,11 @@ export function QuoteIssuePanel({
   externalActions = false,
   onReviewChange,
   onOptionsChange,
+  dirty = false,
+  draftVersion,
 }: {
+  dirty?: boolean;
+  draftVersion?: number | null;
   view: IssueView;
   locale: Locale;
   disabled?: boolean;
@@ -55,6 +60,7 @@ export function QuoteIssuePanel({
   const [transitionPending, start] = useTransition(),
     [message, setMessage] = useState("");
   const pending = transitionPending || disabled;
+  const settingsRef = useRef<HTMLDetailsElement>(null);
   const [key, setKey] = useState(() => crypto.randomUUID());
   const [accepting, setAccepting] = useState(false);
   const [date, setDate] = useState(view.today),
@@ -140,6 +146,7 @@ export function QuoteIssuePanel({
     });
   }
   function prepare() {
+    if (settingsRef.current) settingsRef.current.open = true;
     if (pending) return;
     start(async () => {
       setMessage("");
@@ -167,7 +174,11 @@ export function QuoteIssuePanel({
       {view.issued && (
         <div>
           <h3>
-            {copy.issued} · {view.issued.status === "ACCEPTED" ? copy.ACCEPTED : copy.ISSUED}
+            {view.issued.documentNumber}{" "}
+            <Badge
+              status={view.issued.status === "ACCEPTED" ? "ACCEPTED" : "ISSUED"}
+              locale={locale}
+            />
           </h3>
           <dl className={styles.summary}>
             <dt>{copy.number}</dt>
@@ -183,6 +194,7 @@ export function QuoteIssuePanel({
           </dl>
           <div className={styles.actions}>
             <a
+              className={styles.button}
               href={`/api/quotes/${encodeURIComponent(view.issued.id)}/pdf`}
               target="_blank"
               rel="noreferrer"
@@ -260,7 +272,7 @@ export function QuoteIssuePanel({
                   </button>
                   <button
                     type="button"
-                    className={styles.button}
+                    className={`${styles.button} ${!externalActions ? styles.primary : ""}`}
                     disabled={pending}
                     onClick={() => {
                       mutation("accept", { versionId: view.issued!.id, date, note });
@@ -271,7 +283,10 @@ export function QuoteIssuePanel({
                   </button>
                 </div>
               ) : (
-                <button className={styles.button} disabled={pending}>
+                <button
+                  className={`${styles.button} ${!externalActions ? styles.primary : ""}`}
+                  disabled={pending}
+                >
                   {copy.accept}
                 </button>
               )}
@@ -281,53 +296,63 @@ export function QuoteIssuePanel({
       )}
       {view.status === "DRAFT" ? (
         <>
-          <p>{copy.savedOnly}</p>
-          <div className={styles.fields}>
-            <label>
-              {copy.language}
-              <select
-                value={options.language}
+          <h3>
+            {view.projectKey} ·{" "}
+            {draftVersion
+              ? docCopy.saveStateSaved.replace("{version}", String(draftVersion))
+              : docCopy.saveStateUnsaved}{" "}
+            <Badge status="DRAFT" locale={locale} />
+          </h3>
+          {dirty && <p>{copy.savedOnly}</p>}
+          <details ref={settingsRef}>
+            <summary>{docCopy.issueSettings}</summary>
+            <div className={styles.fields}>
+              <label>
+                {copy.language}
+                <select
+                  value={options.language}
+                  disabled={pending}
+                  onChange={(e) =>
+                    update({
+                      language: e.target.value as Locale,
+                      terms: e.target.value === "en" ? view.termsEn : view.termsZhTw,
+                    })
+                  }
+                >
+                  <option value="zh-TW">繁體中文</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <label>
+                {copy.validUntil}
+                <input
+                  type="date"
+                  min={view.today}
+                  value={options.validUntil ?? ""}
+                  disabled={pending}
+                  onChange={(e) => update({ validUntil: e.target.value })}
+                />
+              </label>
+              <label>
+                {copy.attention}
+                <input
+                  maxLength={200}
+                  value={options.attention}
+                  disabled={pending}
+                  onChange={(e) => update({ attention: e.target.value })}
+                />
+              </label>
+            </div>
+            <label className={styles.label}>
+              {copy.terms}
+              <textarea
+                maxLength={10000}
+                value={options.terms ?? ""}
                 disabled={pending}
-                onChange={(e) =>
-                  update({
-                    language: e.target.value as Locale,
-                    terms: e.target.value === "en" ? view.termsEn : view.termsZhTw,
-                  })
-                }
-              >
-                <option value="zh-TW">繁體中文</option>
-                <option value="en">English</option>
-              </select>
-            </label>
-            <label>
-              {copy.validUntil}
-              <input
-                type="date"
-                min={view.today}
-                value={options.validUntil ?? ""}
-                disabled={pending}
-                onChange={(e) => update({ validUntil: e.target.value })}
+                onChange={(e) => update({ terms: e.target.value })}
               />
             </label>
-            <label>
-              {copy.attention}
-              <input
-                maxLength={200}
-                value={options.attention}
-                disabled={pending}
-                onChange={(e) => update({ attention: e.target.value })}
-              />
-            </label>
-          </div>
-          <label className={styles.label}>
-            {copy.terms}
-            <textarea
-              maxLength={10000}
-              value={options.terms ?? ""}
-              disabled={pending}
-              onChange={(e) => update({ terms: e.target.value })}
-            />
-          </label>
+          </details>
           <form
             id="quote-document-preview"
             onSubmit={(event) => {
@@ -505,7 +530,7 @@ export function QuoteIssuePanel({
             </div>
           )}
         </>
-      ) : (
+      ) : !view.issued ? (
         <p>
           {!view.versionId
             ? copy.noDraft
@@ -513,7 +538,7 @@ export function QuoteIssuePanel({
               ? docCopy.unavailableIssue
               : copy.fixedDocument}
         </p>
-      )}
+      ) : null}
       {!!view.conflicts.length && (
         <div>
           <h3>{copy.conflicts}</h3>

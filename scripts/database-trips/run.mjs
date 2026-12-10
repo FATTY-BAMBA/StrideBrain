@@ -257,12 +257,14 @@ export async function countDatabaseTrips({
             .selectOption(i % 2 ? "DISCOVERY" : "QUOTE_REVIEW");
           button = form.getByRole("button", { name: "Save stage", exact: true });
         } else {
+          const applyDiscount = page.getByRole("button", { name: "+ Apply discount", exact: true });
+          if (await applyDiscount.isVisible()) await applyDiscount.click();
           const preview = responseFor(
             (r) => r.request().method() === "POST" && r.url().includes(path),
           );
           await page.getByLabel("Discount amount", { exact: true }).fill(String((i % 2) + 1));
           await bounded("preview headers", () => preview);
-          await bounded("preview rendered", () => page.locator("footer dl").waitFor());
+          await bounded("preview rendered", () => page.locator("[data-quote-totals] dl").waitFor());
           await bounded("preview completed", snapshot);
           button = page.getByRole("button", { name: "Save draft", exact: true });
         }

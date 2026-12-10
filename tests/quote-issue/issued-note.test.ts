@@ -57,6 +57,23 @@ it.each(["en", "zh-TW"] as const)(
       expect(html(restricted)).toContain(copy.fixedDocument);
       expect(html(restricted)).not.toContain(copy.revise);
     }
+    const issuedOwner = renderToStaticMarkup(
+      createElement(QuoteIssuePanel, { view: { ...view, canAccept: true }, locale }),
+    );
+    expect(issuedOwner.match(/class="[^"]*primary/g) ?? []).toHaveLength(1);
+    const revision = renderToStaticMarkup(
+      createElement(QuoteIssuePanel, {
+        view: { ...view, canAccept: true, status: "DRAFT" },
+        locale,
+        externalActions: true,
+        draftVersion: 2,
+      }),
+    );
+    expect(revision).not.toMatch(/class="[^"]*primary/);
+    expect(revision).toContain(view.issued!.documentNumber);
+    expect(revision).toContain(view.projectKey);
+    expect(revision).not.toContain(copy.savedOnly);
+    expect(revision).toContain(copy.accept);
     const accepted = html({
       ...view,
       status: "ACCEPTED",

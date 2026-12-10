@@ -2,18 +2,23 @@
   "issue": 110,
   "branch": "build/sb-110-quote-editor",
   "base": "4f88bdb5bf0dc457edd923aa0d25af79b2539da9",
-  "status": "awaiting-clarification",
-  "handledReviewCommentIds": [],
+  "status": "in-review",
+  "handledReviewCommentIds": [
+    7602186313,
+    7602272526,
+    7602272945,
+    7602579876
+  ],
   "fixRounds": 0,
   "automationId": "b820910e-2309-4e3e-8013-3fff67fa93ac",
   "hostedAcceptance": "waiting for the Product Director",
-  "localCheck": "pending; task documents only",
+  "localCheck": "passed: npm run check, 2413 tests / 280 files, build, database trips and request timing; browser evidence 3/3",
   "heldIssue": 107,
   "pullRequest": 111,
   "sourceOwnerCommentIds": [
     7602186313,
     7602272526,
-    7602272945
-  ],
-  "pendingClarification": "Primary action when an issued quote and newer draft revision appear together"
+    7602272945,
+    7602579876
+  ]
 }

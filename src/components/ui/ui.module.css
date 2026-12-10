@@ -599,3 +599,7 @@
 .stacked .table td {
   overflow-wrap: anywhere;
 }
+
+.quotePage {
+  width: min(100%, var(--content-width));
+}

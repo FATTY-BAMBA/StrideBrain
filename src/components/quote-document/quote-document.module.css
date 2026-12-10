@@ -88,7 +88,7 @@
 .table {
   border-collapse: collapse;
   width: 100%;
-  min-width: var(--table-min-width);
+  min-width: 0;
   table-layout: fixed;
 }
 .table th {
@@ -111,16 +111,16 @@
   overflow-wrap: anywhere;
 }
 .table th:first-child {
-  width: 7%;
+  width: 4%;
 }
 .table th:nth-child(2) {
-  width: 26%;
+  width: 25%;
 }
 .table th:nth-child(3) {
   width: 8%;
 }
 .table th:nth-child(4) {
-  width: 9%;
+  width: 10%;
 }
 .table th:nth-child(5) {
   width: 14%;
@@ -129,11 +129,11 @@
   width: 16%;
 }
 .table th:nth-child(7) {
-  width: 20%;
+  width: 17%;
 }
 .table input,
 .table textarea {
-  border: var(--rule-hairline) solid transparent;
+  border: var(--rule-hairline) solid var(--line-control);
   border-radius: var(--radius-cell);
   background: var(--canvas);
   color: var(--ink);
@@ -153,7 +153,9 @@
   opacity: 1;
 }
 .table textarea {
-  resize: vertical;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
 }
 .table small {
   display: block;
@@ -251,16 +253,13 @@
   .document {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    height: calc(100dvh - var(--document-top, var(--space-48) * 7) - var(--space-16));
-    min-height: calc(var(--control-default) * 8);
   }
   .document > form {
     min-height: 0;
     overflow: hidden;
   }
   .document .scroll {
-    height: 100%;
-    max-height: none;
+    max-height: 65vh;
   }
 }
 
@@ -288,4 +287,144 @@
 
 .referenceSection {
   margin-top: var(--space-24);
+}
+
+.saveBadge {
+  display: inline-block;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-lead);
+  background: var(--surface-subtle);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-control);
+  vertical-align: middle;
+}
+.stale {
+  color: var(--muted);
+}
+.table [aria-invalid="true"],
+.settings [aria-invalid="true"] {
+  border-color: var(--danger);
+  outline: var(--rule-hairline) solid var(--danger);
+}
+.rowMenu summary {
+  min-height: var(--control-default);
+  min-width: var(--control-default);
+  cursor: pointer;
+  text-align: center;
+  list-style: none;
+}
+.rowMenu .controls {
+  flex-direction: column;
+}
+.bottomBar {
+  display: none;
+}
+.table th:nth-child(8) {
+  width: 6%;
+}
+.table td .numeric {
+  display: block;
+}
+@media (min-width: 1101px) {
+  .aside {
+    position: sticky;
+    top: var(--space-16);
+    max-height: calc(100dvh - var(--space-32));
+    overflow-y: auto;
+  }
+}
+@media (max-width: 1100px) {
+  .workspace {
+    padding-bottom: calc(var(--control-default) * 3);
+  }
+  .bottomBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 5;
+    background: var(--canvas);
+    border-top: var(--rule-section) solid var(--line-strong);
+    padding: var(--space-8) var(--space-16);
+  }
+  .bottomBar strong {
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media (max-width: 600px) {
+  .table {
+    min-width: 0;
+    table-layout: auto;
+  }
+  .table thead {
+    display: none;
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+  .table tr {
+    border-bottom: var(--rule-section) solid var(--line-strong);
+    padding-block: var(--space-8);
+  }
+  .table td {
+    border-bottom: 0;
+  }
+  .table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-caption);
+  }
+  .table .numeric {
+    text-align: right;
+  }
+  .sectionHeader {
+    display: grid;
+  }
+  .scroll {
+    max-height: none;
+    overflow: visible;
+  }
+  .totals dl {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 1100px) {
+  .workspace > header button[form="quote-document-save"],
+  .workspace > header button[form="quote-document-prepare"] {
+    display: none;
+  }
+}
+@media (min-width: 1101px) {
+  .totals {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+  }
+}
+
+@media (max-width: 600px) {
+  .table tr[data-quote-line] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .table tr[data-quote-line] > td:first-child,
+  .table tr[data-quote-line] > td:nth-child(2),
+  .table tr[data-quote-line] > td[data-field="unit"],
+  .table tr[data-quote-line] > td[data-field="remark"],
+  .table tr[data-quote-line] > td:last-child {
+    grid-column: 1 / -1;
+  }
+  .table tr[data-line-kind="PERCENTAGE"] > td {
+    grid-column: 1 / -1;
+  }
 }

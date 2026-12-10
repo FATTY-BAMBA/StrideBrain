@@ -1,6 +1,6 @@
 # Build contract
 
-Status: early draft; waiting for a presentation-state clarification on the PR.
+Status: implemented and locally verified; awaiting review and Product Director hosted acceptance.
 
 1. Preserve the existing server calculation/save/issue contracts and financial rules.
    No schema, domain, repository or application changes are planned.
@@ -42,9 +42,9 @@ area; the comparison keeps its relative position above the issue area. Addition 
 supersedes the earlier instruction to leave the issue section unchanged. Include
 acceptance checks 13–16. These additions are initial scope, not a fix round.
 
-Pending: a revision can show an issued quote and a newer draft together. Item 4 makes
-Save/Prepare primary for the draft, while addition B makes acceptance primary for
-the issued quote. Clarify which wins in that combined view; preserve both actions
-and all existing permissions. No implementation until the answer.
+PR comment 7602579876 resolves primary-action priority: the current editable draft
+wins (Save while dirty, Prepare while saved); acceptance for the older issued quote
+stays secondary. Without an editable revision acceptance is primary. Each action
+group identifies its version and state. No fix round used.
 
 Keep one draft PR; hosted acceptance waits for the Product Director.

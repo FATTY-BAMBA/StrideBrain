@@ -147,7 +147,7 @@ it.each(["en", "zh-TW"] as const)(
       root.render(createElement(QuoteDocumentEditor, { initial: view(), issue: null, locale })),
     );
     expect(host.querySelectorAll("#quote-document-save table")).toHaveLength(1);
-    expect(host.querySelectorAll("#quote-document-save thead th")).toHaveLength(7);
+    expect(host.querySelectorAll("#quote-document-save thead th")).toHaveLength(8);
     expect(host.querySelectorAll("#quote-document-save tbody[data-section]")).toHaveLength(2);
     expect(
       host.querySelector("#quote-document-save tbody tr td:nth-child(2)")?.textContent,
@@ -169,7 +169,7 @@ it.each(["en", "zh-TW"] as const)(
       false,
     );
     expect(mock.save).not.toHaveBeenCalled();
-    expect(host.textContent).toContain(docCopy.unsaved);
+    expect(host.textContent).toContain(docCopy.saveStateUnsaved);
   },
 );
 it("does not offer Use when any mapped section already has a line", async () => {
@@ -430,13 +430,13 @@ it.each(["en", "zh-TW"] as const)(
     )!;
     expect(input.value).toBe("");
     expect(input.placeholder).toBe("優惠折讓");
-    expect(host.querySelector("footer")?.textContent).toContain("優惠折讓");
+    expect(host.querySelector("[data-quote-totals]")?.textContent).toContain("優惠折讓");
     await act(async () => {
       language.value = "en";
       language.dispatchEvent(new Event("change", { bubbles: true }));
     });
     expect(input.placeholder).toBe("Discount");
-    expect(host.querySelector("footer")?.textContent).toContain("Discount");
+    expect(host.querySelector("[data-quote-totals]")?.textContent).toContain("Discount");
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
         input,
@@ -532,7 +532,7 @@ it("resets the untyped discount default with the language selector when a saved 
     language.value = "en";
     language.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  expect(host.querySelector("footer")?.textContent).toContain("Discount");
+  expect(host.querySelector("[data-quote-totals]")?.textContent).toContain("Discount");
   await act(async () =>
     root.render(
       createElement(QuoteDocumentEditor, {
@@ -545,7 +545,7 @@ it("resets the untyped discount default with the language selector when a saved 
     [...select.options].some((option) => option.value === "en"),
   )!;
   expect(resetLanguage.value).toBe("zh-TW");
-  expect(host.querySelector("footer")?.textContent).toContain("優惠折讓");
+  expect(host.querySelector("[data-quote-totals]")?.textContent).toContain("優惠折讓");
 });
 
 it("keeps save available while comparison loading or Run is pending, then retains editing after a failure", async () => {
@@ -700,13 +700,13 @@ it.each(["en", "zh-TW"] as const)("omits a zero discount in screen totals (%s)",
       createElement(QuoteDocumentEditor, { initial: view(true), issue: draftIssue(), locale }),
     ),
   );
-  expect(host.querySelector("footer")?.textContent).not.toContain("NT$-0");
-  expect([...host.querySelectorAll("footer dt")].map((n) => n.textContent)).not.toContain(
-    "Discount",
-  );
-  expect([...host.querySelectorAll("footer dt")].map((n) => n.textContent)).not.toContain(
-    "優惠折讓",
-  );
+  expect(host.querySelector("[data-quote-totals]")?.textContent).not.toContain("NT$-0");
+  expect(
+    [...host.querySelectorAll("[data-quote-totals] dt")].map((n) => n.textContent),
+  ).not.toContain("Discount");
+  expect(
+    [...host.querySelectorAll("[data-quote-totals] dt")].map((n) => n.textContent),
+  ).not.toContain("優惠折讓");
 });
 
 it("starts a print quote with the current item, without asking for a section title", async () => {
@@ -726,4 +726,181 @@ it("starts a print quote with the current item, without asking for a section tit
   expect(
     [...host.querySelectorAll("input")].some((input) => input.value === "Updated synthetic item"),
   ).toBe(true);
+});
+
+async function inputValue(label: string, value: string) {
+  const field = host.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+    `[aria-label="${label}"]`,
+  )!;
+  expect(field).not.toBeNull();
+  await act(() => {
+    const proto =
+      field instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+it.each(["en", "zh-TW"] as const)(
+  "keeps last totals and marks only touched incomplete fields (%s)",
+  async (locale) => {
+    const initial = view(true),
+      copy = quoteDocumentCopy(locale);
+    await act(() =>
+      root.render(createElement(QuoteDocumentEditor, { initial, issue: draftIssue(), locale })),
+    );
+    const before = host.querySelector("[data-quote-totals]")!.textContent;
+    await act(() => button(copy.addItem).click());
+    expect(host.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
+    expect(host.querySelector("[data-quote-totals]")!.textContent).toBe(before);
+    await inputValue(`${copy.item} 1.2`, "New item");
+    expect(host.querySelectorAll('[aria-invalid="true"]')).toHaveLength(3);
+    expect(host.querySelector("[data-quote-totals]")!.textContent).toContain(
+      copy.incomplete.replace("{count}", "3"),
+    );
+    expect(
+      host.querySelector(`[aria-label="${copy.price} 1.2"]`)?.getAttribute("aria-invalid"),
+    ).toBe("true");
+    expect(host.querySelector(`[aria-label="${copy.amount} 1.2"]`)?.textContent).toBe("—");
+    expect(host.textContent).not.toContain(copy.invalid);
+  },
+);
+it("starts one untouched empty item, focuses it, then marks required fields on Save", async () => {
+  const initial = { ...view(), saved: null } as Extract<QuoteDraftView, { kind: "AVAILABLE" }>;
+  await act(() =>
+    root.render(createElement(QuoteDocumentEditor, { initial, issue: null, locale: "en" })),
+  );
+  expect(host.querySelectorAll('textarea[aria-label="Item 1.1"]')).toHaveLength(1);
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("Item 1.1");
+  expect(host.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
+  await act(() =>
+    host
+      .querySelector("#quote-document-save")!
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+  );
+  expect(host.querySelectorAll('[aria-invalid="true"]')).toHaveLength(4);
+  expect(mock.save).not.toHaveBeenCalled();
+});
+it("duplicates below with a new id; held amounts never move into the new row", async () => {
+  const initial = view(true);
+  await act(() =>
+    root.render(createElement(QuoteDocumentEditor, { initial, issue: null, locale: "en" })),
+  );
+  const amount = host.querySelector('[aria-label="Amount 1.1"]')!.textContent;
+  await act(() => button("Duplicate item").click());
+  expect(host.querySelector('[aria-label="Amount 1.1"]')!.textContent).toBe(amount);
+  expect(host.querySelector('[aria-label="Amount 1.2"]')!.textContent).toBe("—");
+  const lines = host.querySelectorAll('textarea[aria-label^="Item"]');
+  expect((lines[0] as HTMLTextAreaElement).value).toBe((lines[1] as HTMLTextAreaElement).value);
+  const menus = host.querySelectorAll<HTMLDetailsElement>(
+    'details:has(summary[aria-label^="Line actions"])',
+  );
+  await act(() =>
+    [...menus[1]!.querySelectorAll("button")].find((b) => b.textContent === "Move up")!.click(),
+  );
+  expect(host.querySelector('[aria-label="Amount 1.1"]')!.textContent).toBe("—");
+  expect(host.querySelector('[aria-label="Amount 1.2"]')!.textContent).toBe(amount);
+});
+it("keeps valid saved amounts when preview fails and retries without saving", async () => {
+  vi.useFakeTimers();
+  try {
+    const initial = view(true);
+    mock.totals.mockResolvedValue(null);
+    await act(() =>
+      root.render(createElement(QuoteDocumentEditor, { initial, issue: null, locale: "en" })),
+    );
+    const before = host.querySelector('[aria-label="Amount 1.1"]')!.textContent;
+    await inputValue("Unit price 1.1", "20");
+    await act(() => vi.advanceTimersByTimeAsync(350));
+    expect(host.textContent).toContain("Amounts could not be updated. Try again.");
+    expect(host.querySelector('[aria-label="Amount 1.1"]')!.textContent).toBe(before);
+    expect(host.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
+    expect(button(quoteDraftCopy("en").save).disabled).toBe(false);
+    const calls = mock.totals.mock.calls.length;
+    await act(() => button("Retry").click());
+    await act(() => vi.advanceTimersByTimeAsync(350));
+    expect(mock.totals.mock.calls.length).toBe(calls + 1);
+    expect(mock.save).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it("renders read-only document cells as text without labels or input controls", async () => {
+  const initial = { ...view(true), canDraft: false };
+  await act(() =>
+    root.render(createElement(QuoteDocumentEditor, { initial, issue: null, locale: "en" })),
+  );
+  const form = host.querySelector("#quote-document-save")!;
+  expect(form.querySelectorAll("input,textarea,select,summary")).toHaveLength(0);
+  expect(form.textContent).not.toContain("Section title");
+  expect(form.textContent).not.toContain("Pricing category");
+  expect(host.textContent).toContain("Read-only");
+});
+
+it("makes Save primary while dirty, Prepare primary when saved, and keeps preview outline", async () => {
+  await act(() =>
+    root.render(
+      createElement(QuoteDocumentEditor, {
+        initial: view(true),
+        issue: draftIssue(),
+        locale: "en",
+      }),
+    ),
+  );
+  expect(host.querySelector('header button[form="quote-document-save"]')?.className).not.toContain(
+    "primary",
+  );
+  expect(host.querySelector('header button[form="quote-document-prepare"]')?.className).toContain(
+    "primary",
+  );
+  expect(host.querySelector('header button[form="quote-document-preview"]')?.className).toContain(
+    "outline",
+  );
+  await inputValue("Unit price 1.1", "20");
+  expect(host.querySelector('header button[form="quote-document-save"]')?.className).toContain(
+    "primary",
+  );
+  expect(
+    host.querySelector('header button[form="quote-document-prepare"]')?.className,
+  ).not.toContain("primary");
+});
+it("returns keyboard focus to a surviving control after removing a line", async () => {
+  await act(() =>
+    root.render(
+      createElement(QuoteDocumentEditor, { initial: view(true), issue: null, locale: "en" }),
+    ),
+  );
+  await act(() => button("Duplicate item").click());
+  const menu = host.querySelector<HTMLElement>('summary[aria-label="Line actions 1.1"]')!;
+  menu.focus();
+  await act(async () => {
+    [...menu.parentElement!.querySelectorAll("button")]
+      .find((node) => node.textContent === "Remove")!
+      .click();
+  });
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  });
+  expect(document.activeElement).not.toBe(document.body);
+  expect(document.activeElement?.isConnected).toBe(true);
+  expect(host.querySelectorAll('summary[aria-label^="Line actions"]')).toHaveLength(1);
+});
+it("keeps edits and reports a transport failure when Save fails", async () => {
+  mock.save.mockRejectedValueOnce(new Error("offline"));
+  await act(() =>
+    root.render(
+      createElement(QuoteDocumentEditor, { initial: view(true), issue: null, locale: "en" }),
+    ),
+  );
+  await inputValue("Unit price 1.1", "27");
+  await act(() =>
+    host
+      .querySelector("#quote-document-save")!
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+  );
+  expect(host.textContent).toContain(quoteDraftCopy("en").UNAVAILABLE);
+  expect((host.querySelector('[aria-label="Unit price 1.1"]') as HTMLInputElement).value).toBe(
+    "27",
+  );
 });

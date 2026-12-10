@@ -15,6 +15,7 @@ import { QuoteListTable } from "@/components/quotes/quote-list-table";
 import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
 import { createQuoteListService } from "@/lib/server/quote-list-services";
 import { isSupportedLocale } from "@/modules/localization/config";
+import { templateCopy, tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { quoteListCopy } from "@/modules/localization/quote-list";
 import { QUOTE_LIST_STATUSES } from "@/modules/quotes/domain/quote-list";
 export default async function QuotesPage({
@@ -28,9 +29,13 @@ export default async function QuotesPage({
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
-    const c = quoteListCopy(locale),
-      search = await searchParams,
+    const search = await searchParams,
       context = await resolveServerRuntimeContext();
+    const c = templateCopy(quoteListCopy(locale), locale, context?.firmLists);
+    const emptyMessage =
+      locale === "en" && tradeTemplate(context?.firmLists).jobNameEn === "Order"
+        ? "No quotes yet. Create the first one from an order's Quote tab."
+        : c.firstQuote;
     const status = search.status || null,
       page = search.page === undefined ? 1 : Number(search.page);
     const result = context
@@ -71,7 +76,12 @@ export default async function QuotesPage({
         </FilterForm>
         {result?.kind === "AVAILABLE" ? (
           <>
-            <QuoteListTable rows={result.rows} locale={locale} />
+            <QuoteListTable
+              rows={result.rows}
+              locale={locale}
+              jobLabel={c.job}
+              emptyMessage={!status && page === 1 ? emptyMessage : c.empty}
+            />
             <nav className={styles.pagination} aria-label={c.title}>
               {page > 1 && <Link href={href(page - 1)}>{c.previous}</Link>}
               {result.hasMore && <Link href={href(page + 1)}>{c.next}</Link>}
