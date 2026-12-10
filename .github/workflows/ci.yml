@@ -58,6 +58,9 @@ jobs:
       - name: Install browser for database-trip budgets
         run: npx --no-install playwright install --with-deps chromium
 
+      - name: Install local operator PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
       - name: Validate Prisma schema
         run: npm run db:validate
 
@@ -81,6 +84,15 @@ jobs:
       # exactly as on a developer machine; that setup does not exercise the Prisma CLI.
       - name: Run complete check with isolated databases
         run: npm run check
+
+      - name: Attach sign-in browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: sign-in-browser-failure
+          path: test-results/sign-in/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high

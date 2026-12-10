@@ -1,0 +1,40 @@
+{
+  "baseline": "6577deb",
+  "error": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#sign-in-code') to be visible\n",
+  "url": "http://localhost:43213/zh-TW/sign-in?",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://localhost:43213/zh-TW/sign-in?returnTo=%2Fzh-TW"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:43213/api/auth/email-otp/send-verification-otp"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:43213/api/auth/sign-in/email-otp"
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:43213/zh-TW/sign-in/complete?returnTo=%2Fzh-TW"
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:43213/zh-TW"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:43213/api/sign-in/logout"
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:43213/zh-TW/sign-in"
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:43213/zh-TW/sign-in?"
+    }
+  ],
+  "email": ""
+}

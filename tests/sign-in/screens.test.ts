@@ -6,8 +6,12 @@ import { afterEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   path: "/en/sign-in",
   push: vi.fn(),
+  navigateIdentity: vi.fn(),
   refresh: vi.fn(),
   change: vi.fn(async () => ({ kind: "SUCCESS" })),
+}));
+vi.mock("@/components/sign-in/navigate-identity", () => ({
+  navigateIdentity: mocks.navigateIdentity,
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.path,
@@ -221,7 +225,7 @@ it("shows invalid-email copy, allows changing address after sending, and routes 
         .querySelector("form")!
         .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
     );
-    expect(mocks.push).toHaveBeenCalledWith("/en/no-access");
+    expect(mocks.navigateIdentity).toHaveBeenCalledWith("/en/no-access");
   } finally {
     await act(async () => root.unmount());
   }
@@ -423,4 +427,14 @@ it("keeps opening assignments first, never reorders on ticks, and searches compl
   } finally {
     await act(async () => root.unmount());
   }
+});
+
+it("server HTML keeps the address editable but sign-in buttons unavailable before hydration", () => {
+  const host = document.createElement("div");
+  host.innerHTML = renderToStaticMarkup(
+    createElement(SignInForm, { locale: "en", returnTo: "/en" }),
+  );
+  expect(host.querySelector<HTMLInputElement>("#sign-in-email")?.disabled).toBe(false);
+  expect(button(host, "Email me a code").disabled).toBe(true);
+  expect(button(host, "Continue with Google").disabled).toBe(true);
 });

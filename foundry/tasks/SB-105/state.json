@@ -1,0 +1,26 @@
+{
+  "issue": 105,
+  "part": "4a",
+  "branch": "build/sb-105-company-create",
+  "base": "79bb593",
+  "status": "in-review",
+  "sourceOwnerCommentIds": [
+    7577765088
+  ],
+  "handledReviewCommentIds": [
+    7577765088,
+    7579181164,
+    7579831564,
+    7591506104,
+    7594079231
+  ],
+  "fixRounds": 3,
+  "automationId": "b820910e-2309-4e3e-8013-3fff67fa93ac",
+  "hostedAcceptance": "Director production checks recorded in review 7594079231; shell/hydration fix awaits Director after merge",
+  "pullRequest": 108,
+  "localCheck": "passed: 279 files, 2401 tests, delayed-script browser regression, build and performance budgets",
+  "implementationCommit": "bade185",
+  "ciRun": "round 3 result linked in final Builder report on PR #108",
+  "previousGreenCiRun": 48503205972,
+  "previousFailedCiRun": 48589193790
+}
