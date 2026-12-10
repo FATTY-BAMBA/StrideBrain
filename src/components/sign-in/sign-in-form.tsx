@@ -1,6 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
-import type { Route } from "next";
+import { navigateIdentity } from "./navigate-identity";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/modules/localization/config";
@@ -21,8 +20,7 @@ export function SignInForm({
   returnTo: string;
   initialError?: string;
 }) {
-  const c = signInCopy(locale),
-    router = useRouter();
+  const c = signInCopy(locale);
   const [email, setEmail] = useState(""),
     [code, setCode] = useState(""),
     [sent, setSent] = useState(false);
@@ -69,7 +67,7 @@ export function SignInForm({
       if (!response.ok) {
         const result = (await response.json().catch(() => null)) as { code?: string } | null;
         if (result?.code === "NO_FIRM_ACCESS") {
-          router.push(`/${locale}/no-access`);
+          navigateIdentity(`/${locale}/no-access`);
           return;
         }
         setError(
@@ -89,9 +87,7 @@ export function SignInForm({
         const result = await response.json();
         if (typeof result.url === "string") window.location.assign(result.url);
       } else if (path === "sign-in/email-otp")
-        router.push(
-          `/${locale}/sign-in/complete?returnTo=${encodeURIComponent(returnTo)}` as Route,
-        );
+        navigateIdentity(`/${locale}/sign-in/complete?returnTo=${encodeURIComponent(returnTo)}`);
       else {
         focusAfterStep.current = !sent;
         setSent(true);

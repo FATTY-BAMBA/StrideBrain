@@ -1,3 +1,4 @@
+import { localSignInMail, realShellBrowser } from "../sign-in/real-shell-browser";
 import { pageRoutes, pageDefects } from "../design/route-sweep";
 import { randomBytes } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -20,6 +21,7 @@ const suite =
     ? describe.sequential
     : describe.skip;
 suite("private quote routes through a running Next HTTP server", () => {
+  let mail: Awaited<ReturnType<typeof localSignInMail>>;
   let server: ChildProcess | undefined;
   let origin: string;
   let db: Awaited<ReturnType<typeof assistantDatabase>>;
@@ -28,35 +30,8 @@ suite("private quote routes through a running Next HTTP server", () => {
   let viewerCookie: string;
   let serverOutput = "";
   const secret = randomBytes(32).toString("base64url");
-  beforeAll(async () => {
-    if (!workerRun()) throw Error("MANAGED_LOCAL_DATABASE_REQUIRED");
-    db = await assistantDatabase();
-    const owner = await db.actor();
-    const source = await priceJob(owner);
-    await issuedPrice(owner, source, [priceItem()]);
-    const job = await priceJob(owner);
-    projectKey = job.projectKey;
-    const saved = await priceServices().save.execute(owner, {
-      projectKey,
-      baseVersionId: null,
-      preparationToken: null,
-      idempotencyKey: crypto.randomUUID(),
-      sections: [{ title: "Ceilings", categoryId: "DEMOLITION_CEILING", lines: [priceItem()] }],
-      discount: { label: "", amount: "0" },
-    });
-    expect(saved.kind).toBe("SAVED");
-    const sessions = new DemoSessionService(
-      new PrismaDemoSessionRepository(getPrismaClient() as unknown as PrismaDemoSessionDatabase),
-      secret,
-    );
-    ownerCookie = (await sessions.issueForMembership("membership_horizon_admin", {
-      locale: "zh-TW",
-      ttlSeconds: 3600,
-    }))!.setCookie.split(";")[0]!;
-    viewerCookie = (await sessions.issueForMembership("membership_horizon_viewer", {
-      locale: "zh-TW",
-      ttlSeconds: 3600,
-    }))!.setCookie.split(";")[0]!;
+  async function startServer(real = false) {
+    serverOutput = "";
     const socket = createServer();
     socket.listen(0, "127.0.0.1");
     await once(socket, "listening");
@@ -80,6 +55,14 @@ suite("private quote routes through a running Next HTTP server", () => {
           TMPDIR: process.env.TMPDIR,
           NODE_ENV: "development",
           NEXT_TELEMETRY_DISABLED: "1",
+          NODE_OPTIONS: mail.nodeOptions,
+          STRIDEBRAIN_SIGN_IN_MODE: real ? "real" : "demo",
+          STRIDEBRAIN_AUTH_SECRET: "synthetic-real-shell-secret-at-least-32-characters",
+          STRIDEBRAIN_GOOGLE_CLIENT_ID: "synthetic",
+          STRIDEBRAIN_GOOGLE_CLIENT_SECRET: "synthetic",
+          STRIDEBRAIN_RESEND_API_KEY: "synthetic",
+          STRIDEBRAIN_MAIL_FROM: "sender@example.invalid",
+          STRIDEBRAIN_MAIL_REPLY_TO: "reply@example.invalid",
           DATABASE_URL: process.env.DATABASE_URL,
           STRIDEBRAIN_IDENTITY_DATABASE_URL: process.env.STRIDEBRAIN_IDENTITY_DATABASE_URL,
           STRIDEBRAIN_DATA_MODE: "DEMO_SYNTHETIC",
@@ -112,8 +95,8 @@ suite("private quote routes through a running Next HTTP server", () => {
         reject(Error(`NEXT_EXIT_${code}\n${serverOutput}`));
       });
     });
-  }, 90_000);
-  afterAll(async () => {
+  }
+  async function stopServer() {
     if (server && server.exitCode === null && server.signalCode === null) {
       const exited = once(server, "exit");
       server.kill("SIGTERM");
@@ -121,6 +104,42 @@ suite("private quote routes through a running Next HTTP server", () => {
       await exited;
       clearTimeout(timer);
     }
+  }
+  beforeAll(async () => {
+    if (!workerRun()) throw Error("MANAGED_LOCAL_DATABASE_REQUIRED");
+    db = await assistantDatabase();
+    mail = await localSignInMail();
+    const owner = await db.actor();
+    const source = await priceJob(owner);
+    await issuedPrice(owner, source, [priceItem()]);
+    const job = await priceJob(owner);
+    projectKey = job.projectKey;
+    const saved = await priceServices().save.execute(owner, {
+      projectKey,
+      baseVersionId: null,
+      preparationToken: null,
+      idempotencyKey: crypto.randomUUID(),
+      sections: [{ title: "Ceilings", categoryId: "DEMOLITION_CEILING", lines: [priceItem()] }],
+      discount: { label: "", amount: "0" },
+    });
+    expect(saved.kind).toBe("SAVED");
+    const sessions = new DemoSessionService(
+      new PrismaDemoSessionRepository(getPrismaClient() as unknown as PrismaDemoSessionDatabase),
+      secret,
+    );
+    ownerCookie = (await sessions.issueForMembership("membership_horizon_admin", {
+      locale: "zh-TW",
+      ttlSeconds: 3600,
+    }))!.setCookie.split(";")[0]!;
+    viewerCookie = (await sessions.issueForMembership("membership_horizon_viewer", {
+      locale: "zh-TW",
+      ttlSeconds: 3600,
+    }))!.setCookie.split(";")[0]!;
+    await startServer();
+  }, 90_000);
+  afterAll(async () => {
+    await stopServer();
+    await mail?.close();
     await db?.close();
   });
   it("sweeps every page as owner and Viewer in both languages over HTTP", async () => {
@@ -358,4 +377,9 @@ suite("private quote routes through a running Next HTTP server", () => {
     }
     expect(await getPrismaClient().comparisonRun.count()).toBe(before);
   }, 30_000);
+  it("refreshes the real identity shell after email OTP, company switch, logout and revocation without reload", async () => {
+    await stopServer();
+    await startServer(true);
+    await realShellBrowser(origin, mail);
+  }, 180_000);
 });

@@ -1,4 +1,5 @@
 "use client";
+import { navigateIdentity } from "./navigate-identity";
 import type { Route } from "next";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -128,7 +129,7 @@ export function PeopleForm({
     try {
       const result = await changePerson({ ...input, idempotencyKey: retry.current.key });
       if (result.kind === "SIGNED_OUT") {
-        router.push(signIn(locale));
+        navigateIdentity(signIn(locale));
         return;
       }
       if (result.kind === "SUCCESS" || result.kind === "MAIL_FAILED") {
@@ -461,7 +462,7 @@ export function PeopleList({
         idempotencyKey: crypto.randomUUID(),
       });
       if (result.kind === "SIGNED_OUT") {
-        router.push(signIn(locale));
+        navigateIdentity(signIn(locale));
         return;
       }
       if (result.kind === "SUCCESS" || result.kind === "MAIL_FAILED") {

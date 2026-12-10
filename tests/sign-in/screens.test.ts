@@ -6,8 +6,12 @@ import { afterEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   path: "/en/sign-in",
   push: vi.fn(),
+  navigateIdentity: vi.fn(),
   refresh: vi.fn(),
   change: vi.fn(async () => ({ kind: "SUCCESS" })),
+}));
+vi.mock("@/components/sign-in/navigate-identity", () => ({
+  navigateIdentity: mocks.navigateIdentity,
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.path,
@@ -221,7 +225,7 @@ it("shows invalid-email copy, allows changing address after sending, and routes 
         .querySelector("form")!
         .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
     );
-    expect(mocks.push).toHaveBeenCalledWith("/en/no-access");
+    expect(mocks.navigateIdentity).toHaveBeenCalledWith("/en/no-access");
   } finally {
     await act(async () => root.unmount());
   }

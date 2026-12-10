@@ -23,7 +23,9 @@ Implements only company creation, on `build/sb-105-company-create`, draft PR #10
 - Initial full run exposed the catalogue scan adjustment and an orphaned local Next server; the final run uses the fixed guard and a clean server process.
 - `git diff --check` passes. Full `npm run check` **passed** on the final implementation: formatting, design tokens, lint, TypeScript, **279 files / 2,396 tests**, production build, database-trip budgets and all ten request-timing budgets/spans/log-cardinality/model/after-work checks. Existing prisma.config.ts lint warning only; no lint errors. Local Node 24.18.1, psql 16.16, disposable PostgreSQL. Initial CI run 48493515047 failed the unchanged concurrent job-key test. CI [48494667991](https://github.com/FATTY-BAMBA/StrideBrain/actions/runs/48494667991) on bc616c5 then passed, verified from GitHub. No test was weakened.
 
-## Not verified / not performed
+## Initial implementation limitations
+
+These describe the initial delivery; the round-2 section below records later Director-hosted evidence and local browser checks.
 
 - No hosted database, deployment, migration, seed, settings or workflow changes; no paid evaluation.
 - No live Supabase service connection, production Google/email-code delivery, Sentry ingestion, or browser hosted acceptance. Local tests cover their existing invitation representation/claim and show the operator has no reporting integration; they do not substitute for those live checks.
@@ -38,3 +40,34 @@ Implements only company creation, on `build/sb-105-company-create`, draft PR #10
 - Focused verification: 2 files / 10 tests pass. Covers every code's email-free output, native command entry, visible Chinese typing and hidden email/backspace, mismatch with zero writes, real psql target/duplicate/lock-timeout/connection refusals, rollback and all earlier template/first-use tests.
 - Full `npm run check` **passed** on the final round-1 code: formatting, design checks, lint (existing prisma.config.ts warning only), TypeScript, **279 files / 2,399 tests**, production build, database-trip budgets and all ten request-timing budgets/spans/log-cardinality/model/after-work checks. CI for this new commit is pending.
 - No hosted work or paid evaluation. The reviewer proposes an internal production test company for Director acceptance; this proposal is not treated as authorization to create one. No local terminal with real credentials, live mail or hosted acceptance is claimed.
+
+## Fix round 2 — owner review 7591506104 (10–11 December 2026, Asia/Taipei)
+
+The Product Director reported production acceptance of the command at 87f8ad1: Node 24/psql 19 with verify-full, visible fields, two hidden email entries, CREATE confirmation, safe output, internal industrial-print company creation, and real email-code delivery all passed. This is Director-reported hosted evidence, not an agent-hosted test. CI [48503205972](https://github.com/FATTY-BAMBA/StrideBrain/actions/runs/48503205972) on 87f8ad1 is green.
+
+### Identity transition audit
+
+| Transition | Result |
+| --- | --- |
+| Email-code sign-in | Changed soft router push to full document navigation to the existing completion URL. Return destination encoding and server same-site validation are unchanged. |
+| Google return | Already full document navigation to Google and HTTP return to the completion page. No change; live Google remains unverified. |
+| Choose/switch company | Already native POST plus 303; full document rendering refreshes company, template labels, capabilities and account. Verified in Chromium. |
+| Sign-out | Already native POST plus 303, with the authentication cookie cleared. Verified signed-out UI in Chromium. |
+| First invitation claim | The real OTP session hook claims the invitation before the full completion navigation. Verified INVITED → JOINED and the first shell without reload. |
+| Membership deactivated while signed in | Protected page reads re-check identity; the no-access route's path-aware IdentityFrame removes the workspace even on soft navigation. Verified by deactivating the isolated fixture memberships and clicking a workspace link. The two People action SIGNED_OUT paths now also use full document navigation to sign-in. |
+
+No provisioning command, migration, same-site policy, permission, session duration or rate-limit change.
+
+### Local evidence
+
+- Real sign-in mode (`STRIDEBRAIN_SIGN_IN_MODE=real`), actual Next server, Chromium, restricted application/identity database users and a disposable synthetic database. No demo-cookie injection, mocked authentication response or `page.reload()`.
+- Only mail transport is replaced in the test child process: synthetic messages are captured to a private temporary file, then removed. Other external HTTP calls are rejected. OTP generation/hashing, API checks, verified session, invitation claim, firm selection and logout run normally. The isolated fixture cooldown is aged between separate logins; production limits remain intact.
+- On the first signed-in screen and after choosing/switching companies: asserts company, account, the template's job noun, 客戶, 設定 and 登出. After logout: no workspace sidebar, account, clients/settings/order links or logout button. Deactivation produces no-access and removes the sidebar. No browser page errors.
+- The browser scenario is part of the regular `npm run check` suite, reusing the HTTP test's Next lifecycle sequentially: existing demo-mode sweeps run unchanged, then a real-mode server runs the sign-in scenario. This avoids competing Next development servers.
+- Focused verification: **2 files / 22 tests passed**. Initial setup failures were corrected by preserving the demo sweep's mode and advancing only the isolated fixture cooldown.
+- Screenshots (synthetic local data): [email-code sign-in](evidence/email-code-shell.png), [company switch](evidence/switched-company-shell.png), [signed out](evidence/signed-out.png).
+- Full `npm run check` **passed**: formatting, design tokens, lint (existing prisma.config.ts warning only), TypeScript, **279 files / 2,400 tests**, production build, database-trip budgets and all ten request-timing checks. `git diff --check` passes. New-commit CI and Director-hosted shell acceptance remain pending.
+
+### Still not verified / performed
+
+No hosted work or paid evaluation. No live Google provider return, production Sentry check, real mail delivery by the agent, or hosted acceptance of the shell fix. Director checks still pending: duplicate business key, first order and draft quote, second-person invitation, Google sign-in and Sentry address privacy. PR remains draft. Part 4b remains unauthorized; #107 still awaits its two clarification answers.
