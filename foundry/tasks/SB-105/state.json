@@ -3,13 +3,18 @@
   "part": "4a",
   "branch": "build/sb-105-company-create",
   "base": "79bb593",
-  "status": "building",
+  "status": "in-review",
   "sourceOwnerCommentIds": [
     7577765088
   ],
-  "handledReviewCommentIds": [],
+  "handledReviewCommentIds": [
+    7577765088
+  ],
   "fixRounds": 0,
   "automationId": "b820910e-2309-4e3e-8013-3fff67fa93ac",
   "hostedAcceptance": "waiting for Product Director",
-  "pullRequest": 108
+  "pullRequest": 108,
+  "localCheck": "passed: 279 files, 2396 tests, build and performance budgets",
+  "implementationCommit": "bade185",
+  "ciRun": 48493515047
 }

@@ -21,7 +21,7 @@ Implements only company creation, on `build/sb-105-company-create`, draft PR #10
 - Privacy: typed/pasted input is not echoed; raw mode restored on completion/cancel; confirmation precedes writes; success/cancellation/errors contain no owner email; no console/network reporting. Audit payloads contain no owner email. Unsafe file permissions/options and credential/telemetry environment forwarding are refused.
 - Native command startup and the repository-local `..` path regression pass. The architecture guard allows only the approved data catalogue and refuses its import from runtime readers (9 privacy/architecture tests passed).
 - Initial full run exposed the catalogue scan adjustment and an orphaned local Next server; the final run uses the fixed guard and a clean server process.
-- `git diff --check` passes. Full `npm run check` is running; result will be recorded before the ready-for-review report.
+- `git diff --check` passes. Full `npm run check` **passed** on the final implementation: formatting, design tokens, lint, TypeScript, **279 files / 2,396 tests**, production build, database-trip budgets and all ten request-timing budgets/spans/log-cardinality/model/after-work checks. Existing prisma.config.ts lint warning only; no lint errors. Local Node 24.18.1, psql 16.16, disposable PostgreSQL. CI run [48493515047](https://github.com/FATTY-BAMBA/StrideBrain/actions/runs/48493515047) is still running at report time; its migrations, seed, verification and reseed steps have passed.
 
 ## Not verified / not performed
 
