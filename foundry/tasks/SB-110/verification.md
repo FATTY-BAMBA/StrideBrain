@@ -82,3 +82,52 @@ Representative screenshots (all synthetic):
   Existing automated PDF/lifecycle regressions passed in the full check, including
   preservation of the original issued snapshot and PDF bytes across a revision.
 - GitHub CI for the implementation commit has not run yet.
+
+
+## Fix round 1 — 11 December 2026
+
+Owner-authored Reviewer comment 7604115236 was checked in GitHub metadata. This is
+round 1 of 3. Items #112, #113, #114 and tab placement are outside this change.
+
+Changed all nine requested presentation points:
+
+1. Column headings stay on one line; actions retains a screen-reader-only heading.
+2. Blank item names have no price-history control. Named items use the same quiet
+   history appearance, including while unavailable because the unit is blank.
+3. Add item and Add section use the same control size. More uses the same disclosure
+   menu component as the ellipsis controls, with no native triangle.
+4. Move to Quote is a normal-width secondary control beside the saved notice on
+   desktop, and full width on a phone.
+5. Version headings appear only when issued and draft actions coexist. The issued
+   quote number appears once in that panel in either case.
+6. Section and line menus sit at the right edge on desktop and phone.
+7. Item description takes the flexible table width; remarks are narrower.
+8. PDF and Revise have matching secondary styling, including ink text.
+9. Phone unit, quantity, unit price and amount share a row; empty read-only remarks
+   have neither visible label nor empty row.
+
+Verified:
+
+- Focused regression run: **55/55**, editor, issue panel and price-list experience.
+- Real-browser evidence: **3/3**. All 33 synthetic screenshots refreshed. Added geometry
+  checks for menu right edges, nonwrapping headings, and four phone amount cells sharing
+  one row with no cell overflow. Includes Horizon's NT$4,000,000 line.
+- **Requested Back check passed in all four combinations** (print/Horizon × en/zh-TW):
+  navigate from Projects to a quote, type, save, press browser Back once; the browser
+  returns directly to Projects with no native dialog, no app dialog and no extra press.
+  The leave-guard code did not need changing. Results are in `screenshots/inspection.json`.
+- Visual inspection: print zh-TW new/saved desktop, new phone and Horizon issued phone.
+- `git diff --check` passed. The first full check passed 2,414 tests / 280 files,
+  production build and exact database-trip budgets, then failed one request-timing
+  quote-save sample at 160 trips (required 144). An unchanged targeted rerun passed
+  all ten timing/query budgets at 144. No budget, pass mark or production behavior was
+  changed to bypass this. **The final full `npm run check` passed, exit 0**, including 2,414 tests in 280
+  files, production build, exact trip budgets and all request-timing checks. The
+  intermittent first result remains recorded here; its cause is not established and
+  this round does not claim to fix it. No code changed between these reruns.
+
+Not verified: hosted acceptance, other browser engines, physical mobile devices or an
+exhaustive assistive-technology audit. No hosted work or paid evaluation. PR stays draft
+for the Product Director. Financial behavior, server policies, PDF and schema stay unchanged.
+
+GitHub CI for the round-one implementation commit is pending at submission.

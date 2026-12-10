@@ -163,6 +163,7 @@ export function QuoteIssuePanel({
   }
   const snapshot = prepared?.preparation.snapshot;
   const showRevise = view.canRevise && view.status === "ISSUED" && view.issued?.status === "ISSUED";
+  const twoVersions = !!view.issued && view.status === "DRAFT";
   return (
     <section className={styles.section} aria-busy={pending} id="quote-issue">
       <h2>{copy.title}</h2>
@@ -173,16 +174,27 @@ export function QuoteIssuePanel({
       )}
       {view.issued && (
         <div>
-          <h3>
-            {view.issued.documentNumber}{" "}
+          {twoVersions ? (
+            <h3>
+              {view.issued.documentNumber}{" "}
+              <Badge
+                status={view.issued.status === "ACCEPTED" ? "ACCEPTED" : "ISSUED"}
+                locale={locale}
+              />
+            </h3>
+          ) : (
             <Badge
               status={view.issued.status === "ACCEPTED" ? "ACCEPTED" : "ISSUED"}
               locale={locale}
             />
-          </h3>
+          )}
           <dl className={styles.summary}>
-            <dt>{copy.number}</dt>
-            <dd>{view.issued.documentNumber}</dd>
+            {!twoVersions && (
+              <>
+                <dt>{copy.number}</dt>
+                <dd>{view.issued.documentNumber}</dd>
+              </>
+            )}
             <dt>{copy.validUntil}</dt>
             <dd>{view.issued.validUntil}</dd>
             {view.issued.acceptedOn && (
@@ -296,13 +308,15 @@ export function QuoteIssuePanel({
       )}
       {view.status === "DRAFT" ? (
         <>
-          <h3>
-            {view.projectKey} ·{" "}
-            {draftVersion
-              ? docCopy.saveStateSaved.replace("{version}", String(draftVersion))
-              : docCopy.saveStateUnsaved}{" "}
-            <Badge status="DRAFT" locale={locale} />
-          </h3>
+          {twoVersions && (
+            <h3>
+              {view.projectKey} ·{" "}
+              {draftVersion
+                ? docCopy.saveStateSaved.replace("{version}", String(draftVersion))
+                : docCopy.saveStateUnsaved}{" "}
+              <Badge status="DRAFT" locale={locale} />
+            </h3>
+          )}
           {dirty && <p>{copy.savedOnly}</p>}
           <details ref={settingsRef}>
             <summary>{docCopy.issueSettings}</summary>

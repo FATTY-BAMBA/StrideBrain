@@ -2,7 +2,15 @@
 import { useRef, type ReactNode } from "react";
 import styles from "./quote-document.module.css";
 /** Native disclosure; Escape/action selection closes it and returns focus. */
-export function RowMenu({ label, children }: { label: string; children: ReactNode }) {
+export function RowMenu({
+  label,
+  children,
+  trigger = "⋯",
+}: {
+  label: string;
+  children: ReactNode;
+  trigger?: string;
+}) {
   const ref = useRef<HTMLDetailsElement>(null);
   function close() {
     if (!ref.current) return;
@@ -32,7 +40,7 @@ export function RowMenu({ label, children }: { label: string; children: ReactNod
         }
       }}
     >
-      <summary aria-label={label}>⋯</summary>
+      <summary aria-label={label}>{trigger}</summary>
       <div
         className={styles.controls}
         onClick={(event) => {

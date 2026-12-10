@@ -450,15 +450,19 @@ export function QuoteDocumentEditor({
           ) : undefined
         }
       />
-      {message && <Notice>{message}</Notice>}
-      {firstSave &&
-        !moved &&
-        view.canUpdateStage &&
-        ["DISCOVERY", "DESIGN"].includes(view.job.stage) && (
-          <Button disabled={pending} onClick={moveToReview}>
-            {draftCopy.move}
-          </Button>
-        )}
+      {(message || firstSave) && (
+        <div className={styles.saveNotice}>
+          {message && <Notice>{message}</Notice>}
+          {firstSave &&
+            !moved &&
+            view.canUpdateStage &&
+            ["DISCOVERY", "DESIGN"].includes(view.job.stage) && (
+              <Button disabled={pending} onClick={moveToReview}>
+                {draftCopy.move}
+              </Button>
+            )}
+        </div>
+      )}
       <div className={styles.layout}>
         <div className={styles.main}>
           <Paper className={styles.document} aria-label={copy.title}>
@@ -554,7 +558,13 @@ export function QuoteDocumentEditor({
                             copy.remarks,
                             ...(editable ? [copy.lineActions] : []),
                           ].map((label) => (
-                            <th key={label}>{label}</th>
+                            <th key={label}>
+                              {label === copy.lineActions ? (
+                                <span className={ui.srOnly}>{label}</span>
+                              ) : (
+                                label
+                              )}
+                            </th>
                           ))}
                         </tr>
                       </thead>
@@ -633,7 +643,7 @@ export function QuoteDocumentEditor({
                                   ?.subtotal,
                               )}
                             </td>
-                            <td colSpan={editable ? 2 : 1}>
+                            <td colSpan={editable ? 2 : 1} className={styles.menuCell}>
                               {editable && (
                                 <RowMenu label={`${copy.sectionActions} ${si + 1}`}>
                                   <Button
@@ -803,7 +813,17 @@ export function QuoteDocumentEditor({
                                         {format(amount)}
                                       </output>
                                     </td>
-                                    <td data-label={copy.remarks} data-field="remark">
+                                    <td
+                                      data-label={
+                                        editable || line.remark.trim() ? copy.remarks : undefined
+                                      }
+                                      data-field="remark"
+                                      className={
+                                        !editable && !line.remark.trim()
+                                          ? styles.emptyRemark
+                                          : undefined
+                                      }
+                                    >
                                       {editable ? (
                                         <textarea
                                           aria-label={`${copy.remarks} ${label}`}
@@ -823,8 +843,7 @@ export function QuoteDocumentEditor({
                                   </>
                                 )}
                                 {editable && (
-                                  <td>
-                                    {" "}
+                                  <td className={styles.menuCell}>
                                     <RowMenu label={`${copy.lineActions} ${label}`}>
                                       <Button
                                         disabled={disabled || li === 0}
@@ -916,15 +935,14 @@ export function QuoteDocumentEditor({
                             <tr>
                               <td colSpan={8}>
                                 {editable && (
-                                  <div className={styles.controls}>
+                                  <div className={styles.addControls}>
                                     <Button
                                       disabled={pending || lineCount >= 300}
                                       onClick={() => addLine(si, "ITEM")}
                                     >
                                       {copy.addItem}
                                     </Button>
-                                    <details>
-                                      <summary>{copy.more}</summary>
+                                    <RowMenu label={`${copy.more} ${si + 1}`} trigger={copy.more}>
                                       <Button
                                         disabled={pending || lineCount >= 300}
                                         onClick={() => addLine(si, "PERCENTAGE")}
@@ -937,7 +955,7 @@ export function QuoteDocumentEditor({
                                       >
                                         {copy.addNote}
                                       </Button>
-                                    </details>
+                                    </RowMenu>
                                   </div>
                                 )}
                               </td>

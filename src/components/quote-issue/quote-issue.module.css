@@ -120,6 +120,7 @@
 }
 
 .actions a.button {
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -157,16 +157,20 @@ export function QuoteItemDescription({
       ) : (
         <span>{line.description}</span>
       )}
-      <PriceHistory
-        description={line.description}
-        unit={line.unit}
-        locale={locale}
-        projectKey={projectKey}
-        label={label}
-        suspended={composing}
-        disabled={editable && disabled}
-        onUse={editable ? (price) => onChange({ ...line, unitPrice: price.unitPrice }) : undefined}
-      />
+      {line.description.trim() && (
+        <PriceHistory
+          description={line.description}
+          unit={line.unit}
+          locale={locale}
+          projectKey={projectKey}
+          label={label}
+          suspended={composing}
+          disabled={editable && disabled}
+          onUse={
+            editable ? (price) => onChange({ ...line, unitPrice: price.unitPrice }) : undefined
+          }
+        />
+      )}
     </div>
   );
   return (

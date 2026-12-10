@@ -904,3 +904,31 @@ it("keeps edits and reports a transport failure when Save fails", async () => {
     "27",
   );
 });
+
+it("hides history for blank items, keeps an accessible actions heading, and omits empty read-only remarks", async () => {
+  await act(() =>
+    root.render(
+      createElement(QuoteDocumentEditor, {
+        initial: { ...view(), saved: null },
+        issue: null,
+        locale: "en",
+      }),
+    ),
+  );
+  expect(host.querySelector('[aria-label="Price history · Item 1.1"]')).toBeNull();
+  expect(host.querySelector("th:last-child span")?.className).toContain("srOnly");
+  expect(host.querySelector('summary[aria-label="More 1"]')?.textContent).toBe("More");
+  await inputValue("Item 1.1", "Named item");
+  expect(host.querySelector('[aria-label="Price history · Item 1.1"]')).not.toBeNull();
+  await act(() =>
+    root.render(
+      createElement(QuoteDocumentEditor, {
+        key: "readonly",
+        initial: { ...view(true), canDraft: false },
+        issue: null,
+        locale: "en",
+      }),
+    ),
+  );
+  expect(host.querySelector('[data-field="remark"]')?.hasAttribute("data-label")).toBe(false);
+});

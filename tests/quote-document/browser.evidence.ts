@@ -11,7 +11,7 @@ import { createServer } from "node:net";
 import { once } from "node:events";
 import { mkdir, writeFile } from "node:fs/promises";
 import { afterAll, beforeAll, it, expect, vi } from "vitest";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type Page, type Dialog } from "playwright";
 vi.mock("server-only", () => ({}));
 import { assistantDatabase } from "../assistant/database-fixture";
 import { getPrismaClient } from "../database/owner-prisma";
@@ -129,6 +129,31 @@ async function capture(page: Page, name: string) {
     await page.screenshot({ path: `${directory}/${name}-${width}.png`, fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     observations.push({ name, width, overflow });
+    const geometry = await page.locator("#quote-document-save").evaluate((form) => {
+      const right = (node: Element) => node.getBoundingClientRect().right;
+      return {
+        menusAligned: [...form.querySelectorAll("td[class*=menuCell] summary")].every(
+          (menu) => Math.abs(right(menu) - right(menu.closest("tr")!)) <= 5,
+        ),
+        headingsNoWrap: [...form.querySelectorAll("thead th")].every(
+          (th) => getComputedStyle(th).whiteSpace === "nowrap",
+        ),
+        numberRows: [...form.querySelectorAll('tr[data-line-kind="ITEM"]')].map((row) => {
+          const cells = [...row.querySelectorAll(":scope > td")].slice(2, 6);
+          return {
+            tops: cells.map((cell) => cell.getBoundingClientRect().top),
+            fit: cells.every((cell) => cell.scrollWidth <= cell.clientWidth + 1),
+          };
+        }),
+      };
+    });
+    expect(geometry.menusAligned).toBe(true);
+    expect(geometry.headingsNoWrap).toBe(true);
+    if (width === 390)
+      for (const row of geometry.numberRows) {
+        expect(new Set(row.tops).size).toBe(1);
+        expect(row.fit).toBe(true);
+      }
     expect(overflow).toBe(false);
     if (width === 390) {
       const rows = page.locator("#quote-document-save td[data-label]");
@@ -224,6 +249,27 @@ it.each(["en", "zh-TW"] as const)(
         .toContain(c.saveStateSaved.replace("{version}", "1"));
       expect(await page.locator("#quote-issue details").first().getAttribute("open")).toBeNull();
       await capture(page, `${firm}-${locale}-saved`);
+      // One Back after typing and saving returns to the actual previous page, not
+      // the guard's temporary history entry. No application or native dialog.
+      let unexpectedDialog = false;
+      const onDialog = async (dialog: Dialog) => {
+        unexpectedDialog = true;
+        await dialog.dismiss();
+      };
+      page.on("dialog", onDialog);
+      await page.goBack();
+      await page.waitForURL(`${origin}/${locale}/projects`);
+      expect(await page.getByRole("dialog").count()).toBe(0);
+      expect(unexpectedDialog).toBe(false);
+      page.off("dialog", onDialog);
+      observations.push({
+        name: `${firm}-${locale}-saved-back`,
+        presses: 1,
+        dialog: false,
+        destination: "projects",
+      });
+      await page.goto(`${origin}/${locale}/projects/${key}/quote`);
+      await page.getByLabel(`${c.item} 1.1`, { exact: true }).waitFor();
       // Native reload prompt and browser Back both preserve edited data on Cancel.
       if (firm === "print" && locale === "en") {
         await fill(c.price, "12");

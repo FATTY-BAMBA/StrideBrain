@@ -69,3 +69,10 @@
   gap: var(--space-4);
   flex-basis: 100%;
 }
+
+.history > button,
+.history > button:disabled {
+  color: var(--accent);
+  border-color: transparent;
+  background: transparent;
+}
