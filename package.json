@@ -12,8 +12,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "format": "prettier --write package.json tsconfig.json next.config.ts next-env.d.ts eslint.config.mjs prettier.config.mjs vitest.config.ts vitest.ai-eval.config.ts scripts/run-ai-eval.mjs tests/assistant/questions.json .github/workflows/ai-evaluation.yml prisma.config.ts .github/workflows/ci.yml 'src/**/*.{ts,tsx,css}' 'tests/**/*.ts' 'scripts/design/**/*.ts' scripts/check-design-tokens.ts scripts/generate-fonts.mjs scripts/fonts/manifest.json scripts/verify-database-isolation.mjs 'scripts/database-trips/*.mjs' 'tests/database-trips/*.mjs' 'scripts/production/*.mjs' .github/workflows/production-migrate.yml",
-    "format:check": "prettier --check package.json tsconfig.json next.config.ts next-env.d.ts eslint.config.mjs prettier.config.mjs vitest.config.ts vitest.ai-eval.config.ts scripts/run-ai-eval.mjs tests/assistant/questions.json .github/workflows/ai-evaluation.yml prisma.config.ts .github/workflows/ci.yml 'src/**/*.{ts,tsx,css}' 'tests/**/*.ts' 'scripts/design/**/*.ts' scripts/check-design-tokens.ts scripts/generate-fonts.mjs scripts/fonts/manifest.json scripts/verify-database-isolation.mjs 'scripts/database-trips/*.mjs' 'tests/database-trips/*.mjs' 'scripts/production/*.mjs' .github/workflows/production-migrate.yml",
+    "format": "prettier --write package.json tsconfig.json next.config.ts next-env.d.ts eslint.config.mjs prettier.config.mjs vitest.config.ts vitest.ai-eval.config.ts scripts/run-ai-eval.mjs tests/assistant/questions.json .github/workflows/ai-evaluation.yml prisma.config.ts .github/workflows/ci.yml 'src/**/*.{ts,tsx,css}' 'tests/**/*.ts' 'scripts/design/**/*.ts' scripts/check-design-tokens.ts scripts/generate-fonts.mjs scripts/fonts/manifest.json scripts/verify-database-isolation.mjs 'scripts/database-trips/*.mjs' 'tests/database-trips/*.mjs' 'scripts/production/*.mjs' .github/workflows/production-migrate.yml 'scripts/production/*.ts' src/modules/trade-templates/domain/starter-lists.json",
+    "format:check": "prettier --check package.json tsconfig.json next.config.ts next-env.d.ts eslint.config.mjs prettier.config.mjs vitest.config.ts vitest.ai-eval.config.ts scripts/run-ai-eval.mjs tests/assistant/questions.json .github/workflows/ai-evaluation.yml prisma.config.ts .github/workflows/ci.yml 'src/**/*.{ts,tsx,css}' 'tests/**/*.ts' 'scripts/design/**/*.ts' scripts/check-design-tokens.ts scripts/generate-fonts.mjs scripts/fonts/manifest.json scripts/verify-database-isolation.mjs 'scripts/database-trips/*.mjs' 'tests/database-trips/*.mjs' 'scripts/production/*.mjs' .github/workflows/production-migrate.yml 'scripts/production/*.ts' src/modules/trade-templates/domain/starter-lists.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -33,7 +33,8 @@
     "db:trips": "node scripts/database-trips/run.mjs",
     "test:database-trips": "node --test tests/database-trips/safety.test.mjs && node tests/database-trips/budget.mjs",
     "test:request-timing": "node tests/database-trips/request-timing.mjs",
-    "db:seed-artwork": "node scripts/artwork/seed.mjs"
+    "db:seed-artwork": "node scripts/artwork/seed.mjs",
+    "company:create": "node scripts/production/company-create.ts"
   },
   "dependencies": {
     "@better-auth/core": "1.7.28",

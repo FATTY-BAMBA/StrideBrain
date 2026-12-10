@@ -14,7 +14,12 @@ it("keeps runtime findings independent of a named fixture or favored category", 
     if (name.startsWith("modules/preview-session/")) continue; // Temporary exemption until SB-042.
     const text = readFileSync(path, "utf8");
     if (/XINYI_|Xinyi Flagship|Horizon Atelier/.test(text)) violations.push(name);
-    if (/["'](?:IMPORTED_STONE|LIGHTING_ELECTRICAL)["']/.test(text)) violations.push(name);
+    // #105 explicitly approves category keys in this data-only provisioning catalogue.
+    if (
+      name !== "modules/trade-templates/domain/starter-lists.json" &&
+      /["'](?:IMPORTED_STONE|LIGHTING_ELECTRICAL)["']/.test(text)
+    )
+      violations.push(name);
   }
   expect(violations).toEqual([]);
 });
@@ -30,10 +35,18 @@ it("keeps seeded job types and work-category keys out of production readers", as
     if (name.startsWith("fixtures/")) continue;
     const text = readFileSync(path, "utf8");
     if (
-      keys.some((key) => text.includes(`"${key}"`) || text.includes(`'${key}'`)) ||
+      (name !== "modules/trade-templates/domain/starter-lists.json" &&
+        keys.some((key) => text.includes(`"${key}"`) || text.includes(`'${key}'`))) ||
       /from ["']@\/fixtures\//.test(text)
     )
       violations.push(name);
   }
   expect(violations).toEqual([]);
+});
+
+it("only company provisioning imports the starter list data; runtime readers use firm lists", () => {
+  const importers = files("src")
+    .filter((path) => path.endsWith(".ts") || path.endsWith(".tsx"))
+    .filter((path) => readFileSync(path, "utf8").includes("starter-lists.json"));
+  expect(importers).toEqual([join("src", "modules/organizations/domain/company-input.ts")]);
 });

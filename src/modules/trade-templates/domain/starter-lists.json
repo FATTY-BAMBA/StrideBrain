@@ -1,0 +1,315 @@
+{
+  "interior-design": {
+    "jobTypes": [
+      {
+        "key": "RETAIL_FLAGSHIP",
+        "nameEn": "Retail flagship",
+        "nameZhTw": "零售旗艦店",
+        "sortOrder": 0,
+        "active": true
+      },
+      {
+        "key": "RETAIL_RENOVATION",
+        "nameEn": "Retail renovation",
+        "nameZhTw": "零售門市改裝",
+        "sortOrder": 1,
+        "active": true
+      },
+      {
+        "key": "RETAIL_CONCEPT_STORE",
+        "nameEn": "Retail concept store",
+        "nameZhTw": "零售概念店",
+        "sortOrder": 2,
+        "active": true
+      },
+      {
+        "key": "RETAIL_SHOWROOM",
+        "nameEn": "Retail showroom",
+        "nameZhTw": "零售展示店",
+        "sortOrder": 3,
+        "active": true
+      },
+      {
+        "key": "CORPORATE_OFFICE",
+        "nameEn": "Corporate office",
+        "nameZhTw": "企業辦公室",
+        "sortOrder": 4,
+        "active": false
+      },
+      {
+        "key": "WORKPLACE_RENOVATION",
+        "nameEn": "Workplace renovation",
+        "nameZhTw": "辦公空間改裝",
+        "sortOrder": 5,
+        "active": false
+      },
+      {
+        "key": "BOUTIQUE_HOSPITALITY",
+        "nameEn": "Boutique hospitality",
+        "nameZhTw": "精品旅宿",
+        "sortOrder": 6,
+        "active": false
+      }
+    ],
+    "jobTypeRelations": [
+      ["RETAIL_FLAGSHIP", "RETAIL_RENOVATION"],
+      ["RETAIL_FLAGSHIP", "RETAIL_CONCEPT_STORE"],
+      ["RETAIL_FLAGSHIP", "RETAIL_SHOWROOM"],
+      ["RETAIL_RENOVATION", "RETAIL_FLAGSHIP"],
+      ["RETAIL_RENOVATION", "RETAIL_CONCEPT_STORE"],
+      ["RETAIL_CONCEPT_STORE", "RETAIL_FLAGSHIP"],
+      ["RETAIL_CONCEPT_STORE", "RETAIL_RENOVATION"],
+      ["RETAIL_SHOWROOM", "RETAIL_FLAGSHIP"]
+    ],
+    "quoteUnits": [
+      {
+        "key": "lot",
+        "nameEn": "lot",
+        "nameZhTw": "式",
+        "sortOrder": 0,
+        "active": true
+      },
+      {
+        "key": "m2",
+        "nameEn": "m²",
+        "nameZhTw": "平方公尺",
+        "sortOrder": 1,
+        "active": true
+      }
+    ],
+    "clientTypes": [
+      {
+        "key": "RETAIL",
+        "nameEn": "Retail",
+        "nameZhTw": "零售",
+        "sortOrder": 0,
+        "active": true
+      },
+      {
+        "key": "CORPORATE",
+        "nameEn": "Corporate",
+        "nameZhTw": "企業",
+        "sortOrder": 1,
+        "active": true
+      },
+      {
+        "key": "HOSPITALITY",
+        "nameEn": "Hospitality",
+        "nameZhTw": "旅宿餐飲",
+        "sortOrder": 2,
+        "active": true
+      },
+      {
+        "key": "INDIVIDUAL",
+        "nameEn": "Individual",
+        "nameZhTw": "個人",
+        "sortOrder": 3,
+        "active": true
+      }
+    ],
+    "workCategories": [
+      {
+        "key": "DEMOLITION_CEILING",
+        "nameEn": "Demolition, partitions and ceilings",
+        "nameZhTw": "拆除、隔間與天花",
+        "sortOrder": 0,
+        "active": true,
+        "scopeSelectable": false,
+        "aliases": ["demolition", "拆除"],
+        "pricedUnderKey": null
+      },
+      {
+        "key": "SELECTIVE_DEMOLITION",
+        "nameEn": "Selective demolition",
+        "nameZhTw": "選擇性拆除",
+        "sortOrder": 1,
+        "active": true,
+        "scopeSelectable": true,
+        "aliases": ["selective demolition", "選擇性拆除"],
+        "pricedUnderKey": "DEMOLITION_CEILING"
+      },
+      {
+        "key": "PARTITIONS_CEILINGS",
+        "nameEn": "Partitions and ceilings",
+        "nameZhTw": "隔間與天花",
+        "sortOrder": 2,
+        "active": true,
+        "scopeSelectable": true,
+        "aliases": ["partitions", "partition", "ceilings", "ceiling", "隔間", "天花"],
+        "pricedUnderKey": "DEMOLITION_CEILING"
+      },
+      {
+        "key": "CUSTOM_MILLWORK",
+        "nameEn": "Custom millwork",
+        "nameZhTw": "客製木作",
+        "sortOrder": 3,
+        "active": true,
+        "scopeSelectable": true,
+        "aliases": ["millwork", "joinery", "cabinetry", "木作", "木工"],
+        "pricedUnderKey": null
+      },
+      {
+        "key": "LIGHTING_ELECTRICAL",
+        "nameEn": "Lighting and electrical",
+        "nameZhTw": "照明與電氣",
+        "sortOrder": 4,
+        "active": true,
+        "scopeSelectable": true,
+        "aliases": [
+          "lighting",
+          "light fixture",
+          "light fixtures",
+          "electrical",
+          "燈具",
+          "照明",
+          "電氣"
+        ],
+        "pricedUnderKey": null
+      },
+      {
+        "key": "IMPORTED_STONE",
+        "nameEn": "Imported stone and hard finishes",
+        "nameZhTw": "進口石材與硬質面材",
+        "sortOrder": 5,
+        "active": true,
+        "scopeSelectable": true,
+        "aliases": ["stone", "hard finishes", "石材", "硬質面材"],
+        "pricedUnderKey": null
+      },
+      {
+        "key": "SIGNAGE",
+        "nameEn": "Signage and display installation",
+        "nameZhTw": "標示與展示安裝",
+        "sortOrder": 6,
+        "active": true,
+        "scopeSelectable": true,
+        "aliases": ["signage", "display installation", "標示", "招牌", "展示安裝"],
+        "pricedUnderKey": null
+      },
+      {
+        "key": "COORDINATION",
+        "nameEn": "Site coordination and handover",
+        "nameZhTw": "現場協調與交付",
+        "sortOrder": 7,
+        "active": true,
+        "scopeSelectable": true,
+        "aliases": ["coordination", "handover", "協調", "交付", "交接"],
+        "pricedUnderKey": null
+      },
+      {
+        "key": "GENERAL_TRADES",
+        "nameEn": "General trades",
+        "nameZhTw": "一般工程",
+        "sortOrder": 8,
+        "active": false,
+        "scopeSelectable": true,
+        "aliases": [],
+        "pricedUnderKey": null
+      }
+    ]
+  },
+  "print-shop": {
+    "jobTypes": [
+      {
+        "key": "print-order",
+        "nameEn": "Print order",
+        "nameZhTw": "印刷訂單",
+        "sortOrder": 0,
+        "active": true
+      }
+    ],
+    "jobTypeRelations": [],
+    "workCategories": [],
+    "clientTypes": [
+      {
+        "key": "BUSINESS",
+        "nameEn": "Business",
+        "nameZhTw": "企業",
+        "sortOrder": 0,
+        "active": true
+      },
+      {
+        "key": "INDIVIDUAL",
+        "nameEn": "Individual",
+        "nameZhTw": "個人",
+        "sortOrder": 1,
+        "active": true
+      }
+    ],
+    "quoteUnits": [
+      {
+        "key": "sheet",
+        "nameEn": "sheet",
+        "nameZhTw": "張",
+        "sortOrder": 0,
+        "active": true
+      },
+      {
+        "key": "set",
+        "nameEn": "set",
+        "nameZhTw": "組",
+        "sortOrder": 1,
+        "active": true
+      }
+    ]
+  },
+  "industrial-print": {
+    "jobTypes": [
+      {
+        "key": "print-order",
+        "nameEn": "Print order",
+        "nameZhTw": "印刷訂單",
+        "sortOrder": 0,
+        "active": true
+      }
+    ],
+    "jobTypeRelations": [],
+    "workCategories": [],
+    "clientTypes": [
+      {
+        "key": "BUSINESS",
+        "nameEn": "Business",
+        "nameZhTw": "企業",
+        "sortOrder": 0,
+        "active": true
+      },
+      {
+        "key": "INDIVIDUAL",
+        "nameEn": "Individual",
+        "nameZhTw": "個人",
+        "sortOrder": 1,
+        "active": true
+      }
+    ],
+    "quoteUnits": [
+      {
+        "key": "piece",
+        "nameEn": "piece",
+        "nameZhTw": "件",
+        "sortOrder": 0,
+        "active": true
+      },
+      {
+        "key": "sheet",
+        "nameEn": "sheet",
+        "nameZhTw": "張",
+        "sortOrder": 1,
+        "active": true
+      },
+      {
+        "key": "set",
+        "nameEn": "set",
+        "nameZhTw": "組",
+        "sortOrder": 2,
+        "active": true
+      },
+      {
+        "key": "lot",
+        "nameEn": "lot",
+        "nameZhTw": "式",
+        "sortOrder": 3,
+        "active": true
+      }
+    ]
+  }
+}

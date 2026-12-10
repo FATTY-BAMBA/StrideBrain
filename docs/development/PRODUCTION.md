@@ -1,6 +1,6 @@
 # Production operations
 
-Issue #100, #42 part 3. **Not yet approved for real-company onboarding.** All hosted steps below belong to the Product Director. Agents never create resources, deploy, migrate, seed, rotate credentials or change hosted settings. Keep PR #102 draft until the Product Director completes acceptance. Company creation/invitations, limits, deletion and the final security review belong to part 4.
+Issue #100, #42 part 3. **Not yet approved for real-company onboarding.** All hosted steps below belong to the Product Director. Agents never create resources, deploy, migrate, seed, rotate credentials or change hosted settings. Keep PR #102 draft until the Product Director completes acceptance. Company creation is implemented in #105 part 4a below. Limits, deletion and the final security review remain part 4b; no real customer records or files may be entered before 4b is approved.
 
 ## Setup order
 
@@ -158,3 +158,53 @@ Uploads go directly from the browser to Storage. Standard signed-upload grants e
 On a synthetic environment only, after the database fixture is seeded and the bucket configured, the Director runs `npm run db:seed-artwork` to upload the two tiny synthetic PDFs referenced by the fixture. The command refuses a private database. No automatic hosted workflow runs it. Existing objects must have the expected size and are never overwritten.
 
 The starter catalogue in `src/modules/trade-templates/domain/starters.json` contains `interior-design`, `print-shop`, and `industrial-print`. Provision an industrial firm with the third starter JSON, preserving its ordered fields, disclosure policy and approval words. There is no third seed firm.
+
+## Create a company (#105 part 4a)
+
+**Product Director on his own computer only.** This is an operator command, not a website endpoint or GitHub workflow. Part 4a allows an owner account and an empty company; real customer records/files still wait for part 4b. Do not run it on the test site or frozen preview. Agents never execute it against hosted databases.
+
+Use Node 24 and PostgreSQL client (`psql`) 16 or later (the command uses extended-protocol `\bind`). Use the approved merged checkout, install its locked dependencies, and confirm the production migrations are applied. There is no migration or seed in this command.
+
+Configure the Director-owned `~/.pg_service.conf` and `~/.pgpass` in a secure local editor, **outside the repository**. Both must be regular files owned by the current OS user with permissions exactly 0600; symlinks and repository-local credential files are refused. Never type a password into shell arguments, history, GitHub, chat or this document. The password goes only in `.pgpass`, following libpq's host:port:database:user:password format and escaping rules. Use the migration operator's own credential, not an application, identity or bootstrap-admin credential.
+
+Example service entry (placeholders only, no password):
+
+```ini
+[stridebrain-prod-operator]
+host=YOUR_SESSION_POOLER_HOST
+port=5432
+dbname=postgres
+user=stridebrain_operator.YOUR_PROJECT_REF
+sslmode=verify-full
+sslrootcert=/absolute/path/to/supabase-ca.pem
+connect_timeout=10
+```
+
+Replace the host and pooler user with the Director's production project values. For a direct connection the user is `stridebrain_operator` without a suffix. The server session must resolve to that exact non-superuser migration operator. Download the CA through the project's trusted connection settings. Never change `verify-full` to `require`, turn off certificate/hostname verification, or use a runtime login. The selected service permits only host, port, dbname, user, sslmode, sslrootcert and connect_timeout; put passwords in `.pgpass`, not the service entry. Other libpq connection overrides are not forwarded to `psql`.
+
+```sh
+chmod 600 ~/.pg_service.conf ~/.pgpass
+STRIDEBRAIN_DATA_MODE=TENANT_PRIVATE npm run company:create
+```
+
+The default service is `stridebrain-prod-operator`. A different local service can be selected with `PGSERVICE`; `PGSERVICEFILE` and `PGPASSFILE` may point to different private local files. These names/paths are operator-only process settings, never Vercel variables or repository secrets. No command-line inputs are accepted. The command requires an interactive terminal and hides **all** typed input, especially the owner's email; no address confirmation is printed.
+
+Enter company names in 繁中 and English, a lowercase business key (2–48 letters/digits/hyphens, starting with a letter), one catalogue template key, and the owner's name/address. The command shows company names, business key and template, then requires the literal `CREATE`. Cancelling writes nothing. On success it prints the business key and `COMPANY_CREATED`; failures print a fixed refusal without SQL, connection or input details. If interrupted or the connection is lost around commit, check by business key privately before retrying; a duplicate is refused rather than creating another company.
+
+Refusals: non-`TENANT_PRIVATE` mode, GitHub Actions/noninteractive invocation, unsafe/missing service/password files, invalid TLS settings or certificate, wrong operator, missing/operator-mismatched `stridebrain_production` marker, any synthetic organization in the target, unknown template, invalid/overlong input, used business key, lock/statement timeout or any failed transaction. The marker and operator checks happen again inside the transaction. The marker is not created by this command. Never add it to a test/frozen database to bypass the refusal.
+
+The single transaction creates the private Organization, template, one Person and `INVITED` owner Membership (`ORGANIZATION_ADMIN`), and `COMPANY_CREATED` audit event. The event identifies the authenticated database operator (`session_user`), time, business key, template and membership ID, without the email. The pending invitation stores its address only in `Person.email`; existing verified sign-in then uses the normal AuthUser/IdentityLink records. No website permissions, sign-in policies, RLS grants or issued-document triggers are changed.
+
+Starter defaults live beside the templates in `src/modules/trade-templates/domain/starter-lists.json`:
+
+| Template | Job types | Quote units | Client types | Work categories / type relations |
+| --- | --- | --- | --- | --- |
+| interior-design | Existing seven interior types and active flags | 式/lot, 平方公尺/m² | 零售/Retail, 企業/Corporate, 旅宿餐飲/Hospitality, 個人/Individual | Existing nine category entries, seven selectable active scopes, pricing-parent mappings and eight directed type relations |
+| print-shop | 印刷訂單/Print order | 張/sheet, 組/set | 企業/Business, 個人/Individual | None |
+| industrial-print | 印刷訂單/Print order | 件/piece, 張/sheet, 組/set, 式/lot | 企業/Business, 個人/Individual | None |
+
+All three start in zh-TW, Asia/Taipei, m² display where applicable, with AI disabled. No clients, jobs, quotes, prices, files, supplier records or sample company details are created. Firm legal/tax/address/phone details are deliberately empty and must be entered truthfully in Settings before a quote can be issued. City options and currency rules already come from the application and need no tenant rows. The command never runs or loads synthetic fixture SQL.
+
+**No invitation email is sent automatically.** Tell the owner in person to open `https://app.primestrideai.com` and sign in with the invited address using Google or an email code. The code email uses the existing mail flow and eligibility check; an uninvited address still gets no company. Verified sign-in joins the invitation and grants owner access. The owner can invite staff through 設定 → 成員 using the existing invitation flow.
+
+Director acceptance after merge: privately verify one organization by business key, its private classification/template and exact starter lists, one invited owner, and the email-free audit event. Have the invited owner sign in, see the empty company, create a synthetic job and draft quote, fill firm issue details if testing issue, and invite a second person. Confirm a person with no invitation reaches no company. Keep the email, connection values and private query results out of GitHub/chat. Record only pass/fail, date and commit in the acceptance thread. No hosted acceptance is claimed by local tests.

@@ -1,1 +1,15 @@
-{"issue":105,"part":"4a","branch":"build/sb-105-company-create","base":"79bb593","status":"building","sourceOwnerCommentIds":[7577765088],"handledReviewCommentIds":[],"fixRounds":0,"automationId":"b820910e-2309-4e3e-8013-3fff67fa93ac","hostedAcceptance":"waiting for Product Director"}
+{
+  "issue": 105,
+  "part": "4a",
+  "branch": "build/sb-105-company-create",
+  "base": "79bb593",
+  "status": "building",
+  "sourceOwnerCommentIds": [
+    7577765088
+  ],
+  "handledReviewCommentIds": [],
+  "fixRounds": 0,
+  "automationId": "b820910e-2309-4e3e-8013-3fff67fa93ac",
+  "hostedAcceptance": "waiting for Product Director",
+  "pullRequest": 108
+}
