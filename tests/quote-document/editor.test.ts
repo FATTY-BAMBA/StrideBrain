@@ -13,6 +13,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { QuoteDocumentEditor } from "@/components/quote-document/quote-document-editor";
 import { QuoteIssuePanel, type IssueView } from "@/components/quote-issue/quote-issue-panel";
+import { printTemplate } from "@/modules/trade-templates/domain/template";
 import { seededFirmLists } from "@/fixtures/firm-lists";
 import { quoteDocumentTotals, quoteCategoryTotals } from "@/modules/finance/quote-totals";
 import type { QuoteDraftView } from "@/modules/quote-draft/application/get-quote-draft";
@@ -706,4 +707,23 @@ it.each(["en", "zh-TW"] as const)("omits a zero discount in screen totals (%s)",
   expect([...host.querySelectorAll("footer dt")].map((n) => n.textContent)).not.toContain(
     "優惠折讓",
   );
+});
+
+it("starts a print quote with the current item, without asking for a section title", async () => {
+  const base = view();
+  const initial = {
+    ...base,
+    saved: null,
+    job: {
+      ...base.job,
+      item: "Updated synthetic item",
+      catalog: { ...seededFirmLists, tradeTemplate: printTemplate },
+    },
+  };
+  await act(async () =>
+    root.render(createElement(QuoteDocumentEditor, { initial, issue: null, locale: "en" })),
+  );
+  expect(
+    [...host.querySelectorAll("input")].some((input) => input.value === "Updated synthetic item"),
+  ).toBe(true);
 });

@@ -25,6 +25,7 @@ BEGIN
   WHERE q."organizationId" = 'org_horizon'
     AND q."projectId" = 'prj_xinyi_026'
     AND qv."organizationId" = 'org_horizon'
+    AND qv.id='qv_xinyi_026_v3'
     AND qv."supersededById" IS NULL
     AND qv."authorityState" <> 'SUPERSEDED';
 
@@ -40,6 +41,7 @@ BEGIN
   FROM "ForecastCostVersion" fcv
   WHERE fcv."organizationId" = 'org_horizon'
     AND fcv."projectId" = 'prj_xinyi_026'
+    AND fcv.id='fcv_xinyi_026_v1'
     AND fcv."supersededById" IS NULL
     AND fcv."authorityState" <> 'SUPERSEDED';
 

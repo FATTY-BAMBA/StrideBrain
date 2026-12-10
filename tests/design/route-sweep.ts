@@ -27,6 +27,7 @@ export const pageRoutes: Readonly<Record<string, readonly string[]>> = {
   "[locale]/projects/[projectKey]/compare/page.tsx": ["/{locale}/projects/PRJ-XINYI-026/compare"],
   "[locale]/clients/[clientKey]/page.tsx": ["/{locale}/clients/{client}"],
   "[locale]/settings/page.tsx": ["/{locale}/settings"],
+  "[locale]/projects/[projectKey]/ticket/page.tsx": ["/{locale}/projects/CG-ORDER-001/ticket"],
   "[locale]/projects/[projectKey]/quote/page.tsx": ["/{locale}/projects/PRJ-XINYI-026/quote"],
   "[locale]/projects/[projectKey]/[[...surface]]/page.tsx": [
     "/{locale}/projects/PRJ-XINYI-026",

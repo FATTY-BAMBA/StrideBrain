@@ -281,6 +281,255 @@
         "labelEn": "Delivered",
         "labelZhTw": "已交貨"
       }
-    ]
+    ],
+    "artworkApproval": {
+      "approvedEn": "Approved for printing",
+      "approvedZhTw": "可印刷",
+      "blockedEn": "Do not print",
+      "blockedZhTw": "不可開印",
+      "actionEn": "Confirm artwork",
+      "actionZhTw": "確認印刷檔案",
+      "readyEn": "Ready to print",
+      "readyZhTw": "可開印"
+    }
+  },
+  {
+    "key": "industrial-print",
+    "revision": 1,
+    "jobNameEn": "Order",
+    "jobNameZhTw": "訂單",
+    "usesArea": false,
+    "comparisonType": null,
+    "initialStage": "DISCOVERY",
+    "defaultSubtype": "print-order",
+    "fields": [
+      {
+        "key": "item",
+        "labelEn": "Item",
+        "labelZhTw": "品項",
+        "type": "text",
+        "required": true,
+        "hidden": false,
+        "order": 0,
+        "locked": true,
+        "assistant": true
+      },
+      {
+        "key": "substrate",
+        "labelEn": "Substrate material",
+        "labelZhTw": "承印物材質",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 1,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "printingMethod",
+        "labelEn": "Printing method",
+        "labelZhTw": "印刷方式",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 2,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "printingPosition",
+        "labelEn": "Printing position",
+        "labelZhTw": "印刷位置",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 3,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "finishedSize",
+        "labelEn": "Print size",
+        "labelZhTw": "印刷尺寸",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 4,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "colours",
+        "labelEn": "Colours / colour codes",
+        "labelZhTw": "色數／色號",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 5,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "quantity",
+        "labelEn": "Quantity",
+        "labelZhTw": "數量",
+        "type": "integer",
+        "required": true,
+        "hidden": false,
+        "order": 6,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "customerSupplied",
+        "labelEn": "Customer-supplied goods",
+        "labelZhTw": "客供品",
+        "type": "choice",
+        "required": false,
+        "hidden": false,
+        "order": 7,
+        "locked": false,
+        "assistant": true,
+        "choices": [
+          {
+            "key": "yes",
+            "labelEn": "Yes",
+            "labelZhTw": "是"
+          },
+          {
+            "key": "no",
+            "labelEn": "No",
+            "labelZhTw": "否"
+          }
+        ]
+      },
+      {
+        "key": "receivedQuantity",
+        "labelEn": "Received quantity",
+        "labelZhTw": "收貨數量",
+        "type": "integer",
+        "required": false,
+        "hidden": false,
+        "order": 8,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "sample",
+        "labelEn": "Sample",
+        "labelZhTw": "打樣",
+        "type": "choice",
+        "required": false,
+        "hidden": false,
+        "order": 9,
+        "locked": false,
+        "assistant": true,
+        "choices": [
+          {
+            "key": "yes",
+            "labelEn": "Required",
+            "labelZhTw": "需要"
+          },
+          {
+            "key": "no",
+            "labelEn": "Not required",
+            "labelZhTw": "不需要"
+          }
+        ]
+      },
+      {
+        "key": "deliveryDate",
+        "labelEn": "Delivery date",
+        "labelZhTw": "交貨日期",
+        "type": "date",
+        "required": true,
+        "hidden": false,
+        "order": 10,
+        "locked": false,
+        "assistant": true
+      },
+      {
+        "key": "deliveryMethod",
+        "labelEn": "Delivery method",
+        "labelZhTw": "交貨方式",
+        "type": "text",
+        "required": false,
+        "hidden": false,
+        "order": 11,
+        "locked": false,
+        "assistant": false
+      },
+      {
+        "key": "artwork",
+        "labelEn": "Artwork",
+        "labelZhTw": "稿件",
+        "type": "choice",
+        "required": false,
+        "hidden": false,
+        "order": 12,
+        "locked": false,
+        "assistant": true,
+        "choices": [
+          {
+            "key": "provided",
+            "labelEn": "File provided",
+            "labelZhTw": "有檔案"
+          },
+          {
+            "key": "design-needed",
+            "labelEn": "Design needed",
+            "labelZhTw": "需設計"
+          }
+        ]
+      },
+      {
+        "key": "notes",
+        "labelEn": "Notes",
+        "labelZhTw": "備註",
+        "type": "textarea",
+        "required": false,
+        "hidden": false,
+        "order": 13,
+        "locked": false,
+        "assistant": false
+      }
+    ],
+    "stages": [
+      {
+        "key": "inquiry",
+        "labelEn": "Inquiry",
+        "labelZhTw": "詢價"
+      },
+      {
+        "key": "quote",
+        "labelEn": "Quote",
+        "labelZhTw": "報價"
+      },
+      {
+        "key": "confirmed",
+        "labelEn": "Sample approval",
+        "labelZhTw": "打樣確認"
+      },
+      {
+        "key": "work",
+        "labelEn": "Production",
+        "labelZhTw": "生產中"
+      },
+      {
+        "key": "closed",
+        "labelEn": "Delivered",
+        "labelZhTw": "已交貨"
+      }
+    ],
+    "artworkApproval": {
+      "approvedEn": "Sample approved / ready for production",
+      "approvedZhTw": "打樣確認／可量產",
+      "blockedEn": "Do not produce",
+      "blockedZhTw": "不可量產",
+      "actionEn": "Confirm production sample",
+      "actionZhTw": "確認打樣",
+      "readyEn": "Ready for production",
+      "readyZhTw": "可量產"
+    }
   }
 ]

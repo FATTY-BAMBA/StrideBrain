@@ -34,6 +34,7 @@ export type QuoteDraftJob = DraftJob &
     organizationId: string;
     businessKey: string;
     name: string;
+    item?: string;
     stage: string;
     siteAddress?: string;
     header?: Readonly<{

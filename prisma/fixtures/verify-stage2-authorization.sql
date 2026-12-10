@@ -5,7 +5,7 @@ DECLARE
 BEGIN
   SELECT count(*) INTO value_count
   FROM "MembershipCapabilityGrant"
-  WHERE "organizationId" = 'org_horizon' AND "capability" <> 'quote:draft';
+  WHERE "organizationId" = 'org_horizon' AND id IN ('grant_mei_actual_allow','grant_viewer_actual_deny','grant_viewer_propose_deny','grant_viewer_create_deny','grant_viewer_assign_deny');
   IF value_count <> 5 THEN
     RAISE EXCEPTION 'Expected five original Horizon explicit capability grants, found %', value_count;
   END IF;
@@ -37,14 +37,23 @@ BEGIN
   FROM "ProjectAssignment"
   WHERE "membershipId" = 'membership_horizon_finance'
     AND "organizationId" = 'org_horizon'
-    AND "projectId" <> 'prj_riverside_044'; -- Preserve the original fixture invariant.
+    AND "projectId"=ANY(ARRAY[
+    'prj_xinyi_026','prj_neihu_021','prj_zhongshan_018','prj_nanjing_023',
+    'prj_daan_016','prj_songshan_020','prj_banqiao_015','prj_hist_001',
+    'prj_hist_002','prj_hist_003','prj_hist_004','prj_hist_005',
+    'prj_hist_006','prj_hist_007','prj_hist_008','prj_hist_009',
+    'prj_hist_010','prj_hist_011','prj_hist_012','prj_hist_013',
+    'prj_hist_014','prj_hist_015','prj_hist_016','prj_hist_017',
+    'prj_hist_018','prj_active_001','prj_active_002','prj_active_003',
+    'prj_active_004'
+  ]::text[]); -- Original fixture identities only.
   IF value_count <> 29 THEN
     RAISE EXCEPTION 'Financial Reviewer must be assigned to all 29 Horizon projects, found %', value_count;
   END IF;
 
   SELECT count(*) INTO value_count
   FROM "DemoSession"
-  WHERE "organizationId" = 'org_horizon';
+  WHERE "organizationId" = 'org_horizon' AND id IN ('fixture_expired_session','fixture_revoked_session');
   IF value_count <> 2 THEN
     RAISE EXCEPTION 'Expected two deliberately invalid fixture sessions, found %', value_count;
   END IF;

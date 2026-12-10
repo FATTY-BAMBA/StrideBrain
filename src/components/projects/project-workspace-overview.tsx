@@ -1,4 +1,5 @@
 import {
+  artworkApproval,
   fieldLabel,
   templateCopy,
   templateWording,
@@ -124,6 +125,7 @@ export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspace
     const f = workspace.project.template?.fields.find((f) => f.key === key);
     return f ? fieldLabel(f, locale) : fallback;
   };
+  const printing = workspace.project.template && artworkApproval(workspace.project.template);
   const valueCopy = getValueCopy(locale);
   const actionCopy = getInternalReviewCopy(locale);
   const areaUnit =
@@ -182,131 +184,141 @@ export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspace
         <p>{labels.demo.replace("{job}", workspace.project.name.display)}</p>
       ) : null}
       <section className={styles.panel} id="commercial-position" aria-labelledby="commercial-title">
-        <SectionHeading id="commercial-title">{labels.currentCommercial}</SectionHeading>
+        <SectionHeading id="commercial-title">
+          {printing ? labels.quote : labels.currentCommercial}
+        </SectionHeading>
         <div className={styles.commercialSummary}>
           <div>
             <p className={styles.eyebrow}>{labels.quote}</p>
             {formatObservation(locale, workspace.commercial.activeQuote, labels)}
           </div>
-          <div>
-            <p className={styles.eyebrow}>{labels.forecast}</p>
-            {formatObservation(locale, workspace.commercial.activeForecast, labels)}
-          </div>
+          {!printing && (
+            <div>
+              <p className={styles.eyebrow}>{labels.forecast}</p>
+              {formatObservation(locale, workspace.commercial.activeForecast, labels)}
+            </div>
+          )}
         </div>
-        <details>
-          <summary>{labels.actual}</summary>
-          {formatObservation(locale, workspace.commercial.reconciledActual, labels)}
-        </details>
-      </section>
-      <section
-        className={styles.attention}
-        id="project-attention"
-        aria-labelledby="project-attention-title"
-      >
-        <SectionHeading id="project-attention-title">{valueCopy.attention}</SectionHeading>
-        {workspace.warnings.length ? (
-          <ul>
-            {workspace.warnings.map((warning) => (
-              <li key={warning}>
-                {templateWording(
-                  warningLabel(locale, warning),
-                  locale,
-                  workspace.project.template
-                    ? { tradeTemplate: workspace.project.template }
-                    : undefined,
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>{valueCopy.attentionEmpty}</p>
+        {!printing && (
+          <details>
+            <summary>{labels.actual}</summary>
+            {formatObservation(locale, workspace.commercial.reconciledActual, labels)}
+          </details>
         )}
       </section>
-      <section className={styles.grid}>
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <SectionHeading>{labels.evidence}</SectionHeading>
-            <span className={styles.status}>
-              {workspaceStateCopies[locale].evidence[workspace.evidenceHealth.state]}
-            </span>
-          </div>
-          <FactsList
-            rows={[
-              {
-                key: "fact-0",
-                label: locale === "zh-TW" ? "可存取資料來源" : "Accessible references",
-                value: <>{workspace.evidenceHealth.accessibleReferenceCount ?? "—"}</>,
-                numeric: true,
-              },
-              {
-                key: "fact-1",
-                label: locale === "zh-TW" ? "可存取文件" : "Accessible documents",
-                value: <>{workspace.evidenceHealth.accessibleDocumentCount ?? "—"}</>,
-                numeric: true,
-              },
-              {
-                key: "fact-2",
-                label: locale === "zh-TW" ? "過期資料" : "Stale records",
-                value: <>{workspace.evidenceHealth.staleCount ?? 0}</>,
-                numeric: true,
-              },
-              {
-                key: "fact-3",
-                label: locale === "zh-TW" ? "待處理衝突" : "Open conflicts",
-                value: <>{workspace.evidenceHealth.openConflictCount ?? 0}</>,
-                numeric: true,
-              },
-            ]}
-          />
-        </article>
+      {!printing && (
+        <section
+          className={styles.attention}
+          id="project-attention"
+          aria-labelledby="project-attention-title"
+        >
+          <SectionHeading id="project-attention-title">{valueCopy.attention}</SectionHeading>
+          {workspace.warnings.length ? (
+            <ul>
+              {workspace.warnings.map((warning) => (
+                <li key={warning}>
+                  {templateWording(
+                    warningLabel(locale, warning),
+                    locale,
+                    workspace.project.template
+                      ? { tradeTemplate: workspace.project.template }
+                      : undefined,
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{valueCopy.attentionEmpty}</p>
+          )}
+        </section>
+      )}
+      {!printing && (
+        <section className={styles.grid}>
+          <article className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <SectionHeading>{labels.evidence}</SectionHeading>
+              <span className={styles.status}>
+                {workspaceStateCopies[locale].evidence[workspace.evidenceHealth.state]}
+              </span>
+            </div>
+            <FactsList
+              rows={[
+                {
+                  key: "fact-0",
+                  label: locale === "zh-TW" ? "可存取資料來源" : "Accessible references",
+                  value: <>{workspace.evidenceHealth.accessibleReferenceCount ?? "—"}</>,
+                  numeric: true,
+                },
+                {
+                  key: "fact-1",
+                  label: locale === "zh-TW" ? "可存取文件" : "Accessible documents",
+                  value: <>{workspace.evidenceHealth.accessibleDocumentCount ?? "—"}</>,
+                  numeric: true,
+                },
+                {
+                  key: "fact-2",
+                  label: locale === "zh-TW" ? "過期資料" : "Stale records",
+                  value: <>{workspace.evidenceHealth.staleCount ?? 0}</>,
+                  numeric: true,
+                },
+                {
+                  key: "fact-3",
+                  label: locale === "zh-TW" ? "待處理衝突" : "Open conflicts",
+                  value: <>{workspace.evidenceHealth.openConflictCount ?? 0}</>,
+                  numeric: true,
+                },
+              ]}
+            />
+          </article>
 
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <SectionHeading>{labels.projectContext}</SectionHeading>
-          </div>
-          <FactsList
-            rows={[
-              ...(!workspace.project.template ||
-              workspace.project.template.fields.some(
-                (f) => f.binding === "scopeCategoryIds" && !f.hidden,
-              )
-                ? [
-                    {
-                      key: "fact-0",
-                      label: fieldName("scopeCategoryIds", labels.scope),
-                      value: (
-                        <>
-                          {workspace.project.scopeCategories
-                            .map((category) => category.name.display)
-                            .join(locale === "zh-TW" ? "、" : ", ")}
-                        </>
-                      ),
-                      numeric: false,
-                    },
-                  ]
-                : []),
-              {
-                key: "fact-1",
-                label: labels.suppliers,
-                value: <>{workspace.suppliers.length}</>,
-                numeric: true,
-              },
-              {
-                key: "fact-2",
-                label: labels.materials,
-                value: <>{workspace.materials.length}</>,
-                numeric: true,
-              },
-              {
-                key: "fact-3",
-                label: locale === "zh-TW" ? "未完成事項" : "Open actions",
-                value: <>{workspace.openActions.length}</>,
-                numeric: true,
-              },
-            ]}
-          />
-        </article>
-      </section>
+          <article className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <SectionHeading>{labels.projectContext}</SectionHeading>
+            </div>
+            <FactsList
+              rows={[
+                ...(!workspace.project.template ||
+                workspace.project.template.fields.some(
+                  (f) => f.binding === "scopeCategoryIds" && !f.hidden,
+                )
+                  ? [
+                      {
+                        key: "fact-0",
+                        label: fieldName("scopeCategoryIds", labels.scope),
+                        value: (
+                          <>
+                            {workspace.project.scopeCategories
+                              .map((category) => category.name.display)
+                              .join(locale === "zh-TW" ? "、" : ", ")}
+                          </>
+                        ),
+                        numeric: false,
+                      },
+                    ]
+                  : []),
+                {
+                  key: "fact-1",
+                  label: labels.suppliers,
+                  value: <>{workspace.suppliers.length}</>,
+                  numeric: true,
+                },
+                {
+                  key: "fact-2",
+                  label: labels.materials,
+                  value: <>{workspace.materials.length}</>,
+                  numeric: true,
+                },
+                {
+                  key: "fact-3",
+                  label: locale === "zh-TW" ? "未完成事項" : "Open actions",
+                  value: <>{workspace.openActions.length}</>,
+                  numeric: true,
+                },
+              ]}
+            />
+          </article>
+        </section>
+      )}
 
       {workspace.openActions.length > 0 ? (
         <section className={styles.panel} aria-labelledby="workspace-actions-title">

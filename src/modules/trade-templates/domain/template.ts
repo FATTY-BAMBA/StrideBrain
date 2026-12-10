@@ -15,6 +15,16 @@ export type TemplateField = Readonly<{
 }>;
 export type TradeTemplate = Readonly<{
   key: string;
+  artworkApproval?: {
+    readyEn: string;
+    readyZhTw: string;
+    approvedEn: string;
+    approvedZhTw: string;
+    blockedEn: string;
+    blockedZhTw: string;
+    actionEn: string;
+    actionZhTw: string;
+  };
   revision: number;
   jobNameEn: string;
   jobNameZhTw: string;
@@ -27,6 +37,8 @@ export type TradeTemplate = Readonly<{
 }>;
 export const interiorTemplate = starters[0] as TradeTemplate;
 export const printTemplate = starters[1] as TradeTemplate;
+export const industrialPrintTemplate = starters[2] as TradeTemplate;
+export const templateCatalogue: readonly TradeTemplate[] = starters as TradeTemplate[];
 export function tradeTemplate(catalog?: { tradeTemplate?: TradeTemplate } | null): TradeTemplate {
   return catalog?.tradeTemplate ?? interiorTemplate;
 }
@@ -223,5 +235,12 @@ export function assistantFields(template: TradeTemplate) {
     (field) =>
       (field.assistant ?? starter?.fields.find((f) => f.key === field.key)?.assistant ?? true) &&
       starter?.fields.find((f) => f.key === field.key)?.assistant !== false,
+  );
+}
+
+export function artworkApproval(template: TradeTemplate) {
+  return (
+    template.artworkApproval ??
+    (starters.find((t) => t.key === template.key) as TradeTemplate | undefined)?.artworkApproval
   );
 }

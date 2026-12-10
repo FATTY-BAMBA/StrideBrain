@@ -145,6 +145,7 @@ BEGIN
   INTO stale_offer_count
   FROM "SupplierOffer"
   WHERE "organizationId" = 'org_horizon'
+    AND id='offer_stone_2025_041'
     AND "validUntil" < DATE '2026-11-14';
 
   SELECT count(*)

@@ -27,6 +27,8 @@ export async function updateProjectStageAction(
           idempotencyKey: form.get("idempotencyKey"),
         },
       );
+      if (result.kind === "ARTWORK_REQUIRED")
+        return { message: "validation", detail: result.message };
       if (result.kind === "UNAVAILABLE") return { message: "unavailable" };
       if (result.kind === "INVALID") return { message: "validation" };
       if (result.kind === "CONFLICT") return { message: "conflict" };

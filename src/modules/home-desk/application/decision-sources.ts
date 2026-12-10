@@ -7,7 +7,13 @@ import type { StructuredEconomicsClaimDTO } from "@/modules/economics/domain/con
 
 export type HomeDecision = Readonly<{
   key: string;
-  kind: "CONFIRM_REVIEW" | "REVIEW_QUOTE" | "ISSUE_QUOTE" | "AWAITING_CLIENT" | "DRAFT_QUOTE";
+  kind:
+    | "ARTWORK"
+    | "CONFIRM_REVIEW"
+    | "REVIEW_QUOTE"
+    | "ISSUE_QUOTE"
+    | "AWAITING_CLIENT"
+    | "DRAFT_QUOTE";
   project: ProjectEntryDTO;
   documentNumber?: string;
   validUntil?: string;
@@ -21,6 +27,7 @@ export type HomeDecision = Readonly<{
   selectedProjectKeys?: readonly string[] | undefined;
 }>;
 export const decisionPriority = {
+  ARTWORK: -1,
   CONFIRM_REVIEW: 0,
   REVIEW_QUOTE: 1,
   ISSUE_QUOTE: 2,
@@ -51,6 +58,11 @@ export function decisionsFromSources(
   const decisions: HomeDecision[] = [];
   for (const proposal of proposals) {
     const job = active.find((row) => row.id === proposal.projectId);
+    if (proposal.kind === "ARTWORK") {
+      if (job && proposal.organizationId === context.organizationId)
+        decisions.push({ key: proposal.key, kind: "ARTWORK", project: entry(job) });
+      continue;
+    }
     if (proposal.kind === "ISSUE_QUOTE" || proposal.kind === "AWAITING_CLIENT") {
       if (
         job &&

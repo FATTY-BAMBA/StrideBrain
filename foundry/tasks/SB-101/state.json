@@ -1,0 +1,38 @@
+{
+  "issue": 101,
+  "branch": "build/sb-101-print-flow",
+  "base": "9aead11",
+  "status": "hosted-accepted-awaiting-director-merge-decision",
+  "sourceOwnerCommentIds": [
+    7506161611,
+    7506714761,
+    7508318988,
+    7517088148,
+    7540118940,
+    7542292639,
+    7569970193,
+    7573308040
+  ],
+  "fixRounds": 4,
+  "hostedAcceptance": "passed on 3158359, reported by repository owner in comment 7573308040 on 2026-12-10",
+  "files": "synthetic only",
+  "pullRequest": 104,
+  "automationId": "ec830989-38d8-4544-bdbf-d845b5dfddf6",
+  "localCheck": "passed round 4: 277 files, 2388 tests, build, database-trip and request-timing gates; VITEST_MAX_WORKERS=1",
+  "browserEvidence": "passed round 4: en/zh-TW configuration notice, disabled upload, synthetic owner/Viewer, phone ticket and modal keyboard",
+  "fixRoundDate": "2026-12-10",
+  "handledReviewCommentIds": [
+    7517088148,
+    7531499731,
+    7540118940,
+    7542292639,
+    7569970193,
+    7573308040
+  ],
+  "reviewAcceptedCommit": "3158359",
+  "reviewAcceptanceCommentId": 7573308040,
+  "additionalFixRoundRequiresDirector": true,
+  "realStorageVerification": "passed local Storage API v1.103.0 on Node 24.18.1: signed PUT/download, 7 MiB signed TUS, info/remove; both local key formats",
+  "hostedStorageRootCause": "Director reported invalid original environment values; clean re-entry cleared configuration notice and upload/download passed. Exact invalid character not established.",
+  "ci": "3158359 passed run 48440299336"
+}

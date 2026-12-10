@@ -1,4 +1,9 @@
-import { tradeTemplate, validateTemplateValues } from "@/modules/trade-templates/domain/template";
+import {
+  artworkApproval,
+  isTemplate,
+  tradeTemplate,
+  validateTemplateValues,
+} from "@/modules/trade-templates/domain/template";
 import { createHash, randomUUID } from "node:crypto";
 import type { PrismaClient, Prisma } from "../../../.generated/prisma/client";
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
@@ -305,6 +310,33 @@ export class PrismaProjectWriteRepository
           };
         }
         if (row.stage !== input.expectedStage) return { kind: "CONFLICT" };
+        if (["CONSTRUCTION", "HANDOVER"].includes(input.stage)) {
+          const org = await tx.organization.findUnique({
+            where: { id: organizationId },
+            select: { tradeTemplate: true },
+          });
+          const policy =
+            org && isTemplate(org.tradeTemplate) ? artworkApproval(org.tradeTemplate) : undefined;
+          if (policy)
+            await tx.$queryRaw`SELECT id FROM "Project" WHERE id=${row.id} AND "organizationId"=${organizationId} FOR UPDATE`;
+          if (
+            policy &&
+            !(await tx.artworkVersion.findFirst({
+              where: {
+                organizationId,
+                projectId: row.id,
+                approved: true,
+                removedAt: null,
+                removalRequestedAt: null,
+              },
+              select: { id: true },
+            }))
+          )
+            return {
+              kind: "ARTWORK_REQUIRED",
+              message: context.locale === "zh-TW" ? policy.blockedZhTw : policy.blockedEn,
+            };
+        }
         const updated = await tx.project.updateMany({
           where: {
             id: row.id,

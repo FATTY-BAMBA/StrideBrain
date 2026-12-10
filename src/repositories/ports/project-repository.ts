@@ -5,7 +5,9 @@ export type CreateProjectResult =
   | { kind: "CREATED"; businessKey: string }
   | { kind: "DUPLICATE" | "CLIENT_DUPLICATE" | "CLIENT_UNAVAILABLE" | "UNAVAILABLE" | "CONFLICT" };
 export type UpdateProjectStageResult =
-  { kind: "UPDATED" } | { kind: "UNAVAILABLE" | "CONFLICT" | "INVALID" };
+  | { kind: "ARTWORK_REQUIRED"; message: string }
+  | { kind: "UPDATED" }
+  | { kind: "UNAVAILABLE" | "CONFLICT" | "INVALID" };
 
 export type ProjectClientRecord = Readonly<{
   businessKey: string;

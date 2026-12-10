@@ -3,6 +3,7 @@ import type { ClosedJobFinancials } from "@/modules/economics/domain/closed-job-
 import type { ProjectListRecord, ProjectListRepositoryPort } from "./project-list-repository";
 
 export type HomeDecisionSource =
+  | Readonly<{ kind: "ARTWORK"; organizationId: string; projectId: string; key: string }>
   | Readonly<{
       kind: "PREPARED_REVIEW";
       organizationId: string;

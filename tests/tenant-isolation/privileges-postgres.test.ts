@@ -71,6 +71,8 @@ test("complete runtime table, column and function privilege allowlist", async ()
         privileges.forEach((p) => expected.push(table + ":" + p));
       if (role === "stridebrain_app") {
         firmTables.forEach((t) => add(t, ["SELECT", "INSERT", "UPDATE", "DELETE"]));
+        for (const table of ["ArtworkUpload", "ArtworkVersion"])
+          add(table, ["SELECT", "INSERT", "UPDATE"]);
         add("Organization", ["SELECT", "UPDATE"]);
         add("IssuedQuotePrice", ["SELECT"]);
       } else {

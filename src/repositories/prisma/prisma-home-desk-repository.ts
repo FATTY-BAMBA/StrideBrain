@@ -1,3 +1,4 @@
+import { artworkApproval, tradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { ClosedJobFinancials } from "@/modules/economics/domain/closed-job-economics-service";
 import type { RequestReads } from "@/repositories/ports/request-reads";
 import { requestHomeSettings } from "./request-home-settings";
@@ -73,6 +74,24 @@ export class PrismaHomeDeskRepository implements HomeDeskRepositoryPort {
       projectId: row.id,
       key: `draft:${row.businessKey}`,
     }));
+    if (artworkApproval(tradeTemplate(context.firmLists))) {
+      const orderIds = readableIds(context, projectIds);
+      if (orderIds.length) {
+        const orders = await this.database.$queryRaw<{ id: string; businessKey: string }[]>`
+          SELECT p.id,p."businessKey" FROM "Project" p WHERE p."organizationId"=${context.organizationId}
+          AND p.id=ANY(${orderIds}::text[]) AND p.status='ACTIVE' AND p."deletedAt" IS NULL
+          AND (p.stage IN ('CONSTRUCTION','HANDOVER') OR EXISTS(SELECT 1 FROM "Quote" q JOIN "QuoteVersion" v ON v."quoteId"=q.id AND v."organizationId"=q."organizationId" WHERE q."projectId"=p.id AND q."organizationId"=p."organizationId" AND v.status='ACCEPTED'))
+          AND NOT EXISTS(SELECT 1 FROM "ArtworkVersion" a WHERE a."projectId"=p.id AND a."organizationId"=p."organizationId" AND a.approved)`;
+        sources.unshift(
+          ...orders.map((p) => ({
+            kind: "ARTWORK" as const,
+            organizationId: context.organizationId,
+            projectId: p.id,
+            key: `artwork:${p.businessKey}`,
+          })),
+        );
+      }
+    }
     const financialIds = readableIds(context, projectIds).filter(
       (id) => authorization.canReadCommercial(context, id, "QUOTE").allowed,
     );

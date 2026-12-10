@@ -1,0 +1,177 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, expect, it, vi } from "vitest";
+import type { UploadOptions } from "tus-js-client";
+import { ArtworkPanel } from "@/components/artwork/artwork-panel";
+import { printTemplate } from "@/modules/trade-templates/domain/template";
+const mock = vi.hoisted(() => ({
+  action: vi.fn(),
+  start: vi.fn(),
+  abort: vi.fn(async () => {}),
+  options: null as UploadOptions | null,
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/app/[locale]/projects/[projectKey]/artwork/actions", () => ({
+  artworkAction: mock.action,
+}));
+vi.mock("tus-js-client", () => ({
+  Upload: class {
+    constructor(_file: File, options: UploadOptions) {
+      mock.options = options;
+    }
+    start = mock.start;
+    abort = mock.abort;
+  },
+}));
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+const host = document.createElement("div");
+document.body.append(host);
+let root = createRoot(host);
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.replaceChildren();
+  root = createRoot(host);
+});
+async function selectFile(delayed?: Promise<Record<string, unknown>>) {
+  mock.action.mockImplementation(async (_locale, _key, input) =>
+    input.operation === "prepare"
+      ? (delayed ?? {
+          kind: "UPLOAD",
+          versionId: "synthetic",
+          token: "synthetic-token",
+          bucket: "artwork",
+          path: "org/synthetic/orders/order/version/file.pdf",
+          tusEndpoint: "https://storage.example.invalid/tus",
+        })
+      : { kind: "SAVED" },
+  );
+  await act(async () =>
+    root.render(
+      createElement(ArtworkPanel, {
+        view: {
+          projectId: "order",
+          reference: "SYN-001",
+          stage: "APPROVED",
+          clientName: "Synthetic",
+          template: printTemplate,
+          values: {},
+          versions: [],
+          canWrite: true,
+          canRemove: true,
+        },
+        locale: "en",
+        maxBytes: 50 * 1048576,
+      }),
+    ),
+  );
+  const input = host.querySelector<HTMLInputElement>("input[type=file]")!;
+  Object.defineProperty(input, "files", {
+    value: [new File([new Uint8Array(7 * 1048576)], "synthetic.pdf", { type: "application/pdf" })],
+  });
+  await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
+}
+it("shows progress, leaves interrupted transfer unrecorded, and resumes before finalizing", async () => {
+  await selectFile();
+  expect(mock.options).toMatchObject({
+    headers: { "x-signature": "synthetic-token" },
+    chunkSize: 6 * 1048576,
+    storeFingerprintForResuming: false,
+  });
+  await act(async () => mock.options!.onProgress!(300, 700));
+  expect(host.querySelector("progress")!.value).toBe(43);
+  await act(async () => mock.options!.onError!(new Error("synthetic dropped connection")));
+  expect(mock.action.mock.calls.some((c) => c[2].operation === "complete")).toBe(false);
+  await act(async () =>
+    [...host.querySelectorAll("button")].find((b) => b.textContent === "Resume upload")!.click(),
+  );
+  expect(mock.start).toHaveBeenCalledTimes(2);
+  await act(async () =>
+    mock.options!.onSuccess!({
+      lastResponse: {
+        getStatus: () => 204,
+        getHeader: () => undefined,
+        getBody: () => "",
+        getUnderlyingObject: () => null,
+      },
+    }),
+  );
+  expect(mock.action.mock.calls.some((c) => c[2].operation === "complete")).toBe(true);
+});
+it("cancel terminates TUS and blocks a late success callback", async () => {
+  await selectFile();
+  await act(async () =>
+    [...host.querySelectorAll("button")].find((b) => b.textContent === "Cancel")!.click(),
+  );
+  expect(mock.abort).toHaveBeenCalledWith(true);
+  expect(mock.action.mock.calls.some((c) => c[2].operation === "cancel")).toBe(true);
+  await act(async () =>
+    mock.options!.onSuccess!({
+      lastResponse: {
+        getStatus: () => 204,
+        getHeader: () => undefined,
+        getBody: () => "",
+        getUnderlyingObject: () => null,
+      },
+    }),
+  );
+  expect(mock.action.mock.calls.some((c) => c[2].operation === "complete")).toBe(false);
+});
+
+it("cancels a grant that arrives after Cancel without starting the upload", async () => {
+  let release!: (value: Record<string, unknown>) => void;
+  const delayed = new Promise<Record<string, unknown>>((resolve) => {
+    release = resolve;
+  });
+  await selectFile(delayed);
+  await act(async () =>
+    [...host.querySelectorAll("button")].find((b) => b.textContent === "Cancel")!.click(),
+  );
+  await act(async () =>
+    release({
+      kind: "UPLOAD",
+      versionId: "late-grant",
+      token: "synthetic",
+      path: "synthetic",
+      bucket: "artwork",
+      tusEndpoint: "https://storage.example.invalid/tus",
+    }),
+  );
+  expect(mock.start).not.toHaveBeenCalled();
+  expect(
+    mock.action.mock.calls.some(
+      (c) => c[2].operation === "cancel" && c[2].versionId === "late-grant",
+    ),
+  ).toBe(true);
+  expect(mock.action.mock.calls.some((c) => c[2].operation === "complete")).toBe(false);
+});
+
+it.each(["en", "zh-TW"] as const)(
+  "shows configuration notice and disables file upload in %s",
+  async (locale) => {
+    await act(async () =>
+      root.render(
+        createElement(ArtworkPanel, {
+          view: {
+            projectId: "order",
+            reference: "SYN-001",
+            stage: "APPROVED",
+            clientName: "Synthetic",
+            template: printTemplate,
+            values: {},
+            versions: [],
+            canWrite: true,
+            canRemove: true,
+          },
+          locale,
+          maxBytes: 50 * 1048576,
+          storageConfigured: false,
+        }),
+      ),
+    );
+    expect(host.textContent).toContain(
+      locale === "en" ? "File storage is not configured yet." : "檔案儲存尚未設定",
+    );
+    expect(host.querySelector<HTMLInputElement>("input[type=file]")!.disabled).toBe(true);
+  },
+);
