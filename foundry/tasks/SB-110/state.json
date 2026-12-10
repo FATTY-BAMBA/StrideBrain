@@ -8,5 +8,12 @@
   "automationId": "b820910e-2309-4e3e-8013-3fff67fa93ac",
   "hostedAcceptance": "waiting for the Product Director",
   "localCheck": "pending; task documents only",
-  "heldIssue": 107
+  "heldIssue": 107,
+  "pullRequest": 111,
+  "sourceOwnerCommentIds": [
+    7602186313,
+    7602272526,
+    7602272945
+  ],
+  "pendingClarification": "Primary action when an issued quote and newer draft revision appear together"
 }

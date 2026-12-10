@@ -16,9 +16,35 @@ Status: early draft; waiting for a presentation-state clarification on the PR.
    incomplete, saved and issued quotes, exercising print and Horizon behavior.
    Verify unchanged totals/PDF for equivalent inputs. Report actual checks and gaps.
 
-The issue specifies missing-field copy but not the state when a completed form's
-preview returns null (the existing response also covers rejected values, calculation
-failure, access failure and unavailable service). Ask for the presentation decision
-without widening the server contract or altering validation rules.
+## Owner answers and additions — 11 December 2026
+
+PR comment 7602186313 approves both proposed preview states. Use the unchanged pure
+validateQuoteDocument as the rule set, checking isolated lines and probing fields
+with known-valid replacements. Do not duplicate validation rules. Count blank required
+description, item unit/quantity/price, or fee percentage; optional section titles do
+not count. Untouched all-blank lines show no error until Save is pressed. A malformed
+value gets the approved marked-fields copy. Null, rejected or timed-out previews with
+no identifiable field error retain muted figures and offer Retry; Save remains
+available and performs its own server validation.
+
+Issue comment 7602272526, linked by PR comment 7602272945, adds:
+- Read-only document cells are plain text, without field labels, menus, handles or
+  category controls. Set categories remain text; uncategorized has no label.
+- Issued panel names the status and fixed-document message once. Acceptance is the
+  primary action, with PDF and Revise matching secondary controls.
+- At 390px every item's quantity, unit price and amount are visible without sideways
+  scrolling; update the design-system exception for the quote document.
+- Issue options become a closed Issue settings disclosure, opened by Prepare or by
+  hand. Only dirty drafts show the save-before-preview/issue hint. Preserve values.
+
+Right-column order: summary, collapsed discount, calculation rules, then the issue
+area; the comparison keeps its relative position above the issue area. Addition D
+supersedes the earlier instruction to leave the issue section unchanged. Include
+acceptance checks 13–16. These additions are initial scope, not a fix round.
+
+Pending: a revision can show an issued quote and a newer draft together. Item 4 makes
+Save/Prepare primary for the draft, while addition B makes acceptance primary for
+the issued quote. Clarify which wins in that combined view; preserve both actions
+and all existing permissions. No implementation until the answer.
 
 Keep one draft PR; hosted acceptance waits for the Product Director.
