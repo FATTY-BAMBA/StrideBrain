@@ -1,7 +1,7 @@
 "use client";
 import { navigateIdentity } from "./navigate-identity";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/modules/localization/config";
 import { signInCopy } from "@/modules/localization/sign-in";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ export function SignInForm({
   initialError?: string;
 }) {
   const c = signInCopy(locale);
+  const [hydrated, setHydrated] = useState(false);
   const [email, setEmail] = useState(""),
     [code, setCode] = useState(""),
     [sent, setSent] = useState(false);
@@ -32,6 +33,15 @@ export function SignInForm({
   const inFlight = useRef(false),
     focusAfterStep = useRef(false),
     panel = useRef<HTMLDivElement>(null);
+  // Read the live DOM during mount, before a controlled rerender can replace
+  // an address typed or autofilled while the server HTML was still inert.
+  const mountPanel = useCallback((node: HTMLDivElement | null) => {
+    panel.current = node;
+    if (!node) return;
+    setEmail(node.querySelector<HTMLInputElement>("#sign-in-email")?.value ?? "");
+    setCode(node.querySelector<HTMLInputElement>("#sign-in-code")?.value ?? "");
+    setHydrated(true);
+  }, []);
   const busy = active !== null;
   useEffect(() => {
     if (!remaining) return;
@@ -47,7 +57,7 @@ export function SignInForm({
     }
   }, [sent]);
   async function submit(path: string, data: Record<string, string>, control: Control) {
-    if (inFlight.current) return;
+    if (!hydrated || inFlight.current) return;
     inFlight.current = true;
     setActive(control);
     setError(null);
@@ -109,7 +119,7 @@ export function SignInForm({
     if (value.length === 6) void submit("sign-in/email-otp", { email, otp: value }, "enter");
   };
   return (
-    <div ref={panel} className={styles.sheetBlocks} aria-busy={busy}>
+    <div ref={mountPanel} className={styles.sheetBlocks} aria-busy={busy}>
       <IdentityHeading title={sent ? c.codeTitle : c.title} caption={c.caption} />
       {notice && <Notice tone="error">{notice}</Notice>}
       {fatal ? (
@@ -126,7 +136,7 @@ export function SignInForm({
           <button
             type="button"
             className={styles.googleButton}
-            disabled={busy}
+            disabled={!hydrated || busy}
             onClick={() => void submit("sign-in/social", { returnTo }, "google")}
           >
             <span className={styles.googleMark} aria-hidden="true">
@@ -156,7 +166,12 @@ export function SignInForm({
               disabled={busy}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <Button className={styles.fullWidth} type="submit" variant="primary" disabled={busy}>
+            <Button
+              className={styles.fullWidth}
+              type="submit"
+              variant="primary"
+              disabled={!hydrated || busy}
+            >
               {active === "send" ? c.busy : c.send}
             </Button>
           </form>
@@ -171,7 +186,7 @@ export function SignInForm({
             <strong>{email}</strong>
             <Button
               variant="quiet"
-              disabled={busy}
+              disabled={!hydrated || busy}
               onClick={() => {
                 focusAfterStep.current = true;
                 setSent(false);
@@ -214,7 +229,7 @@ export function SignInForm({
               type="submit"
               variant="primary"
               className={styles.fullWidth}
-              disabled={busy || code.length !== 6}
+              disabled={!hydrated || busy || code.length !== 6}
             >
               {active === "enter" ? c.busy : c.title}
             </Button>
@@ -222,7 +237,7 @@ export function SignInForm({
           <div className={styles.resendRow}>
             <Button
               variant="secondary"
-              disabled={busy || remaining > 0}
+              disabled={!hydrated || busy || remaining > 0}
               onClick={() => void submit("email-otp/send-verification-otp", { email }, "resend")}
             >
               {active === "resend" ? c.busy : c.resend}

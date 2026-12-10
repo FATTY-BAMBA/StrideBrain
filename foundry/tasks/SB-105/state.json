@@ -11,14 +11,16 @@
     7577765088,
     7579181164,
     7579831564,
-    7591506104
+    7591506104,
+    7594079231
   ],
-  "fixRounds": 2,
+  "fixRounds": 3,
   "automationId": "b820910e-2309-4e3e-8013-3fff67fa93ac",
-  "hostedAcceptance": "Director passed provisioning and live email delivery at 87f8ad1; shell fix and remaining production checklist await Director",
+  "hostedAcceptance": "Director production checks recorded in review 7594079231; shell/hydration fix awaits Director after merge",
   "pullRequest": 108,
-  "localCheck": "passed: 279 files, 2400 tests, real-mode Chromium identity flow, build and performance budgets",
+  "localCheck": "passed: 279 files, 2401 tests, delayed-script browser regression, build and performance budgets",
   "implementationCommit": "bade185",
-  "ciRun": "pending for fix round 2",
-  "previousGreenCiRun": 48503205972
+  "ciRun": "round 3 result linked in final Builder report on PR #108",
+  "previousGreenCiRun": 48503205972,
+  "previousFailedCiRun": 48589193790
 }

@@ -428,3 +428,13 @@ it("keeps opening assignments first, never reorders on ticks, and searches compl
     await act(async () => root.unmount());
   }
 });
+
+it("server HTML keeps the address editable but sign-in buttons unavailable before hydration", () => {
+  const host = document.createElement("div");
+  host.innerHTML = renderToStaticMarkup(
+    createElement(SignInForm, { locale: "en", returnTo: "/en" }),
+  );
+  expect(host.querySelector<HTMLInputElement>("#sign-in-email")?.disabled).toBe(false);
+  expect(button(host, "Email me a code").disabled).toBe(true);
+  expect(button(host, "Continue with Google").disabled).toBe(true);
+});

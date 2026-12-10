@@ -380,6 +380,6 @@ suite("private quote routes through a running Next HTTP server", () => {
   it("refreshes the real identity shell after email OTP, company switch, logout and revocation without reload", async () => {
     await stopServer();
     await startServer(true);
-    await realShellBrowser(origin, mail);
+    await realShellBrowser(origin, mail, () => serverOutput);
   }, 180_000);
 });

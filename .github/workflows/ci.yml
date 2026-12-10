@@ -85,5 +85,14 @@ jobs:
       - name: Run complete check with isolated databases
         run: npm run check
 
+      - name: Attach sign-in browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: sign-in-browser-failure
+          path: test-results/sign-in/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high

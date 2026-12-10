@@ -71,3 +71,25 @@ No provisioning command, migration, same-site policy, permission, session durati
 ### Still not verified / performed
 
 No hosted work or paid evaluation. No live Google provider return, production Sentry check, real mail delivery by the agent, or hosted acceptance of the shell fix. Director checks still pending: duplicate business key, first order and draft quote, second-person invitation, Google sign-in and Sentry address privacy. PR remains draft. Part 4b remains unauthorized; #107 still awaits its two clarification answers.
+
+## Fix round 3 of 3 — owner review 7594079231 (11 December 2026, Asia/Taipei)
+
+### Cause proved before changing product code
+
+On unchanged product commit **6577deb**, the local real-sign-in browser scenario first signed in successfully, then held `/_next/static/**` script responses during logout's new sign-in document. It typed the synthetic address and clicked Send against the unhydrated server HTML. The browser issued **GET `/zh-TW/sign-in?`**, dropping the return destination; the new address field was empty. There was **no second OTP request**. Waiting for `#sign-in-code` failed after 30 seconds, reproducing the CI failure location and symptom deterministically. This proves the early-interaction failure; the original CI log alone did not prove its cause.
+
+Evidence: [baseline requests/result](evidence/hydration-baseline.json), [baseline screenshot](evidence/hydration-baseline.png). Only synthetic local identity data was used.
+
+### Change and regression coverage
+
+- The sign-in form renders Send, code, Google and resend controls disabled until mounted. The address remains editable. A stable mount ref reads the input's live DOM value before enabling the controls, retaining typing/autofill that preceded hydration. Existing return handling, OTP checks and rate limits are unchanged. No sleep, retry loop or test-only production hook.
+- The browser regression retains every round-2 assertion. After logout it delays scripts, fills the address, physically presses the disabled Send button and Enter, then releases scripts and submits through the now-available button. It verifies no native empty-query navigation occurred and that the code step shows the same address. It then completes company switching, logout and deactivation as before.
+- A server-render test checks the address is editable and sign-in buttons are disabled before hydration.
+- On failure the browser test writes URL, visible notices, error and captured server output to `test-results/sign-in/failure.json`, plus a screenshot. CI uploads that folder on failure. Screenshot capture preserves the original caret, avoiding Playwright's temporary input-style mutations during hydration. The new diagnostics exposed that capture interference in a local run; it was corrected without changing assertions.
+- No change to People/invitation wording, provisioning, migrations, permissions, sessions, #110 or #105 part 4b. No hosted work or paid evaluation.
+
+Validation: focused suite **2 files / 23 tests passed**. Full `npm run check` **passed**: formatting, design checks, lint (existing prisma.config.ts warning only), TypeScript, **279 files / 2,401 tests**, production build, database-trip budgets and all ten request-timing checks. `git diff --check` passes. [Early interaction reaches the code step with its address preserved](evidence/early-interaction-code.png). CI runs on the pushed commit; its final run/result is linked in the round-3 Builder report on PR #108 (the report must wait for green CI).
+
+### Director-reported production evidence
+
+Review 7594079231 records app main 79bb593 and command 87f8ad1: duplicate key refusal, first industrial order, saved/listed draft quote, second-person invitation and Gmail delivery, and owner email-code sign-in passed. Draft amount reconciliation remains under confirmation. Live Google and Sentry address privacy remain pending. The shell fix awaits Director production acceptance after merge; demo sign-in on the test site cannot exercise it. These are Director reports, not agent-hosted checks.
