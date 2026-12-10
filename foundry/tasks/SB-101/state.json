@@ -2,30 +2,34 @@
   "issue": 101,
   "branch": "build/sb-101-print-flow",
   "base": "9aead11",
-  "status": "awaiting-review",
+  "status": "fix-round-4-local-verified-hosted-diagnosis-pending",
   "sourceOwnerCommentIds": [
     7506161611,
     7506714761,
     7508318988,
     7517088148,
     7540118940,
-    7542292639
+    7542292639,
+    7569970193
   ],
-  "fixRounds": 3,
+  "fixRounds": 4,
   "hostedAcceptance": "waiting for Product Director",
   "files": "synthetic only",
   "pullRequest": 104,
   "automationId": "ec830989-38d8-4544-bdbf-d845b5dfddf6",
-  "localCheck": "passed round 3: 276 files, 2375 tests, build, database-trip and request-timing gates; VITEST_MAX_WORKERS=1",
-  "browserEvidence": "passed: synthetic owner and Viewer, en/zh-TW, 390px, modal keyboard, one A4 page",
-  "fixRoundDate": "2026-12-09",
+  "localCheck": "passed round 4: 277 files, 2388 tests, build, database-trip and request-timing gates; VITEST_MAX_WORKERS=1",
+  "browserEvidence": "passed round 4: en/zh-TW configuration notice, disabled upload, synthetic owner/Viewer, phone ticket and modal keyboard",
+  "fixRoundDate": "2026-12-10",
   "handledReviewCommentIds": [
     7517088148,
     7531499731,
     7540118940,
-    7542292639
+    7542292639,
+    7569970193
   ],
   "reviewAcceptedCommit": "7e24540",
   "reviewAcceptanceCommentId": 7531499731,
-  "additionalFixRoundRequiresDirector": true
+  "additionalFixRoundRequiresDirector": true,
+  "realStorageVerification": "passed local Storage API v1.103.0 on Node 24.18.1: signed PUT/download, 7 MiB signed TUS, info/remove; both local key formats",
+  "hostedStorageRootCause": "unconfirmed; reported small upload/download failures did not reproduce locally"
 }

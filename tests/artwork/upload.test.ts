@@ -145,3 +145,33 @@ it("cancels a grant that arrives after Cancel without starting the upload", asyn
   ).toBe(true);
   expect(mock.action.mock.calls.some((c) => c[2].operation === "complete")).toBe(false);
 });
+
+it.each(["en", "zh-TW"] as const)(
+  "shows configuration notice and disables file upload in %s",
+  async (locale) => {
+    await act(async () =>
+      root.render(
+        createElement(ArtworkPanel, {
+          view: {
+            projectId: "order",
+            reference: "SYN-001",
+            stage: "APPROVED",
+            clientName: "Synthetic",
+            template: printTemplate,
+            values: {},
+            versions: [],
+            canWrite: true,
+            canRemove: true,
+          },
+          locale,
+          maxBytes: 50 * 1048576,
+          storageConfigured: false,
+        }),
+      ),
+    );
+    expect(host.textContent).toContain(
+      locale === "en" ? "File storage is not configured yet." : "檔案儲存尚未設定",
+    );
+    expect(host.querySelector<HTMLInputElement>("input[type=file]")!.disabled).toBe(true);
+  },
+);

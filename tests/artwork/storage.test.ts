@@ -29,7 +29,7 @@ it("uses private signed upload, exact object metadata and ten-minute attachment 
     token: "synthetic",
     path,
     bucket: "artwork",
-    tusEndpoint: "https://storage.example.invalid/storage/v1/upload/resumable",
+    tusEndpoint: "https://storage.example.invalid/storage/v1/upload/resumable/sign",
   });
   expect(requests[0]!.init.headers).not.toHaveProperty("x-upsert");
   expect(await storage.info(path)).toEqual({ size: 100 });

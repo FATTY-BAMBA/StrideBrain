@@ -14,10 +14,12 @@ export function ArtworkPanel({
   view,
   locale,
   maxBytes,
+  storageConfigured = true,
 }: {
   view: ArtworkView;
   locale: Locale;
   maxBytes: number;
+  storageConfigured?: boolean;
 }) {
   const text = artworkCopy(locale),
     policy = artworkApproval(view.template)!;
@@ -214,6 +216,7 @@ export function ArtworkPanel({
       >
         {text.ticket}
       </a>
+      {!storageConfigured && <p role="status">{text.storageNotConfigured}</p>}
       {view.canWrite && (
         <>
           <p>{text.size.replace("{n}", String(maxBytes / 1048576))}</p>
@@ -222,7 +225,7 @@ export function ArtworkPanel({
             <input
               className={ui.input}
               type="file"
-              disabled={busy}
+              disabled={busy || !storageConfigured}
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) void upload(f);

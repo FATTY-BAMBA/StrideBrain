@@ -1,4 +1,8 @@
 "use server";
+import {
+  artworkStorageOperation,
+  reportArtworkStorageFailure,
+} from "@/lib/storage/artwork-storage-failure";
 import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
 import { artworkServices } from "@/lib/server/artwork-services";
 import { revalidatePath } from "next/cache";
@@ -16,7 +20,9 @@ export async function artworkAction(locale: string, key: string, input: unknown)
       revalidatePath(`/${locale}`);
     }
     return result;
-  } catch {
+  } catch (error) {
+    const operation = artworkStorageOperation(input);
+    if (operation) await reportArtworkStorageFailure(error, operation, context.requestId);
     return { kind: "UNAVAILABLE" as const };
   }
 }

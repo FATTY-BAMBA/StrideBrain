@@ -118,7 +118,20 @@ it("synthetic order, modal, phone ticket and A4", async () => {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${origin}/zh-TW/projects/CG-ORDER-001`);
   await page.getByRole("heading", { name: "稿件版本", exact: true }).waitFor();
-  await page.screenshot({ path: `${directory}/order-zh.png`, fullPage: true, caret: "initial" });
+  expect(await page.getByRole("status").filter({ hasText: "檔案儲存尚未設定" }).count()).toBe(1);
+  expect(await page.locator("input[type=file]").isDisabled()).toBe(true);
+  await page.screenshot({ path: `${directory}/order-storage-unconfigured-zh.png`, fullPage: true });
+  await page.goto(`${origin}/en/projects/CG-ORDER-001`);
+  await page.getByRole("heading", { name: "Artwork versions", exact: true }).waitFor();
+  expect(
+    await page
+      .getByRole("status")
+      .filter({ hasText: "File storage is not configured yet." })
+      .count(),
+  ).toBe(1);
+  expect(await page.locator("input[type=file]").isDisabled()).toBe(true);
+  await page.screenshot({ path: `${directory}/order-storage-unconfigured-en.png`, fullPage: true });
+  await page.goto(`${origin}/zh-TW/projects/CG-ORDER-001`);
   await page.getByRole("button", { name: "取消確認", exact: true }).click();
   await page.getByRole("dialog").waitFor();
   await page.keyboard.press("Escape");

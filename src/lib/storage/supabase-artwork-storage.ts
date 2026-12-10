@@ -1,62 +1,87 @@
 import "server-only";
 import { StorageClient } from "@supabase/storage-js";
 import type { ArtworkStoragePort } from "@/repositories/ports/artwork-storage";
+import { artworkStorageConfiguration } from "./artwork-storage-configuration";
+import {
+  ArtworkStorageFailure,
+  reportArtworkStorageFailure,
+  type StorageOperation,
+} from "./artwork-storage-failure";
 export class SupabaseArtworkStorage implements ArtworkStoragePort {
-  private readonly storage: StorageClient;
-  private readonly base: string;
-  private readonly bucket: string;
-  constructor(env: Record<string, string | undefined> = process.env) {
-    const url = new URL(env.STRIDEBRAIN_STORAGE_URL ?? "");
-    if (
-      url.protocol !== "https:" &&
-      !(url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))
-    )
-      throw Error("STORAGE_CONFIGURATION_REQUIRED");
-    if (!env.STRIDEBRAIN_STORAGE_KEY || !env.STRIDEBRAIN_STORAGE_BUCKET)
-      throw Error("STORAGE_CONFIGURATION_REQUIRED");
-    this.base = url.origin;
-    this.bucket = env.STRIDEBRAIN_STORAGE_BUCKET;
-    this.storage = new StorageClient(
-      `${this.base}/storage/v1`,
-      {
-        apikey: env.STRIDEBRAIN_STORAGE_KEY,
-        Authorization: `Bearer ${env.STRIDEBRAIN_STORAGE_KEY}`,
-      },
-      (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(10000), redirect: "error" }),
-    );
+  constructor(
+    private readonly env: Record<string, string | undefined> = process.env,
+    private readonly requestId: string = crypto.randomUUID(),
+  ) {}
+  private async perform<T>(
+    operation: StorageOperation,
+    run: (
+      storage: StorageClient,
+      config: NonNullable<ReturnType<typeof artworkStorageConfiguration>>,
+    ) => Promise<T>,
+  ): Promise<T> {
+    try {
+      const config = artworkStorageConfiguration(this.env);
+      if (!config) throw new ArtworkStorageFailure("STORAGE_CONFIGURATION_REQUIRED");
+      const storage = new StorageClient(
+        `${config.base}/storage/v1`,
+        {
+          apikey: config.key,
+          Authorization: `Bearer ${config.key}`,
+        },
+        (url, init) =>
+          fetch(url, { ...init, signal: AbortSignal.timeout(10000), redirect: "error" }),
+      );
+      return await run(storage, config);
+    } catch (error) {
+      throw await reportArtworkStorageFailure(error, operation, this.requestId);
+    }
   }
-  async upload(path: string) {
-    const { data, error } = await this.storage
-      .from(this.bucket)
-      .createSignedUploadUrl(path, { upsert: false });
-    if (error || !data) throw Error("STORAGE_UNAVAILABLE");
-    return {
-      url: data.signedUrl,
-      token: data.token,
-      tusEndpoint: `${this.base}/storage/v1/upload/resumable`,
-      bucket: this.bucket,
-      path,
-    };
+  upload(path: string) {
+    return this.perform("upload", async (storage, config) => {
+      const { data, error } = await storage
+        .from(config.bucket)
+        .createSignedUploadUrl(path, { upsert: false });
+      if (error) throw error;
+      if (!data) throw new ArtworkStorageFailure("STORAGE_UNAVAILABLE");
+      return {
+        url: data.signedUrl,
+        token: data.token,
+        tusEndpoint: `${config.base}/storage/v1/upload/resumable/sign`,
+        bucket: config.bucket,
+        path,
+      };
+    });
   }
-  async info(path: string) {
-    const { data, error } = await this.storage.from(this.bucket).info(path);
-    if (error || !data) return null;
-    return data.name === path && data.bucketId === this.bucket && typeof data.size === "number"
-      ? { size: data.size }
-      : null;
+  info(path: string) {
+    return this.perform("info", async (storage, config) => {
+      const { data, error } = await storage.from(config.bucket).info(path);
+      if (error) {
+        if (error.status === 404 || error.statusCode === "404") return null;
+        throw error;
+      }
+      if (!data) throw new ArtworkStorageFailure("STORAGE_UNAVAILABLE");
+      return data.name === path && data.bucketId === config.bucket && typeof data.size === "number"
+        ? { size: data.size }
+        : null;
+    });
   }
-  async download(path: string, originalFileName: string) {
-    const { data, error } = await this.storage
-      .from(this.bucket)
-      .createSignedUrl(path, 600, { download: originalFileName });
-    if (error || !data) throw Error("STORAGE_UNAVAILABLE");
-    // The pinned SDK encodes URLSearchParams a second time; set this parameter once.
-    const url = new URL(data.signedUrl);
-    url.searchParams.set("download", originalFileName);
-    return url.href;
+  download(path: string, originalFileName: string) {
+    return this.perform("download", async (storage, config) => {
+      const { data, error } = await storage
+        .from(config.bucket)
+        .createSignedUrl(path, 600, { download: originalFileName });
+      if (error) throw error;
+      if (!data) throw new ArtworkStorageFailure("STORAGE_UNAVAILABLE");
+      // The pinned SDK encodes URLSearchParams a second time; set this parameter once.
+      const url = new URL(data.signedUrl);
+      url.searchParams.set("download", originalFileName);
+      return url.href;
+    });
   }
-  async remove(path: string) {
-    const { error } = await this.storage.from(this.bucket).remove([path]);
-    if (error) throw Error("STORAGE_UNAVAILABLE");
+  remove(path: string) {
+    return this.perform("remove", async (storage, config) => {
+      const { error } = await storage.from(config.bucket).remove([path]);
+      if (error) throw error;
+    });
   }
 }

@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
 
+vi.mock("@/lib/storage/artwork-storage-configuration", () => ({
+  artworkStorageConfigured: () => false,
+}));
 vi.mock("@/lib/server/artwork-services", () => ({
   artworkServices: () => ({ read: async () => null }),
 }));

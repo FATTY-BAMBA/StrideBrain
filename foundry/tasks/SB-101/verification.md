@@ -83,3 +83,37 @@ Not verified: hosted reload, real storage transport or hosted acceptance. No hos
 
 
 CI follow-up within round 3: [run 48247065071](https://github.com/FATTY-BAMBA/StrideBrain/actions/runs/48247065071) passed migration deployment and both base seed/verify passes, but the expanded test exceeded its unchanged 180-second limit (2,374 other tests passed). The two intermediate verification passes now execute the exact canonical `db:verify` SQL through the existing test connection, using `fixturePaths`; both real `npm run db:seed` calls and the final real `npm run db:verify` remain. This removes 38 unnecessary Prisma CLI startups without dropping any SQL assertion or raising a timeout. Final `npm run check` recheck passed: 276 files / 2,375 tests, optimized build, unchanged trip and timing budgets. The complete regression now takes 68 seconds locally; the 180-second test limit and every assertion remain unchanged.
+
+## Fix round 4 — 10 December 2026 (Asia/Taipei)
+
+The Product Director explicitly authorizes this additional round in owner-authored [review 7569970193](https://github.com/FATTY-BAMBA/StrideBrain/pull/104#issuecomment-7569970193). No further round is authorized by this exception.
+
+Storage failures now produce one allowlisted `ARTWORK_STORAGE_FAILURE` event, shared with the existing scrubbed error-reporting transport: fixed failure code, upload/download/info/remove operation, HTTP status, recognized provider code and UUID request id. Provider messages, raw error stacks, credentials, URLs, paths, filenames, organization and person data are not copied. The adapter reports the failure; the action catches the typed error without logging it twice, and catches unexpected storage-operation failures with the same scrubbed format. Missing/malformed Storage configuration is distinguished from provider failure. A missing object on an info lookup remains a normal null result.
+
+Configuration is checked on the server. Only its boolean result reaches the artwork panel. Missing/malformed URL, key or bucket shows 「檔案儲存尚未設定」 / “File storage is not configured yet.” and disables the file input before interaction. This is a syntax/presence check, not a live credentials/bucket probe; a syntactically valid but rejected credential is recorded by the operation's provider diagnostic.
+
+### Real Storage reproduction
+
+A disposable **local** Supabase CLI 3.5.0 stack ran Storage API `v1.103.0` behind Kong, using a newly created private bucket containing synthetic bytes only. `tests/artwork/storage.local.ts` invokes the production `SupabaseArtworkStorage`, pinned `@supabase/storage-js` 2.120.0 and its production fetch wrapper (10-second timeout, redirects rejected). It refuses any non-loopback/non-HTTP endpoint.
+
+The original adapter reproduced a TUS failure: `/storage/v1/upload/resumable` with `x-signature` returned AccessDenied / Invalid Compact JWS. The Storage server's signed-upload route is `/storage/v1/upload/resumable/sign`. The adapter now returns that route; no session token, service credential or upsert permission is sent to the browser.
+
+Verified against the real endpoint on Node 24.18.1, separately with its local legacy service-role JWT and modern secret key:
+
+- `createSignedUploadUrl`, a direct signed PUT of a synthetic PDF, and `info` with exact size;
+- `createSignedUrl`, download with Chinese filename, and byte-for-byte contents;
+- anonymous public access to the private object is refused;
+- a 7 MiB TUS upload in 6 MiB chunks using the signed grant, followed by exact metadata lookup;
+- `remove` for both objects and subsequent `info` returning null; disposable bucket cleanup.
+
+Reproduce after starting a disposable local Supabase stack: set `STRIDEBRAIN_STORAGE_URL` to its loopback API, `STRIDEBRAIN_STORAGE_KEY` to its local service credential, then use Node 24 to run `npx vitest run --config vitest.storage-local.config.ts`. The test creates/removes its own random private bucket. Never supply a hosted endpoint or credential. This opt-in integration test is separate from the default suite because it needs the local Storage services.
+
+**Important remaining limit:** the reported hosted 593 KB signing/upload and seeded-download failures did not reproduce locally: those operations succeeded even before the TUS fix. The TUS defect does not explain a 593 KB upload. The hosted root cause therefore remains unconfirmed; after the Director redeploys, the configuration notice and scrubbed operation event should identify the failing boundary. No claim of hosted repair or acceptance is made.
+
+### Local checks and evidence
+
+Focused regressions: 18 tests passed, including all four operation failure events, no secret/customer payload in either logging channel, action/adapter deduplication, malformed configuration and disabled upload in both languages. Local Playwright passed owner/Viewer access, both notices and disabled inputs, modal keyboard behavior, phone ticket, and zero page errors. New screenshots were visually inspected: [zh-TW notice](screenshots/order-storage-unconfigured-zh.png) and [English notice](screenshots/order-storage-unconfigured-en.png).
+
+The first full check reached 2,387 passing tests but could not import the workspace-locale suite after the new server-only dependency. That server-component unit test now supplies the server-only shim and a configuration boundary mock; its existing locale/identity assertions pass unchanged. A stale rerun was stopped; the clean final `npm run check` passed with `VITEST_MAX_WORKERS=1`: **277 files / 2,388 tests**, optimized build, unchanged database-trip budgets, all ten request-timing budgets and diagnostic parity. No test assertion or limit was relaxed. The existing `prisma.config.ts` lint warning remains. CI for the new commit is reported separately on the PR.
+
+Not verified: hosted upload/download or error delivery to Sentry, hosted signed-URL expiry, 40 MB upload, real-device network interruption, production 500 MB uploads, physical printing or the 90-second target. No hosted deployment, variables, database or Storage was changed; no Test site workflow or paid evaluation. Existing migrations and fixture bytes are unchanged. The Director can redeploy with `data=keep` and repeat acceptance. PR remains draft.

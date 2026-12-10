@@ -1,3 +1,4 @@
+import { artworkStorageConfigured } from "@/lib/storage/artwork-storage-configuration";
 import { ArtworkPanel } from "@/components/artwork/artwork-panel";
 import { artworkServices } from "@/lib/server/artwork-services";
 import { artworkApproval } from "@/modules/trade-templates/domain/template";
@@ -126,6 +127,7 @@ export default async function ProjectWorkspacePage({
                   view={artwork}
                   locale={rawLocale}
                   maxBytes={artworkServices(context).maxBytes}
+                  storageConfigured={artworkStorageConfigured()}
                 />
               )}
               {outcome.workspace.project?.template?.fields.some((f) => !f.binding) &&
