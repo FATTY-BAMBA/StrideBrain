@@ -1,3 +1,4 @@
+import { COMPANY_REFUSALS } from "@/modules/organizations/domain/company-refusal";
 import { afterEach, expect, it, vi } from "vitest";
 import { mkdtempSync, writeFileSync, chmodSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,6 +12,7 @@ import {
   companyConnection,
   provisioningPayload,
   provisioningScript,
+  psqlCompanyResult,
 } from "../../scripts/production/company-database";
 import { companyInput, companyStarter } from "@/modules/organizations/domain/company-input";
 const email = "private-owner@example.invalid";
@@ -35,13 +37,14 @@ it("creates only after confirmation, never echoes email or exception data to out
       input.templateKey,
       input.ownerName,
       email,
+      email,
       mode === "cancel" ? "no" : "CREATE",
     ];
     const output: string[] = [];
     const create = vi.fn(async () => {
       expect(replies).toHaveLength(0);
       if (mode === "failure") throw Error(email);
-      return true;
+      return null;
     });
     const ok = await runCompanyCreate(
       {
@@ -61,7 +64,7 @@ it("creates only after confirmation, never echoes email or exception data to out
         ? "COMPANY_CREATED"
         : mode === "cancel"
           ? "COMPANY_CREATE_CANCELLED"
-          : "COMPANY_CREATE_REFUSED",
+          : "REFUSED_UNKNOWN",
     );
   }
   expect(logs).not.toHaveBeenCalled();
@@ -127,7 +130,7 @@ it("requires private external service/password files and verify-full; drops conn
     expect(companyConnection(env).env).not.toHaveProperty("PGOPTIONS");
     expect(companyConnection(env).env).not.toHaveProperty("STRIDEBRAIN_SENTRY_DSN");
     expect(() => companyConnection({ ...env, STRIDEBRAIN_DATA_MODE: "DEMO_SYNTHETIC" })).toThrow(
-      "COMPANY_CREATE_REFUSED",
+      "REFUSED_MODE",
     );
     expect(() => companyConnection({ ...env, GITHUB_ACTIONS: "true" })).toThrow();
     chmodSync(pass, 0o644);
@@ -155,7 +158,7 @@ it("the actual Node 24 command starts and refuses synthetic mode without diagnos
   });
   expect(result.status).toBe(1);
   expect(result.stdout).toBe("");
-  expect(result.stderr).toBe("COMPANY_CREATE_REFUSED\n");
+  expect(result.stderr).toBe("REFUSED_MODE\n");
 });
 
 it("rejects repository-local credentials even in a directory whose name starts with two dots", () => {
@@ -165,8 +168,94 @@ it("rejects repository-local credentials even in a directory whose name starts w
     writeFileSync(file, "synthetic", { mode: 0o600 });
     expect(() =>
       companyConnection({ STRIDEBRAIN_DATA_MODE: "TENANT_PRIVATE", PGSERVICEFILE: file }),
-    ).toThrow("COMPANY_SERVICE_REQUIRED");
+    ).toThrow("REFUSED_SERVICE_FILE");
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+it("requires matching hidden email entries before confirming or writing", async () => {
+  const create = vi.fn(async () => null),
+    writes: string[] = [],
+    prompts: { label: string; hidden?: boolean }[] = [];
+  const values = [
+    input.nameZhTw,
+    input.nameEn,
+    input.businessKey,
+    input.templateKey,
+    input.ownerName,
+    email,
+    "typo@example.invalid",
+  ];
+  expect(
+    await runCompanyCreate(
+      {
+        ask: async (label, hidden) => {
+          prompts.push({ label, hidden: hidden ?? false });
+          return values.shift()!;
+        },
+        write: (s) => writes.push(s),
+      },
+      { create },
+    ),
+  ).toBe(false);
+  expect(create).not.toHaveBeenCalled();
+  expect(prompts.slice(-2).every((p) => p.hidden === true)).toBe(true);
+  expect(prompts.slice(0, -2).every((p) => !p.hidden)).toBe(true);
+  expect(writes).toEqual(["REFUSED_INPUT\n"]);
+});
+it("every refusal prints only its closed reason code, never private diagnostics", async () => {
+  for (const reason of COMPANY_REFUSALS) {
+    const values = [
+      input.nameZhTw,
+      input.nameEn,
+      input.businessKey,
+      input.templateKey,
+      input.ownerName,
+      email,
+      email,
+      "CREATE",
+    ];
+    const writes: string[] = [];
+    await runCompanyCreate(
+      { ask: async () => values.shift()!, write: (s) => writes.push(s) },
+      { create: async () => reason },
+    );
+    expect(writes.at(-1)).toBe(reason + "\n");
+    expect(writes.join("")).not.toContain(email);
+  }
+  expect(psqlCompanyResult(3, null, "", "ERROR:  P1051\n")).toBe("REFUSED_TARGET");
+  for (const state of ["57014", "55P03"])
+    expect(psqlCompanyResult(3, null, "", `ERROR:  ${state}\n`)).toBe("REFUSED_TIMEOUT");
+  expect(psqlCompanyResult(null, "SIGKILL", "", email)).toBe("REFUSED_TIMEOUT");
+  expect(psqlCompanyResult(2, null, "", email)).toBe("REFUSED_CONNECTION");
+  expect(psqlCompanyResult(3, null, "", `ERROR: ${email} P1051`)).toBe("REFUSED_UNKNOWN");
+  expect(psqlCompanyResult(0, null, "REFUSED_BUSINESS_KEY_TAKEN\n", email)).toBe(
+    "REFUSED_BUSINESS_KEY_TAKEN",
+  );
+});
+it("echoes Chinese names, keys and confirmation while keeping email input invisible", async () => {
+  for (const [value, hidden] of [
+    ["峰岳公司", false],
+    ["industrial-print", false],
+    ["CREATE", false],
+    [email, true],
+  ] as const) {
+    const stream = new PassThrough() as unknown as ReadStream;
+    Object.assign(stream, {
+      isTTY: true,
+      isRaw: false,
+      setRawMode: (v: boolean) => {
+        stream.isRaw = v;
+        return stream;
+      },
+    });
+    const writes: string[] = [];
+    const out = { isTTY: true, write: (s: string) => writes.push(s) } as unknown as WriteStream;
+    const result = privatePrompt(stream, out, "Field: ", 254, hidden);
+    stream.emit("data", value + "x\u007f\r");
+    expect(await result).toBe(value);
+    expect(writes.join("").includes(value)).toBe(!hidden);
+    expect(stream.isRaw).toBe(false);
   }
 });

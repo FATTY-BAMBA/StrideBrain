@@ -8,13 +8,15 @@
     7577765088
   ],
   "handledReviewCommentIds": [
-    7577765088
+    7577765088,
+    7579181164
   ],
-  "fixRounds": 0,
+  "fixRounds": 1,
   "automationId": "b820910e-2309-4e3e-8013-3fff67fa93ac",
   "hostedAcceptance": "waiting for Product Director",
   "pullRequest": 108,
-  "localCheck": "passed: 279 files, 2396 tests, build and performance budgets",
+  "localCheck": "passed: 279 files, 2399 tests, build and performance budgets",
   "implementationCommit": "bade185",
-  "ciRun": 48493515047
+  "ciRun": "pending for fix round 1",
+  "previousGreenCiRun": 48494667991
 }

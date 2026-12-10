@@ -187,11 +187,27 @@ chmod 600 ~/.pg_service.conf ~/.pgpass
 STRIDEBRAIN_DATA_MODE=TENANT_PRIVATE npm run company:create
 ```
 
-The default service is `stridebrain-prod-operator`. A different local service can be selected with `PGSERVICE`; `PGSERVICEFILE` and `PGPASSFILE` may point to different private local files. These names/paths are operator-only process settings, never Vercel variables or repository secrets. No command-line inputs are accepted. The command requires an interactive terminal and hides **all** typed input, especially the owner's email; no address confirmation is printed.
+The default service is `stridebrain-prod-operator`. A different local service can be selected with `PGSERVICE`; `PGSERVICEFILE` and `PGPASSFILE` may point to different private local files. These names/paths are operator-only process settings, never Vercel variables or repository secrets. No command-line inputs are accepted. The command requires an interactive terminal and shows typed names, business key, template and confirmation. The owner's email is requested twice, hidden both times; the entries must match exactly. No address confirmation is printed.
 
-Enter company names in 繁中 and English, a lowercase business key (2–48 letters/digits/hyphens, starting with a letter), one catalogue template key, and the owner's name/address. The command shows company names, business key and template, then requires the literal `CREATE`. Cancelling writes nothing. On success it prints the business key and `COMPANY_CREATED`; failures print a fixed refusal without SQL, connection or input details. If interrupted or the connection is lost around commit, check by business key privately before retrying; a duplicate is refused rather than creating another company.
+Enter company names in 繁中 and English, a lowercase business key (2–48 letters/digits/hyphens, starting with a letter), one catalogue template key, and the owner's name/address. The command shows company names, business key and template, then requires the literal `CREATE`. Cancelling writes nothing. On success it prints the business key and `COMPANY_CREATED`; failures print one of the fixed reason codes below, without SQL, connection or input details. If interrupted or the connection is lost around commit, check by business key privately before retrying; a duplicate is refused rather than creating another company.
 
 Refusals: non-`TENANT_PRIVATE` mode, GitHub Actions/noninteractive invocation, unsafe/missing service/password files, invalid TLS settings or certificate, wrong operator, missing/operator-mismatched `stridebrain_production` marker, any synthetic organization in the target, unknown template, invalid/overlong input, used business key, lock/statement timeout or any failed transaction. The marker and operator checks happen again inside the transaction. The marker is not created by this command. Never add it to a test/frozen database to bypass the refusal.
+
+Every refusal exits nonzero. Check the indicated item privately; never paste credentials, email addresses or database diagnostics into GitHub/chat.
+
+| Fixed reason code | What the Director checks |
+| --- | --- |
+| `REFUSED_MODE` | Run locally in an interactive terminal with `STRIDEBRAIN_DATA_MODE=TENANT_PRIVATE`, not CI. |
+| `REFUSED_SERVICE_FILE` | Check service/password files exist outside the repo, are owned by you, mode 0600, not symlinks; check the service name and allowed keys. |
+| `REFUSED_TLS` | Check `sslmode=verify-full` and an absolute, readable Supabase CA certificate path; never weaken TLS. |
+| `REFUSED_CONNECTION` | Check psql 16+ is installed, the network/host/port and operator `.pgpass` entry are correct, and the configured CA matches the host. |
+| `REFUSED_TARGET` | Stop and verify this is the production database with the correct operator/marker and no synthetic organizations; never add a marker to bypass a refusal. |
+| `REFUSED_INPUT` | Re-enter the required bounded fields and a known template; enter the same valid owner email twice. |
+| `REFUSED_BUSINESS_KEY_TAKEN` | Privately check the existing company by business key; choose another key only if creating a different company. |
+| `REFUSED_TIMEOUT` | Check database/network availability and retry after contention clears; first check by business key in case the connection ended around commit. |
+| `REFUSED_UNKNOWN` | Stop and ask for support with only this code, the commit and time; privately check whether the business key exists before retrying. |
+
+The wrapper reads only SQLSTATE tokens for target/timeout classification and the fixed success/duplicate result. It never forwards psql diagnostics. The duplicate result commits no new rows. Cancelled confirmation still prints `COMPANY_CREATE_CANCELLED` and writes nothing.
 
 The single transaction creates the private Organization, template, one Person and `INVITED` owner Membership (`ORGANIZATION_ADMIN`), and `COMPANY_CREATED` audit event. The event identifies the authenticated database operator (`session_user`), time, business key, template and membership ID, without the email. The pending invitation stores its address only in `Person.email`; existing verified sign-in then uses the normal AuthUser/IdentityLink records. No website permissions, sign-in policies, RLS grants or issued-document triggers are changed.
 

@@ -167,19 +167,41 @@ test("real libpq operator creates exact starter lists atomically, refuses unsafe
         expect((await admin.query(`SELECT count(*) FROM "${table}"`)).rows[0].count).toBe("0");
       }
     }
+    // Real lock timeout and connection failure also return fixed, non-sensitive reasons.
+    await admin.query('BEGIN; LOCK TABLE "Organization" IN ACCESS EXCLUSIVE MODE');
+    try {
+      expect(await createCompany(adapter, company)).toEqual({
+        kind: "REFUSED",
+        reason: "REFUSED_TIMEOUT",
+      });
+    } finally {
+      await admin.query("ROLLBACK");
+    }
+    writeFileSync(service, conf().replace(`port=${tls.port}`, "port=1"));
+    expect(await createCompany(adapter, company)).toEqual({
+      kind: "REFUSED",
+      reason: "REFUSED_CONNECTION",
+    });
+    writeFileSync(service, conf());
     const before = (await admin.query('SELECT count(*) FROM "Organization"')).rows[0].count;
     await admin.query("ALTER ROLE stridebrain_operator NOBYPASSRLS");
-    expect((await createCompany(adapter, company)).kind).toBe("REFUSED");
+    expect(await createCompany(adapter, company)).toEqual({
+      kind: "REFUSED",
+      reason: "REFUSED_TARGET",
+    });
     await admin.query("ALTER ROLE stridebrain_operator BYPASSRLS");
     await admin.query(
       `INSERT INTO "Organization" (id,"businessKey","nameEn","nameZhTw","updatedAt") VALUES ('synthetic-refusal','synthetic-refusal','Synthetic','合成',now())`,
     );
-    expect((await createCompany(adapter, company)).kind).toBe("REFUSED");
+    expect(await createCompany(adapter, company)).toEqual({
+      kind: "REFUSED",
+      reason: "REFUSED_TARGET",
+    });
     await admin.query(`DELETE FROM "Organization" WHERE id='synthetic-refusal'`);
 
     expect(
-      (await createCompany(adapter, { ...company, businessKey: "new-industrial-print" })).kind,
-    ).toBe("REFUSED");
+      await createCompany(adapter, { ...company, businessKey: "new-industrial-print" }),
+    ).toEqual({ kind: "REFUSED", reason: "REFUSED_BUSINESS_KEY_TAKEN" });
     expect(
       (
         await createCompany(

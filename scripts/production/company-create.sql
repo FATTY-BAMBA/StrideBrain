@@ -1,7 +1,7 @@
 WITH input AS (SELECT convert_from(decode($1,'hex'),'UTF8')::jsonb AS v),
 company AS (
  INSERT INTO "Organization" (id,"businessKey","nameEn","nameZhTw","tradeTemplate","dataClassification","updatedAt")
- SELECT v->>'organizationId',v->>'businessKey',v->>'nameEn',v->>'nameZhTw',v->'template','TENANT_PRIVATE',now() FROM input RETURNING id
+ SELECT v->>'organizationId',v->>'businessKey',v->>'nameEn',v->>'nameZhTw',v->'template','TENANT_PRIVATE',now() FROM input ON CONFLICT ("businessKey") DO NOTHING RETURNING id
 ), person AS (
  INSERT INTO "Person" (id,"organizationId","businessKey","nameEn","nameZhTw",email,"updatedAt")
  SELECT v->>'personId',company.id,'person-'||(v->>'personId'),v->>'ownerName',v->>'ownerName',v->>'ownerEmail',now() FROM input,company RETURNING id
@@ -27,4 +27,4 @@ company AS (
  INSERT INTO "AuditEvent" (id,"organizationId","eventType","requestId","idempotencyKey",payload,result)
  SELECT v->>'auditId',company.id,'COMPANY_CREATED',v->>'requestId','company-create:'||(v->>'businessKey'),jsonb_build_object('operator',session_user,'businessKey',v->>'businessKey','templateKey',v->'template'->>'key','ownerMembershipId',membership.id),'SUCCESS' FROM input,company,membership
 )
-SELECT 'COMPANY_CREATED' FROM company
+SELECT CASE WHEN EXISTS (SELECT 1 FROM company) THEN 'COMPANY_CREATED' ELSE 'REFUSED_BUSINESS_KEY_TAKEN' END
