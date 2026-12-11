@@ -1,11 +1,5 @@
-"use client";
-import { useCompanyWords } from "@/components/localization/company-copy-provider";
-import {
-  artworkApproval,
-  fieldLabel,
-  templateCopy,
-  templateWording,
-} from "@/modules/trade-templates/domain/template";
+import type { CompanyWords } from "@/modules/localization/company-copy";
+import { artworkApproval, fieldLabel } from "@/modules/trade-templates/domain/template";
 import { templateStageGroups } from "@/modules/projects/domain/stage-groups";
 import { formatMoney } from "@/modules/finance/format-money";
 import { getValueCopy, stageLabel, warningLabel } from "@/modules/demo-value/copy";
@@ -32,6 +26,7 @@ import ui from "@/components/ui/ui.module.css";
 import styles from "./project-workspace-overview.module.css";
 
 type ProjectWorkspaceOverviewProps = Readonly<{
+  words: CompanyWords;
   locale: Locale;
   workspace: ProjectWorkspaceDTO;
 }>;
@@ -114,16 +109,15 @@ function formatObservation(
   );
 }
 
-export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspaceOverviewProps) {
-  const words = useCompanyWords();
+export function ProjectWorkspaceOverview({
+  words,
+  locale,
+  workspace,
+}: ProjectWorkspaceOverviewProps) {
   const stageGroups = templateStageGroups({
     ...(workspace.project.template ? { tradeTemplate: workspace.project.template } : {}),
   });
-  const labels = templateCopy(
-    copy[locale],
-    locale,
-    workspace.project.template ? { tradeTemplate: workspace.project.template } : undefined,
-  );
+  const labels = words((locale: Locale) => copy[locale], locale);
   const fieldName = (key: string, fallback: string) => {
     const f = workspace.project.template?.fields.find((f) => f.key === key);
     return f ? fieldLabel(f, locale) : fallback;
@@ -219,15 +213,7 @@ export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspace
           {workspace.warnings.length ? (
             <ul>
               {workspace.warnings.map((warning) => (
-                <li key={warning}>
-                  {templateWording(
-                    warningLabel(locale, warning),
-                    locale,
-                    workspace.project.template
-                      ? { tradeTemplate: workspace.project.template }
-                      : undefined,
-                  )}
-                </li>
+                <li key={warning}>{words(warningLabel, locale, warning)}</li>
               ))}
             </ul>
           ) : (

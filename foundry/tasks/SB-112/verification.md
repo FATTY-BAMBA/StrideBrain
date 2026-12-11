@@ -87,3 +87,43 @@ operation, Test site workflow or paid evaluation. No physical-device, Safari or
 Firefox check, nor an exhaustive assistive-technology audit. The new screenshots
 show the print firm's empty quote list; populated-table copy is checked at the
 shared dictionary boundary. PR stays draft; #107 remains on hold.
+
+## Fix round 1 — reviewer 7611035288
+
+Scope is the four requested items only. The review's actual GitHub author is
+`FATTY-BAMBA`; this is round 1 of 3.
+
+1. Restored the nine named components and Badge to server-renderable components.
+   Their server parents pass the pure `words` accessor; existing interactive
+   clients keep `useCompanyWords` and pass it to shared children. Tests explicitly
+   pass `companyWords(null)`. Preview entry receives the existing request-cached company wording; the picker
+   remains static and unsigned identity resolution returns before database reads. DESIGN_SYSTEM.md records this rule.
+2. English noun replacement adjusts `a`/`A` to `an`/`An` for Order. Removed the
+   Quotes page's hard-coded Order sentence. Tests cover all five supplied examples
+   plus uppercase `A`.
+3. Protected plural Project managers and updated the HTTP guard's exemption. A
+   regression also checks that generic jobs in the same sentence still fail.
+4. Removed duplicate wording from the four named accessors and direct workspace
+   calls. The three wording-only accessors no longer accept a catalog. `jobsCopy`
+   retains its catalog because it also selects the template-specific start-stage
+   description, but does not perform noun replacement. Non-React presentation
+   helpers use the shared pure accessor once. `home-examples.ts` and `read-tools.ts`
+   are unchanged. Custom Print job / 印刷專案 tests verify one replacement.
+
+Added 19 regressions. The existing copy-boundary test is unchanged. Focused check:
+179/179 tests passed across 18 files; TypeScript and `git diff --check` passed.
+The first round-one full run had 2,460 passes and one HTTP-sweep failure: the
+preview page passed default copy despite an existing signed print identity. It now
+passes the request-cached company accessor like the other server parents. This
+failure was fixed without changing the guard or the acceptance expectations.
+Final `npm run check`: **passed, exit 0**, Node 24.18.1. **2,461 tests in
+283 files**, production build, database-trip checks and all ten request-timing
+budgets passed. Home remains 29 trips; quote draft save/render remains 144.
+The final bilingual HTTP sweep reported **zero defects**, and the browser
+navigation/identity-switch checks passed. Refreshed the 16 local synthetic
+screenshots in the index above; visually rechecked the English order screen.
+`git diff --check` passed. GitHub CI for the round-one push has not yet been
+verified; no CI pass is claimed for that commit.
+
+Hosted acceptance remains waiting for the Product Director. No hosted work, paid
+run, fixture, schema, permission, calculation or model-instruction changes.

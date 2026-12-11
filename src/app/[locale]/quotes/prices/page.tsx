@@ -49,7 +49,7 @@ export default async function PricesPage({
     return (
       <div className={ui.page}>
         <PageHeader context={c.quotes} title={c.title} description={c.description} />
-        <QuoteListNav locale={locale} active="prices" canReadPrices />
+        <QuoteListNav words={words} locale={locale} active="prices" canReadPrices />
         <FilterForm loadingLabel={c.loading}>
           <Field
             id="price-search"
@@ -64,7 +64,7 @@ export default async function PricesPage({
         </FilterForm>
         {result.kind === "AVAILABLE" ? (
           <>
-            <PriceListTable rows={result.rows} locale={locale} />
+            <PriceListTable words={words} rows={result.rows} locale={locale} />
             <nav className={ui.pagination} aria-label={c.title}>
               {page > 1 && <Link href={href(page - 1)}>{c.previous}</Link>}
               {result.hasMore && <Link href={href(page + 1)}>{c.next}</Link>}

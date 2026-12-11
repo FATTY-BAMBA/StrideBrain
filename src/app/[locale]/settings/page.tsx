@@ -42,7 +42,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         description={catalog["settings.description"]}
       >
         {context?.identityKind !== "real" && previewSessionOrigin(process.env) && (
-          <LeavePreview locale={locale} />
+          <LeavePreview words={words} locale={locale} />
         )}
         {signInMode(process.env) !== "demo" && context?.role === "ORGANIZATION_ADMIN" && (
           <Link href={`/${locale}/settings/people`}>{locale === "en" ? "People" : "成員"}</Link>

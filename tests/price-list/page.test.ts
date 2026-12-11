@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -26,7 +27,12 @@ it("refuses the Viewer page before reading prices and hides its navigation link"
   expect(mock.read).not.toHaveBeenCalled();
   expect(
     renderToStaticMarkup(
-      createElement(QuoteListNav, { locale: "zh-TW", active: "quotes", canReadPrices: false }),
+      createElement(QuoteListNav, {
+        words: companyWords(null),
+        locale: "zh-TW",
+        active: "quotes",
+        canReadPrices: false,
+      }),
     ),
   ).not.toContain("/quotes/prices");
 });

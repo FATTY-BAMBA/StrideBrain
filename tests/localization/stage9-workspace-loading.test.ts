@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 // @vitest-environment jsdom
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -90,7 +91,11 @@ const health = [
 function render(value: ProjectWorkspaceDTO, locale: Locale) {
   const host = document.createElement("div");
   host.innerHTML = renderToStaticMarkup(
-    createElement(ProjectWorkspaceOverview, { workspace: value, locale }),
+    createElement(ProjectWorkspaceOverview, {
+      words: companyWords(null),
+      workspace: value,
+      locale,
+    }),
   );
   return host;
 }
@@ -148,7 +153,11 @@ it.each(["en", "zh-TW"] as const)(
       const value = { ...workspace, project: { ...workspace.project, stage } };
       const host = document.createElement("div");
       host.innerHTML = renderToStaticMarkup(
-        createElement(ProjectWorkspaceOverview, { locale, workspace: value }),
+        createElement(ProjectWorkspaceOverview, {
+          words: companyWords(null),
+          locale,
+          workspace: value,
+        }),
       );
       expect(host.querySelector("header")?.textContent).toContain(stageGroup(stage)[locale]);
       expect(value.project.stage).toBe(stage);

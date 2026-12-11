@@ -53,7 +53,7 @@ export function ProjectList({
   };
   const stageGroups = templateStageGroups(firmLists);
   const catalog = words(getCatalog, locale);
-  const copy = words(projectListCopy, locale, firmLists);
+  const copy = words(projectListCopy, locale);
   if (outcome.kind !== "AVAILABLE")
     return (
       <section className="empty-state" role="status">

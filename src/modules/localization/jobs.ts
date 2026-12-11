@@ -1,4 +1,4 @@
-import { tradeTemplate, templateWording } from "@/modules/trade-templates/domain/template";
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 import type { FirmWorkCategory } from "@/modules/firm-lists/domain/contracts";
 import { firmEntryLabel } from "@/modules/firm-lists/domain/contracts";
@@ -129,9 +129,7 @@ export function jobsCopy(
 ): Record<keyof typeof en, string> {
   const base = locale === "zh-TW" ? zh : en;
   if (!catalog?.tradeTemplate) return base;
-  const copy = Object.fromEntries(
-    Object.entries(base).map(([k, v]) => [k, templateWording(v, locale, catalog)]),
-  ) as Record<keyof typeof en, string>;
+  const copy = { ...base };
   const t = tradeTemplate(catalog);
   if (!t.comparisonType)
     copy.description =

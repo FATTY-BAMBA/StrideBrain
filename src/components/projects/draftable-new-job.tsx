@@ -24,7 +24,7 @@ export function DraftableNewJob({
   const words = useCompanyWords();
   const [result, setResult] = useState<JobDraftActionState>();
   const [pending, start] = useTransition();
-  const copy = words(jobDraftCopy, locale, initialForm.catalog);
+  const copy = words(jobDraftCopy, locale);
   // A failed attempt never replaces a person's current form.
   const [filled, setFilled] = useState<JobDraftActionState>();
   const form = filled?.form ?? initialForm;

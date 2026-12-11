@@ -92,7 +92,7 @@ export function PriceHistory({
             <ul>
               {result.rows.map((price, index) => (
                 <li key={`${price.versionId}-${index}`}>
-                  <PriceSource price={price} locale={locale} />
+                  <PriceSource words={words} price={price} locale={locale} />
                   <span>
                     {price.issuedOn} · {price.clientName}
                   </span>

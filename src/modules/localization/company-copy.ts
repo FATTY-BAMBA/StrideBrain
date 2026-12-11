@@ -20,3 +20,5 @@ export function companyWords(company: CopyCompany) {
     return translate(accessor(locale, ...args), locale);
   };
 }
+
+export type CompanyWords = ReturnType<typeof companyWords>;

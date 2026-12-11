@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 vi.mock("@/app/[locale]/home-chat-actions", () => ({ askHomeAction: vi.fn() }));
@@ -240,10 +241,18 @@ suite("batched saved comparisons preserve scalar authorization and freshness", (
           const actual = await after.execute(viewer);
           expect(actual, scenario).toEqual(expected);
           expect(
-            renderToStaticMarkup(createElement(HomeDeskScreen, { locale, outcome: actual })),
+            renderToStaticMarkup(
+              createElement(HomeDeskScreen, { words: companyWords(null), locale, outcome: actual }),
+            ),
             scenario,
           ).toBe(
-            renderToStaticMarkup(createElement(HomeDeskScreen, { locale, outcome: expected })),
+            renderToStaticMarkup(
+              createElement(HomeDeskScreen, {
+                words: companyWords(null),
+                locale,
+                outcome: expected,
+              }),
+            ),
           );
         }
       };

@@ -211,15 +211,21 @@ export function templateWording(
     return text;
   // Tokens and official role names are identities, not replaceable job nouns.
   return text
-    .split(/(\{[^{}]*\}|專案經理|\bproject manager\b)/gi)
+    .split(/(\{[^{}]*\}|專案經理|\bproject managers?\b)/gi)
     .map((part, index) => {
       if (index % 2) return part;
       if (locale === "zh-TW") return part.replaceAll("專案", t.jobNameZhTw);
-      return part.replace(/\b(jobs?|projects?)\b/gi, (word) => {
-        const plural = /s$/i.test(word);
-        const noun = t.jobNameEn + (plural ? "s" : "");
-        return /^[A-Z]/.test(word) ? noun : noun.toLowerCase();
-      });
+      return part.replace(
+        /\b(?:(a)(\s+))?(jobs?|projects?)\b/gi,
+        (_match, article: string | undefined, space: string | undefined, word: string) => {
+          const plural = /s$/i.test(word);
+          const noun = t.jobNameEn + (plural ? "s" : "");
+          const replacement = /^[A-Z]/.test(word) ? noun : noun.toLowerCase();
+          if (!article) return replacement;
+          const adjusted = /^[aeiou]/i.test(noun) ? article + "n" : article;
+          return adjusted + space + replacement;
+        },
+      );
     })
     .join("");
 }

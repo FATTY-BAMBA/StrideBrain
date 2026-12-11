@@ -350,7 +350,7 @@ function HomeChatSession({
 
         {pending ? (
           <p className={styles.thinking}>
-            {drafting ? words(jobDraftCopy, locale, catalog).pending : copy.thinking}
+            {drafting ? words(jobDraftCopy, locale).pending : copy.thinking}
           </p>
         ) : null}
       </div>
@@ -397,7 +397,7 @@ function HomeChatSession({
               formAction={handleDraftAction}
               disabled={pending}
             >
-              {home ? homeCopy.turnIntoJob : words(jobDraftCopy, locale, catalog).create}
+              {home ? homeCopy.turnIntoJob : words(jobDraftCopy, locale).create}
             </button>
           ) : null}
         </div>

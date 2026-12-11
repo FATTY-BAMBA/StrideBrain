@@ -3,7 +3,6 @@ import { artworkStorageConfigured } from "@/lib/storage/artwork-storage-configur
 import { ArtworkPanel } from "@/components/artwork/artwork-panel";
 import { artworkServices } from "@/lib/server/artwork-services";
 import { artworkApproval } from "@/modules/trade-templates/domain/template";
-import { templateWording } from "@/modules/trade-templates/domain/template";
 import { ProjectFields } from "@/components/trade-templates/project-fields";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
@@ -123,7 +122,11 @@ export default async function ProjectWorkspacePage({
               : null;
           return (
             <div className="foundation-page">
-              <ProjectWorkspaceOverview locale={rawLocale} workspace={outcome.workspace} />
+              <ProjectWorkspaceOverview
+                words={words}
+                locale={rawLocale}
+                workspace={outcome.workspace}
+              />
               {artwork && (
                 <ArtworkPanel
                   view={artwork}
@@ -144,11 +147,7 @@ export default async function ProjectWorkspacePage({
               {(address || policy) && (
                 <section className={ui.page} aria-labelledby="job-settings-title">
                   <SectionHeading id="job-settings-title">
-                    {templateWording(
-                      words(designSystemCopy, rawLocale).jobSettings,
-                      rawLocale,
-                      context.firmLists,
-                    )}
+                    {words(designSystemCopy, rawLocale).jobSettings}
                   </SectionHeading>
                   <div className={ui.factsWidth}>
                     {!context.capabilities.has("project:update") ? (
@@ -170,11 +169,7 @@ export default async function ProjectWorkspacePage({
                             ? [
                                 {
                                   key: "assistant",
-                                  label: templateWording(
-                                    words(assistantCopy, rawLocale).exclude,
-                                    rawLocale,
-                                    context.firmLists,
-                                  ),
+                                  label: words(assistantCopy, rawLocale).exclude,
                                   value: policy.excluded
                                     ? words(assistantCopy, rawLocale).on
                                     : words(assistantCopy, rawLocale).off,

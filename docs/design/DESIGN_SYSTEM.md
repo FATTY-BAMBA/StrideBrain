@@ -274,8 +274,11 @@ padding on all sides from 600px up; below that they retain space-8. Narrow rails
 ## Company wording — SB-112
 
 Use the shared `companyWords` accessor for static UI dictionaries. Server pages
-obtain it through `getCompanyWords`; client components use `useCompanyWords` from
-the layout provider. Keep role names and `{placeholders}` intact. Insert names,
+obtain it through `getCompanyWords` and pass `words` to server-rendered children.
+Do not turn a server component into a client component just to read wording.
+Existing interactive client components use `useCompanyWords` from the layout
+provider; shared presentation components such as Badge receive `words` by prop.
+Apply wording once: raw accessors return untranslated dictionaries. Keep role names and `{placeholders}` intact. Insert names,
 descriptions and other stored text after wording; never run stored text through
 the wording layer. Template stage-group names come from `templateStageGroups`.
 The copy-boundary test rejects direct raw dictionary calls in UI code, and the

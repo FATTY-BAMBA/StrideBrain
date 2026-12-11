@@ -101,7 +101,7 @@ export default async function ClientPage({
           <h2>{c.quotes}</h2>
           {quotes.kind === "AVAILABLE" ? (
             <>
-              <QuoteListTable rows={quotes.rows} locale={locale} />
+              <QuoteListTable words={words} rows={quotes.rows} locale={locale} />
               <nav className="records-pagination" aria-label={c.quotes}>
                 {quotesPage > 1 && (
                   <Link href={href("quotesPage", quotesPage - 1)}>{c.previous}</Link>

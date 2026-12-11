@@ -16,7 +16,6 @@ import { QuoteListTable } from "@/components/quotes/quote-list-table";
 import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
 import { createQuoteListService } from "@/lib/server/quote-list-services";
 import { isSupportedLocale } from "@/modules/localization/config";
-import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { quoteListCopy } from "@/modules/localization/quote-list";
 import { QUOTE_LIST_STATUSES } from "@/modules/quotes/domain/quote-list";
 export default async function QuotesPage({
@@ -34,10 +33,7 @@ export default async function QuotesPage({
     const search = await searchParams,
       context = await resolveServerRuntimeContext();
     const c = words(quoteListCopy, locale);
-    const emptyMessage =
-      locale === "en" && tradeTemplate(context?.firmLists).jobNameEn === "Order"
-        ? "No quotes yet. Create the first one from an order's Quote tab."
-        : c.firstQuote;
+    const emptyMessage = c.firstQuote;
     const status = search.status || null,
       page = search.page === undefined ? 1 : Number(search.page);
     const result = context
@@ -53,6 +49,7 @@ export default async function QuotesPage({
           description={c.description}
         />
         <QuoteListNav
+          words={words}
           locale={locale}
           active="quotes"
           canReadPrices={context?.capabilities.has("quote:read") === true}
@@ -79,6 +76,7 @@ export default async function QuotesPage({
         {result?.kind === "AVAILABLE" ? (
           <>
             <QuoteListTable
+              words={words}
               rows={result.rows}
               locale={locale}
               jobLabel={c.job}

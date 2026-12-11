@@ -1,5 +1,4 @@
-"use client";
-import { useCompanyWords } from "@/components/localization/company-copy-provider";
+import type { CompanyWords } from "@/modules/localization/company-copy";
 import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
 import { homeContext, homeItemCount, homeV2Copy } from "@/modules/localization/home-v2";
 import { formatMoney } from "@/modules/finance/format-money";
@@ -25,16 +24,17 @@ import ui from "@/components/ui/ui.module.css";
 import styles from "./home-desk.module.css";
 
 export function DecisionList({
+  words,
   locale,
   desk,
   complete = false,
 }: {
+  words: CompanyWords;
   locale: Locale;
   desk: HomeDesk;
   complete?: boolean;
 }) {
-  const words = useCompanyWords();
-  const copy = words(homeDeskCopy, locale, desk.catalog);
+  const copy = words(homeDeskCopy, locale);
   const items = complete ? desk.decisions : desk.decisions.slice(0, 5);
   return (
     <>
@@ -121,6 +121,7 @@ export function DecisionList({
 }
 
 export function HomeDeskScreen({
+  words,
   locale,
   outcome,
   complete = false,
@@ -128,6 +129,7 @@ export function HomeDeskScreen({
   canDraftJob = false,
   assistantConfigured = false,
 }: {
+  words: CompanyWords;
   locale: Locale;
   outcome: HomeDeskOutcome;
   complete?: boolean;
@@ -135,12 +137,7 @@ export function HomeDeskScreen({
   canDraftJob?: boolean;
   assistantConfigured?: boolean;
 }) {
-  const words = useCompanyWords();
-  const copy = words(
-    homeDeskCopy,
-    locale,
-    outcome.kind === "AVAILABLE" ? outcome.catalog : undefined,
-  );
+  const copy = words(homeDeskCopy, locale);
   if (outcome.kind !== "AVAILABLE")
     return (
       <section className={styles.page}>
@@ -165,7 +162,7 @@ export function HomeDeskScreen({
             </span>
           ) : null}
         </SectionHeading>
-        <DecisionList locale={locale} desk={desk} complete />
+        <DecisionList words={words} locale={locale} desk={desk} complete />
       </section>
     );
   return (
@@ -221,7 +218,7 @@ export function HomeDeskScreen({
                   </span>
                 ) : null}
               </SectionHeading>
-              <DecisionList locale={locale} desk={desk} />
+              <DecisionList words={words} locale={locale} desk={desk} />
             </section>
             <div className={styles.aside}>
               <section className={styles.section} aria-labelledby="stages-title">

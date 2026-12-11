@@ -1,4 +1,3 @@
-import { templateCopy, type TradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { Locale } from "./config";
 const en = {
   title: "What needs you today?",
@@ -88,6 +87,6 @@ const zh: typeof en = {
   account: "帳戶",
   signOut: "登出",
 };
-export function homeDeskCopy(locale: Locale, catalog?: { tradeTemplate?: TradeTemplate } | null) {
-  return templateCopy(locale === "zh-TW" ? zh : en, locale, catalog);
+export function homeDeskCopy(locale: Locale) {
+  return locale === "zh-TW" ? zh : en;
 }

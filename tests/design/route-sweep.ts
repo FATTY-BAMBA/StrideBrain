@@ -100,7 +100,7 @@ export function companyWordDefects(
       .join(" ");
   for (const name of names.filter(Boolean).toSorted((a, b) => b.length - a.length))
     text = text.replaceAll(name, "");
-  text = text.replace(/專案經理|\bproject manager\b/gi, "");
+  text = text.replace(/專案經理|\bproject managers?\b/gi, "");
   const matches = [
     ...text.matchAll(locale === "zh-TW" ? /專案/g : /\b(?:projects?|jobs?)\b/gi),
   ].map((m) => text.slice(Math.max(0, m.index - 35), m.index + 60));

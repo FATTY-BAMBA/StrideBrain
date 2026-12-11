@@ -3,10 +3,10 @@
   "branch": "build/sb-112-words",
   "base": "e9a3bd0737b5bb9d8328d533ae7a71a9b08b0179",
   "status": "in-review",
-  "fixRounds": 0,
-  "handledReviewCommentIds": [7609791708],
+  "fixRounds": 1,
+  "handledReviewCommentIds": [7609791708, 7611035288],
   "hostedAcceptance": "waiting for Product Director",
-  "localCheck": "passed: npm run check; 2442 tests in 282 files; production build, database trips and all ten request timing budgets",
+  "localCheck": "round 1 passed: npm run check; 2461 tests in 283 files; build, database trips and all ten request timing budgets",
   "heldIssue": 107,
   "pullRequest": 115
 }

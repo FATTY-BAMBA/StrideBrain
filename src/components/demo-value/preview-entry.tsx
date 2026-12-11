@@ -1,19 +1,19 @@
-"use client";
-import { useCompanyWords } from "@/components/localization/company-copy-provider";
+import type { CompanyWords } from "@/modules/localization/company-copy";
 import type { Locale } from "@/modules/localization/config";
 import { previewSessionCopy } from "@/modules/preview-session/copy";
 import styles from "./preview-entry.module.css";
 
 export function PreviewEntry({
+  words,
   locale,
   available,
   failed,
 }: {
+  words: CompanyWords;
   locale: Locale;
   available: boolean;
   failed: boolean;
 }) {
-  const words = useCompanyWords();
   const copy = words(previewSessionCopy, locale);
   return (
     <section className={styles.entry} aria-labelledby="preview-title">
@@ -56,8 +56,7 @@ export function PreviewEntry({
   );
 }
 
-export function LeavePreview({ locale }: { locale: Locale }) {
-  const words = useCompanyWords();
+export function LeavePreview({ words, locale }: { locale: Locale; words: CompanyWords }) {
   const copy = words(previewSessionCopy, locale);
   return (
     <section className={styles.entry}>

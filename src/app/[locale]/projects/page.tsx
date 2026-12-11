@@ -56,7 +56,7 @@ export default async function ProjectsPage({
       /* Identity/list failures remain non-disclosing. */
     }
     const catalog = words(getCatalog, locale),
-      copy = words(projectListCopy, locale, firmLists);
+      copy = words(projectListCopy, locale);
     const stageGroups = templateStageGroups(firmLists);
     const base = `/${locale}/projects`;
     const newJob = (

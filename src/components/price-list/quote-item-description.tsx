@@ -211,14 +211,14 @@ export function QuoteItemDescription({
                       >
                         {price.description} · {price.unit}
                       </Button>
-                      <PriceSource price={price} locale={locale} />
+                      <PriceSource words={words} price={price} locale={locale} />
                       <span>
                         {price.issuedOn} · {price.clientName}
                       </span>
                       {price.clientPrice && (
                         <div>
                           <span>{c.clientLast}</span>
-                          <PriceSource price={price.clientPrice} locale={locale} />
+                          <PriceSource words={words} price={price.clientPrice} locale={locale} />
                           <span>{price.clientPrice.issuedOn}</span>
                         </div>
                       )}

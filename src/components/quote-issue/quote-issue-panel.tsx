@@ -182,12 +182,14 @@ export function QuoteIssuePanel({
             <h3>
               {view.issued.documentNumber}{" "}
               <Badge
+                words={words}
                 status={view.issued.status === "ACCEPTED" ? "ACCEPTED" : "ISSUED"}
                 locale={locale}
               />
             </h3>
           ) : (
             <Badge
+              words={words}
               status={view.issued.status === "ACCEPTED" ? "ACCEPTED" : "ISSUED"}
               locale={locale}
             />
@@ -318,7 +320,7 @@ export function QuoteIssuePanel({
               {draftVersion
                 ? docCopy.saveStateSaved.replace("{version}", String(draftVersion))
                 : docCopy.saveStateUnsaved}{" "}
-              <Badge status="DRAFT" locale={locale} />
+              <Badge words={words} status="DRAFT" locale={locale} />
             </h3>
           )}
           {dirty && <p>{copy.savedOnly}</p>}

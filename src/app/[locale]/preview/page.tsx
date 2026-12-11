@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { signInMode } from "@/modules/sign-in/domain/policy";
 import { notFound } from "next/navigation";
@@ -18,9 +19,11 @@ export default async function PreviewPage({
     if (signInMode(process.env) === "real") notFound();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
+    const words = await getCompanyWords();
     const search = await searchParams;
     return (
       <PreviewEntry
+        words={words}
         locale={locale}
         available={Boolean(previewInvitation(process.env, new Date()))}
         failed={search.unavailable === "1"}

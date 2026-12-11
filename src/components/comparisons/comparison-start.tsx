@@ -1,5 +1,4 @@
-"use client";
-import { useCompanyWords } from "@/components/localization/company-copy-provider";
+import type { CompanyWords } from "@/modules/localization/company-copy";
 import { PageHeader } from "@/components/ui/page-header";
 import { runComparisonAction } from "@/app/[locale]/projects/[projectKey]/compare/actions";
 import { getComparisonCopy } from "@/modules/comparison-experience/copy";
@@ -9,12 +8,17 @@ import styles from "./comparison-experience.module.css";
 
 type ComparisonStartProps = Readonly<{
   closed?: boolean;
+  words: CompanyWords;
   locale: Locale;
   projectKey: string;
 }>;
 
-export function ComparisonStart({ locale, projectKey, closed = false }: ComparisonStartProps) {
-  const words = useCompanyWords();
+export function ComparisonStart({
+  words,
+  locale,
+  projectKey,
+  closed = false,
+}: ComparisonStartProps) {
   const copy = words(getComparisonCopy, locale);
 
   return (

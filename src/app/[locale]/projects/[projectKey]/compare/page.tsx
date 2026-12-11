@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import type { Route } from "next";
@@ -51,6 +52,7 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
     await requirePageIdentity();
     const { locale: rawLocale, projectKey } = await params;
     if (!isSupportedLocale(rawLocale)) notFound();
+    const words = await getCompanyWords();
 
     const search = await searchParams;
     const route = parseComparisonRouteSearch(search);
@@ -86,6 +88,7 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
           if (!context?.firmLists) {
             return (
               <ComparisonState
+                words={words}
                 closed={closed}
                 locale={rawLocale}
                 projectKey={projectKey}
@@ -99,6 +102,7 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
             if (stateKind) {
               return (
                 <ComparisonState
+                  words={words}
                   closed={closed}
                   locale={rawLocale}
                   projectKey={projectKey}
@@ -108,7 +112,14 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
                 />
               );
             }
-            return <ComparisonStart closed={closed} locale={rawLocale} projectKey={projectKey} />;
+            return (
+              <ComparisonStart
+                words={words}
+                closed={closed}
+                locale={rawLocale}
+                projectKey={projectKey}
+              />
+            );
           }
 
           const services = createComparisonServices(context);
@@ -116,6 +127,7 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
           if (structural.kind !== "COMPLETE") {
             return (
               <ComparisonState
+                words={words}
                 closed={closed}
                 locale={rawLocale}
                 projectKey={projectKey}
@@ -127,6 +139,7 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
           if (structural.result.activeContext.projectKey !== projectKey) {
             return (
               <ComparisonState
+                words={words}
                 closed={closed}
                 locale={rawLocale}
                 projectKey={projectKey}
@@ -142,6 +155,7 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
           if (economics && economics.run.comparisonRunId !== structural.result.run.id) {
             return (
               <ComparisonState
+                words={words}
                 closed={closed}
                 locale={rawLocale}
                 projectKey={projectKey}
@@ -154,6 +168,7 @@ export default async function ComparisonPage({ params, searchParams }: Compariso
           if (!economics && (route.outcome === "FAILED" || route.outcome === "ECONOMICS_FAILED")) {
             return (
               <ComparisonState
+                words={words}
                 closed={closed}
                 locale={rawLocale}
                 projectKey={projectKey}

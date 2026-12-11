@@ -561,7 +561,7 @@ export function QuoteDocumentEditor({
                   ))}
               </dl>
               {issue?.status && QUOTE_LIST_STATUSES.includes(issue.status as QuoteListStatus) && (
-                <Badge status={issue.status as QuoteListStatus} locale={locale} />
+                <Badge words={words} status={issue.status as QuoteListStatus} locale={locale} />
               )}
             </header>
             {!view.canReadAmounts ? (

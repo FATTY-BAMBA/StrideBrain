@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -9,7 +10,12 @@ describe("controlled Preview bilingual entry", () => {
     "provides a simple POST-only %s entry with static sample people and no record ids",
     (locale) => {
       const html = renderToStaticMarkup(
-        createElement(PreviewEntry, { locale, available: true, failed: false }),
+        createElement(PreviewEntry, {
+          words: companyWords(null),
+          locale,
+          available: true,
+          failed: false,
+        }),
       );
       const copy = previewSessionCopy(locale);
       expect(html).toContain(copy.title);
@@ -38,7 +44,9 @@ describe("controlled Preview bilingual entry", () => {
       expect(html).not.toMatch(/org_chengguang|membership_chengguang|person_chengguang/);
       expect(html.match(/<option /g)).toHaveLength(6);
       expect(html.match(/type="submit"/g)).toHaveLength(1);
-      const logout = renderToStaticMarkup(createElement(LeavePreview, { locale }));
+      const logout = renderToStaticMarkup(
+        createElement(LeavePreview, { words: companyWords(null), locale }),
+      );
       expect(logout).toContain(copy.leave);
       expect(logout).toContain('action="/api/preview-session/logout"');
     },
@@ -47,7 +55,12 @@ describe("controlled Preview bilingual entry", () => {
     "uses neutral localized failure and unavailable states in %s",
     (locale) => {
       const html = renderToStaticMarkup(
-        createElement(PreviewEntry, { locale, available: false, failed: true }),
+        createElement(PreviewEntry, {
+          words: companyWords(null),
+          locale,
+          available: false,
+          failed: true,
+        }),
       );
       expect(html).toContain('role="alert"');
       expect(html).toContain(previewSessionCopy(locale).failure);
