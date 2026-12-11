@@ -143,6 +143,11 @@ async function capture(page: Page, name: string) {
           return {
             tops: cells.map((cell) => cell.getBoundingClientRect().top),
             fit: cells.every((cell) => cell.scrollWidth <= cell.clientWidth + 1),
+            cells: cells.map((cell) => ({
+              text: cell.textContent,
+              width: cell.clientWidth,
+              scroll: cell.scrollWidth,
+            })),
           };
         }),
       };
@@ -152,9 +157,89 @@ async function capture(page: Page, name: string) {
     if (width === 390)
       for (const row of geometry.numberRows) {
         expect(new Set(row.tops).size).toBe(1);
-        expect(row.fit).toBe(true);
+        expect(row.fit, JSON.stringify({ name, width, row })).toBe(true);
       }
     expect(overflow).toBe(false);
+    if (
+      name.includes("large-editable") ||
+      (name.startsWith("horizon") && name.includes("issued"))
+    ) {
+      const sizes = await page
+        .locator('tr[data-line-kind="ITEM"]')
+        .first()
+        .evaluate((row) => {
+          return [
+            ...row.querySelectorAll(
+              'td[data-field="unit"],td[data-field="quantity"],td[data-field="price"]',
+            ),
+          ].map((cell) => {
+            const element = cell.querySelector("input,span") as HTMLElement;
+            const css = getComputedStyle(element);
+            const probe = document.createElement("span");
+            probe.style.cssText = "position:fixed;visibility:hidden;white-space:pre";
+            for (const property of [
+              "font-family",
+              "font-size",
+              "font-weight",
+              "font-style",
+              "font-variant-numeric",
+              "letter-spacing",
+            ]) {
+              probe.style.setProperty(property, css.getPropertyValue(property));
+            }
+            probe.textContent =
+              element instanceof HTMLInputElement ? element.value : element.textContent;
+            document.body.append(probe);
+            const needed =
+              probe.getBoundingClientRect().width +
+              parseFloat(css.paddingLeft) +
+              parseFloat(css.paddingRight) +
+              (element instanceof HTMLInputElement ? 2 : 0) +
+              (element.hasAttribute("list") ? 16 : 0);
+            probe.remove();
+            return {
+              field: cell.getAttribute("data-field"),
+              needed,
+              available: element.clientWidth,
+            };
+          });
+        });
+      for (const size of sizes)
+        expect(size.available, JSON.stringify(size)).toBeGreaterThanOrEqual(Math.ceil(size.needed));
+      if (width === 1440) {
+        const remark = await page
+          .locator('td[data-field="remark"]')
+          .first()
+          .evaluate((cell) => {
+            const field = cell.querySelector("textarea") ?? cell;
+            const css = getComputedStyle(field);
+            const probe = document.createElement("span");
+            probe.style.cssText = "position:fixed;visibility:hidden;white-space:pre";
+            for (const property of [
+              "font-family",
+              "font-size",
+              "font-weight",
+              "font-style",
+              "letter-spacing",
+            ]) {
+              probe.style.setProperty(property, css.getPropertyValue(property));
+            }
+            probe.textContent = "一二三四五六七八";
+            document.body.append(probe);
+            const needed =
+              probe.getBoundingClientRect().width +
+              parseFloat(css.paddingLeft) +
+              parseFloat(css.paddingRight);
+            probe.remove();
+            return { needed, available: field.clientWidth };
+          });
+        expect(remark.available, JSON.stringify(remark)).toBeGreaterThanOrEqual(
+          Math.ceil(remark.needed),
+        );
+        observations.push({ name, width, remark });
+      }
+      observations.push({ name, width, sizes });
+    }
     if (width === 390) {
       const rows = page.locator("#quote-document-save td[data-label]");
       for (const cell of await rows.all()) {
@@ -212,6 +297,38 @@ it.each(["en", "zh-TW"] as const)(
       expect(await page.locator('[aria-invalid="true"]').count()).toBe(0);
       if (firm === "print")
         expect(await page.getByText(c.category, { exact: true }).count()).toBe(0);
+      await page.setViewportSize({ width: 1920, height: 1000 });
+      const wide = await page.locator("[data-quote-page]").evaluate((el) => ({
+        width: el.getBoundingClientRect().width,
+        expected: parseFloat(getComputedStyle(el).getPropertyValue("--content-width")),
+      }));
+      expect(wide.width).toBe(wide.expected);
+      observations.push({ name: `${firm}-${locale}-wide`, ...wide });
+      await page.screenshot({
+        path: `${directory}/${firm}-${locale}-width-1920.png`,
+        fullPage: true,
+      });
+      for (const label of [c.sectionActions, c.more]) {
+        const trigger = page.getByLabel(`${label} 1`, { exact: true });
+        await trigger.scrollIntoViewIfNeeded();
+        const row = trigger.locator("xpath=ancestor::tr");
+        const before = (await row.boundingBox())!.height;
+        await trigger.focus();
+        await page.keyboard.press("Enter");
+        const panel = trigger.locator("..").locator("[popover]");
+        await panel.waitFor({ state: "visible" });
+        expect((await row.boundingBox())!.height).toBe(before);
+        expect(await panel.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
+        expect(
+          await panel
+            .locator("button")
+            .evaluateAll((buttons) =>
+              buttons.every((button) => getComputedStyle(button).whiteSpace === "nowrap"),
+            ),
+        ).toBe(true);
+        await page.keyboard.press("Escape");
+        await expect.poll(() => trigger.evaluate((el) => el === document.activeElement)).toBe(true);
+      }
       await capture(page, `${firm}-${locale}-new`);
       const fill = async (field: string, value: string) =>
         page.getByLabel(`${field} 1.1`, { exact: true }).fill(value);
@@ -232,6 +349,9 @@ it.each(["en", "zh-TW"] as const)(
         milliseconds: Date.now() - previewStarted,
       });
       await page.getByRole("button", { name: c.addItem, exact: true }).click();
+      await expect
+        .poll(() => page.evaluate(() => document.activeElement?.getAttribute("aria-label")))
+        .toBe(`${c.item} 1.2`);
       await page.getByLabel(`${c.item} 1.2`, { exact: true }).fill("Incomplete / 未完成");
       await page.getByLabel(`${c.unit} 1.2`, { exact: true }).fill("式");
       await page.getByLabel(`${c.quantity} 1.2`, { exact: true }).fill("1");
@@ -241,6 +361,26 @@ it.each(["en", "zh-TW"] as const)(
       ).toBe("true");
       await capture(page, `${firm}-${locale}-incomplete`);
       const menu = page.getByLabel(`${c.lineActions} 1.2`, { exact: true });
+      const rowHeight = (await menu.locator("xpath=ancestor::tr").boundingBox())!.height;
+      await menu.focus();
+      await page.keyboard.press("Enter");
+      const menuPanel = menu.locator("..").locator("[popover]");
+      await menuPanel.waitFor({ state: "visible" });
+      expect((await menu.locator("xpath=ancestor::tr").boundingBox())!.height).toBe(rowHeight);
+      expect(await menuPanel.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
+      expect(
+        await menuPanel
+          .locator("button")
+          .evaluateAll((buttons) =>
+            buttons.every((button) => getComputedStyle(button).whiteSpace === "nowrap"),
+          ),
+      ).toBe(true);
+      await page.screenshot({
+        path: `${directory}/${firm}-${locale}-floating-menu-1440.png`,
+        fullPage: true,
+      });
+      await page.keyboard.press("Escape");
+      await expect.poll(() => menu.evaluate((node) => node === document.activeElement)).toBe(true);
       await menu.click();
       await menu.locator("..").getByRole("button", { name: c.remove, exact: true }).click();
       await page.locator('button[form="quote-document-save"]:visible').click();
@@ -308,8 +448,12 @@ it.each(["en", "zh-TW"] as const)(
       await page.getByLabel(`${c.item} 1.1`, { exact: true }).waitFor();
       expect(await page.getByLabel(`${c.price} 1.1`, { exact: true }).inputValue()).toBe("11.00");
       if (firm === "horizon") {
-        await fill(c.quantity, "1");
-        await fill(c.price, "4000000");
+        await fill(c.unit, "公斤");
+        await fill(c.quantity, "99999.99");
+        await fill(c.price, "4000000.00");
+        await page.getByLabel(`${c.remarks} 1.1`, { exact: true }).fill("一二三四五六七八");
+        await page.getByLabel(`${c.sectionTitle} 1`, { exact: true }).focus();
+        await capture(page, `${firm}-${locale}-large-editable`);
         await page.locator('button[form="quote-document-save"]:visible').click();
         await expect
           .poll(() => page.locator("h1").textContent())
@@ -317,6 +461,8 @@ it.each(["en", "zh-TW"] as const)(
       }
       await page.locator('button[form="quote-document-prepare"]:visible').click();
       await page.getByRole("button", { name: q.confirm, exact: true }).waitFor();
+      if (firm === "print")
+        expect(await page.getByRole("link", { name: q.comparison, exact: true }).count()).toBe(0);
       expect(
         await page.locator("#quote-issue details").first().getAttribute("open"),
       ).not.toBeNull();

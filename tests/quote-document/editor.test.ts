@@ -932,3 +932,187 @@ it("hides history for blank items, keeps an accessible actions heading, and omit
   );
   expect(host.querySelector('[data-field="remark"]')?.hasAttribute("data-label")).toBe(false);
 });
+
+it("returns to saved state after removing an unused discount and equivalent decimal edits", async () => {
+  await act(() =>
+    root.render(
+      createElement(QuoteDocumentEditor, {
+        initial: view(true),
+        issue: draftIssue(),
+        locale: "en",
+      }),
+    ),
+  );
+  await act(() => button("+ Apply discount").click());
+  await act(() => button("Remove discount").click());
+  expect(host.querySelector("h1")?.textContent).toContain("Saved · version 1");
+  await inputValue(`${quoteDocumentCopy("en").quantity} 1.1`, "1");
+  expect(host.querySelector("h1")?.textContent).toContain("Saved · version 1");
+  expect(host.querySelector('header button[form="quote-document-prepare"]')?.className).toContain(
+    "primary",
+  );
+});
+it.each([
+  quoteDocumentCopy("en").addItem,
+  quoteDocumentCopy("en").addFee,
+  quoteDocumentCopy("en").addNote,
+])("focuses the first field after %s", async (name) => {
+  await act(() =>
+    root.render(
+      createElement(QuoteDocumentEditor, { initial: view(true), issue: null, locale: "en" }),
+    ),
+  );
+  await act(() => button(name).click());
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("Item 1.2");
+});
+it("debounces a typing burst once, drains its preview before Save, and never previews the saved response", async () => {
+  vi.useFakeTimers();
+  try {
+    const initial = view(true);
+    let finish!: (value: null) => void;
+    mock.totals.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    mock.save.mockImplementation(async (_locale, raw) => ({
+      result: {
+        kind: "SAVED",
+        versionId: "v2",
+        versionNumber: 2,
+        firstSave: false,
+        totals: initial.saved!.totals,
+      },
+      view: {
+        ...initial,
+        saved: {
+          ...initial.saved!,
+          id: "v2",
+          versionNumber: 2,
+          document: { ...initial.saved!.document!, sections: raw.sections, discount: raw.discount },
+        },
+      },
+    }));
+    await act(() =>
+      root.render(createElement(QuoteDocumentEditor, { initial, issue: null, locale: "en" })),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(350));
+    expect(mock.totals).not.toHaveBeenCalled();
+    await inputValue("Unit price 1.1", "2");
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    await inputValue("Unit price 1.1", "20");
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    await inputValue("Unit price 1.1", "200");
+    await act(() => vi.advanceTimersByTimeAsync(350));
+    expect(mock.totals).toHaveBeenCalledTimes(1);
+    act(() => {
+      host
+        .querySelector("#quote-document-save")!
+        .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(mock.save).not.toHaveBeenCalled();
+    await act(async () => finish(null));
+    expect(mock.save).toHaveBeenCalledTimes(1);
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(mock.totals).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("does not schedule a second totals preview from a successful Save response", async () => {
+  vi.useFakeTimers();
+  try {
+    const initial = view(true);
+    mock.totals.mockResolvedValue(null);
+    mock.save.mockImplementation(async (_locale, raw) => ({
+      result: {
+        kind: "SAVED",
+        versionId: "v2",
+        versionNumber: 2,
+        firstSave: false,
+        totals: initial.saved!.totals,
+      },
+      view: {
+        ...initial,
+        saved: {
+          ...initial.saved!,
+          id: "v2",
+          versionNumber: 2,
+          document: { ...initial.saved!.document!, sections: raw.sections, discount: raw.discount },
+        },
+      },
+    }));
+    await act(() =>
+      root.render(createElement(QuoteDocumentEditor, { initial, issue: null, locale: "en" })),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(350));
+    mock.totals.mockClear();
+    await inputValue("Unit price 1.1", "200");
+    await act(() => vi.advanceTimersByTimeAsync(350));
+    expect(mock.totals).toHaveBeenCalledTimes(1);
+    await act(() => {
+      host
+        .querySelector("#quote-document-save")!
+        .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(mock.totals).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it.each(["en", "zh-TW"] as const)(
+  "only shows issue comparison warnings for a comparison template (%s)",
+  async (locale) => {
+    const initial = view(true),
+      doc = initial.saved!.document!;
+    mock.issuePrepare.mockResolvedValue({
+      kind: "PREPARED",
+      token: "signed",
+      preparation: {
+        blockers: [],
+        warnings: ["COMPARISON_OUT_OF_DATE"],
+        missingFirmFields: [],
+        snapshot: {
+          schemaVersion: "QUOTE-DOCUMENT-2.0",
+          language: locale,
+          documentNumber: "J-TEST-Q1",
+          clientName: "Synthetic",
+          issueDate: "2026-12-11",
+          validUntil: "2027-01-11",
+          currency: "TWD",
+          lines: [],
+          document: doc,
+          totals: doc,
+          terms: "",
+        },
+      },
+    });
+    for (const print of [false, true]) {
+      await act(() =>
+        root.render(
+          createElement(QuoteIssuePanel, {
+            key: String(print),
+            view: {
+              ...draftIssue(),
+              catalog: { ...seededFirmLists, ...(print ? { tradeTemplate: printTemplate } : {}) },
+            },
+            locale,
+          }),
+        ),
+      );
+      await act(() => button(quoteIssueCopy(locale).prepare).click());
+      expect(host.textContent!.includes(quoteIssueCopy(locale).COMPARISON_OUT_OF_DATE)).toBe(
+        !print,
+      );
+      expect(
+        [...host.querySelectorAll("a")].some(
+          (a) => a.textContent === quoteIssueCopy(locale).comparison,
+        ),
+      ).toBe(!print);
+      if (locale === "zh-TW") expect(host.textContent).toContain("含稅總計");
+    }
+  },
+);

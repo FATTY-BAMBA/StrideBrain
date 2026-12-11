@@ -38,7 +38,12 @@ import { quoteIssueCopy } from "@/modules/localization/quote-issue";
 import { quoteDocumentCopy } from "@/modules/localization/quote-document";
 import { categoryLabel } from "@/modules/localization/jobs";
 import { QuoteItemDescription } from "@/components/price-list/quote-item-description";
-import { editorValidation, identifyDocument, emptyItem } from "./editor-validation";
+import {
+  editorValidation,
+  identifyDocument,
+  emptyItem,
+  documentIdentity,
+} from "./editor-validation";
 import { useLeaveGuard } from "./use-leave-guard";
 import { RowMenu } from "./row-menu";
 import { Dialog } from "@/components/ui/dialog";
@@ -140,6 +145,7 @@ export function QuoteDocumentEditor({
         }
       : null,
   );
+  const [savedCalculated, setSavedCalculated] = useState(calculated);
   const [previewState, setPreviewState] = useState<"current" | "pending" | "failed">("current");
   const [retry, setRetry] = useState(0);
   const [attemptedSave, setAttemptedSave] = useState(false);
@@ -178,7 +184,7 @@ export function QuoteDocumentEditor({
   } | null>(null);
   const validation = editorValidation(document, attemptedSave);
   const serialized = JSON.stringify(document),
-    dirty = serialized !== savedDocument;
+    dirty = documentIdentity(document) !== documentIdentity(JSON.parse(savedDocument));
   useReportQuoteUnsavedChanges(dirty);
   const leaveGuard = useLeaveGuard(dirty);
   const editable = view.canDraft && initial.canDraft;
@@ -200,8 +206,11 @@ export function QuoteDocumentEditor({
   const canIssueSaved =
     !!currentVersion && currentVersion === issue?.versionId && !dirty && !pending;
   const lineCount = document.sections.reduce((count, section) => count + section.lines.length, 0);
+  const cancelPreview = useRef<(() => void) | null>(null);
+  const previewInFlight = useRef<Promise<unknown> | null>(null);
+  const focusLine = useRef<string | null>(null);
   useEffect(() => {
-    if (!editable || !editorValidation(JSON.parse(serialized)).valid) return;
+    if (!editable || !dirty || pending || !editorValidation(JSON.parse(serialized)).valid) return;
     let active = true;
     let deadline: ReturnType<typeof setTimeout>;
     const timer = setTimeout(() => {
@@ -211,7 +220,7 @@ export function QuoteDocumentEditor({
           setPreviewState("failed");
         }
       }, 20000);
-      void previewQuoteTotalsAction(locale, {
+      const request = previewQuoteTotalsAction(locale, {
         projectKey: view.job.businessKey,
         ...JSON.parse(serialized),
       })
@@ -230,14 +239,26 @@ export function QuoteDocumentEditor({
             setPreviewState("failed");
           }
         });
+      previewInFlight.current = request;
+      void request.finally(() => {
+        if (previewInFlight.current === request) previewInFlight.current = null;
+      });
     }, 300);
-    return () => {
+    const cancel = () => {
       active = false;
       clearTimeout(timer);
       clearTimeout(deadline);
     };
-  }, [serialized, locale, editable, dirty, view.saved, view.job.businessKey, retry]);
+    cancelPreview.current = cancel;
+    return cancel;
+  }, [serialized, locale, editable, dirty, pending, view.job.businessKey, retry]);
   useEffect(() => {
+    if (focusLine.current) {
+      workspaceRef.current
+        ?.querySelector<HTMLTextAreaElement>(`[data-line-id="${focusLine.current}"] textarea`)
+        ?.focus();
+      focusLine.current = null;
+    }
     workspaceRef.current?.querySelectorAll("textarea").forEach((field) => {
       field.style.height = "auto";
       field.style.height = `${field.scrollHeight}px`;
@@ -245,7 +266,11 @@ export function QuoteDocumentEditor({
   }, [serialized]);
   function change(next: QuoteDocumentDraft) {
     setDocument(next);
-    setPreviewState("pending");
+    if (documentIdentity(next) === documentIdentity(JSON.parse(savedDocument))) {
+      setCalculated(savedCalculated);
+      setCategoryTotals(view.categoryTotals ?? []);
+      setPreviewState("current");
+    } else setPreviewState("pending");
   }
   function sectionAt(index: number, patch: Partial<QuoteDocumentSection>) {
     change({
@@ -276,13 +301,28 @@ export function QuoteDocumentEditor({
         : kind === "PERCENTAGE"
           ? { ...base, kind, percentage: "", remark: "" }
           : emptyItem();
+    focusLine.current = line.id!;
     sectionAt(si, { lines: [...document.sections[si]!.lines, line] });
   }
   function save(afterSave?: () => void) {
     setAttemptedSave(true);
     if (!editorValidation(document, true).valid) return;
+    cancelPreview.current?.();
     start(async () => {
       try {
+        if (previewInFlight.current) {
+          let deadline: ReturnType<typeof setTimeout> | undefined;
+          try {
+            await Promise.race([
+              previewInFlight.current,
+              new Promise<void>((resolve) => {
+                deadline = setTimeout(resolve, 20000);
+              }),
+            ]);
+          } finally {
+            clearTimeout(deadline);
+          }
+        }
         const response = await saveQuoteDraftAction(locale, {
           projectKey: view.job.businessKey,
           baseVersionId: currentVersion,
@@ -301,6 +341,7 @@ export function QuoteDocumentEditor({
           setView(response.view);
           setDocument(next);
           setSavedDocument(JSON.stringify(next));
+          setSavedCalculated(response.view.saved?.document ?? null);
           setCalculated(response.view.saved?.document ?? null);
           setPreviewState("current");
           setAttemptedSave(false);
@@ -669,7 +710,7 @@ export function QuoteDocumentEditor({
                                     {copy.down}
                                   </Button>
                                   <Button
-                                    variant="quiet"
+                                    variant="danger"
                                     disabled={pending || document.sections.length === 1}
                                     onClick={() =>
                                       change({
@@ -693,7 +734,12 @@ export function QuoteDocumentEditor({
                             const invalid = (field: string) =>
                               validation.fields.has(`${si}.${li}.${field}`) || undefined;
                             const renderRow = (description: ReactNode) => (
-                              <tr key={line.id ?? li} data-quote-line data-line-kind={line.kind}>
+                              <tr
+                                key={line.id ?? li}
+                                data-quote-line
+                                data-line-id={line.id}
+                                data-line-kind={line.kind}
+                              >
                                 <td>{li + 1}</td>
                                 <td data-label={copy.item} colSpan={line.kind === "NOTE" ? 6 : 1}>
                                   {description}
@@ -719,7 +765,7 @@ export function QuoteDocumentEditor({
                                         <span className={styles.numeric}>{line.unit}</span>
                                       )}
                                     </td>
-                                    <td data-label={copy.quantity}>
+                                    <td data-label={copy.quantity} data-field="quantity">
                                       {editable ? (
                                         <input
                                           className={styles.numeric}
@@ -742,7 +788,7 @@ export function QuoteDocumentEditor({
                                         <span className={styles.numeric}>{line.quantity}</span>
                                       )}
                                     </td>
-                                    <td data-label={copy.price}>
+                                    <td data-label={copy.price} data-field="price">
                                       {editable ? (
                                         <input
                                           className={styles.numeric}
@@ -876,7 +922,7 @@ export function QuoteDocumentEditor({
                                         {copy.duplicate}
                                       </Button>
                                       <Button
-                                        variant="quiet"
+                                        variant="danger"
                                         disabled={disabled}
                                         onClick={() =>
                                           sectionAt(si, {

@@ -116,7 +116,7 @@ const zh: typeof en = {
   issueDate: "核發日期",
   beforeTax: "未稅金額",
   tax: "營業稅（5%）",
-  total: "含稅總額",
+  total: "含稅總計",
   review: "確認核發前，請檢視文件內容",
   noDraft: "請先儲存報價草稿，再準備核發。",
   savedOnly: "核發與預覽使用已儲存的草稿，請先儲存上方的修改。",

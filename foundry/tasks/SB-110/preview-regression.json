@@ -1,0 +1,13 @@
+{
+  "baseCommit": "20cee0a",
+  "negativeControl": {
+    "test": "does not schedule a second totals preview from a successful Save response",
+    "expectedPreviewCalls": 1,
+    "oldEditorPreviewCalls": 2,
+    "round2PreviewCalls": 1
+  },
+  "isolatedPreviewDatabaseTrips": 16,
+  "unchangedSaveAndRenderBudget": 144,
+  "priorIntermittentSample": 160,
+  "method": "Local synthetic production HTTP harness counter before/after one preview; no production source, budget or pass-criterion changes. Full warmed check separately passed."
+}

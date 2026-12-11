@@ -131,3 +131,83 @@ exhaustive assistive-technology audit. No hosted work or paid evaluation. PR sta
 for the Product Director. Financial behavior, server policies, PDF and schema stay unchanged.
 
 GitHub CI for the round-one implementation commit is pending at submission.
+
+## Fix round 2 — 11 December 2026
+
+Owner-authored Reviewer comment 7606745803 was verified in GitHub metadata. The
+Reviewer reports hosted acceptance of round 1 on `20cee0a`, deployed by the
+Reviewer under Product Director authorization in workflow 48688798179. No agent
+hosted operation was performed. Round 2 still awaits Product Director acceptance.
+
+Changed the seven requested items:
+
+1. Line, section and More menus use anchored native top-layer panels. Opening does
+   not increase row height; options do not wrap. Remove/Remove section use danger.
+   Keyboard Enter, Escape and focus return remain supported.
+2. Desktop remarks fit eight full-width characters. Desktop cells retain their
+   required widths inside the paper's scroll area. Phone unit/quantity/price/amount
+   share one row; large editable and issued values have measured field-fit checks.
+3. The quote page uses the full 1500px content-width through the chat wrapper and
+   inside shell padding. Other page-width rules and tab position are unchanged.
+4. Add item, percentage fee and note focus the first field of their new row.
+5. Dirty state compares the domain-normalized document with the saved baseline.
+   Removing a zero discount and equivalent decimal spelling return to Saved and
+   restore saved totals. No financial computation moves into the client.
+6. Issue-review comparison warnings/links require the template's comparison type.
+   Print has neither; Horizon retains both. zh-TW uses 含稅總計 consistently.
+7. Totals preview runs only for a changed valid draft outside Save. Save cancels a
+   queued preview, waits for an in-flight one with a bounded timeout, and does not
+   schedule another preview from its saved response.
+
+### Preview regression evidence
+
+The deterministic regression `does not schedule a second totals preview from a
+successful Save response` was run against the unchanged `20cee0a` editor in the
+local container. It **failed: expected 1 preview, received 2**. The current editor
+passes the same assertion. The old effect depended on `view.saved` and ran even
+when the draft was clean, so a successful Save scheduled a redundant debounced
+preview. Whether that call landed inside the measurement window depended on timing.
+A separate regression covers a typing burst, an unresolved preview when Save is
+clicked, and no preview from the successful saved response. A local diagnostic
+copy of the existing database-trip harness measured the counter immediately
+before and after the normal preview request: **16 trips**. That redundant request
+accounts exactly for the earlier **160 = 144 + 16** sample. The cause is in this
+PR's old preview effect, not a server query change. The final full check retains
+144 trips for Save/render and passes all unchanged budgets and timing assertions.
+The diagnostic used one cold sample only to measure the preview delta; it is not
+used as a replacement for the full warmed budget check. Counts and the negative
+control are recorded in `preview-regression.json`. No query budget or pass
+criterion was changed.
+
+### Round 2 verification
+
+- Browser evidence: **3/3 passed**, both firms × en/zh-TW, editable and issued,
+  with Viewer denial unchanged. Refreshed **45 synthetic screenshots**. At 1920px,
+  all four quote-page combinations measure **1500px**, matching content-width.
+- Desktop eight-character remarks require 120px including padding and have 126px
+  available. At 390px, the editable unit (including native picker and caret),
+  quantity and price need 52/69/85px and have 56/70/86px available. Read-only
+  values and the NT$399,999,960,000 line amount also remain on one row with no
+  overflow. The test copies individual computed font properties when measuring;
+  the font shorthand does not reliably include tabular-number styles.
+- Line/section/More menus: no row-height growth, fixed top-layer position,
+  nonwrapping options, keyboard Enter/Escape and focus return. Adding all three
+  line types is covered by editor regressions. Save/Back and leave-dialog flows
+  still pass in the real browser.
+- Visually inspected the final large editable phone, issued phone, floating menu
+  desktop and 1920px page screenshots. The unit field visibly shows both 公斤
+  characters with its native picker present.
+- Final **`npm run check` passed, exit 0** on Node 24.18.1: formatting, design tokens,
+  lint, typecheck, **2,422 tests / 280 files**, production build, exact database-trip
+  budgets and all request-timing checks. Quote Save/render remains **144 trips**.
+  The editor regression file passes **40/40**. `git diff --check` passes.
+- Before this final run, the check caught a ref read in the render helper's call
+  chain; saved calculation state now uses React state. A superseded full run was
+  stopped to include the final native-picker width fix. Neither is counted as a
+  full pass. Existing non-failing Prisma default-export and React act warnings
+  remain; no lint/test rule was disabled.
+- GitHub CI for this push is pending at submission.
+
+Not verified: round 2 hosted acceptance, Safari/Firefox, physical phones or an
+exhaustive assistive-technology audit. No paid evaluation, hosted work or work on
+#107 / #112–#114. PR remains draft for the Product Director.

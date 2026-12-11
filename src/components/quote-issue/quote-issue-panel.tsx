@@ -1,4 +1,5 @@
 "use client";
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -517,23 +518,24 @@ export function QuoteIssuePanel({
                   )}
                 </div>
               )}
-              {!!prepared.preparation.warnings.length && (
-                <div className={styles.notice}>
-                  <h3>{copy.warnings}</h3>
-                  <ul>
-                    {prepared.preparation.warnings.map((code) => (
-                      <li key={code}>{copy[code]}</li>
-                    ))}
-                  </ul>
-                  <Link
-                    href={
-                      `/${locale}/projects/${encodeURIComponent(view.projectKey)}/compare` as Route
-                    }
-                  >
-                    {copy.comparison}
-                  </Link>
-                </div>
-              )}
+              {!!tradeTemplate(view.catalog).comparisonType &&
+                !!prepared.preparation.warnings.length && (
+                  <div className={styles.notice}>
+                    <h3>{copy.warnings}</h3>
+                    <ul>
+                      {prepared.preparation.warnings.map((code) => (
+                        <li key={code}>{copy[code]}</li>
+                      ))}
+                    </ul>
+                    <Link
+                      href={
+                        `/${locale}/projects/${encodeURIComponent(view.projectKey)}/compare` as Route
+                      }
+                    >
+                      {copy.comparison}
+                    </Link>
+                  </div>
+                )}
               <button
                 className={`${styles.button} ${styles.primary}`}
                 disabled={pending || !!prepared.preparation.blockers.length}

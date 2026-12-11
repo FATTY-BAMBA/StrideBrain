@@ -211,3 +211,7 @@ a.item:hover {
     padding: var(--space-8) var(--space-16);
   }
 }
+
+.main:has([data-quote-page]) {
+  width: min(100%, calc(var(--content-width) + var(--space-40) * 2));
+}

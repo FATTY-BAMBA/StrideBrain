@@ -88,3 +88,16 @@ export function emptyItem(): Extract<QuoteDocumentLine, { kind: "ITEM" }> {
     remark: "",
   };
 }
+
+/** Compare domain-normalized content, not decimal spelling or an unused discount label. */
+export function documentIdentity(document: QuoteDocumentDraft): string {
+  const value = validateQuoteDocument(document);
+  if (!value) return JSON.stringify(document);
+  return JSON.stringify({
+    ...value,
+    discount: {
+      ...value.discount,
+      label: /^0(?:\.0+)?$/.test(value.discount.amount) ? "" : value.discount.label,
+    },
+  });
+}

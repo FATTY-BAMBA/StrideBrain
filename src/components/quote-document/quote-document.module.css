@@ -88,7 +88,7 @@
 .table {
   border-collapse: collapse;
   width: 100%;
-  min-width: 0;
+  min-width: calc(var(--control-default) * 22);
   table-layout: fixed;
 }
 .table th {
@@ -130,7 +130,7 @@
   width: 16%;
 }
 .table th:nth-child(7) {
-  width: 8%;
+  width: calc(8em + var(--space-24));
 }
 .table input,
 .table textarea {
@@ -488,5 +488,58 @@
   }
   .table td.emptyRemark {
     display: none;
+  }
+}
+
+.menuPanel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: max-content;
+  max-height: calc(100dvh - var(--space-16));
+  overflow-y: auto;
+  padding: var(--space-8);
+  background: var(--canvas);
+  color: var(--ink);
+  border: var(--rule-hairline) solid var(--line-control);
+  border-radius: var(--radius-control);
+  z-index: 10;
+}
+.menuPanel:not(:popover-open) {
+  display: none;
+}
+.menuPanel button {
+  white-space: nowrap;
+  text-align: left;
+  justify-content: start;
+}
+.table .numeric {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+@media (max-width: 600px) {
+  .layout,
+  .scroll {
+    padding-inline: 0;
+  }
+  .table tr[data-line-kind="ITEM"] {
+    grid-template-columns:
+      calc(2em + var(--space-16)) calc(8ch + var(--space-12)) calc(10ch + var(--space-12))
+      minmax(0, 1fr);
+    column-gap: var(--space-4);
+    font-size: var(--text-caption);
+  }
+  /* Native datalist inputs also reserve space for their picker affordance. */
+  .table tr[data-line-kind="ITEM"]:has(input) {
+    grid-template-columns:
+      calc(2em + var(--space-32)) calc(8ch + var(--space-8)) calc(10ch + var(--space-8))
+      minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .table tr[data-quote-line] > td {
+    padding-inline: 0;
+  }
+  .table tr[data-quote-line] input {
+    font-size: var(--text-caption);
   }
 }
