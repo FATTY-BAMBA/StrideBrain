@@ -523,3 +523,96 @@ it("Viewer still receives no amounts", async () => {
   await page.screenshot({ path: `${directory}/viewer-390.png`, fullPage: true });
   await ctx.close();
 }, 60000);
+it("round 3 review/save, notices, leave spacing and focus", async () => {
+  const actor = await db.actor("membership_chengguang_owner");
+  const key = `CG-${randomUUID()}`;
+  const created = await new CreateProject(
+    new PrismaProjectWriteRepository(getPrismaClient()),
+  ).execute(actor, {
+    businessKey: key,
+    currency: "TWD",
+    clientMode: "existing",
+    clientBusinessKey: "CG-CLIENT-01",
+    idempotencyKey: randomUUID(),
+    templateValues: { item: "Synthetic round three", quantity: "100", deliveryDate: "2027-01-10" },
+  });
+  expect(created.kind).toBe("CREATED");
+  const ctx = await browser!.newContext({ viewport: { width: 1440, height: 1000 } });
+  await ctx.addCookies([cookie(ownerCookie)]);
+  const page = await ctx.newPage(),
+    c = quoteDocumentCopy("zh-TW"),
+    d = quoteDraftCopy("zh-TW"),
+    q = quoteIssueCopy("zh-TW");
+  await page.goto(`${origin}/zh-TW/projects/${key}/quote`);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  const fill = (field: string, value: string) =>
+    page.getByLabel(`${field} 1.1`, { exact: true }).fill(value);
+  await fill(c.item, "合成項目");
+  await fill(c.unit, "式");
+  await fill(c.quantity, "1");
+  await fill(c.price, "100");
+  const headerSave = page.locator('header button[form="quote-document-save"]');
+  await headerSave.click();
+  await expect
+    .poll(() => page.locator("h1").textContent())
+    .toContain(c.saveStateSaved.replace("{version}", "1"));
+  await expect.poll(() => headerSave.evaluate((el) => el === document.activeElement)).toBe(true);
+  await page.locator('header button[form="quote-document-prepare"]').click();
+  await page.getByRole("button", { name: q.confirm, exact: true }).waitFor();
+  await fill(c.price, "200");
+  await headerSave.click();
+  await expect
+    .poll(() => page.locator("h1").textContent())
+    .toContain(c.saveStateSaved.replace("{version}", "2"));
+  await expect
+    .poll(() => page.getByRole("button", { name: q.confirm, exact: true }).count())
+    .toBe(0);
+  await expect
+    .poll(() => page.locator('header button[form="quote-document-prepare"]').getAttribute("class"))
+    .toContain("primary");
+  await expect.poll(() => headerSave.evaluate((el) => el === document.activeElement)).toBe(true);
+  await page.getByRole("button", { name: c.applyDiscount, exact: true }).click();
+  await expect
+    .poll(() =>
+      page
+        .getByLabel(c.discountAmount, { exact: true })
+        .evaluate((el) => el === document.activeElement),
+    )
+    .toBe(true);
+  await page.getByRole("button", { name: c.removeDiscount, exact: true }).click();
+  await expect
+    .poll(() =>
+      page
+        .getByRole("button", { name: c.applyDiscount, exact: true })
+        .evaluate((el) => el === document.activeElement),
+    )
+    .toBe(true);
+  await page.setViewportSize({ width: 390, height: 1000 });
+  await fill(c.price, "300");
+  const phoneAction = page.locator('[class*="bottomBar"] button');
+  await phoneAction.click();
+  await expect
+    .poll(() => page.locator("h1").textContent())
+    .toContain(c.saveStateSaved.replace("{version}", "3"));
+  await expect.poll(() => phoneAction.evaluate((el) => el === document.activeElement)).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await fill(c.price, "301");
+  const oldMessage = d.saved.replace("{version}", "3");
+  expect(await page.getByText(oldMessage, { exact: true }).count()).toBe(0);
+  await page.locator('a[href="/zh-TW/projects"]').first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.waitFor();
+  expect(await dialog.textContent()).not.toContain(oldMessage);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const layout = await dialog.locator('[class*="leaveActions"]').evaluate((el) => ({
+      display: getComputedStyle(el).display,
+      gap: getComputedStyle(el).gap,
+      margin: getComputedStyle(el).marginTop,
+    }));
+    expect(layout).toEqual({ display: "flex", gap: "8px", margin: "16px" });
+    await page.screenshot({ path: `${directory}/round3-leave-zh-TW-${width}.png`, fullPage: true });
+  }
+  await dialog.getByRole("button", { name: c.cancel, exact: true }).click();
+  await ctx.close();
+}, 120000);

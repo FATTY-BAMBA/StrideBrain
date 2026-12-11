@@ -9,12 +9,13 @@
     7602272945,
     7602579876,
     7604115236,
-    7606745803
+    7606745803,
+    7607760265
   ],
-  "fixRounds": 2,
+  "fixRounds": 3,
   "automationId": "b820910e-2309-4e3e-8013-3fff67fa93ac",
-  "hostedAcceptance": "Reviewer reported round 1 hosted acceptance on 20cee0a; round 2 awaits Product Director",
-  "localCheck": "passed: npm run check, 2422 tests / 280 files, build, unchanged database trips and request timing (Save 144); editor 40/40; browser 3/3 and 45 screenshots; preview duplicate reproduced on 20cee0a and measured at 16 SQL trips",
+  "hostedAcceptance": "Reviewer confirmed round 2 on 6716402 via workflow 48697812917; round 3 awaits Product Director",
+  "localCheck": "round 3: npm run check passed (2430 tests / 280 files, build, trips and timing); editor 48/48; focused browser 1/1",
   "heldIssue": 107,
   "pullRequest": 111,
   "sourceOwnerCommentIds": [

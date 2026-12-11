@@ -211,3 +211,45 @@ criterion was changed.
 Not verified: round 2 hosted acceptance, Safari/Firefox, physical phones or an
 exhaustive assistive-technology audit. No paid evaluation, hosted work or work on
 #107 / #112–#114. PR remains draft for the Product Director.
+
+## Fix round 3 — 11 December 2026
+
+Verified owner authorship of Reviewer comment 7607760265. The Reviewer confirms
+all seven round 2 items passed on `6716402`, CI was green, and hosted acceptance
+ran in Test site workflow 48697812917. This is the third and last authorized fix
+round. Only its four requested editor items are changed.
+
+1. Review state is scoped to the issue panel's version/status key. Replacing the
+   panel for a newly saved version also removes its old reviewing state, restoring
+   Prepare as primary without a reload. Both-language regressions cover Prepare →
+   edit → Save → refreshed version and exactly one primary header action.
+2. A new dirty edit clears the previous save-result notice. The leave dialog has
+   its own save-result state, cleared on cancel or a new dialog save attempt; an
+   unrelated previous page save/error does not appear there. Existing incomplete
+   and malformed feedback remains.
+3. Leave actions use shared `ui.actions` (8px gap) with 16px margin above the row.
+4. Apply discount focuses its amount; Remove focuses Apply. Save records the
+   submitting control and restores focus when enabled after the request/version
+   refresh, including the phone control changing from Save to Prepare. Tests cover
+   both successful and failed saves in header and phone controls.
+
+Verified:
+
+- Editor regressions **48/48 passed** (eight added; no existing condition weakened).
+- Focused local Chromium flow **1/1 passed** (the three older broad evidence cases
+  were not rerun in this round): real print-company zh-TW Prepare/edit/Save, header
+  and phone Save focus, discount focus, cleared notice, and leave dialog.
+- The browser measured flex actions, **8px gap and 16px margin** at both 1440px and
+  390px. Screenshots were visually inspected:
+  [desktop](screenshots/round3-leave-zh-TW-1440.png),
+  [phone](screenshots/round3-leave-zh-TW-390.png).
+- Full **`npm run check` passed, exit 0** on Node 24.18.1: formatting, design
+  tokens, lint, TypeScript, **2,430 tests / 280 files**, production build, exact
+  database-trip budgets and all ten request-timing checks. Quote Save/render
+  remains **144 trips**. `git diff --check` passes.
+- GitHub CI for this push is pending at submission.
+
+Not verified: round 3 hosted acceptance, other browser engines, physical devices
+or exhaustive assistive-technology checks. No hosted work or paid evaluation.
+Tabs/page width, #107 and #112–#114 are untouched. PR remains draft for the Product
+Director's test-site recheck.

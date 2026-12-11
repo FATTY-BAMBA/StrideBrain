@@ -543,3 +543,7 @@
     font-size: var(--text-caption);
   }
 }
+
+.leaveActions {
+  margin-top: var(--space-16);
+}

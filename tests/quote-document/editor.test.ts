@@ -965,6 +965,193 @@ it.each([
   await act(() => button(name).click());
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Item 1.2");
 });
+function savedResponse(initial: ReturnType<typeof view>) {
+  mock.save.mockImplementation(async (_locale, raw) => ({
+    result: {
+      kind: "SAVED",
+      versionId: "version-2",
+      versionNumber: 2,
+      firstSave: false,
+      totals: initial.saved!.totals,
+    },
+    view: {
+      ...initial,
+      saved: {
+        ...initial.saved!,
+        id: "version-2",
+        versionNumber: 2,
+        document: { ...initial.saved!.document!, sections: raw.sections, discount: raw.discount },
+      },
+    },
+  }));
+}
+it.each(["en", "zh-TW"] as const)(
+  "restores Prepare primary after review, edit, Save and the new version (%s)",
+  async (locale) => {
+    const initial = view(true),
+      doc = initial.saved!.document!;
+    mock.issuePrepare.mockResolvedValue({
+      kind: "PREPARED",
+      token: "signed",
+      preparation: {
+        blockers: [],
+        warnings: [],
+        missingFirmFields: [],
+        snapshot: {
+          schemaVersion: "QUOTE-DOCUMENT-2.0",
+          language: locale,
+          documentNumber: "J-TEST-Q1",
+          clientName: "Synthetic",
+          issueDate: "2026-12-11",
+          validUntil: "2027-01-11",
+          currency: "TWD",
+          lines: [],
+          document: doc,
+          totals: doc,
+          terms: "",
+        },
+      },
+    });
+    const props = { initial, issue: draftIssue(), locale };
+    await act(() => root.render(createElement(QuoteDocumentEditor, props)));
+    await act(() => button(quoteIssueCopy(locale).prepare).click());
+    expect(button(quoteIssueCopy(locale).confirm).className).toContain("primary");
+    await inputValue(`${quoteDocumentCopy(locale).price} 1.1`, "20");
+    savedResponse(initial);
+    await act(() => button(quoteDraftCopy(locale).save).click());
+    await act(() =>
+      root.render(
+        createElement(QuoteDocumentEditor, {
+          ...props,
+          issue: { ...props.issue, versionId: "version-2" },
+        }),
+      ),
+    );
+    expect(host.textContent).not.toContain(quoteIssueCopy(locale).confirm);
+    expect(host.querySelector('header button[form="quote-document-prepare"]')?.className).toContain(
+      "primary",
+    );
+    expect(host.querySelectorAll('header button[class*="primary"]')).toHaveLength(1);
+  },
+);
+it("clears the prior save notice on edit and keeps leave results local to the dialog", async () => {
+  const initial = view(true);
+  await act(() =>
+    root.render(createElement(QuoteDocumentEditor, { initial, issue: draftIssue(), locale: "en" })),
+  );
+  savedResponse(initial);
+  await inputValue("Unit price 1.1", "20");
+  await act(() => button(quoteDraftCopy("en").save).click());
+  const saved = quoteDraftCopy("en").saved.replace("{version}", "2");
+  expect(host.textContent).toContain(saved);
+  await inputValue("Unit price 1.1", "21");
+  expect(host.textContent).not.toContain(saved);
+  const link = document.createElement("a");
+  link.href = "/en/projects";
+  document.body.append(link);
+  try {
+    await act(() => link.click());
+    const dialog = host.querySelector("dialog")!;
+    expect(dialog).not.toBeNull();
+    expect(dialog.textContent).not.toContain(saved);
+    const actions = dialog.querySelector('div[class*="actions"]')!;
+    expect(actions.className).toContain("leaveActions");
+    expect(actions.querySelectorAll("button")).toHaveLength(3);
+    mock.save.mockResolvedValue({ result: { kind: "UNAVAILABLE" } });
+    await act(() => actions.querySelector<HTMLButtonElement>("button")!.click());
+    expect(dialog.textContent).toContain(quoteDraftCopy("en").UNAVAILABLE);
+    await act(() =>
+      [...dialog.querySelectorAll("button")]
+        .find((b) => b.textContent === quoteDocumentCopy("en").cancel)!
+        .click(),
+    );
+    await act(() => link.click());
+    expect(host.querySelector("dialog")!.textContent).not.toContain(
+      quoteDraftCopy("en").UNAVAILABLE,
+    );
+  } finally {
+    link.remove();
+  }
+});
+it("focuses discount amount on Apply and returns focus to Apply on Remove", async () => {
+  await act(() =>
+    root.render(
+      createElement(QuoteDocumentEditor, { initial: view(true), issue: null, locale: "en" }),
+    ),
+  );
+  await act(() => button("+ Apply discount").click());
+  expect(document.activeElement).toBe(host.querySelector('input[form="quote-document-save"]'));
+  await act(() => button("Remove discount").click());
+  expect(document.activeElement).toBe(button("+ Apply discount"));
+});
+it.each(["header", "bottomBar"])(
+  "restores focus to the %s Save control after pending disables it",
+  async (location) => {
+    const initial = view(true);
+    await act(() =>
+      root.render(
+        createElement(QuoteDocumentEditor, { initial, issue: draftIssue(), locale: "en" }),
+      ),
+    );
+    await inputValue("Unit price 1.1", "20");
+    const selector = location === "header" ? "header" : '[class*="bottomBar"]';
+    const control = host.querySelector<HTMLButtonElement>(
+      `${selector} button[form="quote-document-save"]`,
+    )!;
+    let finish!: () => void;
+    mock.save.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ result: { kind: "UNAVAILABLE" } });
+        }),
+    );
+    control.focus();
+    await act(() => control.click());
+    expect(control.disabled).toBe(true);
+    control.blur(); // Chromium blurs a focused button when it becomes disabled.
+    await act(() => finish());
+    expect(control.disabled).toBe(false);
+    expect(document.activeElement).toBe(control);
+  },
+);
+
+it.each(["header", "bottomBar"])(
+  "restores the %s Save control after a successful version refresh",
+  async (location) => {
+    const initial = view(true),
+      props = { initial, issue: draftIssue(), locale: "en" as const };
+    await act(() => root.render(createElement(QuoteDocumentEditor, props)));
+    await inputValue("Unit price 1.1", "20");
+    savedResponse(initial);
+    const respond = mock.save.getMockImplementation()!;
+    let finish!: () => Promise<void>;
+    mock.save.mockImplementation(
+      (...args) =>
+        new Promise((resolve) => {
+          finish = async () => resolve(await respond(...args));
+        }),
+    );
+    const selector = location === "header" ? "header" : '[class*="bottomBar"]';
+    const control = host.querySelector<HTMLButtonElement>(
+      `${selector} button[form="quote-document-save"]`,
+    )!;
+    control.focus();
+    await act(() => control.click());
+    expect(control.disabled).toBe(true);
+    control.blur();
+    await act(() => finish());
+    await act(() =>
+      root.render(
+        createElement(QuoteDocumentEditor, {
+          ...props,
+          issue: { ...props.issue, versionId: "version-2" },
+        }),
+      ),
+    );
+    expect(control.disabled).toBe(false);
+    expect(document.activeElement).toBe(control);
+  },
+);
 it("debounces a typing burst once, drains its preview before Save, and never previews the saved response", async () => {
   vi.useFakeTimers();
   try {

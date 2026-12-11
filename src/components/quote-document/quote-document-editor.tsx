@@ -164,9 +164,12 @@ export function QuoteDocumentEditor({
     [key, setKey] = useState(() => crypto.randomUUID());
   const [firstSave, setFirstSave] = useState(false),
     [moved, setMoved] = useState(false);
-  const [reviewing, setReviewing] = useState(false);
+  const [reviewState, setReviewState] = useState<{ issueKey: string; active: boolean } | null>(
+    null,
+  );
   const [validUntil, setValidUntil] = useState(issue?.defaults.validUntil);
   const issueKey = `${issue?.versionId}:${issue?.status}`;
+  const reviewing = reviewState?.issueKey === issueKey && reviewState.active;
   const [selectedLanguage, setSelectedLanguage] = useState<{
     issueKey: string;
     language: Locale;
@@ -175,8 +178,21 @@ export function QuoteDocumentEditor({
     selectedLanguage?.issueKey === issueKey
       ? selectedLanguage.language
       : (issue?.defaults.language ?? locale);
+  const [leaveMessage, setLeaveMessage] = useState("");
+  const saveFocus = useRef<HTMLElement | null>(null);
+  const discountFocus = useRef(false);
+  const discountAmountRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState(""),
     [pending, start] = useTransition();
+  useEffect(() => {
+    if (discountFocus.current) {
+      (discountOpen
+        ? discountAmountRef.current
+        : workspaceRef.current?.querySelector<HTMLButtonElement>("[data-apply-discount]")
+      )?.focus();
+      discountFocus.current = false;
+    }
+  }, [discountOpen]);
   const [evidence, setEvidence] = useState<{
     categoryId: string;
     outcome: EvidencePanelOutcome;
@@ -205,6 +221,12 @@ export function QuoteDocumentEditor({
   );
   const canIssueSaved =
     !!currentVersion && currentVersion === issue?.versionId && !dirty && !pending;
+  useEffect(() => {
+    if (!pending && saveFocus.current && !saveFocus.current.matches(":disabled")) {
+      saveFocus.current.focus();
+      saveFocus.current = null;
+    }
+  }, [pending, canIssueSaved]);
   const lineCount = document.sections.reduce((count, section) => count + section.lines.length, 0);
   const cancelPreview = useRef<(() => void) | null>(null);
   const previewInFlight = useRef<Promise<unknown> | null>(null);
@@ -270,7 +292,10 @@ export function QuoteDocumentEditor({
       setCalculated(savedCalculated);
       setCategoryTotals(view.categoryTotals ?? []);
       setPreviewState("current");
-    } else setPreviewState("pending");
+    } else {
+      setMessage("");
+      setPreviewState("pending");
+    }
   }
   function sectionAt(index: number, patch: Partial<QuoteDocumentSection>) {
     change({
@@ -304,10 +329,12 @@ export function QuoteDocumentEditor({
     focusLine.current = line.id!;
     sectionAt(si, { lines: [...document.sections[si]!.lines, line] });
   }
-  function save(afterSave?: () => void) {
+  function save(afterSave?: () => void, submitter?: HTMLElement | null) {
+    if (afterSave) setLeaveMessage("");
     setAttemptedSave(true);
     if (!editorValidation(document, true).valid) return;
     cancelPreview.current?.();
+    if (!afterSave) saveFocus.current = submitter ?? null;
     start(async () => {
       try {
         if (previewInFlight.current) {
@@ -330,11 +357,12 @@ export function QuoteDocumentEditor({
           preparationToken: token,
           ...document,
         });
-        setMessage(
+        const resultMessage =
           response.result.kind === "SAVED"
             ? quoteTemplate(draftCopy.saved, { version: response.result.versionNumber })
-            : draftCopy[response.result.kind],
-        );
+            : draftCopy[response.result.kind];
+        setMessage(resultMessage);
+        if (afterSave) setLeaveMessage(resultMessage);
         if (response.result.kind === "SAVED" && response.view?.kind === "AVAILABLE") {
           setFirstSave(response.result.firstSave);
           const next = documentFor(response.view);
@@ -354,6 +382,7 @@ export function QuoteDocumentEditor({
         }
       } catch {
         setMessage(draftCopy.UNAVAILABLE);
+        if (afterSave) setLeaveMessage(draftCopy.UNAVAILABLE);
       }
     });
   }
@@ -576,7 +605,8 @@ export function QuoteDocumentEditor({
                   id="quote-document-save"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    if (!pending && editable) save();
+                    if (!pending && editable)
+                      save(undefined, (event.nativeEvent as SubmitEvent).submitter);
                   }}
                 >
                   <div
@@ -1109,7 +1139,15 @@ export function QuoteDocumentEditor({
           {editable && (
             <div className={styles.settings}>
               {!discountOpen ? (
-                <Button onClick={() => setDiscountOpen(true)}>{copy.applyDiscount}</Button>
+                <Button
+                  data-apply-discount
+                  onClick={() => {
+                    discountFocus.current = true;
+                    setDiscountOpen(true);
+                  }}
+                >
+                  {copy.applyDiscount}
+                </Button>
               ) : (
                 <>
                   <label>
@@ -1133,6 +1171,7 @@ export function QuoteDocumentEditor({
                     {copy.discountAmount}
                     <input
                       className={ui.input}
+                      ref={discountAmountRef}
                       form="quote-document-save"
                       required
                       inputMode="numeric"
@@ -1152,6 +1191,7 @@ export function QuoteDocumentEditor({
                   <Button
                     onClick={() => {
                       change({ ...document, discount: { label: "", amount: "0" } });
+                      discountFocus.current = true;
                       setDiscountOpen(false);
                     }}
                   >
@@ -1221,7 +1261,7 @@ export function QuoteDocumentEditor({
               externalActions={editable}
               dirty={dirty}
               draftVersion={view.saved?.versionNumber ?? null}
-              onReviewChange={setReviewing}
+              onReviewChange={(active) => setReviewState({ issueKey, active })}
               onOptionsChange={(options) => {
                 setValidUntil(options.validUntil);
                 setSelectedLanguage({ issueKey, language: options.language });
@@ -1251,24 +1291,39 @@ export function QuoteDocumentEditor({
         </div>
       )}
       {leaveGuard.destination && (
-        <Dialog labelledBy="quote-leave-title" onClose={leaveGuard.cancel} pending={pending}>
+        <Dialog
+          labelledBy="quote-leave-title"
+          onClose={() => {
+            setLeaveMessage("");
+            leaveGuard.cancel();
+          }}
+          pending={pending}
+        >
           <h2 id="quote-leave-title" tabIndex={-1}>
             {copy.leaveTitle}
           </h2>
-          {message && <p role="status">{message}</p>}
+          {leaveMessage && <p role="status">{leaveMessage}</p>}
           {validation.incomplete > 0 && (
             <p role="status">{copy.incomplete.replace("{count}", String(validation.incomplete))}</p>
           )}
           {validation.malformed && <p role="status">{copy.malformed}</p>}
-          <Button variant="primary" disabled={pending} onClick={() => save(leaveGuard.leave)}>
-            {draftCopy.save}
-          </Button>
-          <Button disabled={pending} onClick={leaveGuard.leave}>
-            {copy.leaveWithoutSaving}
-          </Button>
-          <Button disabled={pending} onClick={leaveGuard.cancel}>
-            {copy.cancel}
-          </Button>
+          <div className={`${ui.actions} ${styles.leaveActions}`}>
+            <Button variant="primary" disabled={pending} onClick={() => save(leaveGuard.leave)}>
+              {draftCopy.save}
+            </Button>
+            <Button disabled={pending} onClick={leaveGuard.leave}>
+              {copy.leaveWithoutSaving}
+            </Button>
+            <Button
+              disabled={pending}
+              onClick={() => {
+                setLeaveMessage("");
+                leaveGuard.cancel();
+              }}
+            >
+              {copy.cancel}
+            </Button>
+          </div>
         </Dialog>
       )}
       {evidence && (
