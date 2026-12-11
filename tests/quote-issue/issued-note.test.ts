@@ -49,6 +49,8 @@ it.each(["en", "zh-TW"] as const)(
     const html = (value: IssueView) =>
       renderToStaticMarkup(createElement(QuoteIssuePanel, { view: value, locale }));
     expect(html(view)).toContain(copy.end);
+    expect(html(view).match(/<h3/g) ?? []).toHaveLength(0);
+    expect(html(view).split(view.issued!.documentNumber)).toHaveLength(2);
     expect(html(view)).toContain(`>${copy.revise}</button>`);
     for (const restricted of [
       { ...view, canRevise: false },
@@ -57,6 +59,24 @@ it.each(["en", "zh-TW"] as const)(
       expect(html(restricted)).toContain(copy.fixedDocument);
       expect(html(restricted)).not.toContain(copy.revise);
     }
+    const issuedOwner = renderToStaticMarkup(
+      createElement(QuoteIssuePanel, { view: { ...view, canAccept: true }, locale }),
+    );
+    expect(issuedOwner.match(/class="[^"]*primary/g) ?? []).toHaveLength(1);
+    const revision = renderToStaticMarkup(
+      createElement(QuoteIssuePanel, {
+        view: { ...view, canAccept: true, status: "DRAFT" },
+        locale,
+        externalActions: true,
+        draftVersion: 2,
+      }),
+    );
+    expect(revision).not.toMatch(/class="[^"]*primary/);
+    expect(revision.match(/<h3/g) ?? []).toHaveLength(2);
+    expect(revision.split(view.issued!.documentNumber)).toHaveLength(2);
+    expect(revision).toContain(view.projectKey);
+    expect(revision).not.toContain(copy.savedOnly);
+    expect(revision).toContain(copy.accept);
     const accepted = html({
       ...view,
       status: "ACCEPTED",

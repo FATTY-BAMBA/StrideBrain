@@ -34,7 +34,7 @@ export default async function QuotePage({
         ])
       : [null, null];
     return (
-      <div className={ui.page}>
+      <div data-quote-page className={`${ui.page} ${ui.quotePage}`}>
         {view?.kind === "AVAILABLE" ? (
           <QuoteWorkspace
             key={`${locale}:${projectKey}:${view.saved?.status ?? "DRAFT"}`}

@@ -118,3 +118,11 @@
   border-top: var(--rule-hairline) solid var(--line);
   padding-top: var(--space-16);
 }
+
+.actions a.button {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

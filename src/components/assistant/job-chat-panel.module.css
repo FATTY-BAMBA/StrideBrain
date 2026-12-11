@@ -30,3 +30,7 @@
   outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
+
+.body:has([data-quote-page]) {
+  width: min(100%, var(--content-width));
+}

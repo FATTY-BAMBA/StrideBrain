@@ -1,0 +1,442 @@
+[
+  {
+    "name": "print-en-wide",
+    "width": 1500,
+    "expected": 1500
+  },
+  {
+    "name": "print-en-new",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "print-en-new",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "print-en-preview",
+    "milliseconds": 463
+  },
+  {
+    "name": "print-en-incomplete",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "print-en-incomplete",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "print-en-saved",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "print-en-saved",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "print-en-saved-back",
+    "presses": 1,
+    "dialog": false,
+    "destination": "projects"
+  },
+  {
+    "name": "print-en-issued",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "print-en-issued",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-wide",
+    "width": 1500,
+    "expected": 1500
+  },
+  {
+    "name": "horizon-en-new",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-new",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-preview",
+    "milliseconds": 507
+  },
+  {
+    "name": "horizon-en-incomplete",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-incomplete",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-saved",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-saved",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-saved-back",
+    "presses": 1,
+    "dialog": false,
+    "destination": "projects"
+  },
+  {
+    "name": "horizon-en-large-editable",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-large-editable",
+    "width": 1440,
+    "remark": {
+      "needed": 120,
+      "available": 126
+    }
+  },
+  {
+    "name": "horizon-en-large-editable",
+    "width": 1440,
+    "sizes": [
+      {
+        "field": "unit",
+        "needed": 54,
+        "available": 67
+      },
+      {
+        "field": "quantity",
+        "needed": 76,
+        "available": 87
+      },
+      {
+        "field": "price",
+        "needed": 94,
+        "available": 126
+      }
+    ]
+  },
+  {
+    "name": "horizon-en-large-editable",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-large-editable",
+    "width": 390,
+    "sizes": [
+      {
+        "field": "unit",
+        "needed": 52,
+        "available": 56
+      },
+      {
+        "field": "quantity",
+        "needed": 69,
+        "available": 70
+      },
+      {
+        "field": "price",
+        "needed": 85,
+        "available": 86
+      }
+    ]
+  },
+  {
+    "name": "horizon-en-issued",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-issued",
+    "width": 1440,
+    "remark": {
+      "needed": 120,
+      "available": 136
+    }
+  },
+  {
+    "name": "horizon-en-issued",
+    "width": 1440,
+    "sizes": [
+      {
+        "field": "unit",
+        "needed": 28,
+        "available": 69
+      },
+      {
+        "field": "quantity",
+        "needed": 66,
+        "available": 89
+      },
+      {
+        "field": "price",
+        "needed": 100,
+        "available": 128
+      }
+    ]
+  },
+  {
+    "name": "horizon-en-issued",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-en-issued",
+    "width": 390,
+    "sizes": [
+      {
+        "field": "unit",
+        "needed": 26,
+        "available": 42
+      },
+      {
+        "field": "quantity",
+        "needed": 59,
+        "available": 76
+      },
+      {
+        "field": "price",
+        "needed": 88,
+        "available": 92
+      }
+    ]
+  },
+  {
+    "name": "print-zh-TW-wide",
+    "width": 1500,
+    "expected": 1500
+  },
+  {
+    "name": "print-zh-TW-new",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "print-zh-TW-new",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "print-zh-TW-preview",
+    "milliseconds": 414
+  },
+  {
+    "name": "print-zh-TW-incomplete",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "print-zh-TW-incomplete",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "print-zh-TW-saved",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "print-zh-TW-saved",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "print-zh-TW-saved-back",
+    "presses": 1,
+    "dialog": false,
+    "destination": "projects"
+  },
+  {
+    "name": "print-zh-TW-issued",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "print-zh-TW-issued",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-wide",
+    "width": 1500,
+    "expected": 1500
+  },
+  {
+    "name": "horizon-zh-TW-new",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-new",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-preview",
+    "milliseconds": 421
+  },
+  {
+    "name": "horizon-zh-TW-incomplete",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-incomplete",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-saved",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-saved",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-saved-back",
+    "presses": 1,
+    "dialog": false,
+    "destination": "projects"
+  },
+  {
+    "name": "horizon-zh-TW-large-editable",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-large-editable",
+    "width": 1440,
+    "remark": {
+      "needed": 120,
+      "available": 126
+    }
+  },
+  {
+    "name": "horizon-zh-TW-large-editable",
+    "width": 1440,
+    "sizes": [
+      {
+        "field": "unit",
+        "needed": 54,
+        "available": 67
+      },
+      {
+        "field": "quantity",
+        "needed": 76,
+        "available": 87
+      },
+      {
+        "field": "price",
+        "needed": 94,
+        "available": 126
+      }
+    ]
+  },
+  {
+    "name": "horizon-zh-TW-large-editable",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-large-editable",
+    "width": 390,
+    "sizes": [
+      {
+        "field": "unit",
+        "needed": 52,
+        "available": 56
+      },
+      {
+        "field": "quantity",
+        "needed": 69,
+        "available": 70
+      },
+      {
+        "field": "price",
+        "needed": 85,
+        "available": 86
+      }
+    ]
+  },
+  {
+    "name": "horizon-zh-TW-issued",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-issued",
+    "width": 1440,
+    "remark": {
+      "needed": 120,
+      "available": 136
+    }
+  },
+  {
+    "name": "horizon-zh-TW-issued",
+    "width": 1440,
+    "sizes": [
+      {
+        "field": "unit",
+        "needed": 28,
+        "available": 69
+      },
+      {
+        "field": "quantity",
+        "needed": 66,
+        "available": 89
+      },
+      {
+        "field": "price",
+        "needed": 100,
+        "available": 128
+      }
+    ]
+  },
+  {
+    "name": "horizon-zh-TW-issued",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "horizon-zh-TW-issued",
+    "width": 390,
+    "sizes": [
+      {
+        "field": "unit",
+        "needed": 26,
+        "available": 42
+      },
+      {
+        "field": "quantity",
+        "needed": 59,
+        "available": 76
+      },
+      {
+        "field": "price",
+        "needed": 88,
+        "available": 92
+      }
+    ]
+  }
+]

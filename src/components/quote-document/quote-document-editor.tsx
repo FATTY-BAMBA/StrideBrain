@@ -38,6 +38,15 @@ import { quoteIssueCopy } from "@/modules/localization/quote-issue";
 import { quoteDocumentCopy } from "@/modules/localization/quote-document";
 import { categoryLabel } from "@/modules/localization/jobs";
 import { QuoteItemDescription } from "@/components/price-list/quote-item-description";
+import {
+  editorValidation,
+  identifyDocument,
+  emptyItem,
+  documentIdentity,
+} from "./editor-validation";
+import { useLeaveGuard } from "./use-leave-guard";
+import { RowMenu } from "./row-menu";
+import { Dialog } from "@/components/ui/dialog";
 import { QuoteComparisonPanel } from "./quote-comparison-panel";
 import { CategoryReference } from "./category-reference";
 import ui from "@/components/ui/ui.module.css";
@@ -72,11 +81,15 @@ function newSection(): QuoteDocumentSection {
 }
 function documentFor(view: Available): QuoteDocumentDraft {
   return view.saved?.document
-    ? { sections: view.saved.document.sections, discount: view.saved.document.discount }
+    ? identifyDocument({
+        sections: view.saved.document.sections,
+        discount: view.saved.document.discount,
+      })
     : {
         sections: [
           {
             ...newSection(),
+            lines: [emptyItem()],
             title: tradeTemplate(view.job.catalog).usesArea ? "" : (view.job.item ?? view.job.name),
           },
         ],
@@ -111,31 +124,32 @@ export function QuoteDocumentEditor({
     router = useRouter();
   const workspaceRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const workspace = workspaceRef.current;
-    if (!workspace || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const paper = workspace.querySelector("article");
-      if (paper)
-        workspace.style.setProperty(
-          "--document-top",
-          `${paper.getBoundingClientRect().top + window.scrollY}px`,
-        );
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(workspace);
-    window.addEventListener("resize", measure);
-    measure();
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
+    if (!initial.saved && initial.canDraft)
+      workspaceRef.current?.querySelector<HTMLTextAreaElement>("textarea")?.focus();
+  }, [initial.saved, initial.canDraft]);
   const [view, setView] = useState(initial),
     [document, setDocument] = useState(() => documentFor(initial));
   const [savedDocument, setSavedDocument] = useState(() => JSON.stringify(document));
   const [calculated, setCalculated] = useState<QuoteDocumentAmounts | null>(
-    initial.saved?.document ?? null,
+    initial.saved?.document
+      ? {
+          ...initial.saved.document,
+          sections: document.sections.map((section, i) => ({
+            ...initial.saved!.document!.sections[i]!,
+            id: section.id!,
+            lines: section.lines.map((line, j) => ({
+              ...initial.saved!.document!.sections[i]!.lines[j]!,
+              id: line.id!,
+            })),
+          })),
+        }
+      : null,
   );
+  const [savedCalculated, setSavedCalculated] = useState(calculated);
+  const [previewState, setPreviewState] = useState<"current" | "pending" | "failed">("current");
+  const [retry, setRetry] = useState(0);
+  const [attemptedSave, setAttemptedSave] = useState(false);
+  const [discountOpen, setDiscountOpen] = useState(!/^0(?:\.0+)?$/.test(document.discount.amount));
   const [categoryTotals, setCategoryTotals] = useState(initial.categoryTotals ?? []);
   const [referenceRows, setReferences] = useState(() =>
     preparation
@@ -150,9 +164,12 @@ export function QuoteDocumentEditor({
     [key, setKey] = useState(() => crypto.randomUUID());
   const [firstSave, setFirstSave] = useState(false),
     [moved, setMoved] = useState(false);
-  const [reviewing, setReviewing] = useState(false);
+  const [reviewState, setReviewState] = useState<{ issueKey: string; active: boolean } | null>(
+    null,
+  );
   const [validUntil, setValidUntil] = useState(issue?.defaults.validUntil);
   const issueKey = `${issue?.versionId}:${issue?.status}`;
+  const reviewing = reviewState?.issueKey === issueKey && reviewState.active;
   const [selectedLanguage, setSelectedLanguage] = useState<{
     issueKey: string;
     language: Locale;
@@ -161,16 +178,31 @@ export function QuoteDocumentEditor({
     selectedLanguage?.issueKey === issueKey
       ? selectedLanguage.language
       : (issue?.defaults.language ?? locale);
+  const [leaveMessage, setLeaveMessage] = useState("");
+  const saveFocus = useRef<HTMLElement | null>(null);
+  const discountFocus = useRef(false);
+  const discountAmountRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState(""),
     [pending, start] = useTransition();
+  useEffect(() => {
+    if (discountFocus.current) {
+      (discountOpen
+        ? discountAmountRef.current
+        : workspaceRef.current?.querySelector<HTMLButtonElement>("[data-apply-discount]")
+      )?.focus();
+      discountFocus.current = false;
+    }
+  }, [discountOpen]);
   const [evidence, setEvidence] = useState<{
     categoryId: string;
     outcome: EvidencePanelOutcome;
     selection?: EvidencePanelSelection;
   } | null>(null);
+  const validation = editorValidation(document, attemptedSave);
   const serialized = JSON.stringify(document),
-    dirty = serialized !== savedDocument;
+    dirty = documentIdentity(document) !== documentIdentity(JSON.parse(savedDocument));
   useReportQuoteUnsavedChanges(dirty);
+  const leaveGuard = useLeaveGuard(dirty);
   const editable = view.canDraft && initial.canDraft;
   const currentVersion = view.saved?.id ?? null;
   const receivePreparation = useCallback(
@@ -189,30 +221,81 @@ export function QuoteDocumentEditor({
   );
   const canIssueSaved =
     !!currentVersion && currentVersion === issue?.versionId && !dirty && !pending;
-  const lineCount = document.sections.reduce((count, section) => count + section.lines.length, 0);
   useEffect(() => {
-    if (!editable || (!dirty && view.saved)) return;
+    if (!pending && saveFocus.current && !saveFocus.current.matches(":disabled")) {
+      saveFocus.current.focus();
+      saveFocus.current = null;
+    }
+  }, [pending, canIssueSaved]);
+  const lineCount = document.sections.reduce((count, section) => count + section.lines.length, 0);
+  const cancelPreview = useRef<(() => void) | null>(null);
+  const previewInFlight = useRef<Promise<unknown> | null>(null);
+  const focusLine = useRef<string | null>(null);
+  useEffect(() => {
+    if (!editable || !dirty || pending || !editorValidation(JSON.parse(serialized)).valid) return;
     let active = true;
+    let deadline: ReturnType<typeof setTimeout>;
     const timer = setTimeout(() => {
-      void previewQuoteTotalsAction(locale, {
+      deadline = setTimeout(() => {
+        if (active) {
+          active = false;
+          setPreviewState("failed");
+        }
+      }, 20000);
+      const request = previewQuoteTotalsAction(locale, {
         projectKey: view.job.businessKey,
         ...JSON.parse(serialized),
-      }).then((value) => {
-        if (active) {
-          setCalculated(value?.sections ? value : null);
-          setCategoryTotals(value?.categoryTotals ?? []);
-        }
+      })
+        .then((value) => {
+          if (!active) return;
+          clearTimeout(deadline);
+          if (value?.sections) {
+            setCalculated(value);
+            setCategoryTotals(value.categoryTotals ?? []);
+            setPreviewState("current");
+          } else setPreviewState("failed");
+        })
+        .catch(() => {
+          if (active) {
+            clearTimeout(deadline);
+            setPreviewState("failed");
+          }
+        });
+      previewInFlight.current = request;
+      void request.finally(() => {
+        if (previewInFlight.current === request) previewInFlight.current = null;
       });
     }, 300);
-    return () => {
+    const cancel = () => {
       active = false;
       clearTimeout(timer);
+      clearTimeout(deadline);
     };
-  }, [serialized, locale, editable, dirty, view.saved, view.job.businessKey]);
+    cancelPreview.current = cancel;
+    return cancel;
+  }, [serialized, locale, editable, dirty, pending, view.job.businessKey, retry]);
+  useEffect(() => {
+    if (focusLine.current) {
+      workspaceRef.current
+        ?.querySelector<HTMLTextAreaElement>(`[data-line-id="${focusLine.current}"] textarea`)
+        ?.focus();
+      focusLine.current = null;
+    }
+    workspaceRef.current?.querySelectorAll("textarea").forEach((field) => {
+      field.style.height = "auto";
+      field.style.height = `${field.scrollHeight}px`;
+    });
+  }, [serialized]);
   function change(next: QuoteDocumentDraft) {
     setDocument(next);
-    setCalculated(null);
-    setCategoryTotals([]);
+    if (documentIdentity(next) === documentIdentity(JSON.parse(savedDocument))) {
+      setCalculated(savedCalculated);
+      setCategoryTotals(view.categoryTotals ?? []);
+      setPreviewState("current");
+    } else {
+      setMessage("");
+      setPreviewState("pending");
+    }
   }
   function sectionAt(index: number, patch: Partial<QuoteDocumentSection>) {
     change({
@@ -242,35 +325,64 @@ export function QuoteDocumentEditor({
         ? { ...base, kind }
         : kind === "PERCENTAGE"
           ? { ...base, kind, percentage: "", remark: "" }
-          : { ...base, kind, quantity: "1", unit: "式", unitPrice: "", remark: "" };
+          : emptyItem();
+    focusLine.current = line.id!;
     sectionAt(si, { lines: [...document.sections[si]!.lines, line] });
   }
-  function save() {
+  function save(afterSave?: () => void, submitter?: HTMLElement | null) {
+    if (afterSave) setLeaveMessage("");
+    setAttemptedSave(true);
+    if (!editorValidation(document, true).valid) return;
+    cancelPreview.current?.();
+    if (!afterSave) saveFocus.current = submitter ?? null;
     start(async () => {
-      const response = await saveQuoteDraftAction(locale, {
-        projectKey: view.job.businessKey,
-        baseVersionId: currentVersion,
-        idempotencyKey: key,
-        preparationToken: token,
-        ...document,
-      });
-      setMessage(
-        response.result.kind === "SAVED"
-          ? quoteTemplate(draftCopy.saved, { version: response.result.versionNumber })
-          : draftCopy[response.result.kind],
-      );
-      if (response.result.kind === "SAVED" && response.view?.kind === "AVAILABLE") {
-        setFirstSave(response.result.firstSave);
-        const next = documentFor(response.view);
-        setView(response.view);
-        setDocument(next);
-        setSavedDocument(JSON.stringify(next));
-        setCalculated(response.view.saved?.document ?? null);
-        setCategoryTotals(response.view.categoryTotals ?? []);
-        setReferences(references(response.view));
-        setToken(null);
-        setKey(crypto.randomUUID());
-        router.refresh();
+      try {
+        if (previewInFlight.current) {
+          let deadline: ReturnType<typeof setTimeout> | undefined;
+          try {
+            await Promise.race([
+              previewInFlight.current,
+              new Promise<void>((resolve) => {
+                deadline = setTimeout(resolve, 20000);
+              }),
+            ]);
+          } finally {
+            clearTimeout(deadline);
+          }
+        }
+        const response = await saveQuoteDraftAction(locale, {
+          projectKey: view.job.businessKey,
+          baseVersionId: currentVersion,
+          idempotencyKey: key,
+          preparationToken: token,
+          ...document,
+        });
+        const resultMessage =
+          response.result.kind === "SAVED"
+            ? quoteTemplate(draftCopy.saved, { version: response.result.versionNumber })
+            : draftCopy[response.result.kind];
+        setMessage(resultMessage);
+        if (afterSave) setLeaveMessage(resultMessage);
+        if (response.result.kind === "SAVED" && response.view?.kind === "AVAILABLE") {
+          setFirstSave(response.result.firstSave);
+          const next = documentFor(response.view);
+          setView(response.view);
+          setDocument(next);
+          setSavedDocument(JSON.stringify(next));
+          setSavedCalculated(response.view.saved?.document ?? null);
+          setCalculated(response.view.saved?.document ?? null);
+          setPreviewState("current");
+          setAttemptedSave(false);
+          setCategoryTotals(response.view.categoryTotals ?? []);
+          setReferences(references(response.view));
+          setToken(null);
+          setKey(crypto.randomUUID());
+          router.refresh();
+          afterSave?.();
+        }
+      } catch {
+        setMessage(draftCopy.UNAVAILABLE);
+        if (afterSave) setLeaveMessage(draftCopy.UNAVAILABLE);
       }
     });
   }
@@ -347,6 +459,17 @@ export function QuoteDocumentEditor({
       setEvidence({ categoryId, outcome, ...(selection ? { selection } : {}) });
     });
   }
+  const stale = previewState !== "current" || !validation.valid;
+  const previewMessage = validation.incomplete
+    ? copy.incomplete.replace("{count}", String(validation.incomplete))
+    : validation.malformed
+      ? copy.malformed
+      : previewState === "failed"
+        ? copy.previewFailed
+        : validation.valid && previewState === "pending"
+          ? copy.updating
+          : "";
+  const savePrimary = !view.saved || dirty || !issue?.canIssue;
   const header = issue?.issuedHeader ?? view.job.header;
   const format = (amount: string | null | undefined) =>
     amount == null ? "—" : formatMoney(amount, view.job.currency);
@@ -355,27 +478,37 @@ export function QuoteDocumentEditor({
       <PageHeader
         context={`${view.job.businessKey} · ${view.job.name}`}
         title={copy.title}
-        description={
-          editable
-            ? dirty
-              ? copy.unsaved
-              : view.saved
-                ? copy.saved
-                : copy.saveFirst
-            : copy.readOnly
+        badge={
+          <span className={styles.saveBadge}>
+            {!editable
+              ? copy.saveStateReadOnly
+              : !view.saved || dirty
+                ? copy.saveStateUnsaved
+                : copy.saveStateSaved.replace("{version}", String(view.saved.versionNumber))}
+          </span>
         }
         actions={
           view.canReadAmounts && editable ? (
             <>
-              <Button type="submit" form="quote-document-preview" disabled={!canIssueSaved}>
+              <Button
+                variant="outline"
+                type="submit"
+                form="quote-document-preview"
+                disabled={!canIssueSaved}
+              >
                 {issueCopy.preview}
               </Button>
-              <Button type="submit" form="quote-document-save" disabled={pending}>
+              <Button
+                variant={savePrimary ? "primary" : "secondary"}
+                type="submit"
+                form="quote-document-save"
+                disabled={pending}
+              >
                 {draftCopy.save}
               </Button>
               {issue?.canIssue && (
                 <Button
-                  variant={reviewing ? "secondary" : "primary"}
+                  variant={!savePrimary && !reviewing ? "primary" : "secondary"}
                   type="submit"
                   form="quote-document-prepare"
                   disabled={!canIssueSaved}
@@ -387,15 +520,19 @@ export function QuoteDocumentEditor({
           ) : undefined
         }
       />
-      {message && <Notice>{message}</Notice>}
-      {firstSave &&
-        !moved &&
-        view.canUpdateStage &&
-        ["DISCOVERY", "DESIGN"].includes(view.job.stage) && (
-          <Button disabled={pending} onClick={moveToReview}>
-            {draftCopy.move}
-          </Button>
-        )}
+      {(message || firstSave) && (
+        <div className={styles.saveNotice}>
+          {message && <Notice>{message}</Notice>}
+          {firstSave &&
+            !moved &&
+            view.canUpdateStage &&
+            ["DISCOVERY", "DESIGN"].includes(view.job.stage) && (
+              <Button disabled={pending} onClick={moveToReview}>
+                {draftCopy.move}
+              </Button>
+            )}
+        </div>
+      )}
       <div className={styles.layout}>
         <div className={styles.main}>
           <Paper className={styles.document} aria-label={copy.title}>
@@ -464,10 +601,12 @@ export function QuoteDocumentEditor({
             ) : (
               <>
                 <form
+                  noValidate
                   id="quote-document-save"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    if (!pending && editable) save();
+                    if (!pending && editable)
+                      save(undefined, (event.nativeEvent as SubmitEvent).submitter);
                   }}
                 >
                   <div
@@ -488,8 +627,15 @@ export function QuoteDocumentEditor({
                             copy.price,
                             copy.amount,
                             copy.remarks,
+                            ...(editable ? [copy.lineActions] : []),
                           ].map((label) => (
-                            <th key={label}>{label}</th>
+                            <th key={label}>
+                              {label === copy.lineActions ? (
+                                <span className={ui.srOnly}>{label}</span>
+                              ) : (
+                                label
+                              )}
+                            </th>
                           ))}
                         </tr>
                       </thead>
@@ -497,52 +643,80 @@ export function QuoteDocumentEditor({
                         <tbody key={section.id ?? si} data-section={si + 1}>
                           <tr className={styles.sectionRow}>
                             <td colSpan={5}>
-                              <div className={styles.sectionHeader}>
-                                <label>
-                                  {copy.sectionTitle}
-                                  <input
-                                    className={ui.input}
-                                    aria-label={`${copy.sectionTitle} ${si + 1}`}
-                                    maxLength={80}
-                                    value={section.title}
-                                    disabled={!editable || pending}
-                                    onChange={(event) =>
-                                      sectionAt(si, { title: event.target.value })
-                                    }
-                                  />
-                                </label>
-                                <label>
-                                  {copy.category}
-                                  <select
-                                    className={ui.input}
-                                    value={section.categoryId ?? ""}
-                                    disabled={!editable || pending}
-                                    onChange={(event) =>
-                                      sectionAt(si, { categoryId: event.target.value || null })
-                                    }
-                                  >
-                                    <option value="">{copy.noCategory}</option>
-                                    {[
-                                      ...new Set([
-                                        ...view.job.commercialCategoryIds,
-                                        ...(section.categoryId ? [section.categoryId] : []),
-                                      ]),
-                                    ].map((id) => (
-                                      <option key={id} value={id}>
-                                        {categoryLabel(locale, id, view.job.catalog.workCategories)}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </label>
-                              </div>
+                              {editable ? (
+                                <div className={styles.sectionHeader}>
+                                  <label>
+                                    <input
+                                      className={ui.input}
+                                      aria-label={`${copy.sectionTitle} ${si + 1}`}
+                                      placeholder={copy.sectionTitle}
+                                      aria-invalid={
+                                        validation.fields.has(`section.${si}.title`) || undefined
+                                      }
+                                      maxLength={80}
+                                      value={section.title}
+                                      disabled={!editable || pending}
+                                      onChange={(event) =>
+                                        sectionAt(si, { title: event.target.value })
+                                      }
+                                    />
+                                  </label>
+                                  {(view.job.commercialCategoryIds.length > 0 ||
+                                    section.categoryId) && (
+                                    <label>
+                                      {copy.category}
+                                      <select
+                                        className={ui.input}
+                                        value={section.categoryId ?? ""}
+                                        disabled={!editable || pending}
+                                        onChange={(event) =>
+                                          sectionAt(si, { categoryId: event.target.value || null })
+                                        }
+                                      >
+                                        <option value="">{copy.noCategory}</option>
+                                        {[
+                                          ...new Set([
+                                            ...view.job.commercialCategoryIds,
+                                            ...(section.categoryId ? [section.categoryId] : []),
+                                          ]),
+                                        ].map((id) => (
+                                          <option key={id} value={id}>
+                                            {categoryLabel(
+                                              locale,
+                                              id,
+                                              view.job.catalog.workCategories,
+                                            )}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </label>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className={styles.sectionHeader}>
+                                  <strong>{section.title}</strong>
+                                  {section.categoryId && (
+                                    <span>
+                                      {categoryLabel(
+                                        locale,
+                                        section.categoryId,
+                                        view.job.catalog.workCategories,
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                             </td>
-                            <td className={styles.sectionTotal}>
+                            <td className={`${styles.sectionTotal} ${stale ? styles.stale : ""}`}>
                               <small>{copy.sectionSubtotal}</small>
-                              {format(calculated?.sections[si]?.subtotal)}
+                              {format(
+                                calculated?.sections.find((item) => item.id === section.id)
+                                  ?.subtotal,
+                              )}
                             </td>
-                            <td>
+                            <td colSpan={editable ? 2 : 1} className={styles.menuCell}>
                               {editable && (
-                                <div className={styles.controls}>
+                                <RowMenu label={`${copy.sectionActions} ${si + 1}`}>
                                   <Button
                                     disabled={pending || si === 0}
                                     onClick={() =>
@@ -566,7 +740,7 @@ export function QuoteDocumentEditor({
                                     {copy.down}
                                   </Button>
                                   <Button
-                                    variant="quiet"
+                                    variant="danger"
                                     disabled={pending || document.sections.length === 1}
                                     onClick={() =>
                                       change({
@@ -575,114 +749,101 @@ export function QuoteDocumentEditor({
                                       })
                                     }
                                   >
-                                    {copy.remove}
+                                    {copy.removeSection}
                                   </Button>
-                                </div>
+                                </RowMenu>
                               )}
                             </td>
                           </tr>
                           {section.lines.map((line, li) => {
                             const disabled = !editable || pending,
                               label = `${si + 1}.${li + 1}`;
-                            const amount = calculated?.sections[si]?.lines[li]?.amount;
+                            const amount = calculated?.sections
+                              .flatMap((item) => item.lines)
+                              .find((item) => item.id === line.id)?.amount;
+                            const invalid = (field: string) =>
+                              validation.fields.has(`${si}.${li}.${field}`) || undefined;
                             const renderRow = (description: ReactNode) => (
-                              <tr key={line.id ?? li}>
-                                <td>
-                                  {editable ? (
-                                    <details>
-                                      <summary aria-label={`${copy.lineActions} ${label}`}>
-                                        {li + 1}
-                                      </summary>
-                                      <div className={styles.controls}>
-                                        <Button
-                                          disabled={disabled || li === 0}
-                                          onClick={() =>
-                                            sectionAt(si, { lines: move(section.lines, li, -1) })
-                                          }
-                                        >
-                                          {copy.up}
-                                        </Button>
-                                        <Button
-                                          disabled={disabled || li === section.lines.length - 1}
-                                          onClick={() =>
-                                            sectionAt(si, { lines: move(section.lines, li, 1) })
-                                          }
-                                        >
-                                          {copy.down}
-                                        </Button>
-                                        <Button
-                                          variant="quiet"
-                                          disabled={disabled}
-                                          onClick={() =>
-                                            sectionAt(si, {
-                                              lines: section.lines.filter((_, i) => i !== li),
-                                            })
-                                          }
-                                        >
-                                          {copy.remove}
-                                        </Button>
-                                      </div>
-                                    </details>
-                                  ) : (
-                                    li + 1
-                                  )}
-                                </td>
-                                <td colSpan={line.kind === "NOTE" ? 6 : 1}>
+                              <tr
+                                key={line.id ?? li}
+                                data-quote-line
+                                data-line-id={line.id}
+                                data-line-kind={line.kind}
+                              >
+                                <td>{li + 1}</td>
+                                <td data-label={copy.item} colSpan={line.kind === "NOTE" ? 6 : 1}>
                                   {description}
                                   {line.kind === "NOTE" && <small>{copy.note}</small>}
                                 </td>
                                 {line.kind === "ITEM" && (
                                   <>
-                                    <td>
-                                      <input
-                                        aria-label={`${copy.unit} ${label}`}
-                                        required
-                                        list="quote-unit-suggestions"
-                                        maxLength={8}
-                                        value={line.unit}
-                                        disabled={disabled}
-                                        onChange={(event) =>
-                                          lineAt(si, li, { ...line, unit: event.target.value })
-                                        }
-                                      />
+                                    <td data-label={copy.unit} data-field="unit">
+                                      {editable ? (
+                                        <input
+                                          aria-label={`${copy.unit} ${label}`}
+                                          aria-invalid={invalid("unit")}
+                                          required
+                                          list="quote-unit-suggestions"
+                                          maxLength={8}
+                                          value={line.unit}
+                                          disabled={disabled}
+                                          onChange={(event) =>
+                                            lineAt(si, li, { ...line, unit: event.target.value })
+                                          }
+                                        />
+                                      ) : (
+                                        <span className={styles.numeric}>{line.unit}</span>
+                                      )}
                                     </td>
-                                    <td>
-                                      <input
-                                        className={styles.numeric}
-                                        aria-label={`${copy.quantity} ${label}`}
-                                        required
-                                        inputMode="decimal"
-                                        pattern="[0-9]+(\.[0-9]{1,2})?"
-                                        maxLength={17}
-                                        value={line.quantity}
-                                        disabled={disabled}
-                                        onChange={(event) =>
-                                          lineAt(si, li, {
-                                            ...line,
-                                            quantity: event.target.value,
-                                          })
-                                        }
-                                      />
+                                    <td data-label={copy.quantity} data-field="quantity">
+                                      {editable ? (
+                                        <input
+                                          className={styles.numeric}
+                                          aria-label={`${copy.quantity} ${label}`}
+                                          aria-invalid={invalid("quantity")}
+                                          required
+                                          inputMode="decimal"
+                                          pattern="[0-9]+(\.[0-9]{1,2})?"
+                                          maxLength={17}
+                                          value={line.quantity}
+                                          disabled={disabled}
+                                          onChange={(event) =>
+                                            lineAt(si, li, {
+                                              ...line,
+                                              quantity: event.target.value,
+                                            })
+                                          }
+                                        />
+                                      ) : (
+                                        <span className={styles.numeric}>{line.quantity}</span>
+                                      )}
                                     </td>
-                                    <td>
-                                      <input
-                                        className={styles.numeric}
-                                        aria-label={`${copy.price} ${label}`}
-                                        required
-                                        inputMode="decimal"
-                                        pattern="[0-9]+(\.[0-9]{1,2})?"
-                                        maxLength={17}
-                                        value={line.unitPrice}
-                                        disabled={disabled}
-                                        onChange={(event) =>
-                                          lineAt(si, li, {
-                                            ...line,
-                                            unitPrice: event.target.value,
-                                          })
-                                        }
-                                      />
+                                    <td data-label={copy.price} data-field="price">
+                                      {editable ? (
+                                        <input
+                                          className={styles.numeric}
+                                          aria-label={`${copy.price} ${label}`}
+                                          aria-invalid={invalid("unitPrice")}
+                                          required
+                                          inputMode="decimal"
+                                          pattern="[0-9]+(\.[0-9]{1,2})?"
+                                          maxLength={17}
+                                          value={line.unitPrice}
+                                          disabled={disabled}
+                                          onChange={(event) =>
+                                            lineAt(si, li, {
+                                              ...line,
+                                              unitPrice: event.target.value,
+                                            })
+                                          }
+                                        />
+                                      ) : (
+                                        <span className={styles.numeric}>
+                                          {format(line.unitPrice)}
+                                        </span>
+                                      )}
                                       <small className={styles.numeric}>
-                                        {/^\d+(\.\d{1,2})?$/.test(line.unitPrice)
+                                        {editable && /^\d+(\.\d{1,2})?$/.test(line.unitPrice)
                                           ? format(line.unitPrice)
                                           : ""}
                                       </small>
@@ -693,46 +854,116 @@ export function QuoteDocumentEditor({
                                   <td colSpan={3}>
                                     <label>
                                       {copy.percentage}
-                                      <input
-                                        className={styles.numeric}
-                                        aria-label={`${copy.percentage} ${label}`}
-                                        required
-                                        inputMode="decimal"
-                                        pattern="[0-9]+(\.[0-9]{1,2})?"
-                                        maxLength={9}
-                                        value={line.percentage}
-                                        disabled={disabled}
-                                        onChange={(event) =>
-                                          lineAt(si, li, {
-                                            ...line,
-                                            percentage: event.target.value,
-                                          })
-                                        }
-                                      />
+                                      {editable ? (
+                                        <input
+                                          className={styles.numeric}
+                                          aria-label={`${copy.percentage} ${label}`}
+                                          aria-invalid={invalid("percentage")}
+                                          required
+                                          inputMode="decimal"
+                                          pattern="[0-9]+(\.[0-9]{1,2})?"
+                                          maxLength={9}
+                                          value={line.percentage}
+                                          disabled={disabled}
+                                          onChange={(event) =>
+                                            lineAt(si, li, {
+                                              ...line,
+                                              percentage: event.target.value,
+                                            })
+                                          }
+                                        />
+                                      ) : (
+                                        <span>{line.percentage}</span>
+                                      )}
                                       %
                                     </label>
                                   </td>
                                 )}
                                 {line.kind !== "NOTE" && (
                                   <>
-                                    <td className={styles.numeric}>
-                                      <output aria-label={`${copy.amount} ${label}`}>
+                                    <td data-label={copy.amount} className={styles.numeric}>
+                                      <output
+                                        className={stale ? styles.stale : undefined}
+                                        aria-label={`${copy.amount} ${label}`}
+                                      >
                                         {format(amount)}
                                       </output>
                                     </td>
-                                    <td>
-                                      <textarea
-                                        aria-label={`${copy.remarks} ${label}`}
-                                        rows={2}
-                                        maxLength={200}
-                                        value={line.remark}
-                                        disabled={disabled}
-                                        onChange={(event) =>
-                                          lineAt(si, li, { ...line, remark: event.target.value })
-                                        }
-                                      />
+                                    <td
+                                      data-label={
+                                        editable || line.remark.trim() ? copy.remarks : undefined
+                                      }
+                                      data-field="remark"
+                                      className={
+                                        !editable && !line.remark.trim()
+                                          ? styles.emptyRemark
+                                          : undefined
+                                      }
+                                    >
+                                      {editable ? (
+                                        <textarea
+                                          aria-label={`${copy.remarks} ${label}`}
+                                          aria-invalid={invalid("remark")}
+                                          rows={1}
+                                          maxLength={200}
+                                          value={line.remark}
+                                          disabled={disabled}
+                                          onChange={(event) =>
+                                            lineAt(si, li, { ...line, remark: event.target.value })
+                                          }
+                                        />
+                                      ) : (
+                                        <span>{line.remark}</span>
+                                      )}
                                     </td>
                                   </>
+                                )}
+                                {editable && (
+                                  <td className={styles.menuCell}>
+                                    <RowMenu label={`${copy.lineActions} ${label}`}>
+                                      <Button
+                                        disabled={disabled || li === 0}
+                                        onClick={() =>
+                                          sectionAt(si, { lines: move(section.lines, li, -1) })
+                                        }
+                                      >
+                                        {copy.up}
+                                      </Button>
+                                      <Button
+                                        disabled={disabled || li === section.lines.length - 1}
+                                        onClick={() =>
+                                          sectionAt(si, { lines: move(section.lines, li, 1) })
+                                        }
+                                      >
+                                        {copy.down}
+                                      </Button>
+                                      <Button
+                                        disabled={disabled || lineCount >= 300}
+                                        onClick={() =>
+                                          sectionAt(si, {
+                                            lines: [
+                                              ...section.lines.slice(0, li + 1),
+                                              { ...line, id: crypto.randomUUID() },
+                                              ...section.lines.slice(li + 1),
+                                            ],
+                                          })
+                                        }
+                                      >
+                                        {copy.duplicate}
+                                      </Button>
+                                      <Button
+                                        variant="danger"
+                                        disabled={disabled}
+                                        onClick={() =>
+                                          sectionAt(si, {
+                                            lines: section.lines.filter((_, i) => i !== li),
+                                          })
+                                        }
+                                      >
+                                        {copy.remove}
+                                      </Button>
+                                    </RowMenu>
+                                  </td>
                                 )}
                               </tr>
                             );
@@ -746,52 +977,61 @@ export function QuoteDocumentEditor({
                                 label={`${copy.item} ${label}`}
                                 disabled={disabled}
                                 editable={editable}
+                                invalid={!!invalid("description")}
+                                columns={editable ? 8 : 7}
                                 onChange={(item) => lineAt(si, li, item)}
                               />
                             ) : (
                               renderRow(
-                                <textarea
-                                  aria-label={`${copy.item} ${label}`}
-                                  required
-                                  rows={2}
-                                  maxLength={500}
-                                  value={line.description}
-                                  disabled={disabled}
-                                  onChange={(event) =>
-                                    lineAt(si, li, { ...line, description: event.target.value })
-                                  }
-                                />,
+                                editable ? (
+                                  <textarea
+                                    aria-label={`${copy.item} ${label}`}
+                                    aria-invalid={!!invalid("description")}
+                                    required
+                                    rows={1}
+                                    maxLength={500}
+                                    value={line.description}
+                                    disabled={disabled}
+                                    onChange={(event) =>
+                                      lineAt(si, li, { ...line, description: event.target.value })
+                                    }
+                                  />
+                                ) : (
+                                  <span>{line.description}</span>
+                                ),
                               )
                             );
                           })}
                           {!section.lines.length && (
                             <tr>
-                              <td colSpan={7}>{copy.empty}</td>
+                              <td colSpan={editable ? 8 : 7}>{copy.empty}</td>
                             </tr>
                           )}
                           {editable && (
                             <tr>
-                              <td colSpan={7}>
+                              <td colSpan={8}>
                                 {editable && (
-                                  <div className={styles.controls}>
+                                  <div className={styles.addControls}>
                                     <Button
                                       disabled={pending || lineCount >= 300}
                                       onClick={() => addLine(si, "ITEM")}
                                     >
                                       {copy.addItem}
                                     </Button>
-                                    <Button
-                                      disabled={pending || lineCount >= 300}
-                                      onClick={() => addLine(si, "PERCENTAGE")}
-                                    >
-                                      {copy.addFee}
-                                    </Button>
-                                    <Button
-                                      disabled={pending || lineCount >= 300}
-                                      onClick={() => addLine(si, "NOTE")}
-                                    >
-                                      {copy.addNote}
-                                    </Button>
+                                    <RowMenu label={`${copy.more} ${si + 1}`} trigger={copy.more}>
+                                      <Button
+                                        disabled={pending || lineCount >= 300}
+                                        onClick={() => addLine(si, "PERCENTAGE")}
+                                      >
+                                        {copy.addFee}
+                                      </Button>
+                                      <Button
+                                        disabled={pending || lineCount >= 300}
+                                        onClick={() => addLine(si, "NOTE")}
+                                      >
+                                        {copy.addNote}
+                                      </Button>
+                                    </RowMenu>
                                   </div>
                                 )}
                               </td>
@@ -810,6 +1050,8 @@ export function QuoteDocumentEditor({
                         {copy.addSection}
                       </Button>
                     )}
+                    {lineCount >= 300 && <p role="status">{copy.lineLimit}</p>}
+                    {document.sections.length >= 30 && <p role="status">{copy.sectionLimit}</p>}
                     <datalist id="quote-unit-suggestions">
                       {[
                         ...new Set(
@@ -829,86 +1071,139 @@ export function QuoteDocumentEditor({
                     </datalist>
                   </div>
                 </form>
-                <footer className={styles.totals} aria-live="polite">
-                  {calculated ? (
-                    <dl>
-                      {[
-                        [copy.subtotal, calculated.subtotal],
-                        ...calculated.percentageLines.map((line) => [
-                          `${line.description} (${line.percentage}%)`,
-                          line.amount,
-                        ]),
-                        ...(!/^0(?:\.0+)?$/.test(calculated.discount.amount)
-                          ? [
-                              [
-                                document.discount.label ||
-                                  quoteDocumentCopy(documentLanguage).discount,
-                                `-${calculated.discount.amount}`,
-                              ],
-                            ]
-                          : []),
-                        [copy.beforeTax, calculated.amountBeforeTax],
-                        [copy.tax, calculated.taxAmount],
-                        [copy.total, calculated.totalAmount],
-                      ].map(([label, amount], i, all) => (
-                        <div
-                          key={`${label}-${i}`}
-                          className={i === all.length - 1 ? styles.total : undefined}
-                          style={{ display: "contents" }}
-                        >
-                          <dt>{label}</dt>
-                          <dd>{format(amount)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : (
-                    <p role="status">{copy.invalid}</p>
-                  )}
-                </footer>
               </>
             )}
           </Paper>
         </div>
         <aside className={styles.aside} aria-label={copy.settings}>
+          {view.canReadAmounts && (
+            <div
+              data-quote-totals
+              className={`${styles.totals} ${stale ? styles.stale : ""}`}
+              aria-live="polite"
+            >
+              {calculated ? (
+                <dl>
+                  {[
+                    [copy.subtotal, calculated.subtotal],
+                    ...calculated.percentageLines.map((line) => [
+                      `${line.description} (${line.percentage}%)`,
+                      line.amount,
+                    ]),
+                    ...(!/^0(?:\.0+)?$/.test(calculated.discount.amount)
+                      ? [
+                          [
+                            calculated.discount.label ||
+                              quoteDocumentCopy(documentLanguage).discount,
+                            `-${calculated.discount.amount}`,
+                          ],
+                        ]
+                      : []),
+                    [copy.beforeTax, calculated.amountBeforeTax],
+                    [copy.tax, calculated.taxAmount],
+                    [copy.total, calculated.totalAmount],
+                  ].map(([label, amount], i, all) => (
+                    <div
+                      key={`${label}-${i}`}
+                      className={i === all.length - 1 ? styles.total : undefined}
+                      style={{ display: "contents" }}
+                    >
+                      <dt>{label}</dt>
+                      <dd>{format(amount)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <dl>
+                  {[copy.subtotal, copy.beforeTax, copy.tax, copy.total].map((label) => (
+                    <div key={label} style={{ display: "contents" }}>
+                      <dt>{label}</dt>
+                      <dd>—</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {previewMessage && <p role="status">{previewMessage}</p>}
+              {previewState === "failed" && validation.valid && (
+                <Button
+                  onClick={() => {
+                    setPreviewState("pending");
+                    setRetry((value) => value + 1);
+                  }}
+                >
+                  {copy.retry}
+                </Button>
+              )}
+            </div>
+          )}
           {editable && (
             <div className={styles.settings}>
-              <label>
-                {copy.discountLabel}
-                <input
-                  className={ui.input}
-                  maxLength={40}
-                  value={document.discount.label}
-                  placeholder={quoteDocumentCopy(documentLanguage).discount}
-                  disabled={pending}
-                  onChange={(event) =>
-                    change({
-                      ...document,
-                      discount: { ...document.discount, label: event.target.value },
-                    })
-                  }
-                />
-              </label>
-              <label>
-                {copy.discountAmount}
-                <input
-                  className={ui.input}
-                  form="quote-document-save"
-                  required
-                  inputMode="numeric"
-                  pattern="[0-9]+(\.00)?"
-                  maxLength={21}
-                  value={document.discount.amount}
-                  disabled={pending}
-                  onChange={(event) =>
-                    change({
-                      ...document,
-                      discount: { ...document.discount, amount: event.target.value },
-                    })
-                  }
-                />
-              </label>
-              <p>{copy.fees}</p>
-              <p>{copy.limit}</p>
+              {!discountOpen ? (
+                <Button
+                  data-apply-discount
+                  onClick={() => {
+                    discountFocus.current = true;
+                    setDiscountOpen(true);
+                  }}
+                >
+                  {copy.applyDiscount}
+                </Button>
+              ) : (
+                <>
+                  <label>
+                    {copy.discountLabel}
+                    <input
+                      className={ui.input}
+                      maxLength={40}
+                      value={document.discount.label}
+                      aria-invalid={validation.fields.has("discount.label") || undefined}
+                      placeholder={quoteDocumentCopy(documentLanguage).discount}
+                      disabled={pending}
+                      onChange={(event) =>
+                        change({
+                          ...document,
+                          discount: { ...document.discount, label: event.target.value },
+                        })
+                      }
+                    />
+                  </label>
+                  <label>
+                    {copy.discountAmount}
+                    <input
+                      className={ui.input}
+                      ref={discountAmountRef}
+                      form="quote-document-save"
+                      required
+                      inputMode="numeric"
+                      pattern="[0-9]+(\.00)?"
+                      maxLength={21}
+                      value={document.discount.amount}
+                      aria-invalid={validation.fields.has("discount.amount") || undefined}
+                      disabled={pending}
+                      onChange={(event) =>
+                        change({
+                          ...document,
+                          discount: { ...document.discount, amount: event.target.value },
+                        })
+                      }
+                    />
+                  </label>
+                  <Button
+                    onClick={() => {
+                      change({ ...document, discount: { label: "", amount: "0" } });
+                      discountFocus.current = true;
+                      setDiscountOpen(false);
+                    }}
+                  >
+                    {copy.removeDiscount}
+                  </Button>
+                </>
+              )}
+              <details>
+                <summary>{copy.rules}</summary>
+                <p>{copy.fees}</p>
+                <p>{copy.limit}</p>
+              </details>
             </div>
           )}
           {view.canReadAmounts && tradeTemplate(view.job.catalog).comparisonType && (
@@ -964,7 +1259,9 @@ export function QuoteDocumentEditor({
               locale={locale}
               disabled={pending || (editable && !canIssueSaved)}
               externalActions={editable}
-              onReviewChange={setReviewing}
+              dirty={dirty}
+              draftVersion={view.saved?.versionNumber ?? null}
+              onReviewChange={(active) => setReviewState({ issueKey, active })}
               onOptionsChange={(options) => {
                 setValidUntil(options.validUntil);
                 setSelectedLanguage({ issueKey, language: options.language });
@@ -975,6 +1272,60 @@ export function QuoteDocumentEditor({
           ) : null}
         </aside>
       </div>
+      {view.canReadAmounts && (
+        <div className={styles.bottomBar}>
+          <span className={stale ? styles.stale : undefined}>
+            {copy.total}
+            <strong>{format(calculated?.totalAmount)}</strong>
+          </span>
+          {editable && !reviewing && (
+            <Button
+              variant="primary"
+              type="submit"
+              form={savePrimary ? "quote-document-save" : "quote-document-prepare"}
+              disabled={pending || (!savePrimary && !canIssueSaved)}
+            >
+              {savePrimary ? draftCopy.save : issueCopy.prepare}
+            </Button>
+          )}
+        </div>
+      )}
+      {leaveGuard.destination && (
+        <Dialog
+          labelledBy="quote-leave-title"
+          onClose={() => {
+            setLeaveMessage("");
+            leaveGuard.cancel();
+          }}
+          pending={pending}
+        >
+          <h2 id="quote-leave-title" tabIndex={-1}>
+            {copy.leaveTitle}
+          </h2>
+          {leaveMessage && <p role="status">{leaveMessage}</p>}
+          {validation.incomplete > 0 && (
+            <p role="status">{copy.incomplete.replace("{count}", String(validation.incomplete))}</p>
+          )}
+          {validation.malformed && <p role="status">{copy.malformed}</p>}
+          <div className={`${ui.actions} ${styles.leaveActions}`}>
+            <Button variant="primary" disabled={pending} onClick={() => save(leaveGuard.leave)}>
+              {draftCopy.save}
+            </Button>
+            <Button disabled={pending} onClick={leaveGuard.leave}>
+              {copy.leaveWithoutSaving}
+            </Button>
+            <Button
+              disabled={pending}
+              onClick={() => {
+                setLeaveMessage("");
+                leaveGuard.cancel();
+              }}
+            >
+              {copy.cancel}
+            </Button>
+          </div>
+        </Dialog>
+      )}
       {evidence && (
         <EvidencePanel
           closed={view.job.stage === "COMPLETE"}

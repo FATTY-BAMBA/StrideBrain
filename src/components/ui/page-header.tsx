@@ -7,7 +7,9 @@ export function PageHeader({
   description,
   actions,
   display = false,
+  badge,
 }: {
+  badge?: ReactNode;
   display?: boolean;
   id?: string;
   context: string;
@@ -25,6 +27,7 @@ export function PageHeader({
           className={`${styles.title} ${display ? styles.displayTitle : ""}`}
         >
           {title}
+          {badge ? <> {badge}</> : null}
         </h1>
         {description ? <p className={styles.description}>{description}</p> : null}
       </div>

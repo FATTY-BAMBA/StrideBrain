@@ -28,7 +28,11 @@ export function QuoteItemDescription({
   editable,
   onChange,
   renderRow,
+  invalid,
+  columns = 7,
 }: {
+  invalid?: boolean;
+  columns?: number;
   line: Item;
   projectKey: string;
   locale: Locale;
@@ -128,36 +132,45 @@ export function QuoteItemDescription({
   };
   const description = (
     <div ref={container} onBlur={onBlur} onKeyDown={onKeyDown}>
-      <textarea
-        ref={input}
-        aria-label={label}
-        aria-describedby={searching ? id : undefined}
-        required
-        rows={2}
-        maxLength={500}
-        value={line.description}
-        disabled={disabled}
-        onCompositionStart={() => setComposing(true)}
-        onCompositionEnd={(event) => {
-          onChange({ ...line, description: event.currentTarget.value });
-          setComposing(false);
-          setActive(true);
-        }}
-        onChange={(event) => {
-          onChange({ ...line, description: event.target.value });
-          if (!composing) setActive(true);
-        }}
-      />
-      <PriceHistory
-        description={line.description}
-        unit={line.unit}
-        locale={locale}
-        projectKey={projectKey}
-        label={label}
-        suspended={composing}
-        disabled={editable && disabled}
-        onUse={editable ? (price) => onChange({ ...line, unitPrice: price.unitPrice }) : undefined}
-      />
+      {editable ? (
+        <textarea
+          ref={input}
+          aria-label={label}
+          aria-describedby={searching ? id : undefined}
+          required
+          aria-invalid={invalid}
+          rows={1}
+          maxLength={500}
+          value={line.description}
+          disabled={disabled}
+          onCompositionStart={() => setComposing(true)}
+          onCompositionEnd={(event) => {
+            onChange({ ...line, description: event.currentTarget.value });
+            setComposing(false);
+            setActive(true);
+          }}
+          onChange={(event) => {
+            onChange({ ...line, description: event.target.value });
+            if (!composing) setActive(true);
+          }}
+        />
+      ) : (
+        <span>{line.description}</span>
+      )}
+      {line.description.trim() && (
+        <PriceHistory
+          description={line.description}
+          unit={line.unit}
+          locale={locale}
+          projectKey={projectKey}
+          label={label}
+          suspended={composing}
+          disabled={editable && disabled}
+          onUse={
+            editable ? (price) => onChange({ ...line, unitPrice: price.unitPrice }) : undefined
+          }
+        />
+      )}
     </div>
   );
   return (
@@ -165,7 +178,7 @@ export function QuoteItemDescription({
       {renderRow(description)}
       {searching && (
         <tr className={styles.suggestionRow} onBlur={onBlur} onKeyDown={onKeyDown}>
-          <td colSpan={7} className={styles.suggestionCell}>
+          <td colSpan={columns} className={styles.suggestionCell}>
             <div ref={suggestions} id={id} className={`${styles.results} ${styles.suggestions}`}>
               <p>{c.suggestions}</p>
               {!result ? (
