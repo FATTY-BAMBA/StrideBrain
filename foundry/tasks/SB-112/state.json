@@ -1,0 +1,11 @@
+{
+  "issue": 112,
+  "branch": "build/sb-112-words",
+  "base": "e9a3bd0737b5bb9d8328d533ae7a71a9b08b0179",
+  "status": "awaiting-clarification",
+  "fixRounds": 0,
+  "handledReviewCommentIds": [],
+  "hostedAcceptance": "waiting for Product Director",
+  "localCheck": "task setup only; implementation and checks pending",
+  "heldIssue": 107
+}
