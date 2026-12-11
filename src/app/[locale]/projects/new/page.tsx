@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { randomUUID } from "node:crypto";
@@ -16,8 +17,9 @@ export default async function NewProjectPage({ params }: { params: Promise<{ loc
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
+    const words = await getCompanyWords();
     const context = await resolveServerRuntimeContext().catch(() => null);
-    const copy = jobsCopy(locale, context?.firmLists);
+    const copy = words(jobsCopy, locale, context?.firmLists);
     const allowed =
       context &&
       context.firmLists &&

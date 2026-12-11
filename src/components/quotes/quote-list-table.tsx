@@ -1,3 +1,5 @@
+"use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import Link from "next/link";
 import type { Route } from "next";
 import type { Locale } from "@/modules/localization/config";
@@ -19,7 +21,8 @@ export function QuoteListTable({
   emptyMessage?: string;
   jobLabel?: string;
 }) {
-  const c = quoteListCopy(locale);
+  const words = useCompanyWords();
+  const c = words(quoteListCopy, locale);
   if (!rows.length) return <EmptyState title={emptyMessage ?? c.empty} />;
   return (
     <Table

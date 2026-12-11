@@ -1,4 +1,5 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { getValueCopy } from "@/modules/demo-value/copy";
 import { StaleComparisonNotice } from "@/components/comparisons/stale-comparison-notice";
@@ -95,7 +96,8 @@ function PanelFrame({
   resolveInitialFocus: (panel: HTMLElement) => HTMLElement | null;
   children: ReactNode;
 }>) {
-  const copy = getEvidencePanelCopy(locale);
+  const words = useCompanyWords();
+  const copy = words(getEvidencePanelCopy, locale);
   return (
     <Dialog
       className={styles.panel}
@@ -114,7 +116,7 @@ function PanelFrame({
       {(dismiss) => (
         <>
           <header className={styles.header}>
-            <p className={styles.eyebrow}>{getValueCopy(locale).support}</p>
+            <p className={styles.eyebrow}>{words(getValueCopy, locale).support}</p>
             <button className={styles.closeButton} onClick={dismiss} type="button">
               {hasParent ? copy.back : copy.close}
             </button>
@@ -139,7 +141,8 @@ function StateContent({
   outcome: Exclude<EvidencePanelOutcome, { kind: "READY" }>;
   locale: Locale;
 }>) {
-  const copy = getEvidencePanelCopy(locale);
+  const words = useCompanyWords();
+  const copy = words(getEvidencePanelCopy, locale);
   const message =
     outcome.kind === "ACCESS_CHANGED"
       ? copy.accessChanged
@@ -276,7 +279,8 @@ function SourceCard({
 }
 
 function Trace({ view }: Readonly<{ view: EvidencePanelView }>) {
-  const copy = getEvidencePanelCopy(view.locale);
+  const words = useCompanyWords();
+  const copy = words(getEvidencePanelCopy, view.locale);
   const trace = view.trace;
   if (!trace) return null;
   if (trace.kind === "FACTOR") {
@@ -367,7 +371,8 @@ function ReadyContent({
   view: EvidencePanelView;
   onNavigate: (selection: EvidencePanelSelection) => void;
 }>) {
-  const copy = getEvidencePanelCopy(view.locale);
+  const words = useCompanyWords();
+  const copy = words(getEvidencePanelCopy, view.locale);
   return (
     <>
       <div className={styles.contextBar} data-comparison-run-id={view.context.comparisonRunId}>
@@ -477,7 +482,7 @@ function ReadyContent({
       </section>
       {view.trace ? (
         <details className={styles.calculationDetails}>
-          <summary>{getValueCopy(view.locale).calculation}</summary>
+          <summary>{words(getValueCopy, view.locale).calculation}</summary>
           <Trace view={view} />
         </details>
       ) : null}
@@ -494,6 +499,7 @@ export function EvidencePanel({
   onClose,
   onNavigate,
 }: EvidencePanelProps) {
+  const words = useCompanyWords();
   const trail = useRef<Array<{ parent: EvidencePanelSelection; childKey: string }>>([]);
   const returnTo = useRef<{ key: string; trigger: string } | null>(null);
   const key = selection
@@ -548,7 +554,7 @@ export function EvidencePanel({
     },
     [key],
   );
-  const copy = getEvidencePanelCopy(locale);
+  const copy = words(getEvidencePanelCopy, locale);
   return (
     <PanelFrame
       locale={locale}

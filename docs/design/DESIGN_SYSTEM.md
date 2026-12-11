@@ -105,7 +105,7 @@ All these components are server components by default. URL-aware navigation, err
 | Component    | Use                                                                                                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PageHeader` | Required context and title; optional description and actions. It emits the page's h1.                                                                                                         |
-| `Button`     | A real button, safe default type `button`; forms specify `submit`. Variants: primary, secondary, outline, quiet, danger, strong. Supply action words; never use a clickable div.                      |
+| `Button`     | A real button, safe default type `button`; forms specify `submit`. Variants: primary, secondary, outline, quiet, danger, strong. Supply action words; never use a clickable div.              |
 | `Field`      | A labelled input by default or `as="select"`. Supply a stable unique id, label and normal control props; hint/error IDs are connected through aria-describedby and errors set aria-invalid.   |
 | `Badge`      | Pass a typed quote status and locale. It supplies the canonical worded status and tone.                                                                                                       |
 | `Table`      | Caption, headings and body rows in a focusable horizontal scroll region. Use `NameCell` for the row heading, `NumericCell` for figures and the record's linked name as the row's entry point. |
@@ -270,3 +270,14 @@ try greatest job count first, earlier stage on a tie, until maySuggestFollowUp
 allows the finished question. No open job or no permitted stage means no stage
 example. The general “in progress” example is removed. Home strip cells use space-12
 padding on all sides from 600px up; below that they retain space-8. Narrow rails may wrap.
+
+## Company wording — SB-112
+
+Use the shared `companyWords` accessor for static UI dictionaries. Server pages
+obtain it through `getCompanyWords`; client components use `useCompanyWords` from
+the layout provider. Keep role names and `{placeholders}` intact. Insert names,
+descriptions and other stored text after wording; never run stored text through
+the wording layer. Template stage-group names come from `templateStageGroups`.
+The copy-boundary test rejects direct raw dictionary calls in UI code, and the
+HTTP sweep checks the print owner's visible and accessible text in both languages.
+Use full-width parentheses and colons in zh-TW labels; use ASCII in English.

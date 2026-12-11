@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import Link from "next/link";
@@ -10,7 +11,8 @@ export default async function AiDataPage({ params }: { params: Promise<{ locale:
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
-    const c = assistantCopy(locale);
+    const words = await getCompanyWords();
+    const c = words(assistantCopy, locale);
     return (
       <FoundationPage eyebrow="StrideBrain" title={c.data} description={c.dataIntro}>
         <div className="assistant-data">

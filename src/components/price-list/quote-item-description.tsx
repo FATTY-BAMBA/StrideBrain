@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import {
   useEffect,
   useId,
@@ -42,7 +44,8 @@ export function QuoteItemDescription({
   onChange: (line: Item) => void;
   renderRow: (description: ReactNode) => ReactNode;
 }) {
-  const c = priceListCopy(locale),
+  const words = useCompanyWords();
+  const c = words(priceListCopy, locale),
     id = useId(),
     container = useRef<HTMLDivElement>(null),
     input = useRef<HTMLTextAreaElement>(null),

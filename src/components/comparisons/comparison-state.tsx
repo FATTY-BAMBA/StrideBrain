@@ -1,3 +1,6 @@
+"use client";
+import { labelColon } from "@/modules/localization/punctuation";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import { PageHeader } from "@/components/ui/page-header";
 import { missingContextLabel } from "@/modules/localization/comparison-fields";
 import { runComparisonAction } from "@/app/[locale]/projects/[projectKey]/compare/actions";
@@ -32,7 +35,8 @@ export function ComparisonState({
   missingFields = [],
   closed = false,
 }: ComparisonStateProps) {
-  const copy = getComparisonCopy(locale);
+  const words = useCompanyWords();
+  const copy = words(getComparisonCopy, locale);
   const sessionRequired = kind === "SESSION_REQUIRED";
   const title =
     kind === "CONTEXT_INCOMPLETE"
@@ -70,7 +74,11 @@ export function ComparisonState({
 
       {requestId ? (
         <p>
-          <strong>{copy.referenceId}:</strong> <code>{requestId}</code>
+          <strong>
+            {copy.referenceId}
+            {labelColon(locale)}
+          </strong>{" "}
+          <code>{requestId}</code>
         </p>
       ) : null}
 

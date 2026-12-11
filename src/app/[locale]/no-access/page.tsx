@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { realIdentityState } from "@/lib/server/real-identity";
 import { PostForm } from "@/components/sign-in/post-form";
@@ -13,7 +14,8 @@ export default async function NoAccess({ params }: { params: Promise<{ locale: s
     if (signInMode(process.env) === "demo") notFound();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
-    const c = signInCopy(locale);
+    const words = await getCompanyWords();
+    const c = words(signInCopy, locale);
     const signedIn = Boolean(await realIdentityState());
     return (
       <section className={styles.sheetBlocks}>

@@ -1,4 +1,5 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import type { ReactNode } from "react";
 import { Dialog } from "@/components/ui/dialog";
@@ -34,7 +35,8 @@ export function ReviewModal({
   onNavigate?: (href: string) => void;
   openerId?: string;
 }>) {
-  const copy = getInternalReviewCopy(locale);
+  const words = useCompanyWords();
+  const copy = words(getInternalReviewCopy, locale);
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams().toString();

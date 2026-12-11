@@ -1,3 +1,5 @@
+"use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import { PageHeader } from "@/components/ui/page-header";
 import { runComparisonAction } from "@/app/[locale]/projects/[projectKey]/compare/actions";
 import { getComparisonCopy } from "@/modules/comparison-experience/copy";
@@ -12,7 +14,8 @@ type ComparisonStartProps = Readonly<{
 }>;
 
 export function ComparisonStart({ locale, projectKey, closed = false }: ComparisonStartProps) {
-  const copy = getComparisonCopy(locale);
+  const words = useCompanyWords();
+  const copy = words(getComparisonCopy, locale);
 
   return (
     <section className={styles.hero} aria-labelledby="comparison-start-title">

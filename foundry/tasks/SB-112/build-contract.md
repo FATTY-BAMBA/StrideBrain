@@ -19,8 +19,20 @@
 - Local browser screenshots and full npm run check before reporting ready.
 - Hosted acceptance waits for Product Director; keep one draft PR. No paid run.
 
-## Clarification gate
+## Confirmed clarification
 
-The issue permits one demo-string fixture change but does not name its text or
-file. Ask on this PR whether a fixture change is intended; do not infer one.
-Implementation has not started. This draft establishes the working thread.
+Owner-authored answer 7609791708: no fixture changes. The picker uses the exact
+static Members role labels, with tests for all six people in both languages.
+
+## Shared copy boundary
+
+Server pages obtain companyWords from the request-cached runtime context. Client
+components obtain the same pure accessor from the layout's CompanyCopyProvider.
+Only static UI dictionary values are transformed; role names and placeholders are
+protected, record names are inserted afterwards. The accessor guard prevents UI
+code from directly calling a raw dictionary; the HTTP sweep checks rendered and
+accessible text, including inline labels. No global mutable company state.
+
+Pure non-React formatters retain explicit company arguments where required. The
+metadata accessor and financial enum captions do not contain company-specific UI
+job wording. Existing helpers used by application formatting remain available.

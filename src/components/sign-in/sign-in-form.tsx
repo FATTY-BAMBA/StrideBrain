@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { navigateIdentity } from "./navigate-identity";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -20,7 +22,8 @@ export function SignInForm({
   returnTo: string;
   initialError?: string;
 }) {
-  const c = signInCopy(locale);
+  const words = useCompanyWords();
+  const c = words(signInCopy, locale);
   const [hydrated, setHydrated] = useState(false);
   const [email, setEmail] = useState(""),
     [code, setCode] = useState(""),

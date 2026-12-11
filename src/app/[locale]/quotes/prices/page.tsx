@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import Link from "next/link";
@@ -26,10 +27,11 @@ export default async function PricesPage({
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
+    const words = await getCompanyWords();
     const context = await resolveServerRuntimeContext();
     if (!context?.capabilities.has("quote:read") || !context.capabilities.has("project:read"))
       notFound();
-    const c = priceListCopy(locale),
+    const c = words(priceListCopy, locale),
       search = await searchParams;
     const page =
       search.page === undefined

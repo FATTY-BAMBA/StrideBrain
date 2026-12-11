@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { navigateIdentity } from "./navigate-identity";
 import type { Route } from "next";
 import { useEffect, useRef, useState } from "react";
@@ -96,7 +98,8 @@ export function PeopleForm({
   onSaved?: (receipt: Receipt) => void;
   onChangeStart?: () => void;
 }) {
-  const c = peopleCopy(locale),
+  const words = useCompanyWords();
+  const c = words(peopleCopy, locale),
     router = useRouter();
   const [confirmation, setConfirmation] = useState<"deactivate" | "cancel" | null>(null);
   const [role, setRole] = useState<Role>(person?.role ?? "VIEWER");
@@ -310,7 +313,7 @@ export function PeopleForm({
                 as="select"
                 id="person-role"
                 label={c.role}
-                hint={roleDescription(locale, role)}
+                hint={words(roleDescription, locale, role)}
                 value={role}
                 disabled={busy}
                 onChange={(e) => {
@@ -438,7 +441,8 @@ export function PeopleList({
   jobs: Job[];
   actorMembershipId: string;
 }) {
-  const c = peopleCopy(locale),
+  const words = useCompanyWords();
+  const c = words(peopleCopy, locale),
     router = useRouter();
   const [selected, setSelected] = useState<string | null>(null),
     [notice, setNotice] = useState<Receipt | null>(null),

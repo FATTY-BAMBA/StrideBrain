@@ -1,8 +1,9 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { notFound } from "next/navigation";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
 import { isSupportedLocale } from "@/modules/localization/config";
-import { tradeTemplate, templateWording } from "@/modules/trade-templates/domain/template";
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { canManageTemplate } from "@/modules/trade-templates/application/manage-template";
 import { templateCopy } from "@/modules/localization/trade-template";
 import { TemplateSettings } from "@/components/trade-templates/template-settings";
@@ -13,12 +14,13 @@ export default async function TemplatePage({ params }: { params: Promise<{ local
   if (!isSupportedLocale(locale)) notFound();
   const context = await resolveServerRuntimeContext();
   if (!context?.capabilities.has("project:read")) notFound();
-  const copy = templateCopy(locale);
+  const words = await getCompanyWords();
+  const copy = words(templateCopy, locale);
   return (
     <FoundationPage
       eyebrow={locale === "zh-TW" ? "設定" : "Settings"}
       title={copy.title}
-      description={templateWording(copy.description, locale, context.firmLists)}
+      description={copy.description}
     >
       <TemplateSettings
         locale={locale}

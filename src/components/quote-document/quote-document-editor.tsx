@@ -1,5 +1,7 @@
 "use client";
-import { tradeTemplate, templateCopy } from "@/modules/trade-templates/domain/template";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useReportQuoteUnsavedChanges } from "@/components/assistant/job-chat-state";
 import { useRouter } from "next/navigation";
@@ -107,9 +109,10 @@ export function QuoteDocumentEditor({
   locale: Locale;
   preparation?: Extract<PrepareDraftOutcome, { kind: "PREPARED" }> | null;
 }) {
-  const copy = templateCopy(quoteDocumentCopy(locale), locale, initial.job.catalog),
+  const words = useCompanyWords(initial.job.catalog);
+  const copy = words(quoteDocumentCopy, locale),
     draftCopy = {
-      ...quoteDraftCopy(locale),
+      ...words(quoteDraftCopy, locale),
       ...(!tradeTemplate(initial.job.catalog).usesArea
         ? {
             move:
@@ -120,7 +123,7 @@ export function QuoteDocumentEditor({
           }
         : {}),
     },
-    issueCopy = quoteIssueCopy(locale),
+    issueCopy = words(quoteIssueCopy, locale),
     router = useRouter();
   const workspaceRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -1094,7 +1097,7 @@ export function QuoteDocumentEditor({
                       ? [
                           [
                             calculated.discount.label ||
-                              quoteDocumentCopy(documentLanguage).discount,
+                              words(quoteDocumentCopy, documentLanguage).discount,
                             `-${calculated.discount.amount}`,
                           ],
                         ]
@@ -1157,7 +1160,7 @@ export function QuoteDocumentEditor({
                       maxLength={40}
                       value={document.discount.label}
                       aria-invalid={validation.fields.has("discount.label") || undefined}
-                      placeholder={quoteDocumentCopy(documentLanguage).discount}
+                      placeholder={words(quoteDocumentCopy, documentLanguage).discount}
                       disabled={pending}
                       onChange={(event) =>
                         change({

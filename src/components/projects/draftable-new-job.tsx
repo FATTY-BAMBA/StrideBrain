@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { useState, useTransition } from "react";
 import type { Locale } from "@/modules/localization/config";
 import { jobDraftCopy, jobDraftMessage } from "@/modules/localization/job-draft";
@@ -19,9 +21,10 @@ export function DraftableNewJob({
   initialForm: JobDraftFormSeed;
   enabled: boolean;
 }) {
+  const words = useCompanyWords();
   const [result, setResult] = useState<JobDraftActionState>();
   const [pending, start] = useTransition();
-  const copy = jobDraftCopy(locale, initialForm.catalog);
+  const copy = words(jobDraftCopy, locale, initialForm.catalog);
   // A failed attempt never replaces a person's current form.
   const [filled, setFilled] = useState<JobDraftActionState>();
   const form = filled?.form ?? initialForm;

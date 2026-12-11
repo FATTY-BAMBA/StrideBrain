@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { PageHeader } from "@/components/ui/page-header";
@@ -18,6 +19,7 @@ export default async function QuotePage({
     await requirePageIdentity();
     const { locale, projectKey } = await params;
     if (!isSupportedLocale(locale)) notFound();
+    const words = await getCompanyWords();
     const context = await resolveServerRuntimeContext();
     const [view, issue] = context
       ? await Promise.all([
@@ -44,8 +46,8 @@ export default async function QuotePage({
           />
         ) : (
           <>
-            <PageHeader context="StrideBrain" title={quoteDraftCopy(locale).title} />
-            <p role="status">{quoteDraftCopy(locale).UNAVAILABLE}</p>
+            <PageHeader context="StrideBrain" title={words(quoteDraftCopy, locale).title} />
+            <p role="status">{words(quoteDraftCopy, locale).UNAVAILABLE}</p>
           </>
         )}
       </div>

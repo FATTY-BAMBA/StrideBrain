@@ -183,20 +183,8 @@ for (const locale of ["en", "zh-TW"] as const) {
     host.innerHTML = renderToStaticMarkup(createElement(HomeDeskScreen, { locale, outcome: d }));
     expect(Array.from(host.querySelectorAll("h1, label, h2")).map((n) => n.textContent)).toEqual(
       locale === "en"
-        ? [
-            "What needs you today?",
-            "Ask StrideBrain",
-            "Needs you today4 items",
-            "Jobs by stage",
-            "Learned from closed jobs",
-          ]
-        : [
-            "今天有哪些事需要您？",
-            "詢問 StrideBrain",
-            "今天需要您決定4 項",
-            "各階段專案",
-            "從結案專案學到的經驗",
-          ],
+        ? ["What needs you today?", "Ask StrideBrain", "Needs you today4 items", "Jobs by stage"]
+        : ["今天有哪些事需要您？", "詢問 StrideBrain", "今天需要您決定4 項", "各階段專案"],
     );
   });
   it(`${locale}: a non-visible claim has no finding tag, dark action or named example`, () => {

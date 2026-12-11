@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import Link from "next/link";
@@ -27,7 +28,8 @@ export default async function ClientsPage({
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
-    const c = clientRecordsCopy(locale),
+    const words = await getCompanyWords();
+    const c = words(clientRecordsCopy, locale),
       query = await searchParams,
       context = await resolveServerRuntimeContext();
     if (!context?.capabilities.has("client:read")) notFound();
@@ -42,11 +44,11 @@ export default async function ClientsPage({
     return (
       <div className={styles.page}>
         <PageHeader
-          context={designSystemCopy(locale).workspace}
+          context={words(designSystemCopy, locale).workspace}
           title={c.title}
           description={c.description}
         />
-        <FilterForm loadingLabel={designSystemCopy(locale).loading}>
+        <FilterForm loadingLabel={words(designSystemCopy, locale).loading}>
           <Field
             id="client-search"
             label={c.search}
@@ -64,7 +66,7 @@ export default async function ClientsPage({
             {result.clients.length ? (
               <Table
                 caption={c.title}
-                headings={[{ label: designSystemCopy(locale).name }, { label: c.reference }]}
+                headings={[{ label: words(designSystemCopy, locale).name }, { label: c.reference }]}
               >
                 {result.clients.map((client) => {
                   const name = locale === "zh-TW" ? client.nameZhTw : client.nameEn;

@@ -1,3 +1,5 @@
+"use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import {
   artworkApproval,
   fieldLabel,
@@ -113,6 +115,7 @@ function formatObservation(
 }
 
 export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspaceOverviewProps) {
+  const words = useCompanyWords();
   const stageGroups = templateStageGroups({
     ...(workspace.project.template ? { tradeTemplate: workspace.project.template } : {}),
   });
@@ -126,8 +129,8 @@ export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspace
     return f ? fieldLabel(f, locale) : fallback;
   };
   const printing = workspace.project.template && artworkApproval(workspace.project.template);
-  const valueCopy = getValueCopy(locale);
-  const actionCopy = getInternalReviewCopy(locale);
+  const valueCopy = words(getValueCopy, locale);
+  const actionCopy = words(getInternalReviewCopy, locale);
   const areaUnit =
     workspace.project.area.unit.toLowerCase() === "m2" ? "m²" : workspace.project.area.unit;
   const comparisonUrl = comparisonHref(locale, workspace.project.businessKey) as Route;

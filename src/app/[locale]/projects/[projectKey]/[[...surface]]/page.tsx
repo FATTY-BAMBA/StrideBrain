@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { artworkStorageConfigured } from "@/lib/storage/artwork-storage-configuration";
 import { ArtworkPanel } from "@/components/artwork/artwork-panel";
 import { artworkServices } from "@/lib/server/artwork-services";
@@ -53,6 +54,7 @@ export default async function ProjectWorkspacePage({
     await requirePageIdentity();
     const { locale: rawLocale, projectKey, surface: surfaceSegments } = await params;
     if (!isSupportedLocale(rawLocale)) notFound();
+    const words = await getCompanyWords();
 
     const surface = resolveSurface(surfaceSegments);
     if (!surface) notFound();
@@ -91,7 +93,7 @@ export default async function ProjectWorkspacePage({
     if (surface === "overview") {
       const context = await resolveServerRuntimeContext();
       if (!context) {
-        const catalog = getCatalog(rawLocale);
+        const catalog = words(getCatalog, rawLocale);
         return (
           <FoundationPage
             eyebrow={catalog["project.eyebrow"]}
@@ -143,7 +145,7 @@ export default async function ProjectWorkspacePage({
                 <section className={ui.page} aria-labelledby="job-settings-title">
                   <SectionHeading id="job-settings-title">
                     {templateWording(
-                      designSystemCopy(rawLocale).jobSettings,
+                      words(designSystemCopy, rawLocale).jobSettings,
                       rawLocale,
                       context.firmLists,
                     )}
@@ -159,7 +161,7 @@ export default async function ProjectWorkspacePage({
                             ? [
                                 {
                                   key: "address",
-                                  label: quoteDocumentCopy(rawLocale).siteAddress,
+                                  label: words(quoteDocumentCopy, rawLocale).siteAddress,
                                   value: address.siteAddress || "—",
                                 },
                               ]
@@ -169,13 +171,13 @@ export default async function ProjectWorkspacePage({
                                 {
                                   key: "assistant",
                                   label: templateWording(
-                                    assistantCopy(rawLocale).exclude,
+                                    words(assistantCopy, rawLocale).exclude,
                                     rawLocale,
                                     context.firmLists,
                                   ),
                                   value: policy.excluded
-                                    ? assistantCopy(rawLocale).on
-                                    : assistantCopy(rawLocale).off,
+                                    ? words(assistantCopy, rawLocale).on
+                                    : words(assistantCopy, rawLocale).off,
                                 },
                               ]
                             : []),

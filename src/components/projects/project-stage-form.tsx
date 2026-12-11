@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 
 import { useActionState, useId, useState } from "react";
@@ -33,9 +35,10 @@ export function ProjectStageForm({
   onCancel: () => void;
   onSaved: (group: Exclude<StageGroupKey, "closed">) => void;
 }) {
+  const words = useCompanyWords();
   const stageGroups = templateStageGroups(firmLists);
-  const copy = projectListCopy(locale),
-    errors = jobsCopy(locale),
+  const copy = words(projectListCopy, locale),
+    errors = words(jobsCopy, locale),
     id = useId();
   const current = stageGroup(stage).key as Exclude<StageGroupKey, "closed">;
   const [selected, setSelected] = useState(current);

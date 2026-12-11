@@ -209,12 +209,19 @@ export function templateWording(
   const t = tradeTemplate(catalog);
   if (t.jobNameEn === interiorTemplate.jobNameEn && t.jobNameZhTw === interiorTemplate.jobNameZhTw)
     return text;
-  if (locale === "zh-TW") return text.replaceAll("專案", t.jobNameZhTw);
-  return text.replace(/\b(jobs?|projects?)\b/gi, (word) => {
-    const plural = /s$/i.test(word);
-    const noun = t.jobNameEn + (plural ? "s" : "");
-    return /^[A-Z]/.test(word) ? noun : noun.toLowerCase();
-  });
+  // Tokens and official role names are identities, not replaceable job nouns.
+  return text
+    .split(/(\{[^{}]*\}|專案經理|\bproject manager\b)/gi)
+    .map((part, index) => {
+      if (index % 2) return part;
+      if (locale === "zh-TW") return part.replaceAll("專案", t.jobNameZhTw);
+      return part.replace(/\b(jobs?|projects?)\b/gi, (word) => {
+        const plural = /s$/i.test(word);
+        const noun = t.jobNameEn + (plural ? "s" : "");
+        return /^[A-Z]/.test(word) ? noun : noun.toLowerCase();
+      });
+    })
+    .join("");
 }
 
 export function templateCopy<T extends Record<string, string>>(

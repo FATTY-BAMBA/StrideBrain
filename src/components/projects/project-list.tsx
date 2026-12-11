@@ -1,7 +1,8 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 
-import { templateCopy } from "@/modules/trade-templates/domain/template";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -32,6 +33,7 @@ export function ProjectList({
   canUpdate?: boolean;
   firmLists?: FirmLists | undefined;
 }) {
+  const words = useCompanyWords(firmLists);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [success, setSuccess] = useState<{
     key: string;
@@ -50,8 +52,8 @@ export function ProjectList({
     triggers.current.get(key)?.focus();
   };
   const stageGroups = templateStageGroups(firmLists);
-  const catalog = templateCopy(getCatalog(locale), locale, firmLists);
-  const copy = projectListCopy(locale, firmLists);
+  const catalog = words(getCatalog, locale);
+  const copy = words(projectListCopy, locale, firmLists);
   if (outcome.kind !== "AVAILABLE")
     return (
       <section className="empty-state" role="status">

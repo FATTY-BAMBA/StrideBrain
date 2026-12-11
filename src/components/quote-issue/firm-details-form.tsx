@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { SectionHeading } from "@/components/ui/section-heading";
 import { useState, useTransition } from "react";
 import { quoteIssueMutationAction } from "@/app/[locale]/projects/[projectKey]/quote/issue-actions";
@@ -28,7 +30,8 @@ export function FirmDetailsForm({
   details: FirmDetails;
   canManage: boolean;
 }) {
-  const copy = quoteIssueCopy(locale),
+  const words = useCompanyWords();
+  const copy = words(quoteIssueCopy, locale),
     [values, setValues] = useState(details),
     [pending, start] = useTransition();
   const [message, setMessage] = useState(""),

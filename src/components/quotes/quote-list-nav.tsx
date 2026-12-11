@@ -1,3 +1,5 @@
+"use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import type { Route } from "next";
 import type { Locale } from "@/modules/localization/config";
 import { priceListCopy } from "@/modules/localization/price-list";
@@ -11,7 +13,8 @@ export function QuoteListNav({
   active: "quotes" | "prices";
   canReadPrices: boolean;
 }) {
-  const c = priceListCopy(locale);
+  const words = useCompanyWords();
+  const c = words(priceListCopy, locale);
   return (
     <Tabs
       label={c.quotes}

@@ -1,4 +1,7 @@
 "use client";
+import { labelColon } from "@/modules/localization/punctuation";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -24,7 +27,8 @@ export function QuoteComparisonPanel({
     value: NonNullable<Extract<QuoteComparison, { kind: "CURRENT" }>["preparation"]>,
   ) => void;
 }) {
-  const copy = quoteComparisonCopy(locale);
+  const words = useCompanyWords();
+  const copy = words(quoteComparisonCopy, locale);
   const disclosure = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const reveal = () => {
@@ -84,7 +88,7 @@ export function QuoteComparisonPanel({
         <summary>
           {copy.details}
           {result?.kind === "CURRENT"
-            ? ` · ${copy.similar}: ${result.jobs.length} · ${copy.findings}: ${result.findings.length}`
+            ? ` · ${copy.similar}${labelColon(locale)}${result.jobs.length} · ${copy.findings}${labelColon(locale)}${result.findings.length}`
             : ""}
         </summary>
         {result?.kind === "CURRENT" && (

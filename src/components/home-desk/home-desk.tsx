@@ -1,3 +1,5 @@
+"use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
 import { homeContext, homeItemCount, homeV2Copy } from "@/modules/localization/home-v2";
 import { formatMoney } from "@/modules/finance/format-money";
@@ -31,7 +33,8 @@ export function DecisionList({
   desk: HomeDesk;
   complete?: boolean;
 }) {
-  const copy = homeDeskCopy(locale, desk.catalog);
+  const words = useCompanyWords();
+  const copy = words(homeDeskCopy, locale, desk.catalog);
   const items = complete ? desk.decisions : desk.decisions.slice(0, 5);
   return (
     <>
@@ -60,7 +63,7 @@ export function DecisionList({
                     {item.project.name}
                     {hasFinding ? (
                       <span className={`${ui.badge} ${styles.attention}`}>
-                        {homeV2Copy(locale).attention}
+                        {words(homeV2Copy, locale).attention}
                       </span>
                     ) : null}
                   </>
@@ -98,7 +101,11 @@ export function DecisionList({
           {desk.findingsNotices.map((notice) => (
             <RecordRow key={notice.project.businessKey} name={notice.project.name}>
               <Link href={comparisonHref(locale, notice.project.businessKey) as Route}>
-                {findingsCopy(locale)[notice.kind === "OUT_OF_DATE" ? "outOfDate" : "unavailable"]}
+                {
+                  words(findingsCopy, locale)[
+                    notice.kind === "OUT_OF_DATE" ? "outOfDate" : "unavailable"
+                  ]
+                }
               </Link>
             </RecordRow>
           ))}
@@ -128,7 +135,12 @@ export function HomeDeskScreen({
   canDraftJob?: boolean;
   assistantConfigured?: boolean;
 }) {
-  const copy = homeDeskCopy(locale, outcome.kind === "AVAILABLE" ? outcome.catalog : undefined);
+  const words = useCompanyWords();
+  const copy = words(
+    homeDeskCopy,
+    locale,
+    outcome.kind === "AVAILABLE" ? outcome.catalog : undefined,
+  );
   if (outcome.kind !== "AVAILABLE")
     return (
       <section className={styles.page}>
@@ -224,78 +236,82 @@ export function HomeDeskScreen({
                 />
               </section>
 
-              <section className={styles.section} aria-labelledby="learned-title">
-                <SectionHeading id="learned-title" rule={false}>
-                  {copy.learned}
-                </SectionHeading>
-                {desk.closedJobsUnavailable ? (
-                  <p role="status">{copy.lessonsUnavailable}</p>
-                ) : !desk.closedJobs.length ? (
-                  <p className={styles.muted}>{copy.noLessons}</p>
-                ) : null}
-                {desk.closedJobs.length ? (
-                  <RowList panel>
-                    {desk.closedJobs.map(({ project, lesson, costDifference, financialState }) => (
-                      <RecordRow
-                        key={project.businessKey}
-                        name={
-                          <Link
-                            href={
-                              `/${locale}/projects/${encodeURIComponent(project.businessKey)}` as Route
+              {desk.closedJobs.length > 0 || desk.closedJobsUnavailable ? (
+                <section className={styles.section} aria-labelledby="learned-title">
+                  <SectionHeading id="learned-title" rule={false}>
+                    {copy.learned}
+                  </SectionHeading>
+                  {desk.closedJobsUnavailable ? (
+                    <p role="status">{copy.lessonsUnavailable}</p>
+                  ) : !desk.closedJobs.length ? (
+                    <p className={styles.muted}>{copy.noLessons}</p>
+                  ) : null}
+                  {desk.closedJobs.length ? (
+                    <RowList panel>
+                      {desk.closedJobs.map(
+                        ({ project, lesson, costDifference, financialState }) => (
+                          <RecordRow
+                            key={project.businessKey}
+                            name={
+                              <Link
+                                href={
+                                  `/${locale}/projects/${encodeURIComponent(project.businessKey)}` as Route
+                                }
+                              >
+                                {project.name}
+                              </Link>
                             }
                           >
-                            {project.name}
-                          </Link>
-                        }
-                      >
-                        {lesson ? (
-                          <>
-                            {costDifference ? (
-                              <p
-                                className={styles.costDifference}
-                                data-direction={costDifference.direction}
-                              >
-                                {closedDifferenceText(costDifference, lesson.currency, locale)}
-                              </p>
+                            {lesson ? (
+                              <>
+                                {costDifference ? (
+                                  <p
+                                    className={styles.costDifference}
+                                    data-direction={costDifference.direction}
+                                  >
+                                    {closedDifferenceText(costDifference, lesson.currency, locale)}
+                                  </p>
+                                ) : null}
+                              </>
                             ) : null}
-                          </>
-                        ) : null}
-                        {lesson ? (
-                          <div className={`${ui.factsWidth} ${styles.lessonFacts}`}>
-                            <FactsList
-                              rows={[
-                                {
-                                  key: "quote",
-                                  label: copy.quote,
-                                  value: formatMoney(lesson.quoteBeforeTax, lesson.currency),
-                                  numeric: true,
-                                },
-                                {
-                                  key: "actual",
-                                  label: copy.actual,
-                                  value: formatMoney(lesson.actualCost, lesson.currency),
-                                  numeric: true,
-                                },
-                              ]}
-                            />
-                          </div>
-                        ) : null}
-                        {lesson ? (
-                          <>
-                            <p className={styles.lesson}>
-                              {closedLessonText(lesson, locale, outcome.catalog.workCategories)}
-                            </p>
-                          </>
-                        ) : financialState === "UNAVAILABLE" ? (
-                          copy.figuresUnavailable
-                        ) : (
-                          "—"
-                        )}
-                      </RecordRow>
-                    ))}
-                  </RowList>
-                ) : null}
-              </section>
+                            {lesson ? (
+                              <div className={`${ui.factsWidth} ${styles.lessonFacts}`}>
+                                <FactsList
+                                  rows={[
+                                    {
+                                      key: "quote",
+                                      label: copy.quote,
+                                      value: formatMoney(lesson.quoteBeforeTax, lesson.currency),
+                                      numeric: true,
+                                    },
+                                    {
+                                      key: "actual",
+                                      label: copy.actual,
+                                      value: formatMoney(lesson.actualCost, lesson.currency),
+                                      numeric: true,
+                                    },
+                                  ]}
+                                />
+                              </div>
+                            ) : null}
+                            {lesson ? (
+                              <>
+                                <p className={styles.lesson}>
+                                  {closedLessonText(lesson, locale, outcome.catalog.workCategories)}
+                                </p>
+                              </>
+                            ) : financialState === "UNAVAILABLE" ? (
+                              copy.figuresUnavailable
+                            ) : (
+                              "—"
+                            )}
+                          </RecordRow>
+                        ),
+                      )}
+                    </RowList>
+                  ) : null}
+                </section>
+              ) : null}
             </div>
           </div>
         </>

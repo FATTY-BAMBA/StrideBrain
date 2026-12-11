@@ -65,3 +65,16 @@ describe("controlled Preview bilingual entry", () => {
     }
   });
 });
+
+it("uses the approved static Members role labels", () => {
+  expect(previewSessionCopy("zh-TW")).toMatchObject({
+    printOwner: "林雅婷 — 管理員",
+    printStaff: "吳志豪 — 專案經理",
+    owner: "陳柏宇 — 管理員",
+  });
+  expect(previewSessionCopy("en")).toMatchObject({
+    printOwner: "Lin Yating — Owner",
+    printStaff: "Wu Zhihao — Project manager",
+    owner: "Alex Chen — Owner",
+  });
+});

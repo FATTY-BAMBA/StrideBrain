@@ -1,5 +1,5 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
-import { templateCopy } from "@/modules/trade-templates/domain/template";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { templateStageGroups } from "@/modules/projects/domain/stage-groups";
@@ -32,6 +32,7 @@ export default async function ProjectsPage({
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
+    const words = await getCompanyWords();
     let firmLists: FirmLists | undefined;
 
     const query = projectListQuery((await searchParams) ?? {});
@@ -54,8 +55,8 @@ export default async function ProjectsPage({
     } catch {
       /* Identity/list failures remain non-disclosing. */
     }
-    const catalog = templateCopy(getCatalog(locale), locale, firmLists),
-      copy = projectListCopy(locale, firmLists);
+    const catalog = words(getCatalog, locale),
+      copy = words(projectListCopy, locale, firmLists);
     const stageGroups = templateStageGroups(firmLists);
     const base = `/${locale}/projects`;
     const newJob = (

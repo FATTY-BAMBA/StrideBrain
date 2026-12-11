@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import {
   tradeTemplate,
   visibleFields,
@@ -40,8 +42,9 @@ export function NewJobForm({
   initialDraft?: JobDraft | undefined;
   confirmDraft?: boolean;
 }) {
+  const words = useCompanyWords();
   const formId = useId();
-  const copy = jobsCopy(locale, catalog);
+  const copy = words(jobsCopy, locale, catalog);
   const template = tradeTemplate(catalog);
   const customizedInterior = !!catalog.tradeTemplate && !template.defaultSubtype;
   const labelFor = (key: JobField) => {
@@ -78,7 +81,7 @@ export function NewJobForm({
   ]);
   const mark = (key: JobField) =>
     aiFields.includes(key) ? (
-      <small className={styles.aiMark}>{jobDraftCopy(locale).marked}</small>
+      <small className={styles.aiMark}>{words(jobDraftCopy, locale).marked}</small>
     ) : null;
   const [edited, setEdited] = useState<{ response: JobActionState; fields: readonly JobField[] }>({
     response: state,
@@ -264,7 +267,7 @@ export function NewJobForm({
                   <div key={f.key} className={styles.field}>
                     <label htmlFor={inputId}>
                       {fieldLabel(f, locale)}
-                      {!f.required ? ` (${locale === "zh-TW" ? "選填" : "optional"})` : ""}
+                      {!f.required ? (locale === "zh-TW" ? "（選填）" : " (optional)") : ""}
                     </label>
                     {f.type === "choice" ? (
                       <select {...props}>
@@ -425,7 +428,11 @@ export function NewJobForm({
         {values.clientMode === "new" ? <p className={styles.hint}>{copy.clientKeyHelp}</p> : null}
         <div className={styles.actions}>
           <button className={styles.primary} type="submit">
-            {pending ? copy.pending : confirmDraft ? jobDraftCopy(locale).confirm : copy.submit}
+            {pending
+              ? copy.pending
+              : confirmDraft
+                ? words(jobDraftCopy, locale).confirm
+                : copy.submit}
           </button>
           <Link href={`/${locale}/projects`}>{copy.cancel}</Link>
         </div>

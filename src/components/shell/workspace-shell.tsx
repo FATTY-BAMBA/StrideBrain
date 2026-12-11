@@ -1,3 +1,4 @@
+import { companyWords, type CopyCompany } from "@/modules/localization/company-copy";
 import { PostForm } from "@/components/sign-in/post-form";
 import { signInCopy } from "@/modules/localization/sign-in";
 import { MobileMenu } from "./mobile-menu";
@@ -21,6 +22,7 @@ type WorkspaceShellProps = {
   realSignIn?: boolean;
   canSwitchFirm?: boolean;
   locale: Locale;
+  company?: CopyCompany;
   canReadClients?: boolean;
   catalog: Catalog;
   children: ReactNode;
@@ -36,9 +38,11 @@ export function WorkspaceShell({
   children,
   account,
   canReadClients = false,
+  company,
 }: WorkspaceShellProps) {
-  const copy = homeDeskCopy(locale);
-  const uiCopy = designSystemCopy(locale);
+  const words = companyWords(company);
+  const copy = words(homeDeskCopy, locale);
+  const uiCopy = words(designSystemCopy, locale);
   const navigation = (
     <>
       <div className={styles.brand}>
@@ -71,7 +75,7 @@ export function WorkspaceShell({
           <div className={styles.actions}>
             <SettingsLink locale={locale} label={catalog["nav.settings"]} />
             {realSignIn && canSwitchFirm && (
-              <a href={`/${locale}/choose-firm`}>{signInCopy(locale).switchFirm}</a>
+              <a href={`/${locale}/choose-firm`}>{words(signInCopy, locale).switchFirm}</a>
             )}
             <PostForm
               locale={locale}

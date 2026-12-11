@@ -432,3 +432,19 @@ it.each(["en", "zh-TW"] as const)(
     }
   },
 );
+
+it.each(["en", "zh-TW"] as const)(
+  "hides empty lessons but keeps a failed read visible in %s",
+  (locale) => {
+    const empty = render(createElement(HomeDeskScreen, { locale, outcome: fixture() }));
+    expect(empty.querySelector("#learned-title")).toBeNull();
+    const failed = render(
+      createElement(HomeDeskScreen, {
+        locale,
+        outcome: { ...fixture(), closedJobsUnavailable: true },
+      }),
+    );
+    expect(failed.querySelector("#learned-title")).not.toBeNull();
+    expect(failed.textContent).toContain(homeDeskCopy(locale).lessonsUnavailable);
+  },
+);

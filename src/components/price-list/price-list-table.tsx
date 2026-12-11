@@ -1,3 +1,5 @@
+"use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import type { Locale } from "@/modules/localization/config";
 import { priceListCopy } from "@/modules/localization/price-list";
 import type { PriceListRow } from "@/repositories/ports/price-list-repository";
@@ -12,7 +14,8 @@ export function PriceListTable({
   rows: readonly PriceListRow[];
   locale: Locale;
 }) {
-  const c = priceListCopy(locale);
+  const words = useCompanyWords();
+  const c = words(priceListCopy, locale);
   if (!rows.length) return <EmptyState title={c.empty} />;
   return (
     <Table

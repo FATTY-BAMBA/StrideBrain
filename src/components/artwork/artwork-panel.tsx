@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@/components/ui/dialog";
@@ -21,7 +23,8 @@ export function ArtworkPanel({
   maxBytes: number;
   storageConfigured?: boolean;
 }) {
-  const text = artworkCopy(locale),
+  const words = useCompanyWords();
+  const text = words(artworkCopy, locale),
     policy = artworkApproval(view.template)!;
   const approvedLabel = locale === "zh-TW" ? policy.approvedZhTw : policy.approvedEn,
     blocked = locale === "zh-TW" ? policy.blockedZhTw : policy.blockedEn;
@@ -300,7 +303,9 @@ export function ArtworkPanel({
               {v.sizeBytes ? `${v.sizeBytes.toLocaleString(locale)} bytes` : ""}
             </p>
             <p>
-              {text.uploadedBy}: {v.uploadedBy} · {artworkDate(v.createdAt)}
+              {text.uploadedBy}
+              {locale === "zh-TW" ? "：" : ": "}
+              {v.uploadedBy} · {artworkDate(v.createdAt)}
             </p>
             {v.approved && (
               <p>

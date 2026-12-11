@@ -1,5 +1,7 @@
+import { chromium } from "playwright";
+import { mkdir } from "node:fs/promises";
 import { localSignInMail, realShellBrowser } from "../sign-in/real-shell-browser";
-import { pageRoutes, pageDefects } from "../design/route-sweep";
+import { pageRoutes, pageDefects, companyWordDefects } from "../design/route-sweep";
 import { randomBytes } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer } from "node:net";
@@ -28,9 +30,10 @@ suite("private quote routes through a running Next HTTP server", () => {
   let projectKey: string;
   let ownerCookie: string;
   let viewerCookie: string;
+  let printCookie: string;
   let serverOutput = "";
   const secret = randomBytes(32).toString("base64url");
-  async function startServer(real = false) {
+  async function startServer(real: boolean | "both" = false) {
     serverOutput = "";
     const socket = createServer();
     socket.listen(0, "127.0.0.1");
@@ -56,7 +59,7 @@ suite("private quote routes through a running Next HTTP server", () => {
           NODE_ENV: "development",
           NEXT_TELEMETRY_DISABLED: "1",
           NODE_OPTIONS: mail.nodeOptions,
-          STRIDEBRAIN_SIGN_IN_MODE: real ? "real" : "demo",
+          STRIDEBRAIN_SIGN_IN_MODE: real === "both" ? "both" : real ? "real" : "demo",
           STRIDEBRAIN_AUTH_SECRET: "synthetic-real-shell-secret-at-least-32-characters",
           STRIDEBRAIN_GOOGLE_CLIENT_ID: "synthetic",
           STRIDEBRAIN_GOOGLE_CLIENT_SECRET: "synthetic",
@@ -135,6 +138,10 @@ suite("private quote routes through a running Next HTTP server", () => {
       locale: "zh-TW",
       ttlSeconds: 3600,
     }))!.setCookie.split(";")[0]!;
+    printCookie = (await sessions.issueForMembership("membership_chengguang_owner", {
+      locale: "zh-TW",
+      ttlSeconds: 3600,
+    }))!.setCookie.split(";")[0]!;
     await startServer();
   }, 90_000);
   afterAll(async () => {
@@ -146,14 +153,41 @@ suite("private quote routes through a running Next HTTP server", () => {
     const client = await getPrismaClient().client.findFirstOrThrow({
       where: { organizationId: "org_horizon" },
     });
+    const [printProjects, printClients, printItems] = await Promise.all([
+      getPrismaClient().project.findMany({
+        where: { organizationId: "org_chengguang" },
+        select: { nameEn: true, nameZhTw: true },
+      }),
+      getPrismaClient().client.findMany({
+        where: { organizationId: "org_chengguang" },
+        select: { nameEn: true, nameZhTw: true },
+      }),
+      getPrismaClient().quoteItem.findMany({
+        where: { organizationId: "org_chengguang" },
+        select: { description: true, descriptionEn: true, descriptionZhTw: true },
+      }),
+    ]);
+    const storedNames = [
+      ...printProjects.flatMap((row) => [row.nameEn, row.nameZhTw]),
+      ...printClients.flatMap((row) => [row.nameEn, row.nameZhTw]),
+      ...printItems.flatMap((row) => [
+        row.description ?? "",
+        row.descriptionEn,
+        row.descriptionZhTw,
+      ]),
+    ];
     const defects: string[] = [];
     for (const [role, cookie] of [
       ["owner", ownerCookie],
       ["viewer", viewerCookie],
+      ["print", printCookie],
     ] as const) {
       for (const locale of ["en", "zh-TW"]) {
         for (const template of Object.values(pageRoutes).flat()) {
-          const path = template.replace("{locale}", locale).replace("{client}", client.businessKey);
+          const path = template
+            .replace("{locale}", locale)
+            .replace("{client}", role === "print" ? "CG-CLIENT-01" : client.businessKey)
+            .replace("PRJ-XINYI-026", role === "print" ? "CG-ORDER-001" : "PRJ-XINYI-026");
           const response = await fetch(`${origin}${path}`, {
             headers: { cookie, "user-agent": "Twitterbot" },
             signal: AbortSignal.timeout(60_000),
@@ -174,7 +208,7 @@ suite("private quote routes through a running Next HTTP server", () => {
           }
           // The ticket inventory targets the print firm. These Horizon sessions must be denied;
           // authorized owner/Viewer ticket rendering is covered by artwork browser evidence.
-          if (path.endsWith("/CG-ORDER-001/ticket")) {
+          if (role !== "print" && path.endsWith("/CG-ORDER-001/ticket")) {
             expect(response.status, path).toBe(404);
             expect(html).not.toContain("synthetic-v2.pdf");
             continue;
@@ -191,12 +225,96 @@ suite("private quote routes through a running Next HTTP server", () => {
           }
           expect(response.status, `${role} ${path}`).toBe(200);
           for (const defect of pageDefects(html)) defects.push(`${role} ${path}: ${defect}`);
+          if (role === "print")
+            for (const defect of companyWordDefects(html, locale, storedNames))
+              defects.push(`${role} ${path}: ${defect}`);
         }
       }
     }
     console.info("SB077_ROUTE_SWEEP", JSON.stringify(defects));
     expect(defects).toEqual([]);
   }, 240_000);
+  it("print owner wording and static roles survive interactive page navigation in both languages", async () => {
+    await stopServer();
+    await startServer("both");
+    const browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const [name, ...value] = printCookie.split("=");
+    await context.addCookies([
+      {
+        name: name!,
+        value: value.join("="),
+        domain: "localhost",
+        path: "/",
+        secure: true,
+        httpOnly: true,
+        sameSite: "Lax",
+      },
+    ]);
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const directory = "foundry/tasks/SB-112/screenshots";
+    if (process.env.SB112_SCREENSHOTS === "1") await mkdir(directory, { recursive: true });
+    try {
+      for (const locale of ["en", "zh-TW"] as const) {
+        for (const [key, path] of [
+          ["home", ""],
+          ["quotes", "/quotes"],
+          ["client", "/clients/CG-CLIENT-01"],
+          ["settings", "/settings"],
+          ["actions", "/projects/CG-ORDER-001/actions"],
+          ["order", "/projects/CG-ORDER-001"],
+          ["people", "/settings/people"],
+        ]) {
+          const response = await page.goto(`${origin}/${locale}${path}`);
+          expect(response?.status(), path).toBe(200);
+          await page.locator("h1").waitFor();
+          expect(companyWordDefects(await page.content(), locale), `${locale} ${path}`).toEqual([]);
+          if (key === "home") expect(await page.locator("#learned-title").count()).toBe(0);
+          if (key === "client")
+            expect(await page.locator("body").innerText()).toContain(
+              locale === "en" ? "Inquiry" : "詢價",
+            );
+          if (key === "order")
+            expect(await page.locator("body").innerText()).not.toMatch(/\{(?:order|job)\}/);
+          if (key === "settings")
+            expect(await page.locator("body").innerText()).toContain(
+              locale === "en" ? "AI: off" : "AI：已關閉",
+            );
+          if (process.env.SB112_SCREENSHOTS === "1")
+            await page.screenshot({
+              path: `${directory}/print-${locale}-${key}-1440.png`,
+              fullPage: true,
+            });
+          if (key === "people") {
+            await page
+              .getByRole("button", {
+                name: locale === "en" ? "Invite person" : "邀請成員",
+                exact: true,
+              })
+              .click();
+            await page.getByRole("dialog").waitFor();
+            expect(companyWordDefects(await page.content(), locale)).toEqual([]);
+            expect(await page.getByRole("dialog").innerText()).toContain(
+              locale === "en" ? "Project manager" : "專案經理",
+            );
+            if (process.env.SB112_SCREENSHOTS === "1")
+              await page.screenshot({
+                path: `${directory}/print-${locale}-invite-1440.png`,
+                fullPage: true,
+              });
+          }
+        }
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+      await browser.close();
+      await stopServer();
+      await startServer();
+    }
+  }, 180_000);
   it("returns identical 404 pages without job tabs for unknown, unassigned and foreign jobs on every tab", async () => {
     const otherJob = await getPrismaClient().project.findFirstOrThrow({
       where: { organizationId: { not: "org_horizon" } },

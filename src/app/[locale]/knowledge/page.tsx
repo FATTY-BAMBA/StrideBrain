@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { notFound } from "next/navigation";
@@ -9,7 +10,8 @@ export default async function KnowledgePage({ params }: { params: Promise<{ loca
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
-    const c = assistantCopy(locale);
+    const words = await getCompanyWords();
+    const c = words(assistantCopy, locale);
     return (
       <FoundationPage
         eyebrow={c.planned}

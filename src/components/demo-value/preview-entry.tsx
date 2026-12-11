@@ -1,3 +1,5 @@
+"use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import type { Locale } from "@/modules/localization/config";
 import { previewSessionCopy } from "@/modules/preview-session/copy";
 import styles from "./preview-entry.module.css";
@@ -11,7 +13,8 @@ export function PreviewEntry({
   available: boolean;
   failed: boolean;
 }) {
-  const copy = previewSessionCopy(locale);
+  const words = useCompanyWords();
+  const copy = words(previewSessionCopy, locale);
   return (
     <section className={styles.entry} aria-labelledby="preview-title">
       <h1 id="preview-title">{copy.title}</h1>
@@ -54,7 +57,8 @@ export function PreviewEntry({
 }
 
 export function LeavePreview({ locale }: { locale: Locale }) {
-  const copy = previewSessionCopy(locale);
+  const words = useCompanyWords();
+  const copy = words(previewSessionCopy, locale);
   return (
     <section className={styles.entry}>
       <h2>{copy.session}</h2>

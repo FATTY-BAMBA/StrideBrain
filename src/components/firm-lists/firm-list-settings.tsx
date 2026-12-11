@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { useState, useTransition } from "react";
@@ -13,10 +15,11 @@ type Edit = Omit<
   "expectedRevision" | "idempotencyKey"
 >;
 export function FirmListSettings({ initial, locale }: { initial: Settings; locale: Locale }) {
+  const words = useCompanyWords();
   const [settings, setSettings] = useState(initial),
     [message, setMessage] = useState(""),
     [pending, start] = useTransition();
-  const c = firmListsCopy(locale),
+  const c = words(firmListsCopy, locale),
     lists = settings.lists;
   function save(value: Edit | { kind: "AREA_UNIT"; areaDisplayUnit: "m2" | "ping" }, key: string) {
     start(async () => {
@@ -101,7 +104,8 @@ function AreaSetting({
   pending: boolean;
   save: (v: { kind: "AREA_UNIT"; areaDisplayUnit: "m2" | "ping" }, key: string) => void;
 }) {
-  const c = firmListsCopy(locale),
+  const words = useCompanyWords();
+  const c = words(firmListsCopy, locale),
     [value, setValue] = useState(unit),
     [key] = useState(() => crypto.randomUUID());
   return (
@@ -144,7 +148,8 @@ function EntryForm({
   pending: boolean;
   save: (v: Edit, key: string) => void;
 }) {
-  const c = firmListsCopy(locale),
+  const words = useCompanyWords();
+  const c = words(firmListsCopy, locale),
     type = lists.jobTypes.find((v) => v.key === entry?.key),
     category = lists.workCategories.find((v) => v.key === entry?.key);
   const [value, setValue] = useState<Edit>({
