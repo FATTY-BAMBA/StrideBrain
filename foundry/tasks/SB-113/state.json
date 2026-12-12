@@ -1,0 +1,12 @@
+{
+  "issue": 113,
+  "part": 1,
+  "status": "awaiting-clarification",
+  "branch": "build/sb-113-one-look-part-one",
+  "base": "13268afb46d34acb51191abcdba4416446bef61d",
+  "reviewerCommentIds": [7607765461],
+  "fixRounds": 0,
+  "implementationStarted": false,
+  "hostedAcceptance": "waiting-for-product-director",
+  "next": "Resolve standalone identity frame scope in the draft PR, then await continuation."
+}
