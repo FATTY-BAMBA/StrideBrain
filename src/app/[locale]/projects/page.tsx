@@ -100,7 +100,7 @@ export default async function ProjectsPage({
           <>
             {outcome.kind === "AVAILABLE" ? (
               <>
-                <div className={styles.filters}>
+                <div className={`${styles.filters} ${ui.panel} ${ui.panelBody}`}>
                   <FilterNav
                     label={copy.filter}
                     items={[
@@ -120,7 +120,7 @@ export default async function ProjectsPage({
                     ]}
                   />
                   <div className={styles.search}>
-                    <FilterForm role="search" loadingLabel={copy.loading}>
+                    <FilterForm sheet={false} role="search" loadingLabel={copy.loading}>
                       <div className={styles.searchField}>
                         <label className={ui.srOnly} htmlFor="project-search">
                           {copy.search}

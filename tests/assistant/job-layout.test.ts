@@ -30,9 +30,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/lib/server/runtime-context", () => ({ resolveServerRuntimeContext: boundary.context }));
-vi.mock("@/lib/server/assistant-services", () => ({
-  createAssistantControlServices: () => ({ repository: { jobPolicy: boundary.policy } }),
-}));
+vi.mock("@/lib/server/project-header-service", () => ({ readProjectHeader: boundary.policy }));
 vi.mock("@/lib/server/project-workspace-services", () => ({
   createProjectWorkspaceService: () => ({ execute: boundary.workspace }),
 }));
@@ -70,7 +68,17 @@ import { WorkspaceShell } from "@/components/shell/workspace-shell";
 
 beforeEach(() => {
   boundary.context.mockResolvedValue(jobContext());
-  boundary.policy.mockResolvedValue({ id: "job", excluded: false });
+  boundary.policy.mockResolvedValue({
+    businessKey: "J",
+    nameEn: "Business cards",
+    nameZhTw: "商品卡",
+    stage: "QUOTE_REVIEW",
+    status: "ACTIVE",
+    state: "READY",
+    clientEn: "Client",
+    clientZhTw: "客戶",
+    templateSnapshot: null,
+  });
   boundary.workspace.mockResolvedValue({
     kind: "AVAILABLE",
     workspace: { project: { stage: "QUOTE_REVIEW" } },
@@ -110,6 +118,10 @@ it.each(["en", "zh-TW"] as const)(
       expect(
         host.querySelectorAll(`nav[aria-label="${nav.getAttribute("aria-label")}"]`),
       ).toHaveLength(1);
+      expect(host.querySelectorAll("h1")).toHaveLength(1);
+      expect(host.querySelector("h1")?.textContent).toContain(
+        locale === "en" ? "Business cards" : "商品卡",
+      );
       const header = nav.previousElementSibling!;
       expect(header.tagName).toBe("HEADER");
       const panel = header.querySelector(`.${styles.panel}`)!;
@@ -217,5 +229,24 @@ it.each(["lookup", "session"])(
     if (kind === "lookup") boundary.policy.mockRejectedValue(Error("temporary"));
     else boundary.context.mockRejectedValue(Error("temporary"));
     await expect(composed("zh-TW", createElement("p", {}, "Child"))).rejects.toThrow("temporary");
+  },
+);
+
+it.each(["en", "zh-TW"] as const)(
+  "keeps comparison run and retry in the tab heading action row (%s)",
+  async (locale) => {
+    for (const search of [{}, { outcome: "UNAVAILABLE" }]) {
+      const child = await Compare({
+        params: Promise.resolve({ locale, projectKey: "J" }),
+        searchParams: Promise.resolve(search),
+      });
+      const host = await composed(locale, child);
+      const form = host
+        .querySelector(`header.${ui.tabHeader} form input[name="projectKey"][value="J"]`)
+        ?.closest("form");
+      expect(form).not.toBeNull();
+      expect(form?.closest("header")?.querySelector("h2")).not.toBeNull();
+      expect(form?.querySelector('button[type="submit"]')).not.toBeNull();
+    }
   },
 );

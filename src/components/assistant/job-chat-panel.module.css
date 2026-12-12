@@ -24,3 +24,10 @@
 .body:has([data-quote-page]) {
   width: min(100%, var(--content-width));
 }
+
+.recordFrame {
+  display: grid;
+  width: min(100%, var(--list-width));
+  gap: var(--space-32);
+  margin-bottom: var(--space-32);
+}

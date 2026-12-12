@@ -1,29 +1,39 @@
 # Local screenshot inventory
 
-Synthetic local Playwright capture at the final Part 1 source. Development indicators may appear. The manifest records redirects and permission-limited states as observed.
+Fix round 1, owner review 7656168211. 96 synthetic local Playwright screenshots. Development indicators may appear. The manifest records actual redirects and permission-limited states.
 
-## 1920px alignment
+## Stable record headers
 
-| Role / page | Title | Tabs | Ask | First block | Screenshot |
-| --- | ---: | ---: | ---: | ---: | --- |
-| print /zh-TW/projects | 288 | — | — | 288 | [View](print-zh-TW-0-1920.png) |
-| print /zh-TW/projects/CG-ORDER-001 | 288 | 288 | 288 | 288 | [View](print-zh-TW-1-1920.png) |
-| print /zh-TW/projects/CG-ORDER-001/quote | 288 | 288 | 288 | 288 | [View](print-zh-TW-2-1920.png) |
-| print /zh-TW/projects/CG-ORDER-001/actions | 288 | 288 | 288 | 288 | [View](print-zh-TW-3-1920.png) |
-| print /zh-TW/quotes | 288 | 288 | — | 288 | [View](print-zh-TW-4-1920.png) |
-| print /zh-TW/settings | 288 | — | — | 288 | [View](print-zh-TW-5-1920.png) |
-| manager /zh-TW/projects | 288 | — | — | 288 | [View](manager-zh-TW-0-1920.png) |
-| manager /zh-TW/projects/PRJ-XINYI-026 | 288 | 288 | 288 | 288 | [View](manager-zh-TW-1-1920.png) |
-| manager /zh-TW/projects/PRJ-XINYI-026/quote | 288 | 288 | 288 | 288 | [View](manager-zh-TW-2-1920.png) |
-| manager /zh-TW/projects/PRJ-XINYI-026/actions | 288 | 288 | 288 | 288 | [View](manager-zh-TW-3-1920.png) |
-| manager /zh-TW/quotes | 288 | 288 | — | 288 | [View](manager-zh-TW-4-1920.png) |
-| manager /zh-TW/settings | 288 | — | — | 288 | [View](manager-zh-TW-5-1920.png) |
+| Role | Width | Route | Tabs top | Ask top | Screenshot |
+| --- | ---: | --- | ---: | ---: | --- |
+| print | 1440 | /zh-TW/projects/CG-ORDER-001 | 286.5 | 210.5 | [View](print-zh-TW-0-1440.png) |
+| print | 1440 | /zh-TW/projects/CG-ORDER-001/quote | 286.5 | 210.5 | [View](print-zh-TW-1-1440.png) |
+| print | 1440 | /zh-TW/projects/CG-ORDER-001/actions | 286.5 | 210.5 | [View](print-zh-TW-2-1440.png) |
+| print | 390 | /zh-TW/projects/CG-ORDER-001 | 331.5 | 255.5 | [View](print-zh-TW-1-390.png) |
+| print | 390 | /zh-TW/projects/CG-ORDER-001/quote | 331.5 | 255.5 | [View](print-zh-TW-2-390.png) |
+| print | 390 | /zh-TW/projects/CG-ORDER-001/actions | 331.5 | 255.5 | [View](print-zh-TW-3-390.png) |
+| manager | 1440 | /zh-TW/projects/PRJ-XINYI-026 | 286.5 | 210.5 | [View](manager-zh-TW-0-1440.png) |
+| manager | 1440 | /zh-TW/projects/PRJ-XINYI-026/quote | 286.5 | 210.5 | [View](manager-zh-TW-1-1440.png) |
+| manager | 1440 | /zh-TW/projects/PRJ-XINYI-026/actions | 286.5 | 210.5 | [View](manager-zh-TW-2-1440.png) |
+| manager | 1440 | /zh-TW/projects/PRJ-XINYI-026/compare | 286.5 | 210.5 | [View](manager-zh-TW-3-1440.png) |
+| manager | 390 | /zh-TW/projects/PRJ-XINYI-026 | 331.5 | 255.5 | [View](manager-zh-TW-1-390.png) |
+| manager | 390 | /zh-TW/projects/PRJ-XINYI-026/quote | 331.5 | 255.5 | [View](manager-zh-TW-2-390.png) |
+| manager | 390 | /zh-TW/projects/PRJ-XINYI-026/actions | 331.5 | 255.5 | [View](manager-zh-TW-3-390.png) |
+| manager | 390 | /zh-TW/projects/PRJ-XINYI-026/compare | 331.5 | 255.5 | [View](manager-zh-TW-6-390.png) |
+| owner | 1440 | /zh-TW/projects/PRJ-XINYI-026 | 286.5 | 210.5 | [View](owner-zh-TW-0-1440.png) |
+| owner | 1440 | /zh-TW/projects/PRJ-XINYI-026/quote | 286.5 | 210.5 | [View](owner-zh-TW-1-1440.png) |
+| owner | 1440 | /zh-TW/projects/PRJ-XINYI-026/actions | 286.5 | 210.5 | [View](owner-zh-TW-2-1440.png) |
+| owner | 1440 | /zh-TW/projects/PRJ-XINYI-026/compare | 286.5 | 210.5 | [View](owner-zh-TW-3-1440.png) |
+| owner | 390 | /zh-TW/projects/PRJ-XINYI-026/compare | 331.5 | 255.5 | [View](owner-zh-TW-20-390.png) |
+| owner | 390 | /zh-TW/projects/PRJ-XINYI-026/quote | 331.5 | 255.5 | [View](owner-zh-TW-24-390.png) |
+| owner | 390 | /zh-TW/projects/PRJ-XINYI-026 | 331.5 | 255.5 | [View](owner-zh-TW-25-390.png) |
+| owner | 390 | /zh-TW/projects/PRJ-XINYI-026/actions | 331.5 | 255.5 | [View](owner-zh-TW-26-390.png) |
+
+Same h1 text within each job across tabs; zero pixel difference in tabs/Ask position. The six requested 1920px views for print owner and design manager retain x=288 for title, tabs, Ask and first visible block.
 
 Identity: [1920px sign-in](identity-zh-TW-1920.png), 480px sheet centred at x=720.
 
-## English desktop
-
-[Home](print-en-home-1920.png) · [Orders](print-en-orders-1920.png) · [Order](print-en-order-1920.png) · [Quotes](print-en-quotes-1920.png)
+English desktop: [Home](print-en-home-1920.png) · [Orders](print-en-orders-1920.png) · [Order](print-en-order-1920.png) · [Quotes](print-en-quotes-1920.png).
 
 ## Complete 繁中 inventory
 
@@ -35,6 +45,9 @@ Identity: [1920px sign-in](identity-zh-TW-1920.png), 480px sheet centred at x=72
 | print | /zh-TW/projects/CG-ORDER-001/actions | 1920 | 200 / /zh-TW/projects/CG-ORDER-001/actions | [View](print-zh-TW-3-1920.png) |
 | print | /zh-TW/quotes | 1920 | 200 / /zh-TW/quotes | [View](print-zh-TW-4-1920.png) |
 | print | /zh-TW/settings | 1920 | 200 / /zh-TW/settings | [View](print-zh-TW-5-1920.png) |
+| print | /zh-TW/projects/CG-ORDER-001 | 1440 | 200 / /zh-TW/projects/CG-ORDER-001 | [View](print-zh-TW-0-1440.png) |
+| print | /zh-TW/projects/CG-ORDER-001/quote | 1440 | 200 / /zh-TW/projects/CG-ORDER-001/quote | [View](print-zh-TW-1-1440.png) |
+| print | /zh-TW/projects/CG-ORDER-001/actions | 1440 | 200 / /zh-TW/projects/CG-ORDER-001/actions | [View](print-zh-TW-2-1440.png) |
 | print | /zh-TW/projects | 390 | 200 / /zh-TW/projects | [View](print-zh-TW-0-390.png) |
 | print | /zh-TW/projects/CG-ORDER-001 | 390 | 200 / /zh-TW/projects/CG-ORDER-001 | [View](print-zh-TW-1-390.png) |
 | print | /zh-TW/projects/CG-ORDER-001/quote | 390 | 200 / /zh-TW/projects/CG-ORDER-001/quote | [View](print-zh-TW-2-390.png) |
@@ -47,12 +60,18 @@ Identity: [1920px sign-in](identity-zh-TW-1920.png), 480px sheet centred at x=72
 | manager | /zh-TW/projects/PRJ-XINYI-026/actions | 1920 | 200 / /zh-TW/projects/PRJ-XINYI-026/actions | [View](manager-zh-TW-3-1920.png) |
 | manager | /zh-TW/quotes | 1920 | 200 / /zh-TW/quotes | [View](manager-zh-TW-4-1920.png) |
 | manager | /zh-TW/settings | 1920 | 200 / /zh-TW/settings | [View](manager-zh-TW-5-1920.png) |
+| manager | /zh-TW/projects/PRJ-XINYI-026/compare | 1920 | 200 / /zh-TW/projects/PRJ-XINYI-026/compare | [View](manager-zh-TW-6-1920.png) |
+| manager | /zh-TW/projects/PRJ-XINYI-026 | 1440 | 200 / /zh-TW/projects/PRJ-XINYI-026 | [View](manager-zh-TW-0-1440.png) |
+| manager | /zh-TW/projects/PRJ-XINYI-026/quote | 1440 | 200 / /zh-TW/projects/PRJ-XINYI-026/quote | [View](manager-zh-TW-1-1440.png) |
+| manager | /zh-TW/projects/PRJ-XINYI-026/actions | 1440 | 200 / /zh-TW/projects/PRJ-XINYI-026/actions | [View](manager-zh-TW-2-1440.png) |
+| manager | /zh-TW/projects/PRJ-XINYI-026/compare | 1440 | 200 / /zh-TW/projects/PRJ-XINYI-026/compare | [View](manager-zh-TW-3-1440.png) |
 | manager | /zh-TW/projects | 390 | 200 / /zh-TW/projects | [View](manager-zh-TW-0-390.png) |
 | manager | /zh-TW/projects/PRJ-XINYI-026 | 390 | 200 / /zh-TW/projects/PRJ-XINYI-026 | [View](manager-zh-TW-1-390.png) |
 | manager | /zh-TW/projects/PRJ-XINYI-026/quote | 390 | 200 / /zh-TW/projects/PRJ-XINYI-026/quote | [View](manager-zh-TW-2-390.png) |
 | manager | /zh-TW/projects/PRJ-XINYI-026/actions | 390 | 200 / /zh-TW/projects/PRJ-XINYI-026/actions | [View](manager-zh-TW-3-390.png) |
 | manager | /zh-TW/quotes | 390 | 200 / /zh-TW/quotes | [View](manager-zh-TW-4-390.png) |
 | manager | /zh-TW/settings | 390 | 200 / /zh-TW/settings | [View](manager-zh-TW-5-390.png) |
+| manager | /zh-TW/projects/PRJ-XINYI-026/compare | 390 | 200 / /zh-TW/projects/PRJ-XINYI-026/compare | [View](manager-zh-TW-6-390.png) |
 | owner | /zh-TW/sign-in | 1920 | 200 / /zh-TW/sign-in | [View](owner-zh-TW-0-1920.png) |
 | owner | /zh-TW/sign-in/complete | 1920 | 200 / /zh-TW/sign-in | [View](owner-zh-TW-1-1920.png) |
 | owner | /zh-TW/no-access | 1920 | 200 / /zh-TW/no-access | [View](owner-zh-TW-2-1920.png) |
@@ -74,12 +93,16 @@ Identity: [1920px sign-in](identity-zh-TW-1920.png), 480px sheet centred at x=72
 | owner | /zh-TW/clients | 1920 | 200 / /zh-TW/clients | [View](owner-zh-TW-18-1920.png) |
 | owner | /zh-TW/quotes/prices | 1920 | 200 / /zh-TW/quotes/prices | [View](owner-zh-TW-19-1920.png) |
 | owner | /zh-TW/projects/PRJ-XINYI-026/compare | 1920 | 200 / /zh-TW/projects/PRJ-XINYI-026/compare | [View](owner-zh-TW-20-1920.png) |
-| owner | /zh-TW/clients/CLIENT-dc1dcc85-3550-4a35-aff3-e5dc7c5a57af | 1920 | 200 / /zh-TW/clients/CLIENT-dc1dcc85-3550-4a35-aff3-e5dc7c5a57af | [View](owner-zh-TW-21-1920.png) |
+| owner | /zh-TW/clients/CLIENT-61370114-ab52-4129-9245-0a8ad1f196b7 | 1920 | 200 / /zh-TW/clients/CLIENT-61370114-ab52-4129-9245-0a8ad1f196b7 | [View](owner-zh-TW-21-1920.png) |
 | owner | /zh-TW/settings | 1920 | 200 / /zh-TW/settings | [View](owner-zh-TW-22-1920.png) |
 | owner | /zh-TW/projects/CG-ORDER-001/ticket | 1920 | 404 / /zh-TW/projects/CG-ORDER-001/ticket | [View](owner-zh-TW-23-1920.png) |
 | owner | /zh-TW/projects/PRJ-XINYI-026/quote | 1920 | 200 / /zh-TW/projects/PRJ-XINYI-026/quote | [View](owner-zh-TW-24-1920.png) |
 | owner | /zh-TW/projects/PRJ-XINYI-026 | 1920 | 200 / /zh-TW/projects/PRJ-XINYI-026 | [View](owner-zh-TW-25-1920.png) |
 | owner | /zh-TW/projects/PRJ-XINYI-026/actions | 1920 | 200 / /zh-TW/projects/PRJ-XINYI-026/actions | [View](owner-zh-TW-26-1920.png) |
+| owner | /zh-TW/projects/PRJ-XINYI-026 | 1440 | 200 / /zh-TW/projects/PRJ-XINYI-026 | [View](owner-zh-TW-0-1440.png) |
+| owner | /zh-TW/projects/PRJ-XINYI-026/quote | 1440 | 200 / /zh-TW/projects/PRJ-XINYI-026/quote | [View](owner-zh-TW-1-1440.png) |
+| owner | /zh-TW/projects/PRJ-XINYI-026/actions | 1440 | 200 / /zh-TW/projects/PRJ-XINYI-026/actions | [View](owner-zh-TW-2-1440.png) |
+| owner | /zh-TW/projects/PRJ-XINYI-026/compare | 1440 | 200 / /zh-TW/projects/PRJ-XINYI-026/compare | [View](owner-zh-TW-3-1440.png) |
 | owner | /zh-TW/sign-in | 390 | 200 / /zh-TW/sign-in | [View](owner-zh-TW-0-390.png) |
 | owner | /zh-TW/sign-in/complete | 390 | 200 / /zh-TW/sign-in | [View](owner-zh-TW-1-390.png) |
 | owner | /zh-TW/no-access | 390 | 200 / /zh-TW/no-access | [View](owner-zh-TW-2-390.png) |
@@ -101,7 +124,7 @@ Identity: [1920px sign-in](identity-zh-TW-1920.png), 480px sheet centred at x=72
 | owner | /zh-TW/clients | 390 | 200 / /zh-TW/clients | [View](owner-zh-TW-18-390.png) |
 | owner | /zh-TW/quotes/prices | 390 | 200 / /zh-TW/quotes/prices | [View](owner-zh-TW-19-390.png) |
 | owner | /zh-TW/projects/PRJ-XINYI-026/compare | 390 | 200 / /zh-TW/projects/PRJ-XINYI-026/compare | [View](owner-zh-TW-20-390.png) |
-| owner | /zh-TW/clients/CLIENT-dc1dcc85-3550-4a35-aff3-e5dc7c5a57af | 390 | 200 / /zh-TW/clients/CLIENT-dc1dcc85-3550-4a35-aff3-e5dc7c5a57af | [View](owner-zh-TW-21-390.png) |
+| owner | /zh-TW/clients/CLIENT-61370114-ab52-4129-9245-0a8ad1f196b7 | 390 | 200 / /zh-TW/clients/CLIENT-61370114-ab52-4129-9245-0a8ad1f196b7 | [View](owner-zh-TW-21-390.png) |
 | owner | /zh-TW/settings | 390 | 200 / /zh-TW/settings | [View](owner-zh-TW-22-390.png) |
 | owner | /zh-TW/projects/CG-ORDER-001/ticket | 390 | 404 / /zh-TW/projects/CG-ORDER-001/ticket | [View](owner-zh-TW-23-390.png) |
 | owner | /zh-TW/projects/PRJ-XINYI-026/quote | 390 | 200 / /zh-TW/projects/PRJ-XINYI-026/quote | [View](owner-zh-TW-24-390.png) |

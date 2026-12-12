@@ -37,12 +37,18 @@ export async function oneLookBrowser(
       `/projects/${job}/actions`,
       "/quotes",
       "/settings",
+      ...(role === "print" ? [] : [`/projects/${job}/compare`]),
     ];
     try {
-      for (const width of [1920, 390]) {
+      for (const width of [1920, 1440, 390]) {
+        const tabPositions: { title: string; tabs: number; ask: number }[] = [];
         await page.setViewportSize({ width, height: 1080 });
         const routes =
-          role === "owner" ? Object.values(pageRoutes).flat() : aligned.map((p) => `/{locale}${p}`);
+          width === 1440
+            ? aligned.filter((p) => p.startsWith(`/projects/${job}`)).map((p) => `/{locale}${p}`)
+            : role === "owner"
+              ? Object.values(pageRoutes).flat()
+              : aligned.map((p) => `/{locale}${p}`);
         for (const [index, template] of routes.entries()) {
           const path = template.replace("{locale}", "zh-TW").replace("{client}", client);
           const response = await page.goto(`${origin}${path}`);
@@ -53,7 +59,13 @@ export async function oneLookBrowser(
               header = title?.closest("header"),
               nav = header?.nextElementSibling;
             const tabs = nav?.tagName === "NAV" ? nav : null;
-            const block = (tabs ?? header)?.nextElementSibling;
+            let block = tabs
+              ? tabs.parentElement?.className.includes("recordFrame")
+                ? tabs.parentElement.nextElementSibling
+                : tabs.nextElementSibling
+              : header?.nextElementSibling;
+            while (block && block.getBoundingClientRect().height === 0)
+              block = block.nextElementSibling;
             return {
               overflow: document.documentElement.scrollWidth > innerWidth,
               overflowingBlocks: [...document.querySelectorAll("main > *, main section")]
@@ -64,6 +76,23 @@ export async function oneLookBrowser(
                   width: node.getBoundingClientRect().width,
                 })),
               title: title?.getBoundingClientRect().x,
+              titleText: title?.textContent,
+              h1Count: document.querySelectorAll("main h1").length,
+              tabsTop: tabs?.getBoundingClientRect().top,
+              askTop: header?.querySelector("button[aria-expanded]")?.getBoundingClientRect().top,
+              headingGaps: [...document.querySelectorAll('[class*="sectionHeading"]')]
+                .filter(
+                  (n) =>
+                    n.nextElementSibling &&
+                    n.getBoundingClientRect().height > 0 &&
+                    n.nextElementSibling.getBoundingClientRect().height > 0,
+                )
+                .map((n) => ({
+                  heading: n.textContent,
+                  gap:
+                    n.nextElementSibling!.getBoundingClientRect().top -
+                    n.getBoundingClientRect().bottom,
+                })),
               tabs: tabs?.getBoundingClientRect().x,
               ask: header?.querySelector("button[aria-expanded]")?.getBoundingClientRect().x,
               block: block?.getBoundingClientRect().x,
@@ -87,7 +116,62 @@ export async function oneLookBrowser(
             if (metrics.tabs !== undefined)
               expect(Math.abs(metrics.tabs - metrics.title!)).toBeLessThanOrEqual(1);
             if (metrics.block !== undefined)
-              expect(Math.abs(metrics.block - metrics.title!)).toBeLessThanOrEqual(1);
+              expect(
+                Math.abs(metrics.block - metrics.title!),
+                `${path}: first content block`,
+              ).toBeLessThanOrEqual(1);
+          }
+          expect(metrics.h1Count, path).toBe(1);
+          for (const spacing of metrics.headingGaps)
+            expect(
+              Math.abs(spacing.gap - 12),
+              `${path}: ${spacing.heading}: ${spacing.gap}`,
+            ).toBeLessThanOrEqual(1);
+          if (
+            path.startsWith(`/zh-TW/projects/${job}`) &&
+            metrics.tabsTop !== undefined &&
+            metrics.askTop !== undefined
+          )
+            tabPositions.push({
+              title: metrics.titleText!,
+              tabs: metrics.tabsTop,
+              ask: metrics.askTop,
+            });
+          if (path === `/zh-TW/projects/${job}/compare` && width >= 1440) {
+            const tabRow = page.locator('header[class*="tabHeader"]:visible').first();
+            await tabRow.waitFor({ state: "visible" });
+            const heading = await tabRow.locator("h2").boundingBox();
+            const action = await tabRow.locator('button[type="submit"]').boundingBox();
+            expect(heading).not.toBeNull();
+            expect(action).not.toBeNull();
+            expect(action!.x).toBeGreaterThan(heading!.x + heading!.width);
+            expect(Math.abs(action!.y - heading!.y)).toBeLessThanOrEqual(1);
+          }
+          if (path === `/zh-TW/projects/${job}` && role === "print") {
+            const widths = await page.evaluate(() => ({
+              artwork: document
+                .querySelector('[aria-labelledby="artwork-title"]')!
+                .getBoundingClientRect().width,
+              amount: document.querySelector("#commercial-position")!.getBoundingClientRect().width,
+              forms: [...document.querySelectorAll('[aria-labelledby="artwork-title"] form')].map(
+                (n) => n.getBoundingClientRect().width,
+              ),
+            }));
+            expect(Math.abs(widths.artwork - widths.amount)).toBeLessThanOrEqual(1);
+            for (const size of widths.forms) expect(size).toBeLessThanOrEqual(720);
+          }
+          if (path === "/zh-TW/projects") {
+            const sheet = page
+              .locator('form[role="search"]')
+              .locator('xpath=ancestor::div[contains(@class,"panelBody")][1]');
+            expect(await sheet.locator("nav").count()).toBe(1);
+            expect(await sheet.locator('form[method="get"]').count()).toBe(1);
+          }
+          if (path === "/zh-TW/projects/new")
+            expect(await page.locator('main a[href="/zh-TW/projects"]').count()).toBe(1);
+          if (path === "/zh-TW/decisions") {
+            expect(await page.locator('main header a[href="/zh-TW"]').count()).toBe(1);
+            expect(await page.locator("main").innerText()).not.toContain("← 返回首頁");
           }
           const file = `${role}-zh-TW-${index}-${width}.png`;
           if (capture) await page.screenshot({ path: `${directory}/${file}`, fullPage: true });
@@ -100,6 +184,14 @@ export async function oneLookBrowser(
             file,
             metrics,
           });
+        }
+        if (width === 1440 || width === 390) {
+          expect(tabPositions.length).toBeGreaterThanOrEqual(role === "print" ? 3 : 4);
+          for (const item of tabPositions) {
+            expect(item.title).toBe(tabPositions[0]!.title);
+            expect(Math.abs(item.tabs - tabPositions[0]!.tabs)).toBeLessThanOrEqual(1);
+            expect(Math.abs(item.ask - tabPositions[0]!.ask)).toBeLessThanOrEqual(1);
+          }
         }
       }
       if (role === "owner") {
@@ -144,7 +236,8 @@ export async function oneLookBrowser(
           .getByRole("navigation", { name: "Order workspace navigation" })
           .getByRole("link", { name: "Quote", exact: true })
           .click();
-        await page.getByRole("button", { name: "Ask about this order", exact: true }).click();
+        const ask = page.getByRole("button", { name: "Ask about this order", exact: true });
+        if ((await ask.getAttribute("aria-expanded")) === "false") await ask.click();
         await expect
           .poll(() => page.locator('textarea[name="message"]').inputValue())
           .toBe("Keep this unsent question");

@@ -139,7 +139,15 @@ export function HomeDeskScreen({
     return (
       <section className={styles.page}>
         <PageHeader
-          context={locale === "en" ? "Workspace" : "工作區"}
+          context={
+            complete ? (
+              <Link href={`/${locale}` as Route}>{locale === "en" ? "Home" : "首頁"}</Link>
+            ) : locale === "en" ? (
+              "Workspace"
+            ) : (
+              "工作區"
+            )
+          }
           title={complete ? copy.decisions : copy.title}
         />
         <p role="status">{copy.unavailable}</p>
@@ -152,8 +160,10 @@ export function HomeDeskScreen({
   if (complete)
     return (
       <section className={styles.page}>
-        <PageHeader context={locale === "en" ? "Workspace" : "工作區"} title={copy.decisions} />
-        <Link href={`/${locale}` as Route}>← {copy.back}</Link>
+        <PageHeader
+          context={<Link href={`/${locale}` as Route}>{locale === "en" ? "Home" : "首頁"}</Link>}
+          title={copy.decisions}
+        />
         <SectionHeading rule={false}>
           {copy.needs}
           {desk.decisions.length > 0 ? (

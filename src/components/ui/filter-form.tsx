@@ -8,14 +8,16 @@ export function FilterForm({
   children,
   loadingLabel,
   role,
+  sheet = true,
 }: {
   children: ReactNode;
   loadingLabel: string;
   role?: "search";
+  sheet?: boolean;
 }) {
   const [pending, setPending] = useState(false);
-  return (
-    <Panel>
+  const content = (
+    <>
       <form
         className={styles.filters}
         method="get"
@@ -26,6 +28,7 @@ export function FilterForm({
         {children}
       </form>
       {pending ? <Notice>{loadingLabel}</Notice> : null}
-    </Panel>
+    </>
   );
+  return sheet ? <Panel>{content}</Panel> : content;
 }

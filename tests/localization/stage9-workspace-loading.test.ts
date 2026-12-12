@@ -14,6 +14,8 @@ import { workspaceStateCopies } from "@/modules/localization/workspace-state-cop
 const route = vi.hoisted(() => ({ locale: "en" }));
 vi.mock("next/navigation", () => ({ useParams: () => route }));
 import ComparisonLoading from "@/app/[locale]/projects/[projectKey]/compare/loading";
+import { ProjectRecordHeader } from "@/components/projects/project-record-header";
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { ProjectWorkspaceOverview } from "@/components/projects/project-workspace-overview";
 
 const workspace: ProjectWorkspaceDTO = {
@@ -91,11 +93,30 @@ const health = [
 function render(value: ProjectWorkspaceDTO, locale: Locale) {
   const host = document.createElement("div");
   host.innerHTML = renderToStaticMarkup(
-    createElement(ProjectWorkspaceOverview, {
-      words: companyWords(null),
-      workspace: value,
-      locale,
-    }),
+    createElement(
+      "div",
+      {},
+      createElement(ProjectRecordHeader, {
+        locale,
+        parentLabel: locale === "en" ? "Projects" : "專案",
+        template: value.project.template ?? tradeTemplate(),
+        actions: null,
+        record: {
+          businessKey: value.project.businessKey,
+          nameEn: value.project.name.en,
+          nameZhTw: value.project.name.zhTw,
+          clientEn: value.project.clientName.en,
+          clientZhTw: value.project.clientName.zhTw,
+          stage: value.project.stage,
+          state: value.state,
+        },
+      }),
+      createElement(ProjectWorkspaceOverview, {
+        words: companyWords(null),
+        workspace: value,
+        locale,
+      }),
+    ),
   );
   return host;
 }
@@ -151,14 +172,7 @@ it.each(["en", "zh-TW"] as const)(
     const { stageGroup } = await import("@/modules/projects/domain/stage-groups");
     for (const stage of ["DESIGN", "PROCUREMENT", "HANDOVER"] as const) {
       const value = { ...workspace, project: { ...workspace.project, stage } };
-      const host = document.createElement("div");
-      host.innerHTML = renderToStaticMarkup(
-        createElement(ProjectWorkspaceOverview, {
-          words: companyWords(null),
-          locale,
-          workspace: value,
-        }),
-      );
+      const host = render(value, locale);
       expect(host.querySelector("header")?.textContent).toContain(stageGroup(stage)[locale]);
       expect(value.project.stage).toBe(stage);
     }

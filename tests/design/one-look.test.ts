@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { Panel } from "@/components/ui/panel";
 import { PageHeader } from "@/components/ui/page-header";
-import { PageHeaderSlotsProvider } from "@/components/ui/page-header-slots";
+import { TabHeaderProvider } from "@/components/ui/page-header-slots";
 import { Table, NameCell } from "@/components/ui/table";
 import { RowList, RecordRow } from "@/components/ui/row-list";
 import { FactsList } from "@/components/ui/facts-list";
@@ -15,29 +15,35 @@ const render = (node: Parameters<typeof renderToStaticMarkup>[0]) => {
   host.innerHTML = renderToStaticMarkup(node);
   return host;
 };
-it("places the authorized layout's action in the header and navigation after it in server HTML", () => {
+it("keeps the record h1 outside the tab body and tab titles/actions inside it", () => {
   const host = render(
-    h(PageHeaderSlotsProvider, {
-      context: h("a", { href: "/en/projects" }, "Orders"),
-      action: h("button", { type: "button" }, "Ask about this order"),
-      navigation: h(
-        "nav",
-        { "aria-label": "Order tabs" },
-        h("a", { href: "/en/projects/J/quote" }, "Quote"),
-      ),
-      children: h(PageHeader, {
-        context: "Old context",
+    h(
+      "div",
+      {},
+      h(PageHeader, {
+        context: h("a", { href: "/en/projects" }, "Orders"),
         title: "Business cards",
-        actions: h("button", {}, "Save"),
+        actionRow: true,
+        actions: h("button", {}, "Ask about this order"),
       }),
-    }),
+      h("nav", {}, "Order tabs"),
+      h(TabHeaderProvider, {
+        children: h(PageHeader, {
+          context: "Old context",
+          title: "Quote",
+          actions: h("button", {}, "Save"),
+        }),
+      }),
+    ),
   );
-  expect(host.querySelector("header button:first-child")?.textContent).toBe("Ask about this order");
-  expect(host.querySelector("header + nav")?.getAttribute("aria-label")).toBe("Order tabs");
+  expect(host.querySelectorAll("h1")).toHaveLength(1);
+  expect(host.querySelector("h1")?.textContent).toBe("Business cards");
+  expect(host.querySelector("h2")?.textContent).toBe("Quote");
+  expect(host.querySelector("header button")?.textContent).toBe("Ask about this order");
+  expect(host.querySelector("header + nav")?.textContent).toBe("Order tabs");
   expect(host.querySelector("header a")?.getAttribute("href")).toBe("/en/projects");
   expect(host.textContent).not.toContain("Old context");
-  const ordinary = render(h(PageHeader, { context: "Workspace", title: "Quotes" }));
-  expect(ordinary.querySelector("nav")).toBeNull();
+  expect(host.querySelector("nav + header button")?.textContent).toBe("Save");
 });
 it("shares the flat sheet and preserves semantic table links and secondary controls", () => {
   const host = render(

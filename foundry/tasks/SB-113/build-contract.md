@@ -17,3 +17,11 @@ Status: Part 1 locally verified; draft review and Product Director hosted accept
 
 Part 2 is held until this PR merges. #114, #103 and the previously held issues
 are not part of this branch. Hosted acceptance belongs to the Product Director.
+
+## Fix round 1 — owner comment 7656168211
+
+- Shared authorized record header in layout, identical on every tab; one record-name h1, stage/data warning, number and client, Ask alone, then tabs. Tab titles/actions stay in the body as h2 rows. Preserve quote-editor behavior.
+- Preserve Overview warning semantics with one scoped metadata projection, no amounts. Raise only measured affected database-trip budgets by the exact added amount allowed in the review.
+- Shared 12px heading-to-block / 32px block-to-heading rhythm; full-width Overview sheets with 720px upload forms.
+- One order filter sheet; secondary draft preview; single parent context link; price-source record-link styling.
+- Regressions include print/design tab coordinates at 1440/390, warning parity and denials, fresh local screenshots and full check. No hosted work or paid evaluation.

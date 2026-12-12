@@ -687,3 +687,36 @@
 .rowList > .recordRow {
   padding-inline: var(--space-16);
 }
+
+.tabHeader .title {
+  font-size: var(--text-section);
+  line-height: var(--leading-section);
+  font-weight: var(--weight-section);
+}
+.tabActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* SectionHeading owns the rhythm, independent of each page's grid gap.
+   The heading's negative trailing margin reduces the shared 32px track gap to 12px. */
+:global(*):has(> .sectionHeading.sectionHeading) {
+  display: grid;
+  row-gap: var(--space-32);
+}
+.sectionHeading {
+  margin-block: 0 calc(var(--space-12) - var(--space-32));
+}
+:global(*):has(> .sectionHeading.sectionHeading) > :not(.sectionHeading) {
+  margin-block: 0;
+}
+
+.tabHeader .headerText {
+  flex: 1 1 50%;
+}
+
+@media (max-width: 700px) {
+  .tabHeader .headerText {
+    flex-basis: 100%;
+  }
+}

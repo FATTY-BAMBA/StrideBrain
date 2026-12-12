@@ -29,16 +29,18 @@ export function ComparisonStart({
           context={copy.eyebrow}
           title={copy.heroQuestion}
           description={copy.heroPrompt}
+          actions={
+            !closed && (
+              <form action={runComparisonAction} className={styles.startActions}>
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="projectKey" value={projectKey} />
+                <button className={styles.primaryButton} type="submit">
+                  {copy.runComparison}
+                </button>
+              </form>
+            )
+          }
         />
-        {!closed && (
-          <form action={runComparisonAction} className={styles.startActions}>
-            <input type="hidden" name="locale" value={locale} />
-            <input type="hidden" name="projectKey" value={projectKey} />
-            <button className={styles.primaryButton} type="submit">
-              {copy.runComparison}
-            </button>
-          </form>
-        )}
       </div>
     </section>
   );

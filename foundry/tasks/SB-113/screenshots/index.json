@@ -10,6 +10,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "訂單",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -25,6 +28,24 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "名片 詢價 部分資料尚未齊備",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [
+        {
+          "heading": "未稅報價",
+          "gap": 12
+        },
+        {
+          "heading": "稿件版本",
+          "gap": 12
+        },
+        {
+          "heading": "訂單設定",
+          "gap": 12
+        }
+      ],
       "tabs": 288,
       "ask": 288,
       "block": 288,
@@ -42,6 +63,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "名片 詢價 部分資料尚未齊備",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
       "tabs": 288,
       "ask": 288,
       "block": 288,
@@ -59,6 +85,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "名片 詢價 部分資料尚未齊備",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
       "tabs": 288,
       "ask": 288,
       "block": 288,
@@ -76,6 +107,10 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "報價",
+      "h1Count": 1,
+      "tabsTop": 217.59375,
+      "headingGaps": [],
       "tabs": 288,
       "block": 288,
       "headerBeforeTabs": true
@@ -92,6 +127,101 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "工作區設定",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "報價文件資料",
+          "gap": 12
+        },
+        {
+          "heading": "事務所清單",
+          "gap": 12
+        },
+        {
+          "heading": "AI 偏好設定",
+          "gap": 12
+        }
+      ],
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "print",
+    "width": 1440,
+    "path": "/zh-TW/projects/CG-ORDER-001",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/CG-ORDER-001",
+    "file": "print-zh-TW-0-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "名片 詢價 部分資料尚未齊備",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [
+        {
+          "heading": "未稅報價",
+          "gap": 12
+        },
+        {
+          "heading": "稿件版本",
+          "gap": 12
+        },
+        {
+          "heading": "訂單設定",
+          "gap": 12
+        }
+      ],
+      "tabs": 288,
+      "ask": 288,
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "print",
+    "width": 1440,
+    "path": "/zh-TW/projects/CG-ORDER-001/quote",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/CG-ORDER-001/quote",
+    "file": "print-zh-TW-1-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "名片 詢價 部分資料尚未齊備",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
+      "tabs": 288,
+      "ask": 288,
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "print",
+    "width": 1440,
+    "path": "/zh-TW/projects/CG-ORDER-001/actions",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/CG-ORDER-001/actions",
+    "file": "print-zh-TW-2-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "名片 詢價 部分資料尚未齊備",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
+      "tabs": 288,
+      "ask": 288,
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -107,6 +237,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "訂單",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -122,6 +255,24 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "名片 詢價 部分資料尚未齊備",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [
+        {
+          "heading": "未稅報價",
+          "gap": 12
+        },
+        {
+          "heading": "稿件版本",
+          "gap": 12
+        },
+        {
+          "heading": "訂單設定",
+          "gap": 12
+        }
+      ],
       "tabs": 16,
       "ask": 16,
       "block": 16,
@@ -139,6 +290,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "名片 詢價 部分資料尚未齊備",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [],
       "tabs": 16,
       "ask": 16,
       "block": 16,
@@ -156,6 +312,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "名片 詢價 部分資料尚未齊備",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [],
       "tabs": 16,
       "ask": 16,
       "block": 16,
@@ -173,6 +334,10 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "報價",
+      "h1Count": 1,
+      "tabsTop": 262.59375,
+      "headingGaps": [],
       "tabs": 16,
       "block": 16,
       "headerBeforeTabs": true
@@ -189,6 +354,22 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "工作區設定",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "報價文件資料",
+          "gap": 12
+        },
+        {
+          "heading": "事務所清單",
+          "gap": 12
+        },
+        {
+          "heading": "AI 偏好設定",
+          "gap": 12
+        }
+      ],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -204,6 +385,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "專案",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -219,6 +403,32 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [
+        {
+          "heading": "目前商務狀況",
+          "gap": 12
+        },
+        {
+          "heading": "需要留意的事項",
+          "gap": 12
+        },
+        {
+          "heading": "資料依據狀態資料狀態良好",
+          "gap": 12
+        },
+        {
+          "heading": "專案脈絡",
+          "gap": 12
+        },
+        {
+          "heading": "專案設定",
+          "gap": 12
+        }
+      ],
       "tabs": 288,
       "ask": 288,
       "block": 288,
@@ -236,6 +446,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
       "tabs": 288,
       "ask": 288,
       "block": 288,
@@ -253,6 +468,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
       "tabs": 288,
       "ask": 288,
       "block": 288,
@@ -270,6 +490,10 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "報價",
+      "h1Count": 1,
+      "tabsTop": 217.59375,
+      "headingGaps": [],
       "tabs": 288,
       "block": 288,
       "headerBeforeTabs": true
@@ -286,6 +510,149 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "工作區設定",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "報價文件資料",
+          "gap": 12
+        },
+        {
+          "heading": "AI 偏好設定",
+          "gap": 12
+        }
+      ],
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "manager",
+    "width": 1920,
+    "path": "/zh-TW/projects/PRJ-XINYI-026/compare",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/PRJ-XINYI-026/compare",
+    "file": "manager-zh-TW-6-1920.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
+      "tabs": 288,
+      "ask": 288,
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "manager",
+    "width": 1440,
+    "path": "/zh-TW/projects/PRJ-XINYI-026",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/PRJ-XINYI-026",
+    "file": "manager-zh-TW-0-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [
+        {
+          "heading": "目前商務狀況",
+          "gap": 12
+        },
+        {
+          "heading": "需要留意的事項",
+          "gap": 12
+        },
+        {
+          "heading": "資料依據狀態資料狀態良好",
+          "gap": 12
+        },
+        {
+          "heading": "專案脈絡",
+          "gap": 12
+        },
+        {
+          "heading": "專案設定",
+          "gap": 12
+        }
+      ],
+      "tabs": 288,
+      "ask": 288,
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "manager",
+    "width": 1440,
+    "path": "/zh-TW/projects/PRJ-XINYI-026/quote",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/PRJ-XINYI-026/quote",
+    "file": "manager-zh-TW-1-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
+      "tabs": 288,
+      "ask": 288,
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "manager",
+    "width": 1440,
+    "path": "/zh-TW/projects/PRJ-XINYI-026/actions",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/PRJ-XINYI-026/actions",
+    "file": "manager-zh-TW-2-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
+      "tabs": 288,
+      "ask": 288,
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "manager",
+    "width": 1440,
+    "path": "/zh-TW/projects/PRJ-XINYI-026/compare",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/PRJ-XINYI-026/compare",
+    "file": "manager-zh-TW-3-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
+      "tabs": 288,
+      "ask": 288,
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -301,6 +668,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "專案",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -316,6 +686,32 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [
+        {
+          "heading": "目前商務狀況",
+          "gap": 12
+        },
+        {
+          "heading": "需要留意的事項",
+          "gap": 12
+        },
+        {
+          "heading": "資料依據狀態資料狀態良好",
+          "gap": 12
+        },
+        {
+          "heading": "專案脈絡",
+          "gap": 12
+        },
+        {
+          "heading": "專案設定",
+          "gap": 12
+        }
+      ],
       "tabs": 16,
       "ask": 16,
       "block": 16,
@@ -333,6 +729,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [],
       "tabs": 16,
       "ask": 16,
       "block": 16,
@@ -350,6 +751,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [],
       "tabs": 16,
       "ask": 16,
       "block": 16,
@@ -367,6 +773,10 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "報價",
+      "h1Count": 1,
+      "tabsTop": 262.59375,
+      "headingGaps": [],
       "tabs": 16,
       "block": 16,
       "headerBeforeTabs": true
@@ -383,6 +793,40 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "工作區設定",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "報價文件資料",
+          "gap": 12
+        },
+        {
+          "heading": "AI 偏好設定",
+          "gap": 12
+        }
+      ],
+      "block": 16,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "manager",
+    "width": 390,
+    "path": "/zh-TW/projects/PRJ-XINYI-026/compare",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/PRJ-XINYI-026/compare",
+    "file": "manager-zh-TW-6-390.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 16,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [],
+      "tabs": 16,
+      "ask": 16,
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -398,6 +842,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 761,
+      "titleText": "登入",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 761,
       "headerBeforeTabs": true
     }
@@ -413,6 +860,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 761,
+      "titleText": "登入",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 761,
       "headerBeforeTabs": true
     }
@@ -428,6 +878,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 761,
+      "titleText": "無法進入",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 761,
       "headerBeforeTabs": true
     }
@@ -443,6 +896,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 761,
+      "titleText": "登入",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 761,
       "headerBeforeTabs": true
     }
@@ -458,6 +914,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "範本",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -473,6 +932,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "成員",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -488,6 +950,22 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "今天有哪些事需要您？",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "今天需要您決定6 項",
+          "gap": 12
+        },
+        {
+          "heading": "各階段專案",
+          "gap": 12
+        },
+        {
+          "heading": "從結案專案學到的經驗",
+          "gap": 12
+        }
+      ],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -503,6 +981,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "找不到頁面",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -518,6 +999,22 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "今天有哪些事需要您？",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "今天需要您決定6 項",
+          "gap": 12
+        },
+        {
+          "heading": "各階段專案",
+          "gap": 12
+        },
+        {
+          "heading": "從結案專案學到的經驗",
+          "gap": 12
+        }
+      ],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -533,6 +1030,22 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "今天有哪些事需要您？",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "今天需要您決定6 項",
+          "gap": 12
+        },
+        {
+          "heading": "各階段專案",
+          "gap": 12
+        },
+        {
+          "heading": "從結案專案學到的經驗",
+          "gap": 12
+        }
+      ],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -548,6 +1061,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 829,
+      "titleText": "StrideBrain 受邀體驗",
+      "h1Count": 1,
+      "headingGaps": [],
       "headerBeforeTabs": true
     }
   },
@@ -562,6 +1078,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "知識庫",
+      "h1Count": 1,
+      "headingGaps": [],
       "headerBeforeTabs": true
     }
   },
@@ -576,6 +1095,14 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "全部待決事項",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "今天需要您決定6 項",
+          "gap": 12
+        }
+      ],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -591,6 +1118,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "客戶服務",
+      "h1Count": 1,
+      "headingGaps": [],
       "headerBeforeTabs": true
     }
   },
@@ -605,6 +1135,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "AI 與您的資料",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -620,6 +1153,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "專案",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -635,6 +1171,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "新增專案",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -650,6 +1189,10 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "報價",
+      "h1Count": 1,
+      "tabsTop": 217.59375,
+      "headingGaps": [],
       "tabs": 288,
       "block": 288,
       "headerBeforeTabs": true
@@ -666,6 +1209,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "客戶",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -681,6 +1227,10 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "價格表",
+      "h1Count": 1,
+      "tabsTop": 217.59375,
+      "headingGaps": [],
       "tabs": 288,
       "block": 288,
       "headerBeforeTabs": true
@@ -697,6 +1247,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
       "tabs": 288,
       "ask": 288,
       "block": 288,
@@ -706,14 +1261,30 @@
   {
     "role": "owner",
     "width": 1920,
-    "path": "/zh-TW/clients/CLIENT-dc1dcc85-3550-4a35-aff3-e5dc7c5a57af",
+    "path": "/zh-TW/clients/CLIENT-61370114-ab52-4129-9245-0a8ad1f196b7",
     "status": 200,
-    "finalUrl": "/zh-TW/clients/CLIENT-dc1dcc85-3550-4a35-aff3-e5dc7c5a57af",
+    "finalUrl": "/zh-TW/clients/CLIENT-61370114-ab52-4129-9245-0a8ad1f196b7",
     "file": "owner-zh-TW-21-1920.png",
     "metrics": {
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "Synthetic client",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "客戶資料",
+          "gap": 12
+        },
+        {
+          "heading": "專案",
+          "gap": 12
+        },
+        {
+          "heading": "報價",
+          "gap": 12
+        }
+      ],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -729,6 +1300,22 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "工作區設定",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "報價文件資料",
+          "gap": 12
+        },
+        {
+          "heading": "事務所清單",
+          "gap": 12
+        },
+        {
+          "heading": "AI 偏好設定",
+          "gap": 12
+        }
+      ],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -744,6 +1331,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "找不到頁面",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 288,
       "headerBeforeTabs": true
     }
@@ -759,6 +1349,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
       "tabs": 288,
       "ask": 288,
       "block": 288,
@@ -776,6 +1371,32 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [
+        {
+          "heading": "目前商務狀況",
+          "gap": 12
+        },
+        {
+          "heading": "需要留意的事項",
+          "gap": 12
+        },
+        {
+          "heading": "資料依據狀態資料狀態良好",
+          "gap": 12
+        },
+        {
+          "heading": "專案脈絡",
+          "gap": 12
+        },
+        {
+          "heading": "專案設定",
+          "gap": 12
+        }
+      ],
       "tabs": 288,
       "ask": 288,
       "block": 288,
@@ -793,6 +1414,120 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
+      "tabs": 288,
+      "ask": 288,
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "owner",
+    "width": 1440,
+    "path": "/zh-TW/projects/PRJ-XINYI-026",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/PRJ-XINYI-026",
+    "file": "owner-zh-TW-0-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [
+        {
+          "heading": "目前商務狀況",
+          "gap": 12
+        },
+        {
+          "heading": "需要留意的事項",
+          "gap": 12
+        },
+        {
+          "heading": "資料依據狀態資料狀態良好",
+          "gap": 12
+        },
+        {
+          "heading": "專案脈絡",
+          "gap": 12
+        },
+        {
+          "heading": "專案設定",
+          "gap": 12
+        }
+      ],
+      "tabs": 288,
+      "ask": 288,
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "owner",
+    "width": 1440,
+    "path": "/zh-TW/projects/PRJ-XINYI-026/quote",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/PRJ-XINYI-026/quote",
+    "file": "owner-zh-TW-1-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
+      "tabs": 288,
+      "ask": 288,
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "owner",
+    "width": 1440,
+    "path": "/zh-TW/projects/PRJ-XINYI-026/actions",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/PRJ-XINYI-026/actions",
+    "file": "owner-zh-TW-2-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
+      "tabs": 288,
+      "ask": 288,
+      "block": 288,
+      "headerBeforeTabs": true
+    }
+  },
+  {
+    "role": "owner",
+    "width": 1440,
+    "path": "/zh-TW/projects/PRJ-XINYI-026/compare",
+    "status": 200,
+    "finalUrl": "/zh-TW/projects/PRJ-XINYI-026/compare",
+    "file": "owner-zh-TW-3-1440.png",
+    "metrics": {
+      "overflow": false,
+      "overflowingBlocks": [],
+      "title": 288,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 286.5,
+      "askTop": 210.5,
+      "headingGaps": [],
       "tabs": 288,
       "ask": 288,
       "block": 288,
@@ -810,6 +1545,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "登入",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -825,6 +1563,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "登入",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -840,6 +1581,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "無法進入",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -855,6 +1599,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "登入",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -870,6 +1617,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "範本",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -885,6 +1635,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "成員",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -900,6 +1653,22 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "今天有哪些事需要您？",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "今天需要您決定6 項",
+          "gap": 12
+        },
+        {
+          "heading": "各階段專案",
+          "gap": 12
+        },
+        {
+          "heading": "從結案專案學到的經驗",
+          "gap": 12
+        }
+      ],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -915,6 +1684,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "找不到頁面",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -930,6 +1702,22 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "今天有哪些事需要您？",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "今天需要您決定6 項",
+          "gap": 12
+        },
+        {
+          "heading": "各階段專案",
+          "gap": 12
+        },
+        {
+          "heading": "從結案專案學到的經驗",
+          "gap": 12
+        }
+      ],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -945,6 +1733,22 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "今天有哪些事需要您？",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "今天需要您決定6 項",
+          "gap": 12
+        },
+        {
+          "heading": "各階段專案",
+          "gap": 12
+        },
+        {
+          "heading": "從結案專案學到的經驗",
+          "gap": 12
+        }
+      ],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -960,6 +1764,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 37,
+      "titleText": "StrideBrain 受邀體驗",
+      "h1Count": 1,
+      "headingGaps": [],
       "headerBeforeTabs": true
     }
   },
@@ -974,6 +1781,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "知識庫",
+      "h1Count": 1,
+      "headingGaps": [],
       "headerBeforeTabs": true
     }
   },
@@ -988,6 +1798,14 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "全部待決事項",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "今天需要您決定6 項",
+          "gap": 12
+        }
+      ],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -1003,6 +1821,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "客戶服務",
+      "h1Count": 1,
+      "headingGaps": [],
       "headerBeforeTabs": true
     }
   },
@@ -1017,6 +1838,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "AI 與您的資料",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -1032,6 +1856,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "專案",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -1047,6 +1874,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "新增專案",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -1062,6 +1892,10 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "報價",
+      "h1Count": 1,
+      "tabsTop": 262.59375,
+      "headingGaps": [],
       "tabs": 16,
       "block": 16,
       "headerBeforeTabs": true
@@ -1078,6 +1912,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "客戶",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -1093,6 +1930,10 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "價格表",
+      "h1Count": 1,
+      "tabsTop": 262.59375,
+      "headingGaps": [],
       "tabs": 16,
       "block": 16,
       "headerBeforeTabs": true
@@ -1109,6 +1950,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [],
       "tabs": 16,
       "ask": 16,
       "block": 16,
@@ -1118,14 +1964,30 @@
   {
     "role": "owner",
     "width": 390,
-    "path": "/zh-TW/clients/CLIENT-dc1dcc85-3550-4a35-aff3-e5dc7c5a57af",
+    "path": "/zh-TW/clients/CLIENT-61370114-ab52-4129-9245-0a8ad1f196b7",
     "status": 200,
-    "finalUrl": "/zh-TW/clients/CLIENT-dc1dcc85-3550-4a35-aff3-e5dc7c5a57af",
+    "finalUrl": "/zh-TW/clients/CLIENT-61370114-ab52-4129-9245-0a8ad1f196b7",
     "file": "owner-zh-TW-21-390.png",
     "metrics": {
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "Synthetic client",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "客戶資料",
+          "gap": 12
+        },
+        {
+          "heading": "專案",
+          "gap": 12
+        },
+        {
+          "heading": "報價",
+          "gap": 12
+        }
+      ],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -1141,6 +2003,22 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "工作區設定",
+      "h1Count": 1,
+      "headingGaps": [
+        {
+          "heading": "報價文件資料",
+          "gap": 12
+        },
+        {
+          "heading": "事務所清單",
+          "gap": 12
+        },
+        {
+          "heading": "AI 偏好設定",
+          "gap": 12
+        }
+      ],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -1156,6 +2034,9 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "找不到頁面",
+      "h1Count": 1,
+      "headingGaps": [],
       "block": 16,
       "headerBeforeTabs": true
     }
@@ -1171,6 +2052,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [],
       "tabs": 16,
       "ask": 16,
       "block": 16,
@@ -1188,6 +2074,32 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [
+        {
+          "heading": "目前商務狀況",
+          "gap": 12
+        },
+        {
+          "heading": "需要留意的事項",
+          "gap": 12
+        },
+        {
+          "heading": "資料依據狀態資料狀態良好",
+          "gap": 12
+        },
+        {
+          "heading": "專案脈絡",
+          "gap": 12
+        },
+        {
+          "heading": "專案設定",
+          "gap": 12
+        }
+      ],
       "tabs": 16,
       "ask": 16,
       "block": 16,
@@ -1205,6 +2117,11 @@
       "overflow": false,
       "overflowingBlocks": [],
       "title": 16,
+      "titleText": "信義旗艦店裝修 報價 資料已過期",
+      "h1Count": 1,
+      "tabsTop": 331.5,
+      "askTop": 255.5,
+      "headingGaps": [],
       "tabs": 16,
       "ask": 16,
       "block": 16,

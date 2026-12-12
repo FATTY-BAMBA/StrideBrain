@@ -1,9 +1,8 @@
+import { workspaceStateCopies } from "@/modules/localization/workspace-state-copy";
 import type { CompanyWords } from "@/modules/localization/company-copy";
 import { artworkApproval, fieldLabel } from "@/modules/trade-templates/domain/template";
-import { templateStageGroups } from "@/modules/projects/domain/stage-groups";
 import { formatMoney } from "@/modules/finance/format-money";
-import { getValueCopy, stageLabel, warningLabel } from "@/modules/demo-value/copy";
-import { workspaceStateCopies } from "@/modules/localization/workspace-state-copy";
+import { getValueCopy, warningLabel } from "@/modules/demo-value/copy";
 import { getFinancialCopy } from "@/modules/localization/financial-copy";
 import { projectLocationLabel } from "@/modules/localization/project-context";
 import type { Route } from "next";
@@ -18,7 +17,6 @@ import type { Locale } from "@/modules/localization/config";
 import { getInternalReviewCopy } from "@/modules/internal-review-experience/copy";
 import { projectActionsHref } from "@/modules/internal-review-experience/route-state";
 
-import { PageHeader } from "@/components/ui/page-header";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Table, NameCell } from "@/components/ui/table";
 import { FactsList } from "@/components/ui/facts-list";
@@ -114,9 +112,6 @@ export function ProjectWorkspaceOverview({
   locale,
   workspace,
 }: ProjectWorkspaceOverviewProps) {
-  const stageGroups = templateStageGroups({
-    ...(workspace.project.template ? { tradeTemplate: workspace.project.template } : {}),
-  });
   const labels = words((locale: Locale) => copy[locale], locale);
   const fieldName = (key: string, fallback: string) => {
     const f = workspace.project.template?.fields.find((f) => f.key === key);
@@ -131,30 +126,13 @@ export function ProjectWorkspaceOverview({
 
   return (
     <div className={styles.page}>
-      <PageHeader
-        context={workspace.project.subtypeName}
-        badge={
-          <>
-            <span className={`${ui.badge} ${ui.draft}`}>
-              {stageGroups.find((group) =>
-                (group.stages as readonly string[]).includes(workspace.project.stage),
-              )?.[locale] ?? stageLabel(locale, workspace.project.stage)}
-            </span>{" "}
-            <span className={`${ui.badge} ${workspace.state === "STALE" ? ui.issued : ui.draft}`}>
-              {workspaceStateCopies[locale].workspace[workspace.state]}
-            </span>
-          </>
-        }
-        title={workspace.project.name.display}
-        description={workspace.project.clientName.display}
-        actions={
-          workspace.permissions.canRunComparison ? (
-            <Link className={`${ui.button} ${ui.primary}`} href={comparisonUrl}>
-              {valueCopy.compare} →
-            </Link>
-          ) : null
-        }
-      />
+      {workspace.permissions.canRunComparison ? (
+        <div className={ui.tabActions}>
+          <Link className={`${ui.button} ${ui.primary}`} href={comparisonUrl}>
+            {valueCopy.compare} →
+          </Link>
+        </div>
+      ) : null}
       <FactsList
         rows={[
           ...(workspace.project.location.city
@@ -236,12 +214,15 @@ export function ProjectWorkspaceOverview({
       {!printing && (
         <section className={styles.grid}>
           <article className={styles.panel}>
-            <div className={styles.panelHeader}>
-              <SectionHeading>{labels.evidence}</SectionHeading>
-              <span className={styles.status}>
-                {workspaceStateCopies[locale].evidence[workspace.evidenceHealth.state]}
-              </span>
-            </div>
+            <SectionHeading
+              actions={
+                <span className={styles.status}>
+                  {workspaceStateCopies[locale].evidence[workspace.evidenceHealth.state]}
+                </span>
+              }
+            >
+              {labels.evidence}
+            </SectionHeading>
             <FactsList
               rows={[
                 {
@@ -273,9 +254,7 @@ export function ProjectWorkspaceOverview({
           </article>
 
           <article className={styles.panel}>
-            <div className={styles.panelHeader}>
-              <SectionHeading>{labels.projectContext}</SectionHeading>
-            </div>
+            <SectionHeading>{labels.projectContext}</SectionHeading>
             <FactsList
               rows={[
                 ...(!workspace.project.template ||
@@ -323,11 +302,7 @@ export function ProjectWorkspaceOverview({
 
       {workspace.openActions.length > 0 ? (
         <section className={styles.panel} aria-labelledby="workspace-actions-title">
-          <div className={styles.panelHeader}>
-            <SectionHeading id="workspace-actions-title">
-              {actionCopy.overviewActions}
-            </SectionHeading>
-          </div>
+          <SectionHeading id="workspace-actions-title">{actionCopy.overviewActions}</SectionHeading>
           <Table
             caption={actionCopy.overviewActions}
             headings={[{ label: actionCopy.actionsTitle }, { label: actionCopy.dueDate }]}

@@ -196,7 +196,7 @@ export function ArtworkPanel({
   }
   const current = view.versions.find((v) => v.approved);
   return (
-    <section className={ui.page} aria-labelledby="artwork-title">
+    <section className={`${ui.page} ${ui.listPage}`} aria-labelledby="artwork-title">
       <SectionHeading id="artwork-title">{text.title}</SectionHeading>
       <div className={`${styles.statuses} ${ui.panel} ${ui.panelBody}`}>
         <div>

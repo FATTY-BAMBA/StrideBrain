@@ -1,6 +1,7 @@
 import {
   PageHeaderActionsSlot,
-  PageHeaderNavigationSlot,
+  PageHeaderFrame,
+  PageHeaderTitle,
   PageHeaderContextSlot,
 } from "./page-header-slots";
 import type { ReactNode } from "react";
@@ -12,8 +13,10 @@ export function PageHeader({
   description,
   actions,
   display = false,
+  actionRow = false,
   badge,
 }: {
+  actionRow?: boolean;
   badge?: ReactNode;
   display?: boolean;
   id?: string;
@@ -24,24 +27,20 @@ export function PageHeader({
 }) {
   return (
     <>
-      <header className={styles.header}>
+      <PageHeaderFrame>
         <div className={styles.headerText}>
-          <p className={styles.context}>
-            <PageHeaderContextSlot>{context}</PageHeaderContextSlot>
-          </p>
-          <h1
+          <PageHeaderContextSlot>{context}</PageHeaderContextSlot>
+          <PageHeaderTitle
             id={id}
-            tabIndex={id ? -1 : undefined}
             className={`${styles.title} ${display ? styles.displayTitle : ""}`}
           >
             {title}
             {badge ? <> {badge}</> : null}
-          </h1>
+          </PageHeaderTitle>
           {description ? <p className={styles.description}>{description}</p> : null}
         </div>
-        <PageHeaderActionsSlot>{actions}</PageHeaderActionsSlot>
-      </header>
-      <PageHeaderNavigationSlot />
+        <PageHeaderActionsSlot ownRow={actionRow}>{actions}</PageHeaderActionsSlot>
+      </PageHeaderFrame>
     </>
   );
 }
