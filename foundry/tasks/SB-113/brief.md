@@ -18,5 +18,8 @@ No data, permission, calculation, route, schema, fixture, palette, font or
 dependency changes. No page redesigns. Preserve keyboard access, focus ring,
 contrast and no-JavaScript list behavior. No paid evaluation or hosted work.
 
-Clarification pending: does the standalone identity frame retain its centred
-480px sheet as an exception to the new 720px form width and left-edge rule?
+Owner answer 7653643983 confirms the standalone IdentityFrame screens retain
+centred 480px Paper sheets and shadow, using --identity-width. The new 720px
+--form-width applies inside the workspace. The left-edge rule applies only to
+the workspace shell; /preview layout is unchanged. Add an unchanged sign-in
+screenshot at 1920px beside the six alignment views.

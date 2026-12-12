@@ -37,7 +37,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       locale === "en" ? ["Team & access", "Data connections"] : ["團隊與存取權限", "資料連結"];
     return (
       <FoundationPage
-        eyebrow={catalog["nav.settings"]}
+        eyebrow={locale === "en" ? "Workspace" : "工作區"}
         title={catalog["settings.title"]}
         description={catalog["settings.description"]}
       >

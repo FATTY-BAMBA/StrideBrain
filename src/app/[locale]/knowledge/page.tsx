@@ -14,7 +14,7 @@ export default async function KnowledgePage({ params }: { params: Promise<{ loca
     const c = words(assistantCopy, locale);
     return (
       <FoundationPage
-        eyebrow={c.planned}
+        eyebrow={locale === "en" ? "Workspace" : "工作區"}
         title={c.knowledge}
         description={c.knowledgeDescription}
       />

@@ -1,4 +1,5 @@
 "use client";
+import { useJobConversation } from "./job-chat-state";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { templateCopy, type TradeTemplate } from "@/modules/trade-templates/domain/template";
@@ -63,7 +64,10 @@ function HomeChatSession({
     formRef = useRef<HTMLFormElement>(null),
     threadRef = useRef<HTMLDivElement>(null);
   const [openDraft, setOpenDraft] = useState<string | null>(null);
-  const [state, action, asking] = useActionState(askHomeAction, initialHomeChatState);
+  const localReply = useActionState(askHomeAction, initialHomeChatState);
+  const sharedConversation = useJobConversation();
+  const conversation = projectKey ? sharedConversation : null;
+  const [state, action, asking] = conversation?.reply ?? localReply;
   const [drafting, startDraft] = useTransition();
   const [resending, startResend] = useTransition();
   const pending = asking || drafting || resending;
@@ -265,6 +269,7 @@ function HomeChatSession({
                         const field = form?.elements.namedItem("message");
                         if (field instanceof HTMLTextAreaElement) {
                           field.value = question;
+                          conversation?.setMessage(question);
                           form?.requestSubmit();
                         }
                       }}
@@ -368,6 +373,13 @@ function HomeChatSession({
           </p>
         )}
         <textarea
+          {...(conversation
+            ? {
+                defaultValue: conversation.message,
+                onChange: (event: React.ChangeEvent<HTMLTextAreaElement>) =>
+                  conversation.setMessage(event.target.value),
+              }
+            : {})}
           id={`${id}-message`}
           name="message"
           placeholder={
@@ -415,6 +427,7 @@ function HomeChatSession({
                     const field = form?.elements.namedItem("message");
                     if (field instanceof HTMLTextAreaElement) {
                       field.value = question;
+                      conversation?.setMessage(question);
                       form?.requestSubmit();
                     }
                   }}

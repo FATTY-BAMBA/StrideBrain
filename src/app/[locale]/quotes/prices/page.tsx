@@ -47,8 +47,12 @@ export default async function PricesPage({
     const href = (page: number) =>
       `/${locale}/quotes/prices?${new URLSearchParams({ page: String(page), search: typeof term === "string" ? term : "" })}` as Route;
     return (
-      <div className={ui.page}>
-        <PageHeader context={c.quotes} title={c.title} description={c.description} />
+      <div className={`${ui.page} ${ui.listPage}`}>
+        <PageHeader
+          context={locale === "en" ? "Workspace" : "工作區"}
+          title={c.title}
+          description={c.description}
+        />
         <QuoteListNav words={words} locale={locale} active="prices" canReadPrices />
         <FilterForm loadingLabel={c.loading}>
           <Field
@@ -58,7 +62,7 @@ export default async function PricesPage({
             maxLength={500}
             defaultValue={typeof term === "string" ? term : ""}
           />
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="secondary">
             {c.searchAction}
           </Button>
         </FilterForm>

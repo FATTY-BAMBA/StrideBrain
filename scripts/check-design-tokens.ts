@@ -31,6 +31,19 @@ export function checkDesignTokens(directory = root): string[] {
     }
   }
   visit(join(directory, "src"));
+  const tokens = new Map(
+    declarations(readFileSync(join(directory, tokenFile), "utf8")).map(({ property, value }) => [
+      property,
+      value,
+    ]),
+  );
+  for (const [name, value] of [
+    ["--list-width", "1280px"],
+    ["--form-width", "720px"],
+    ["--identity-width", "480px"],
+  ]) {
+    if (tokens.get(name!) !== value) errors.push(`${tokenFile}: ${name} must be ${value}.`);
+  }
   return errors;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

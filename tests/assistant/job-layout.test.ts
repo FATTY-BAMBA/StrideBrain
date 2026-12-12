@@ -9,6 +9,7 @@ import { projectNavigation, projectSurfaceHref } from "@/modules/navigation/proj
 import type { Locale } from "@/modules/localization/config";
 import styles from "@/components/assistant/job-chat-panel.module.css";
 import ui from "@/components/ui/ui.module.css";
+import { PageHeader } from "@/components/ui/page-header";
 const boundary = vi.hoisted(() => ({
   path: "",
   context: vi.fn(),
@@ -51,7 +52,13 @@ vi.mock("@/lib/server/internal-review-services", () => ({
   createInternalReviewServices: () => ({ listProjectActions: boundary.actions }),
 }));
 vi.mock("@/components/projects/project-workspace-overview", () => ({
-  ProjectWorkspaceOverview: () => createElement("p", {}, "Available overview"),
+  ProjectWorkspaceOverview: () =>
+    createElement(
+      "section",
+      {},
+      createElement(PageHeader, { context: "Project", title: "Available overview" }),
+      createElement("p", {}, "Overview facts"),
+    ),
 }));
 vi.mock("@/app/[locale]/home-chat-actions", () => ({ askHomeAction: vi.fn() }));
 vi.mock("@/app/[locale]/job-draft-actions", () => ({ draftJobFromHome: vi.fn() }));
@@ -92,7 +99,7 @@ async function composed(locale: Locale, child: ReactNode) {
   return host;
 }
 it.each(["en", "zh-TW"] as const)(
-  "places the single nav and bar together before each of the four page bodies (%s)",
+  "places the single header action before the single nav on each of the four page bodies (%s)",
   async (locale) => {
     for (const tab of projectNavigation) {
       boundary.path = projectSurfaceHref(locale, "J", tab);
@@ -103,17 +110,18 @@ it.each(["en", "zh-TW"] as const)(
       expect(
         host.querySelectorAll(`nav[aria-label="${nav.getAttribute("aria-label")}"]`),
       ).toHaveLength(1);
-      const panel = nav.nextElementSibling!;
+      const header = nav.previousElementSibling!;
+      expect(header.tagName).toBe("HEADER");
+      const panel = header.querySelector(`.${styles.panel}`)!;
       expect(panel.getAttribute("aria-label")).toBe(
         locale === "en" ? "Ask about this job" : "詢問這個專案",
       );
       expect(panel.hasAttribute("hidden")).toBe(false);
-      expect(nav.parentElement).toBe(panel.parentElement);
-      expect(nav.parentElement?.className).toBe(styles.navigation);
-      const body = nav.parentElement!.nextElementSibling!;
-      expect(body.className).toBe(styles.body);
+      expect(header.contains(panel)).toBe(true);
+      const body = nav.closest(`.${styles.body}`)!;
+      expect(body).not.toBeNull();
       expect(body.firstElementChild).not.toBeNull();
-      expect(body.querySelector("nav[aria-label]")).toBeNull();
+      expect(body.querySelectorAll("nav[aria-label]")).toHaveLength(1);
       expect(nav.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe(boundary.path);
       expect(host.querySelectorAll('textarea[name="message"]')).toHaveLength(1);
       expect(panel.querySelector("button")?.getAttribute("aria-expanded")).toBe("false");
@@ -140,19 +148,14 @@ function rule(path: string, selector: string) {
   return declaration;
 }
 it.each([false, true])(
-  "keeps the 16px panel gap and shared column independent of stylesheet order (ui last: %s)",
+  "keeps the left-aligned shared column independent of stylesheet order (ui last: %s)",
   async (uiLast) => {
     boundary.path = "/en/projects/J";
-    const panelCss = "src/components/assistant/job-chat-panel.module.css";
-    const navRule = rule(panelCss, "navigation");
-    const bodyRule = rule(panelCss, "body");
-    for (const column of [navRule, bodyRule]) {
-      expect(column).toMatch(/width:\s*min\(100%, var\(--page-width\)\)/);
-      expect(column).toMatch(/margin-inline:\s*auto/);
-    }
-    // Only width containment changes the older page bodies.
+    const bodyRule = rule("src/components/assistant/job-chat-panel.module.css", "body");
+    expect(bodyRule).toMatch(/width:\s*min\(100%, var\(--list-width\)\)/);
+    expect(bodyRule).toMatch(/margin-inline:\s*0/);
     expect(bodyRule).not.toMatch(/(?:font|gap|padding|line-height):/);
-    const panelRules = `.${styles.navigation} {${navRule}} .${styles.body} {${bodyRule}}`;
+    const panelRules = `.${styles.body} {${bodyRule}}`;
     const uiRule = `.${ui.page} {${rule("src/components/ui/ui.module.css", "page")}}`;
     const tokens = readFileSync("src/styles/tokens.css", "utf8");
     const sheet = document.createElement("style");
@@ -163,11 +166,10 @@ it.each([false, true])(
     document.head.append(sheet);
     document.body.append(host);
     try {
-      const nav = host.querySelector<HTMLElement>(`.${styles.navigation}`)!;
-      expect(nav.classList.contains(ui.page!)).toBe(false);
-      expect(getComputedStyle(nav).display).toBe("grid");
-      expect(getComputedStyle(nav).gap).toBe("16px");
-      expect(tokens).toMatch(/--space-16:\s*16px/);
+      const body = host.querySelector<HTMLElement>(`.${styles.body}`)!;
+      expect(body.classList.contains(ui.page!)).toBe(false);
+      expect(parseFloat(getComputedStyle(body).marginInline)).toBe(0);
+      expect(tokens).toMatch(/--list-width:\s*1280px/);
       expect(tokens).toMatch(/--page-width:\s*1120px/);
     } finally {
       host.remove();

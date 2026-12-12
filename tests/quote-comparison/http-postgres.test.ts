@@ -1,3 +1,4 @@
+import { oneLookBrowser } from "../design/one-look-browser";
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 import { localSignInMail, realShellBrowser } from "../sign-in/real-shell-browser";
@@ -315,6 +316,34 @@ suite("private quote routes through a running Next HTTP server", () => {
       await startServer();
     }
   }, 180_000);
+  it("applies the shared frame at desktop and phone widths, preserving identity, keyboard and native GET lists", async () => {
+    await stopServer();
+    await startServer("both");
+    const sessions = new DemoSessionService(
+      new PrismaDemoSessionRepository(getPrismaClient() as unknown as PrismaDemoSessionDatabase),
+      secret,
+    );
+    const manager = (await sessions.issueForMembership("membership_horizon_mei", {
+      locale: "zh-TW",
+      ttlSeconds: 3600,
+    }))!.setCookie.split(";")[0]!;
+    const client = await getPrismaClient().client.findFirstOrThrow({
+      where: { organizationId: "org_horizon" },
+    });
+    const browser = await chromium.launch({ headless: true });
+    try {
+      await oneLookBrowser(
+        browser,
+        origin,
+        { print: printCookie, manager, owner: ownerCookie },
+        client.businessKey,
+      );
+    } finally {
+      await browser.close();
+      await stopServer();
+      await startServer();
+    }
+  }, 300_000);
   it("returns identical 404 pages without job tabs for unknown, unassigned and foreign jobs on every tab", async () => {
     const otherJob = await getPrismaClient().project.findFirstOrThrow({
       where: { organizationId: { not: "org_horizon" } },

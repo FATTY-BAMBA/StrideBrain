@@ -1,6 +1,7 @@
 "use client";
 import {
   createContext,
+  useActionState,
   useContext,
   useEffect,
   useState,
@@ -9,16 +10,34 @@ import {
   type SetStateAction,
 } from "react";
 
+import { askHomeAction } from "@/app/[locale]/home-chat-actions";
+import { initialHomeChatState } from "@/modules/home-intelligence/chat-contracts";
+
+const JobConversation = createContext<ReturnType<typeof useJobConversationState> | null>(null);
+function useJobConversationState() {
+  const [message, setMessage] = useState("");
+  const reply = useActionState(async (state: typeof initialHomeChatState, data: FormData) => {
+    const result = await askHomeAction(state, data);
+    setMessage("");
+    return result;
+  }, initialHomeChatState);
+  return { reply, message, setMessage };
+}
+export const useJobConversation = () => useContext(JobConversation);
+
 const QuoteUnsaved = createContext(false);
 const SetQuoteUnsaved = createContext<Dispatch<SetStateAction<boolean>> | null>(null);
 
-/** Ephemeral UI state for this job layout; no quote content or browser storage. */
+/** In-memory conversation and unsaved flag; the layout resets this boundary on identity changes. */
 export function JobChatStateProvider({ children }: { children: ReactNode }) {
   const [unsaved, setUnsaved] = useState(false);
+  const conversation = useJobConversationState();
   return (
-    <SetQuoteUnsaved value={setUnsaved}>
-      <QuoteUnsaved value={unsaved}>{children}</QuoteUnsaved>
-    </SetQuoteUnsaved>
+    <JobConversation value={conversation}>
+      <SetQuoteUnsaved value={setUnsaved}>
+        <QuoteUnsaved value={unsaved}>{children}</QuoteUnsaved>
+      </SetQuoteUnsaved>
+    </JobConversation>
   );
 }
 

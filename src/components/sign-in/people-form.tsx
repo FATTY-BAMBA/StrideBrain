@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { navigateIdentity } from "./navigate-identity";
@@ -484,7 +485,7 @@ export function PeopleList({
     <>
       <PageHeader
         title={c.title}
-        context={locale === "en" ? "Settings" : "設定"}
+        context={<Link href={`/${locale}/settings`}>{locale === "en" ? "Settings" : "設定"}</Link>}
         actions={
           <Button variant="primary" onClick={() => setSelected("invite")}>
             {c.invite}

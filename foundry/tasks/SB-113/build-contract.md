@@ -1,10 +1,10 @@
 # Build contract — Part 1
 
-Status: early draft; application implementation has not started.
+Status: Part 1 locally verified; draft review and Product Director hosted acceptance pending.
 
 ## Delivery
 
-1. Resolve the standalone identity-sheet question in the PR thread.
+1. Apply confirmed owner answer 7653643983: identity-width 480px, centred; workspace form-width 720px; preview unchanged.
 2. Implement issue sections 1–7 in shared components and tokens, applying the
    owner-confirmed one-left-edge rule. Update the size-token gate without weakening it.
 3. Update affected DESIGN_SYSTEM.md rules in the same PR; do not document Part 2

@@ -1,4 +1,7 @@
 "use client";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { Panel } from "@/components/ui/panel";
+import ui from "@/components/ui/ui.module.css";
 import { labelColon } from "@/modules/localization/punctuation";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
@@ -39,87 +42,98 @@ export function ClientDetailsForm({
     note: 4000,
   };
   return (
-    <section className="records-panel">
-      <h2>{c.details}</h2>
-      <p>
-        {c.reference}
-        {labelColon(locale)}
-        {client.businessKey}
-      </p>
-      {!canEdit && <p>{c.readonly}</p>}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          start(async () => {
-            const input = {
-              ...Object.fromEntries(CLIENT_DETAIL_FIELDS.map((field) => [field, values[field]])),
-              businessKey: client.businessKey,
-              expectedUpdatedAt: values.updatedAt,
-              idempotencyKey: key,
-            };
-            const result = await updateClientAction(locale, input);
-            setMessage(c[result.kind]);
-            setErrors(result.kind === "INVALID" ? result.errors : {});
-            if (result.kind === "SAVED") {
-              setValues((v) => ({ ...v, updatedAt: result.updatedAt }));
-              setKey(crypto.randomUUID());
-            }
-          });
-        }}
-        aria-busy={pending}
-      >
-        <div className="records-fields">
-          {CLIENT_DETAIL_FIELDS.map((field) => {
-            const optional = !["nameEn", "nameZhTw", "clientType"].includes(field);
-            const common = {
-              id: `client-${field}`,
-              name: field,
-              value: values[field],
-              disabled: pending || !canEdit,
-              "aria-invalid": !!errors[field],
-              "aria-describedby": errors[field] ? `client-error-${field}` : undefined,
-              onChange: (e: { target: { value: string } }) =>
-                setValues((v) => ({ ...v, [field]: e.target.value })),
-            };
-            return (
-              <div key={field}>
-                <label htmlFor={common.id}>
-                  {c[field]}
-                  {optional ? (locale === "zh-TW" ? `（${c.optional}）` : ` (${c.optional})`) : ""}
-                </label>
-                {field === "clientType" ? (
-                  <select {...common}>
-                    {clientTypes
-                      .filter((type) => type.active || type.key === client.clientType)
-                      .map((type) => (
-                        <option key={type.key} value={type.key}>
-                          {firmEntryLabel(clientTypes, type.key, locale)}
-                        </option>
-                      ))}
-                  </select>
-                ) : field === "address" || field === "note" ? (
-                  <textarea {...common} maxLength={limits[field]} />
-                ) : (
-                  <input
-                    {...common}
-                    required={!optional}
-                    type={field === "email" ? "email" : "text"}
-                    inputMode={field === "taxId" ? "numeric" : undefined}
-                    maxLength={limits[field]}
-                  />
-                )}
-                {errors[field] && (
-                  <small id={`client-error-${field}`} role="alert">
-                    {field === "taxId" ? c.taxError : c[errors[field]!]}
-                  </small>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        {message && <p role="status">{message}</p>}
-        {canEdit && <button disabled={pending}>{pending ? c.saving : c.save}</button>}
-      </form>
+    <section className={ui.formWidth}>
+      <SectionHeading>{c.details}</SectionHeading>
+      <Panel>
+        <p>
+          {c.reference}
+          {labelColon(locale)}
+          {client.businessKey}
+        </p>
+        {!canEdit && <p>{c.readonly}</p>}
+        <form
+          className={ui.formWidth}
+          onSubmit={(e) => {
+            e.preventDefault();
+            start(async () => {
+              const input = {
+                ...Object.fromEntries(CLIENT_DETAIL_FIELDS.map((field) => [field, values[field]])),
+                businessKey: client.businessKey,
+                expectedUpdatedAt: values.updatedAt,
+                idempotencyKey: key,
+              };
+              const result = await updateClientAction(locale, input);
+              setMessage(c[result.kind]);
+              setErrors(result.kind === "INVALID" ? result.errors : {});
+              if (result.kind === "SAVED") {
+                setValues((v) => ({ ...v, updatedAt: result.updatedAt }));
+                setKey(crypto.randomUUID());
+              }
+            });
+          }}
+          aria-busy={pending}
+        >
+          <div className="records-fields">
+            {CLIENT_DETAIL_FIELDS.map((field) => {
+              const optional = !["nameEn", "nameZhTw", "clientType"].includes(field);
+              const common = {
+                id: `client-${field}`,
+                name: field,
+                value: values[field],
+                disabled: pending || !canEdit,
+                "aria-invalid": !!errors[field],
+                "aria-describedby": errors[field] ? `client-error-${field}` : undefined,
+                onChange: (e: { target: { value: string } }) =>
+                  setValues((v) => ({ ...v, [field]: e.target.value })),
+              };
+              return (
+                <div key={field}>
+                  <label htmlFor={common.id}>
+                    {c[field]}
+                    {optional
+                      ? locale === "zh-TW"
+                        ? `（${c.optional}）`
+                        : ` (${c.optional})`
+                      : ""}
+                  </label>
+                  {field === "clientType" ? (
+                    <select {...common}>
+                      {clientTypes
+                        .filter((type) => type.active || type.key === client.clientType)
+                        .map((type) => (
+                          <option key={type.key} value={type.key}>
+                            {firmEntryLabel(clientTypes, type.key, locale)}
+                          </option>
+                        ))}
+                    </select>
+                  ) : field === "address" || field === "note" ? (
+                    <textarea {...common} maxLength={limits[field]} />
+                  ) : (
+                    <input
+                      {...common}
+                      required={!optional}
+                      type={field === "email" ? "email" : "text"}
+                      inputMode={field === "taxId" ? "numeric" : undefined}
+                      maxLength={limits[field]}
+                    />
+                  )}
+                  {errors[field] && (
+                    <small id={`client-error-${field}`} role="alert">
+                      {field === "taxId" ? c.taxError : c[errors[field]!]}
+                    </small>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {message && <p role="status">{message}</p>}
+          {canEdit && (
+            <button className={`${ui.button} ${ui.primary}`} disabled={pending}>
+              {pending ? c.saving : c.save}
+            </button>
+          )}
+        </form>
+      </Panel>
     </section>
   );
 }

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { PageHeaderSlotsProvider } from "@/components/ui/page-header-slots";
 import { getCompanyWords } from "@/lib/server/company-copy";
 import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
@@ -44,31 +46,39 @@ export default async function JobLayout({
   const context = await resolveServerRuntimeContext(),
     template = tradeTemplate(context?.firmLists);
   return (
-    <JobChatStateProvider key={`${locale}:${projectKey}`}>
-      <div className={styles.navigation}>
-        <ProjectLocalNav
-          locale={locale}
-          projectKey={projectKey}
-          labels={words(getCatalog, locale)}
-          comparisonEnabled={!!template.comparisonType}
-          {...(context?.firmLists?.tradeTemplate
-            ? { jobNoun: locale === "zh-TW" ? template.jobNameZhTw : template.jobNameEn }
-            : {})}
-        />
-        {member && (
-          <JobChatPanel
-            key={member.id}
+    <JobChatStateProvider key={`${locale}:${projectKey}:${member.id}`}>
+      <PageHeaderSlotsProvider
+        context={
+          <Link href={`/${locale}/projects`}>{words(getCatalog, locale)["nav.projects"]}</Link>
+        }
+        navigation={
+          <ProjectLocalNav
             locale={locale}
             projectKey={projectKey}
-            canReadQuote={member.canReadQuote}
-            template={template}
+            labels={words(getCatalog, locale)}
+            comparisonEnabled={!!template.comparisonType}
             {...(context?.firmLists?.tradeTemplate
               ? { jobNoun: locale === "zh-TW" ? template.jobNameZhTw : template.jobNameEn }
               : {})}
           />
-        )}
-      </div>
-      <div className={styles.body}>{children}</div>
+        }
+        action={
+          member && (
+            <JobChatPanel
+              key={member.id}
+              locale={locale}
+              projectKey={projectKey}
+              canReadQuote={member.canReadQuote}
+              template={template}
+              {...(context?.firmLists?.tradeTemplate
+                ? { jobNoun: locale === "zh-TW" ? template.jobNameZhTw : template.jobNameEn }
+                : {})}
+            />
+          )
+        }
+      >
+        <div className={styles.body}>{children}</div>
+      </PageHeaderSlotsProvider>
     </JobChatStateProvider>
   );
 }

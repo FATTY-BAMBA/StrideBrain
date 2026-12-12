@@ -1,4 +1,5 @@
 "use client";
+import ui from "@/components/ui/ui.module.css";
 import { labelColon } from "@/modules/localization/punctuation";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import { useState, useTransition, useId } from "react";
@@ -42,7 +43,7 @@ export function TemplateSettings({
   };
   return (
     <form
-      className={styles.form}
+      className={`${styles.form} ${ui.formWidth} ${ui.panel} ${ui.panelBody}`}
       onSubmit={(event) => {
         event.preventDefault();
         const token = key ?? crypto.randomUUID();
@@ -107,6 +108,7 @@ export function TemplateSettings({
             )}
             <div>
               <button
+                className={`${ui.button} ${ui.secondary}`}
                 type="button"
                 disabled={index === 0}
                 aria-label={`${copy.up}${labelColon(locale)}${fieldLabel(field, locale)}`}
@@ -115,6 +117,7 @@ export function TemplateSettings({
                 {copy.up}
               </button>{" "}
               <button
+                className={`${ui.button} ${ui.secondary}`}
                 type="button"
                 disabled={index === template.fields.length - 1}
                 aria-label={`${copy.down}${labelColon(locale)}${fieldLabel(field, locale)}`}
@@ -152,7 +155,7 @@ export function TemplateSettings({
           </fieldset>
         ))}
         {editable && (
-          <button type="submit" className={styles.primary}>
+          <button className={`${ui.button} ${ui.primary}`} type="submit">
             {pending ? copy.saving : copy.save}
           </button>
         )}

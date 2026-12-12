@@ -1,4 +1,5 @@
 "use client";
+import ui from "@/components/ui/ui.module.css";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { useState, useTransition } from "react";
@@ -33,7 +34,7 @@ export function DraftableNewJob({
     <>
       {enabled ? (
         <form
-          className={styles.draftBox}
+          className={`${styles.draftBox} ${ui.panel} ${ui.panelBody}`}
           action={(data) =>
             start(async () => {
               let next: JobDraftActionState;
@@ -57,7 +58,7 @@ export function DraftableNewJob({
             disabled={pending}
             placeholder={copy.placeholder}
           />
-          <button className={styles.secondary} disabled={pending}>
+          <button className={`${ui.button} ${ui.secondary}`} disabled={pending}>
             {pending ? copy.pending : copy.fill}
           </button>
         </form>

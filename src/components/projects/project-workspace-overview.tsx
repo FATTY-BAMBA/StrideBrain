@@ -132,7 +132,19 @@ export function ProjectWorkspaceOverview({
   return (
     <div className={styles.page}>
       <PageHeader
-        context={`${workspace.project.subtypeName} · ${stageGroups.find((group) => (group.stages as readonly string[]).includes(workspace.project.stage))?.[locale] ?? stageLabel(locale, workspace.project.stage)} · ${workspaceStateCopies[locale].workspace[workspace.state]}`}
+        context={workspace.project.subtypeName}
+        badge={
+          <>
+            <span className={`${ui.badge} ${ui.draft}`}>
+              {stageGroups.find((group) =>
+                (group.stages as readonly string[]).includes(workspace.project.stage),
+              )?.[locale] ?? stageLabel(locale, workspace.project.stage)}
+            </span>{" "}
+            <span className={`${ui.badge} ${workspace.state === "STALE" ? ui.issued : ui.draft}`}>
+              {workspaceStateCopies[locale].workspace[workspace.state]}
+            </span>
+          </>
+        }
         title={workspace.project.name.display}
         description={workspace.project.clientName.display}
         actions={
@@ -184,7 +196,7 @@ export function ProjectWorkspaceOverview({
         <SectionHeading id="commercial-title">
           {printing ? labels.quote : labels.currentCommercial}
         </SectionHeading>
-        <div className={styles.commercialSummary}>
+        <div className={`${styles.commercialSummary} ${ui.panel} ${ui.panelBody}`}>
           <div>
             <p className={styles.eyebrow}>{labels.quote}</p>
             {formatObservation(locale, workspace.commercial.activeQuote, labels)}

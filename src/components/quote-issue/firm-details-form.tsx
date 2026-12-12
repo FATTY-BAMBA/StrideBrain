@@ -41,7 +41,7 @@ export function FirmDetailsForm({
       <SectionHeading>{copy.firm}</SectionHeading>
       {!canManage && <p>{copy.readonly}</p>}
       <form
-        className={ui.factsWidth}
+        className={`${ui.formWidth} ${ui.panel} ${ui.panelBody}`}
         onSubmit={(event) => {
           event.preventDefault();
           start(async () => {
@@ -102,7 +102,7 @@ export function FirmDetailsForm({
           </p>
         )}
         {canManage && (
-          <button className={`${styles.button} ${styles.primary}`} disabled={pending}>
+          <button className={`${ui.button} ${ui.secondary}`} disabled={pending}>
             {pending ? copy.pending : copy.saveFirm}
           </button>
         )}

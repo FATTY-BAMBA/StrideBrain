@@ -73,9 +73,10 @@ export default async function ProjectsPage({
       return `${base}?${search}` as Route;
     };
     return (
-      <div className={`${ui.page} ${styles.page}`}>
+      <div className={`${ui.page} ${ui.listPage} ${styles.page}`}>
         <PageHeader
-          context={
+          context={locale === "en" ? "Workspace" : "工作區"}
+          description={
             outcome.kind === "AVAILABLE"
               ? copy.context
                   .replace("{open}", String(outcome.open))

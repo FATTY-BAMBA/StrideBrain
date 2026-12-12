@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { getCatalog } from "@/modules/localization/catalog";
 import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
@@ -30,7 +32,13 @@ export default async function NewProjectPage({ params }: { params: Promise<{ loc
       ? await createProjectWriteServices(context).listClients.execute({ ...context, locale })
       : null;
     return (
-      <FoundationPage eyebrow={copy.newJob} title={copy.newJob} description={copy.description}>
+      <FoundationPage
+        eyebrow={
+          <Link href={`/${locale}/projects`}>{words(getCatalog, locale)["nav.projects"]}</Link>
+        }
+        title={copy.newJob}
+        description={copy.description}
+      >
         {allowed && clients?.kind === "AVAILABLE" ? (
           <DraftableNewJob
             locale={locale}

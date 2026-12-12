@@ -1,4 +1,5 @@
 "use client";
+import ui from "@/components/ui/ui.module.css";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import {
@@ -219,7 +220,7 @@ export function NewJobForm({
     <form
       action={action}
       noValidate
-      className={styles.form}
+      className={`${styles.form} ${ui.panel} ${ui.panelBody}`}
       aria-busy={pending}
       onReset={(event) => event.preventDefault()}
     >
@@ -427,7 +428,7 @@ export function NewJobForm({
         </div>
         {values.clientMode === "new" ? <p className={styles.hint}>{copy.clientKeyHelp}</p> : null}
         <div className={styles.actions}>
-          <button className={styles.primary} type="submit">
+          <button className={`${ui.button} ${ui.primary}`} type="submit">
             {pending
               ? copy.pending
               : confirmDraft

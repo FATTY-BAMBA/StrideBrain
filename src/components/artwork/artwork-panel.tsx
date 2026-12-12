@@ -1,4 +1,5 @@
 "use client";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { useEffect, useRef, useState } from "react";
@@ -196,8 +197,8 @@ export function ArtworkPanel({
   const current = view.versions.find((v) => v.approved);
   return (
     <section className={ui.page} aria-labelledby="artwork-title">
-      <h2 id="artwork-title">{text.title}</h2>
-      <div className={styles.statuses}>
+      <SectionHeading id="artwork-title">{text.title}</SectionHeading>
+      <div className={`${styles.statuses} ${ui.panel} ${ui.panelBody}`}>
         <div>
           <h3>{text.artwork}</h3>
           <p>{current ? `v${current.versionNumber} · ${current.fileName}` : text.pending}</p>
@@ -222,45 +223,47 @@ export function ArtworkPanel({
       {!storageConfigured && <p role="status">{text.storageNotConfigured}</p>}
       {view.canWrite && (
         <>
-          <p>{text.size.replace("{n}", String(maxBytes / 1048576))}</p>
-          <label>
-            {text.choose}
-            <input
-              className={ui.input}
-              type="file"
-              disabled={busy || !storageConfigured}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void upload(f);
-                e.target.value = "";
-              }}
-            />
-          </label>
-          {progress !== null && (
-            <div>
-              <progress max={100} value={progress} aria-label={text.upload} />
-              <span>{progress}%</span>
-              <button type="button" className={ui.button} onClick={() => void cancel()}>
-                {text.cancel}
-              </button>
-              {retry && (resumable || finalizePending) && (
-                <button
-                  type="button"
-                  className={ui.button}
-                  onClick={() => {
-                    setBusy(true);
-                    setRetry(false);
-                    if (finalizePending) void retryFinalize.current?.();
-                    else task.current?.start();
-                  }}
-                >
-                  {text.resume}
+          <div className={`${ui.formWidth} ${ui.panel} ${ui.panelBody}`}>
+            <p>{text.size.replace("{n}", String(maxBytes / 1048576))}</p>
+            <label>
+              {text.choose}
+              <input
+                className={ui.input}
+                type="file"
+                disabled={busy || !storageConfigured}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void upload(f);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {progress !== null && (
+              <div>
+                <progress max={100} value={progress} aria-label={text.upload} />
+                <span>{progress}%</span>
+                <button type="button" className={ui.button} onClick={() => void cancel()}>
+                  {text.cancel}
                 </button>
-              )}
-            </div>
-          )}
+                {retry && (resumable || finalizePending) && (
+                  <button
+                    type="button"
+                    className={ui.button}
+                    onClick={() => {
+                      setBusy(true);
+                      setRetry(false);
+                      if (finalizePending) void retryFinalize.current?.();
+                      else task.current?.start();
+                    }}
+                  >
+                    {text.resume}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
           <form
-            className={styles.linkForm}
+            className={`${styles.linkForm} ${ui.formWidth} ${ui.panel} ${ui.panelBody}`}
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
@@ -319,7 +322,7 @@ export function ArtworkPanel({
                 <p>{v.removedAt ? text.removed : text.removing}</p>
                 {!v.removedAt && view.canRemove && (
                   <button
-                    className={ui.button}
+                    className={`${ui.button} ${ui.danger}`}
                     disabled={busy}
                     onClick={() => void action("remove", { versionId: v.id })}
                   >
@@ -349,7 +352,7 @@ export function ArtworkPanel({
                 )}
                 {view.canWrite && (
                   <button
-                    className={ui.button}
+                    className={`${ui.button} ${v.approved ? ui.secondary : ui.outline}`}
                     disabled={busy}
                     onClick={() =>
                       v.approved ? setUnapprove(v.id) : void action("approve", { versionId: v.id })
@@ -360,7 +363,7 @@ export function ArtworkPanel({
                 )}
                 {view.canRemove && !v.approved && v.objectPath && (
                   <button
-                    className={ui.button}
+                    className={`${ui.button} ${ui.danger}`}
                     disabled={busy}
                     onClick={() => void action("remove", { versionId: v.id })}
                   >
@@ -375,6 +378,7 @@ export function ArtworkPanel({
       {unapprove && (
         <Dialog labelledBy="unapprove-title" onClose={() => setUnapprove(null)} pending={busy}>
           <form
+            className={`${ui.formWidth} ${ui.panel} ${ui.panelBody}`}
             onSubmit={(e) => {
               e.preventDefault();
               const reason = new FormData(e.currentTarget).get("reason");

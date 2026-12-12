@@ -1,3 +1,4 @@
+import { Panel } from "./panel";
 import type { ReactNode } from "react";
 import styles from "./ui.module.css";
 export function Table({
@@ -12,7 +13,8 @@ export function Table({
   children: ReactNode;
 }) {
   return (
-    <div
+    <Panel
+      padded={false}
       className={`${styles.scroll} ${stacked ? styles.stacked : ""}`}
       role="region"
       aria-label={caption}
@@ -36,7 +38,7 @@ export function Table({
         </thead>
         <tbody role={stacked ? "rowgroup" : undefined}>{children}</tbody>
       </table>
-    </div>
+    </Panel>
   );
 }
 export function NameCell({ children }: { children: ReactNode }) {

@@ -69,10 +69,7 @@ export function DecisionList({
                   </>
                 }
                 action={
-                  <Link
-                    className={`${ui.button} ${hasFinding ? ui.strong : ""}`}
-                    href={view.href as Route}
-                  >
+                  <Link className={`${ui.button} ${ui.outline}`} href={view.href as Route}>
                     {view.label}
                     <span aria-hidden="true"> →</span>
                   </Link>
@@ -141,7 +138,10 @@ export function HomeDeskScreen({
   if (outcome.kind !== "AVAILABLE")
     return (
       <section className={styles.page}>
-        <PageHeader context="StrideBrain" title={complete ? copy.decisions : copy.title} />
+        <PageHeader
+          context={locale === "en" ? "Workspace" : "工作區"}
+          title={complete ? copy.decisions : copy.title}
+        />
         <p role="status">{copy.unavailable}</p>
       </section>
     );
@@ -152,7 +152,7 @@ export function HomeDeskScreen({
   if (complete)
     return (
       <section className={styles.page}>
-        <PageHeader context="StrideBrain" title={copy.decisions} />
+        <PageHeader context={locale === "en" ? "Workspace" : "工作區"} title={copy.decisions} />
         <Link href={`/${locale}` as Route}>← {copy.back}</Link>
         <SectionHeading rule={false}>
           {copy.needs}
@@ -168,7 +168,8 @@ export function HomeDeskScreen({
   return (
     <div className={styles.page}>
       <PageHeader
-        context={homeContext(desk.today, desk.decisions.length, locale)}
+        context={locale === "en" ? "Workspace" : "工作區"}
+        description={homeContext(desk.today, desk.decisions.length, locale)}
         display
         title={copy.title}
         actions={
