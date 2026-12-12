@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { notFound, redirect } from "next/navigation";
 import { SignInForm } from "@/components/sign-in/sign-in-form";
@@ -14,9 +15,10 @@ export default async function SignInPage({
   return withRequestTiming("/[locale]/sign-in", "page", async () => {
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
+    const words = await getCompanyWords();
     const mode = signInMode(process.env);
     if (mode === "demo") redirect(`/${locale}/preview`);
-    const c = signInCopy(locale);
+    const c = words(signInCopy, locale);
     const query = await searchParams;
     return (
       <SignInForm

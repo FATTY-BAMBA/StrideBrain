@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 vi.mock("@/app/[locale]/home-chat-actions", () => ({ askHomeAction: vi.fn() }));
 import { seededFirmLists } from "@/fixtures/firm-lists";
 vi.mock("@/app/[locale]/job-draft-actions", () => ({
@@ -108,7 +109,9 @@ beforeEach(() => {
 it.each(["en", "zh-TW"] as const)(
   "shows five decisions and a real all-items link; stage tiles stay neutral in %s",
   (locale) => {
-    const host = render(createElement(HomeDeskScreen, { locale, outcome: fixture() }));
+    const host = render(
+      createElement(HomeDeskScreen, { words: companyWords(null), locale, outcome: fixture() }),
+    );
     expect(host.querySelectorAll("li")).toHaveLength(5);
     expect(host.querySelector(`a[href="/${locale}/decisions"]`)?.textContent).toContain(
       homeDeskCopy(locale).all.replace("{count}", "7"),
@@ -136,9 +139,13 @@ it.each(["en", "zh-TW"] as const)(
 );
 it("shows no overflow link for five, and the complete decision route shows all seven", async () => {
   expect(
-    render(createElement(HomeDeskScreen, { locale: "en", outcome: fixture(5) })).querySelector(
-      'a[href="/en/decisions"]',
-    ),
+    render(
+      createElement(HomeDeskScreen, {
+        words: companyWords(null),
+        locale: "en",
+        outcome: fixture(5),
+      }),
+    ).querySelector('a[href="/en/decisions"]'),
   ).toBeNull();
   const complete = render(await DecisionsPage({ params: Promise.resolve({ locale: "en" }) }));
   expect(complete.querySelectorAll("li")).toHaveLength(7);
@@ -147,13 +154,19 @@ it("shows no overflow link for five, and the complete decision route shows all s
   );
 });
 it("empty firm has one sentence and create; Viewer has no create", () => {
-  const empty = render(createElement(HomeDeskScreen, { locale: "en", outcome: fixture(0) }));
+  const empty = render(
+    createElement(HomeDeskScreen, { words: companyWords(null), locale: "en", outcome: fixture(0) }),
+  );
   expect(empty.textContent).toContain(homeDeskCopy("en").empty);
   expect(empty.querySelector("table")).toBeNull();
   expect(empty.querySelector('a[href="/en/projects/new"]')).not.toBeNull();
   expect(empty.querySelector("textarea")).toBeNull();
   const viewer = render(
-    createElement(HomeDeskScreen, { locale: "en", outcome: { ...fixture(), canCreate: false } }),
+    createElement(HomeDeskScreen, {
+      words: companyWords(null),
+      locale: "en",
+      outcome: { ...fixture(), canCreate: false },
+    }),
   );
   expect(viewer.querySelector('a[href="/en/projects/new"]')).toBeNull();
 });
@@ -263,6 +276,7 @@ it("does not claim all clear when saved findings are unavailable", () => {
   const desk = fixture(1);
   const host = render(
     createElement(HomeDeskScreen, {
+      words: companyWords(null),
       locale: "en",
       outcome: {
         ...desk,
@@ -325,7 +339,11 @@ it.each(["en", "zh-TW"] as const)(
         additionalFindingCount: count,
       };
       const host = render(
-        createElement(HomeDeskScreen, { locale, outcome: { ...desk, decisions: [item] } }),
+        createElement(HomeDeskScreen, {
+          words: companyWords(null),
+          locale,
+          outcome: { ...desk, decisions: [item] },
+        }),
       );
       expect(host.querySelector("li p")?.textContent).toBe(
         claimFindingText(claim, locale, seededFirmLists.workCategories),
@@ -355,7 +373,11 @@ it.each(["en", "zh-TW"] as const)(
         ...(state ? { comparisonHint: state } : {}),
       };
       const host = render(
-        createElement(HomeDeskScreen, { locale, outcome: { ...desk, decisions: [item] } }),
+        createElement(HomeDeskScreen, {
+          words: companyWords(null),
+          locale,
+          outcome: { ...desk, decisions: [item] },
+        }),
       );
       expect(host.querySelectorAll("li")).toHaveLength(1);
       const hint = host.querySelector(
@@ -409,6 +431,7 @@ it.each(["en", "zh-TW"] as const)(
       const desk = fixture(1);
       const host = render(
         createElement(HomeDeskScreen, {
+          words: companyWords(null),
           locale,
           outcome: {
             ...desk,
@@ -430,5 +453,24 @@ it.each(["en", "zh-TW"] as const)(
       );
       expect(host.textContent).not.toMatch(/margin|毛利/i);
     }
+  },
+);
+
+it.each(["en", "zh-TW"] as const)(
+  "hides empty lessons but keeps a failed read visible in %s",
+  (locale) => {
+    const empty = render(
+      createElement(HomeDeskScreen, { words: companyWords(null), locale, outcome: fixture() }),
+    );
+    expect(empty.querySelector("#learned-title")).toBeNull();
+    const failed = render(
+      createElement(HomeDeskScreen, {
+        words: companyWords(null),
+        locale,
+        outcome: { ...fixture(), closedJobsUnavailable: true },
+      }),
+    );
+    expect(failed.querySelector("#learned-title")).not.toBeNull();
+    expect(failed.textContent).toContain(homeDeskCopy(locale).lessonsUnavailable);
   },
 );

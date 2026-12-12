@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import Link from "next/link";
@@ -15,7 +16,6 @@ import { QuoteListTable } from "@/components/quotes/quote-list-table";
 import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
 import { createQuoteListService } from "@/lib/server/quote-list-services";
 import { isSupportedLocale } from "@/modules/localization/config";
-import { templateCopy, tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { quoteListCopy } from "@/modules/localization/quote-list";
 import { QUOTE_LIST_STATUSES } from "@/modules/quotes/domain/quote-list";
 export default async function QuotesPage({
@@ -29,13 +29,11 @@ export default async function QuotesPage({
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
+    const words = await getCompanyWords();
     const search = await searchParams,
       context = await resolveServerRuntimeContext();
-    const c = templateCopy(quoteListCopy(locale), locale, context?.firmLists);
-    const emptyMessage =
-      locale === "en" && tradeTemplate(context?.firmLists).jobNameEn === "Order"
-        ? "No quotes yet. Create the first one from an order's Quote tab."
-        : c.firstQuote;
+    const c = words(quoteListCopy, locale);
+    const emptyMessage = c.firstQuote;
     const status = search.status || null,
       page = search.page === undefined ? 1 : Number(search.page);
     const result = context
@@ -46,16 +44,17 @@ export default async function QuotesPage({
     return (
       <div className={styles.page}>
         <PageHeader
-          context={designSystemCopy(locale).workspace}
+          context={words(designSystemCopy, locale).workspace}
           title={c.title}
           description={c.description}
         />
         <QuoteListNav
+          words={words}
           locale={locale}
           active="quotes"
           canReadPrices={context?.capabilities.has("quote:read") === true}
         />
-        <FilterForm loadingLabel={designSystemCopy(locale).loading}>
+        <FilterForm loadingLabel={words(designSystemCopy, locale).loading}>
           <Field
             as="select"
             id="quote-status"
@@ -77,6 +76,7 @@ export default async function QuotesPage({
         {result?.kind === "AVAILABLE" ? (
           <>
             <QuoteListTable
+              words={words}
               rows={result.rows}
               locale={locale}
               jobLabel={c.job}

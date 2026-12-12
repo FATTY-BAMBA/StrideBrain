@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QuoteListTable } from "@/components/quotes/quote-list-table";
@@ -106,7 +107,9 @@ it.each(["en", "zh-TW"] as const)(
         clientName: "Synthetic client",
       };
     });
-    const html = renderToStaticMarkup(createElement(QuoteListTable, { rows, locale }));
+    const html = renderToStaticMarkup(
+      createElement(QuoteListTable, { words: companyWords(null), rows, locale }),
+    );
     expect(html).toContain(locale === "en" ? "Final" : "定稿");
     expect(html).toContain(locale === "en" ? "In internal review" : "內部審查中");
     expect(html).not.toContain("NT$");

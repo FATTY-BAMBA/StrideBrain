@@ -1,4 +1,7 @@
 "use client";
+import { labelColon } from "@/modules/localization/punctuation";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { NavigationButton } from "@/components/ui/navigation-button";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -68,7 +71,8 @@ export function InternalReviewSheet({
   onPendingChange: (pending: boolean) => void;
   navigationPending?: boolean;
 }>) {
-  const copy = getInternalReviewCopy(proposal.locale);
+  const words = useCompanyWords();
+  const copy = words(getInternalReviewCopy, proposal.locale);
   const form = useRef<HTMLFormElement>(null);
   const search = useSearchParams();
   const liveRoute = parseInternalReviewRoute(Object.fromEntries(search));
@@ -271,7 +275,9 @@ export function InternalReviewSheet({
           <p>{reviewStateMessage(copy, failure.kind)}</p>
           {"requestId" in failure && failure.requestId ? (
             <p className={styles.reference}>
-              {copy.reference}: {failure.requestId}
+              {copy.reference}
+              {labelColon(proposal.locale)}
+              {failure.requestId}
             </p>
           ) : null}
           {lockedAfterFailure ? (

@@ -1,4 +1,4 @@
-import { templateCopy, type TradeTemplate } from "@/modules/trade-templates/domain/template";
+import { companyWords, type CopyCompany } from "./company-copy";
 import type { Locale } from "./config";
 import type { DraftJobOutcome } from "@/modules/assistant/application/draft-job";
 const en = {
@@ -29,16 +29,14 @@ const zh: Record<keyof typeof en, string> = {
   cap: "已達今日 AI 使用上限，您仍可自行輸入資料。",
   timeout: "填入表單逾時，您仍可自行輸入資料。",
 };
-export const jobDraftCopy = (
-  locale: Locale,
-  catalog?: { tradeTemplate?: TradeTemplate },
-): Record<keyof typeof en, string> => templateCopy(locale === "zh-TW" ? zh : en, locale, catalog);
+export const jobDraftCopy = (locale: Locale): Record<keyof typeof en, string> =>
+  locale === "zh-TW" ? zh : en;
 export function jobDraftMessage(
   locale: Locale,
   outcome: DraftJobOutcome,
-  catalog?: { tradeTemplate?: TradeTemplate },
+  catalog?: CopyCompany,
 ): string {
-  const c = jobDraftCopy(locale, catalog);
+  const c = companyWords(catalog)(jobDraftCopy, locale);
   if (outcome.kind !== "UNAVAILABLE") return outcome.kind === "DRAFTED" ? c.ready : c.empty;
   return outcome.reason === "DAILY_CAP"
     ? c.cap

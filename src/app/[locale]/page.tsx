@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { assistantConfigured } from "@/lib/server/assistant-availability";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
@@ -20,6 +21,7 @@ export default async function Page({
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
+    const words = await getCompanyWords();
     if (
       previewSessionOrigin(process.env) &&
       !(await resolveServerRuntimeContext().catch(() => null))
@@ -33,6 +35,7 @@ export default async function Page({
     const requested = (await searchParams)?.project;
     return (
       <HomeDeskScreen
+        words={words}
         locale={locale}
         outcome={outcome}
         assistantConfigured={assistantConfigured()}

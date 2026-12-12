@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 vi.mock("@/app/[locale]/home-chat-actions", () => ({ askHomeAction: vi.fn() }));
 import { seededFirmLists } from "@/fixtures/firm-lists";
 // @vitest-environment jsdom
@@ -137,6 +138,7 @@ describe("authorized read-only Home composition", () => {
       expect(context.intelligence).toEqual({ kind: "UNAVAILABLE" });
       const host = render(
         createElement(HomeDeskScreen, {
+          words: companyWords(null),
           locale,
           outcome: { ...desk, findingsNotices: [{ project: projects[0]!, kind: "UNAVAILABLE" }] },
         }),
@@ -153,6 +155,7 @@ describe("authorized read-only Home composition", () => {
     boundary.intelligence.mockResolvedValue({ kind: "OUT_OF_DATE" });
     const host = render(
       createElement(HomeDeskScreen, {
+        words: companyWords(null),
         locale,
         outcome: { ...desk, findingsNotices: [{ project: projects[0]!, kind: "OUT_OF_DATE" }] },
       }),
@@ -195,7 +198,9 @@ describe("authorized read-only Home composition", () => {
   );
 
   it("renders a conversational StrideBrain surface instead of redirecting search controls", () => {
-    const host = render(createElement(HomeDeskScreen, { locale: "en", outcome: desk }));
+    const host = render(
+      createElement(HomeDeskScreen, { words: companyWords(null), locale: "en", outcome: desk }),
+    );
     expect(host.textContent).toContain("Ask StrideBrain");
     expect(host.querySelector('textarea[name="message"]')).not.toBeNull();
     expect(host.querySelector('input[name="q"]')).toBeNull();
@@ -203,7 +208,11 @@ describe("authorized read-only Home composition", () => {
 
   it("does not disclose fixture identity when no project is authorized", () => {
     const host = render(
-      createElement(HomeDeskScreen, { locale: "en", outcome: { ...desk, projects: [] } }),
+      createElement(HomeDeskScreen, {
+        words: companyWords(null),
+        locale: "en",
+        outcome: { ...desk, projects: [] },
+      }),
     );
     expect(host.textContent).not.toMatch(/Xinyi|Horizon|Mei|信義|禾序|Allowed/);
     expect(host.querySelector('a[href*="/projects/"]')).toBeNull();

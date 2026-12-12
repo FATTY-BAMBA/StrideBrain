@@ -1,3 +1,4 @@
+import type { CompanyWords } from "@/modules/localization/company-copy";
 import type { QuoteListStatus } from "@/modules/quotes/domain/quote-list";
 import type { Locale } from "@/modules/localization/config";
 import { quoteListCopy } from "@/modules/localization/quote-list";
@@ -9,10 +10,18 @@ const variants: Record<QuoteListStatus, string> = {
   ACCEPTED: "accepted",
   FINAL: "final",
 };
-export function Badge({ status, locale }: { status: QuoteListStatus; locale: Locale }) {
+export function Badge({
+  words,
+  status,
+  locale,
+}: {
+  status: QuoteListStatus;
+  locale: Locale;
+  words: CompanyWords;
+}) {
   return (
     <span className={`${styles.badge} ${styles[variants[status]!]}`} data-status={status}>
-      {quoteListCopy(locale)[status]}
+      {words(quoteListCopy, locale)[status]}
     </span>
   );
 }

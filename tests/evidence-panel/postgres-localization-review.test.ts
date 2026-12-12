@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 import { seededFirmLists } from "@/fixtures/firm-lists";
 import { withFirmLists } from "../firm-lists/with-firm-lists";
 import { createElement } from "react";
@@ -340,6 +341,7 @@ describePostgres("Independent SB-029 stored-data presentation review", () => {
       const text = visibleText(
         renderToStaticMarkup(
           createElement(ProjectWorkspaceOverview, {
+            words: companyWords(null),
             workspace: workspace.workspace,
             locale,
           }),

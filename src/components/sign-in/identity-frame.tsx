@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { Suspense, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Paper } from "@/components/ui/paper";
@@ -23,8 +25,9 @@ export function IdentityFrame({
   standalone: ReactNode;
   workspace: ReactNode;
 }) {
+  const words = useCompanyWords();
   const path = usePathname(),
-    c = signInCopy(locale);
+    c = words(signInCopy, locale);
   if (!/^\/(en|zh-TW)\/(sign-in(?:\/complete)?|no-access|choose-firm)\/?$/.test(path))
     return workspace;
   return (

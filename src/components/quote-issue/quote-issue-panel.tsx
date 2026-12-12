@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 import { useRef, useState, useTransition } from "react";
@@ -51,8 +53,9 @@ export function QuoteIssuePanel({
   onReviewChange?: (reviewing: boolean) => void;
   onOptionsChange?: (options: IssueOptions) => void;
 }) {
-  const copy = quoteIssueCopy(locale),
-    docCopy = quoteDocumentCopy(locale),
+  const words = useCompanyWords();
+  const copy = words(quoteIssueCopy, locale),
+    docCopy = words(quoteDocumentCopy, locale),
     router = useRouter();
   const [options, setOptions] = useState<IssueOptions>(view.defaults),
     [prepared, setPrepared] = useState<{ token: string; preparation: IssuePreparation } | null>(
@@ -179,12 +182,14 @@ export function QuoteIssuePanel({
             <h3>
               {view.issued.documentNumber}{" "}
               <Badge
+                words={words}
                 status={view.issued.status === "ACCEPTED" ? "ACCEPTED" : "ISSUED"}
                 locale={locale}
               />
             </h3>
           ) : (
             <Badge
+              words={words}
               status={view.issued.status === "ACCEPTED" ? "ACCEPTED" : "ISSUED"}
               locale={locale}
             />
@@ -315,7 +320,7 @@ export function QuoteIssuePanel({
               {draftVersion
                 ? docCopy.saveStateSaved.replace("{version}", String(draftVersion))
                 : docCopy.saveStateUnsaved}{" "}
-              <Badge status="DRAFT" locale={locale} />
+              <Badge words={words} status="DRAFT" locale={locale} />
             </h3>
           )}
           {dirty && <p>{copy.savedOnly}</p>}
@@ -603,7 +608,8 @@ function ConflictForm({
   onRead: () => void;
   onResolve: (status: "RESOLVED" | "DISMISSED", note: string) => void;
 }) {
-  const copy = quoteIssueCopy(locale),
+  const words = useCompanyWords();
+  const copy = words(quoteIssueCopy, locale),
     [status, setStatus] = useState<"RESOLVED" | "DISMISSED">("RESOLVED"),
     [note, setNote] = useState("");
   return (

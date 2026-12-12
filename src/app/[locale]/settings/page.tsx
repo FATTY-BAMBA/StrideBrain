@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { signInMode } from "@/modules/sign-in/domain/policy";
@@ -23,7 +24,8 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
     await requirePageIdentity();
     const { locale } = await params;
     if (!isSupportedLocale(locale)) notFound();
-    const catalog = getCatalog(locale);
+    const words = await getCompanyWords();
+    const catalog = words(getCatalog, locale);
     const context = await resolveServerRuntimeContext();
     const firm = context
       ? await createQuoteIssueServices(context)
@@ -40,7 +42,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         description={catalog["settings.description"]}
       >
         {context?.identityKind !== "real" && previewSessionOrigin(process.env) && (
-          <LeavePreview locale={locale} />
+          <LeavePreview words={words} locale={locale} />
         )}
         {signInMode(process.env) !== "demo" && context?.role === "ORGANIZATION_ADMIN" && (
           <Link href={`/${locale}/settings/people`}>{locale === "en" ? "People" : "成員"}</Link>
@@ -65,19 +67,19 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           <FirmDetailsForm locale={locale} details={firm.details} canManage={firm.canManage} />
         ) : context?.capabilities.has("quote:read") ||
           context?.capabilities.has("settings:manage") ? (
-          <p role="status">{quoteIssueCopy(locale).UNAVAILABLE}</p>
+          <p role="status">{words(quoteIssueCopy, locale).UNAVAILABLE}</p>
         ) : null}
         {lists?.kind === "AVAILABLE" ? (
           <FirmListSettings initial={lists} locale={locale} />
         ) : context?.capabilities.has("firm-lists:manage") ? (
-          <p role="status">{firmListsCopy(locale).UNAVAILABLE}</p>
+          <p role="status">{words(firmListsCopy, locale).UNAVAILABLE}</p>
         ) : null}
         {context && <AssistantSettings context={{ ...context, locale }} />}
         <div className="settings-planned">
           {sections.map((title) => (
             <section key={title}>
               <h2>{title}</h2>
-              <span>{getValueCopy(locale).planned}</span>
+              <span>{words(getValueCopy, locale).planned}</span>
             </section>
           ))}
         </div>

@@ -1,5 +1,7 @@
 "use client";
-import { templateCopy, type TradeTemplate } from "@/modules/trade-templates/domain/template";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
+import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import { Button } from "@/components/ui/button";
 import { useRef, useState, useTransition } from "react";
 import { setAssistantControlAction } from "@/app/[locale]/assistant-actions";
@@ -18,11 +20,8 @@ export function AssistantControl({
   canManage: boolean;
   template?: TradeTemplate | undefined;
 }) {
-  const copy = templateCopy(
-      assistantCopy(locale),
-      locale,
-      template ? { tradeTemplate: template } : undefined,
-    ),
+  const words = useCompanyWords(template ? { tradeTemplate: template } : undefined);
+  const copy = words(assistantCopy, locale),
     [value, setValue] = useState(enabled),
     [message, setMessage] = useState(""),
     [pending, start] = useTransition(),

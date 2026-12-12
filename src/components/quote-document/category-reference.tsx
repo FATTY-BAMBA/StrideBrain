@@ -1,4 +1,7 @@
 "use client";
+import { labelColon } from "@/modules/localization/punctuation";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { Button } from "@/components/ui/button";
 import type { DraftBasis } from "@/modules/quote-draft/domain/draft-policy";
 import { draftCoverage } from "@/modules/quote-draft/domain/draft-policy";
@@ -38,8 +41,9 @@ export function CategoryReference({
   onUse: () => void;
   onSources: () => void;
 }) {
-  const copy = quoteDraftCopy(locale),
-    doc = quoteDocumentCopy(locale),
+  const words = useCompanyWords();
+  const copy = words(quoteDraftCopy, locale),
+    doc = words(quoteDocumentCopy, locale),
     coverage = basis
       ? draftCoverage(categoryId, basis.scopeCategoryIds, job.catalog.workCategories)
       : null;
@@ -59,7 +63,9 @@ export function CategoryReference({
       )}
       {amount !== null && (
         <p>
-          {doc.categoryTotal}：{formatMoney(amount, job.currency)}
+          {doc.categoryTotal}
+          {labelColon(locale)}
+          {formatMoney(amount, job.currency)}
         </p>
       )}
       {unavailable ? (
@@ -71,7 +77,9 @@ export function CategoryReference({
           {basis.suggestedAmount !== undefined && (
             <p>
               <strong>
-                {copy.suggestion}：{formatMoney(basis.suggestedAmount, job.currency)}
+                {copy.suggestion}
+                {labelColon(locale)}
+                {formatMoney(basis.suggestedAmount, job.currency)}
               </strong>
               {canUse && !outdated && (
                 <Button disabled={pending} onClick={onUse}>

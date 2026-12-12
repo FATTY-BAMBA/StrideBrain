@@ -1,3 +1,4 @@
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
 import { isSupportedLocale } from "@/modules/localization/config";
 import { clientRecordsCopy } from "@/modules/localization/client-records";
 import { PROJECT_STAGES } from "@/modules/projects/domain/job-input";
-import { stageGroup } from "@/modules/projects/domain/stage-groups";
+import { stageGroup, templateStageGroups } from "@/modules/projects/domain/stage-groups";
 export default async function ClientPage({
   params,
   searchParams,
@@ -24,7 +25,8 @@ export default async function ClientPage({
     await requirePageIdentity();
     const { locale, clientKey } = await params;
     if (!isSupportedLocale(locale)) notFound();
-    const c = clientRecordsCopy(locale),
+    const words = await getCompanyWords();
+    const c = words(clientRecordsCopy, locale),
       context = await resolveServerRuntimeContext();
     if (!context?.capabilities.has("client:read")) notFound();
     const service = createClientServices(context),
@@ -73,7 +75,11 @@ export default async function ClientPage({
                       <span>
                         {job.businessKey} ·{" "}
                         {PROJECT_STAGES.includes(job.stage as (typeof PROJECT_STAGES)[number])
-                          ? stageGroup(job.stage as (typeof PROJECT_STAGES)[number])[locale]
+                          ? templateStageGroups(context.firmLists).find(
+                              (group) =>
+                                group.key ===
+                                stageGroup(job.stage as (typeof PROJECT_STAGES)[number]).key,
+                            )![locale]
                           : job.stage}
                       </span>
                     </li>
@@ -95,7 +101,7 @@ export default async function ClientPage({
           <h2>{c.quotes}</h2>
           {quotes.kind === "AVAILABLE" ? (
             <>
-              <QuoteListTable rows={quotes.rows} locale={locale} />
+              <QuoteListTable words={words} rows={quotes.rows} locale={locale} />
               <nav className="records-pagination" aria-label={c.quotes}>
                 {quotesPage > 1 && (
                   <Link href={href("quotesPage", quotesPage - 1)}>{c.previous}</Link>

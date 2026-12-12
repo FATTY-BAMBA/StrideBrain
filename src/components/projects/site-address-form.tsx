@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveSiteAddressAction } from "@/app/[locale]/projects/[projectKey]/site-address-action";
@@ -16,7 +18,8 @@ export function SiteAddressForm({
   value: { projectKey: string; siteAddress: string; canEdit: boolean };
   locale: Locale;
 }) {
-  const copy = quoteDocumentCopy(locale),
+  const words = useCompanyWords();
+  const copy = words(quoteDocumentCopy, locale),
     router = useRouter();
   const [address, setAddress] = useState(value.siteAddress),
     [expected, setExpected] = useState(value.siteAddress),
@@ -40,7 +43,7 @@ export function SiteAddressForm({
               ? copy.addressSaved
               : result.kind === "CONFLICT"
                 ? copy.addressConflict
-                : quoteDraftCopy(locale).UNAVAILABLE,
+                : words(quoteDraftCopy, locale).UNAVAILABLE,
           );
           if (result.kind === "UPDATED") {
             setExpected(address.trim());

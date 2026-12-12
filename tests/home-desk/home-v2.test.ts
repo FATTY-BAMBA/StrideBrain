@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 // @vitest-environment jsdom
 import { createElement, act } from "react";
 import { createRoot } from "react-dom/client";
@@ -173,30 +174,22 @@ for (const locale of ["en", "zh-TW"] as const) {
       { key: "plain", kind: "REVIEW_QUOTE", project },
     ];
     const host = document.createElement("div");
-    host.innerHTML = renderToStaticMarkup(createElement(DecisionList, { locale, desk: d }));
+    host.innerHTML = renderToStaticMarkup(
+      createElement(DecisionList, { words: companyWords(null), locale, desk: d }),
+    );
     expect(host.querySelectorAll('[class*="attention"]').length).toBe(2);
     expect(host.querySelectorAll('a[class*="strong"]').length).toBe(2);
     const ownerAction = host.querySelectorAll("li")[2]!.querySelector("a")!;
     expect(ownerAction.textContent).toBe(locale === "en" ? "Review quote →" : "審查報價 →");
     expect(ownerAction.getAttribute("href")).toBe(`/${locale}/projects/JOB-A/quote`);
     expect(ownerAction.className).toContain("strong");
-    host.innerHTML = renderToStaticMarkup(createElement(HomeDeskScreen, { locale, outcome: d }));
+    host.innerHTML = renderToStaticMarkup(
+      createElement(HomeDeskScreen, { words: companyWords(null), locale, outcome: d }),
+    );
     expect(Array.from(host.querySelectorAll("h1, label, h2")).map((n) => n.textContent)).toEqual(
       locale === "en"
-        ? [
-            "What needs you today?",
-            "Ask StrideBrain",
-            "Needs you today4 items",
-            "Jobs by stage",
-            "Learned from closed jobs",
-          ]
-        : [
-            "今天有哪些事需要您？",
-            "詢問 StrideBrain",
-            "今天需要您決定4 項",
-            "各階段專案",
-            "從結案專案學到的經驗",
-          ],
+        ? ["What needs you today?", "Ask StrideBrain", "Needs you today4 items", "Jobs by stage"]
+        : ["今天有哪些事需要您？", "詢問 StrideBrain", "今天需要您決定4 項", "各階段專案"],
     );
   });
   it(`${locale}: a non-visible claim has no finding tag, dark action or named example`, () => {
@@ -213,7 +206,9 @@ for (const locale of ["en", "zh-TW"] as const) {
       ],
     };
     const host = document.createElement("div");
-    host.innerHTML = renderToStaticMarkup(createElement(DecisionList, { locale, desk: d }));
+    host.innerHTML = renderToStaticMarkup(
+      createElement(DecisionList, { words: companyWords(null), locale, desk: d }),
+    );
     expect(host.querySelector('[class*="attention"]')).toBeNull();
     expect(host.querySelector('a[class*="strong"]')).toBeNull();
     expect(host.querySelector("a")?.textContent).toBe(
@@ -240,6 +235,7 @@ for (const locale of ["en", "zh-TW"] as const) {
     const host = document.createElement("div");
     host.innerHTML = renderToStaticMarkup(
       createElement(HomeDeskScreen, {
+        words: companyWords(null),
         locale,
         outcome: d,
         assistantConfigured: true,
@@ -256,7 +252,12 @@ for (const locale of ["en", "zh-TW"] as const) {
       locale === "en" ? "What is this job's quote status?" : "這個專案的報價狀態如何？",
     );
     host.innerHTML = renderToStaticMarkup(
-      createElement(HomeDeskScreen, { locale, outcome: d, assistantConfigured: true }),
+      createElement(HomeDeskScreen, {
+        words: companyWords(null),
+        locale,
+        outcome: d,
+        assistantConfigured: true,
+      }),
     );
     expect(
       host.querySelector('ul[aria-label="Example questions"], ul[aria-label="範例問題"]'),
@@ -301,7 +302,7 @@ it.each([
   expect(result.today).toBe(expected);
   expect(calculate).toHaveBeenCalledWith({}, expected);
   const html = renderToStaticMarkup(
-    createElement(HomeDeskScreen, { locale: "en", outcome: result }),
+    createElement(HomeDeskScreen, { words: companyWords(null), locale: "en", outcome: result }),
   );
   expect(html).toContain(homeContext(expected, 0, "en"));
 });

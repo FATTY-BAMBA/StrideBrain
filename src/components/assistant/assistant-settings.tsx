@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { durationLabel } from "@/modules/localization/duration";
 import { designSystemCopy } from "@/modules/localization/design-system";
@@ -10,7 +11,8 @@ import { assistantCopy, assistantFailureText } from "@/modules/localization/assi
 import type { RuntimeContext } from "@/modules/runtime-context/contracts";
 import { decimalToString, decimalFromString, rescale } from "@/modules/finance/fixed-decimal";
 export async function AssistantSettings({ context }: { context: RuntimeContext }) {
-  const copy = assistantCopy(context.locale);
+  const words = companyWords(context.firmLists);
+  const copy = words(assistantCopy, context.locale);
   let data: {
     service: ReturnType<typeof createAssistantServices>;
     settings: Awaited<
@@ -39,11 +41,20 @@ export async function AssistantSettings({ context }: { context: RuntimeContext }
     <section className="assistant-settings">
       <SectionHeading>{copy.title}</SectionHeading>
       <p>
-        {copy.provider}
-        {context.locale === "zh-TW" ? "：" : ": "}Google Gemini · {copy.model}
-        {context.locale === "zh-TW" ? "：" : ": "}
-        {service.config.model}
+        {!settings
+          ? copy.unavailable
+          : service.config.enabled && assistantConfigured() && settings.enabled
+            ? copy.statusOn
+            : copy.statusOff}
       </p>
+      <details>
+        <summary>{copy.diagnostics}</summary>
+        <p>
+          {copy.model}
+          {context.locale === "zh-TW" ? "：" : ": "}
+          {service.config.model}
+        </p>
+      </details>
       {settings ? (
         <>
           <AssistantControl locale={context.locale} enabled={settings.enabled} canManage={true} />
@@ -112,7 +123,7 @@ export async function AssistantSettings({ context }: { context: RuntimeContext }
               caption={copy.failures}
               headings={[
                 { label: copy.failureReason },
-                { label: designSystemCopy(context.locale).httpStatus },
+                { label: words(designSystemCopy, context.locale).httpStatus },
                 { label: copy.failureCount, numeric: true },
               ]}
             >

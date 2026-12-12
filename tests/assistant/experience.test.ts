@@ -1,3 +1,6 @@
+vi.mock("@/lib/server/runtime-context", () => ({
+  resolveServerRuntimeContext: vi.fn().mockResolvedValue(null),
+}));
 vi.mock("@/app/[locale]/job-draft-actions", () => ({
   draftJobFromNewPage: vi.fn(),
   draftJobFromHome: vi.fn(),

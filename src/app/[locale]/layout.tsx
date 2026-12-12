@@ -1,4 +1,5 @@
-import { templateCopy } from "@/modules/trade-templates/domain/template";
+import { CompanyCopyProvider } from "@/components/localization/company-copy-provider";
+import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import type { Metadata } from "next";
 import { signInMode } from "@/modules/sign-in/domain/policy";
@@ -60,9 +61,10 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     if (!isSupportedLocale(rawLocale)) {
       notFound();
     }
+    const words = await getCompanyWords();
 
     const locale = rawLocale;
-    const catalog = getCatalog(locale);
+    const catalog = words(getCatalog, locale);
     const mode = signInMode(process.env);
     const account = await loadWorkspaceAccount(locale);
     const identity = mode !== "demo" ? await realIdentityState() : null;
@@ -71,25 +73,36 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     return (
       <html lang={htmlLanguage(locale)}>
         <body>
-          <IdentityFrame
-            locale={locale}
-            mode={mode}
-            year={new Date().getFullYear()}
-            standalone={children}
-            workspace={
-              <WorkspaceShell
-                dataMode={context?.dataMode}
-                realSignIn={Boolean(identity)}
-                canSwitchFirm={(identity?.choices.length ?? 0) > 1}
-                canReadClients={context?.capabilities.has("client:read") ?? false}
-                locale={locale}
-                catalog={templateCopy(catalog, locale, context?.firmLists)}
-                account={account}
-              >
-                {children}
-              </WorkspaceShell>
+          <CompanyCopyProvider
+            company={
+              context?.firmLists?.tradeTemplate
+                ? { tradeTemplate: context.firmLists.tradeTemplate }
+                : context
+                  ? {}
+                  : undefined
             }
-          />
+          >
+            <IdentityFrame
+              locale={locale}
+              mode={mode}
+              year={new Date().getFullYear()}
+              standalone={children}
+              workspace={
+                <WorkspaceShell
+                  company={context?.firmLists}
+                  dataMode={context?.dataMode}
+                  realSignIn={Boolean(identity)}
+                  canSwitchFirm={(identity?.choices.length ?? 0) > 1}
+                  canReadClients={context?.capabilities.has("client:read") ?? false}
+                  locale={locale}
+                  catalog={catalog}
+                  account={account}
+                >
+                  {children}
+                </WorkspaceShell>
+              }
+            />
+          </CompanyCopyProvider>
         </body>
       </html>
     );

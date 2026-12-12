@@ -1,4 +1,5 @@
-import { tradeTemplate, templateCopy } from "@/modules/trade-templates/domain/template";
+import { getCompanyWords } from "@/lib/server/company-copy";
+import { tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -37,6 +38,7 @@ export default async function JobLayout({
   const { locale, projectKey } = await params;
   // Each page keeps its own locale and unavailable-state handling.
   if (!isSupportedLocale(locale)) return children;
+  const words = await getCompanyWords();
   const member = await authorizedMember(projectKey);
   if (!member) notFound();
   const context = await resolveServerRuntimeContext(),
@@ -47,7 +49,7 @@ export default async function JobLayout({
         <ProjectLocalNav
           locale={locale}
           projectKey={projectKey}
-          labels={templateCopy(getCatalog(locale), locale, context?.firmLists)}
+          labels={words(getCatalog, locale)}
           comparisonEnabled={!!template.comparisonType}
           {...(context?.firmLists?.tradeTemplate
             ? { jobNoun: locale === "zh-TW" ? template.jobNameZhTw : template.jobNameEn }

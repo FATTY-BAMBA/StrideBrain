@@ -1,4 +1,6 @@
 "use client";
+import { labelColon } from "@/modules/localization/punctuation";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import { useState, useTransition, useId } from "react";
 import { saveTemplateAction } from "@/app/[locale]/settings/template/actions";
 import { fieldLabel, type TradeTemplate } from "@/modules/trade-templates/domain/template";
@@ -14,11 +16,12 @@ export function TemplateSettings({
   locale: Locale;
   editable: boolean;
 }) {
+  const words = useCompanyWords();
   const [template, setTemplate] = useState(initial),
     [result, setResult] = useState<"SAVED" | "INVALID" | "CONFLICT" | "UNAVAILABLE" | null>(null),
     [key, setKey] = useState<string | null>(null);
   const [pending, startTransition] = useTransition(),
-    copy = templateCopy(locale),
+    copy = words(templateCopy, locale),
     id = useId();
   const change = (index: number, patch: Partial<TradeTemplate["fields"][number]>) => {
     setKey(null);
@@ -106,7 +109,7 @@ export function TemplateSettings({
               <button
                 type="button"
                 disabled={index === 0}
-                aria-label={`${copy.up}: ${fieldLabel(field, locale)}`}
+                aria-label={`${copy.up}${labelColon(locale)}${fieldLabel(field, locale)}`}
                 onClick={() => move(index, -1)}
               >
                 {copy.up}
@@ -114,7 +117,7 @@ export function TemplateSettings({
               <button
                 type="button"
                 disabled={index === template.fields.length - 1}
-                aria-label={`${copy.down}: ${fieldLabel(field, locale)}`}
+                aria-label={`${copy.down}${labelColon(locale)}${fieldLabel(field, locale)}`}
                 onClick={() => move(index, 1)}
               >
                 {copy.down}

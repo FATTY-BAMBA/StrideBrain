@@ -1,4 +1,6 @@
 "use client";
+import { labelColon } from "@/modules/localization/punctuation";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import type { Route } from "next";
@@ -61,8 +63,9 @@ export function InternalReviewController({
     onEvidence: (claimKey: string, triggerId: string) => void;
     evidenceReturnId?: string | undefined;
   }>) {
+  const words = useCompanyWords();
   const router = useRouter();
-  const copy = getInternalReviewCopy(locale);
+  const copy = words(getInternalReviewCopy, locale);
   const [prepared, setPrepared] = useState<PrepareOutcome | null>(null);
   const [created, setCreated] = useState<Readonly<{ receipt: ReceiptDTO; replay: boolean }> | null>(
     null,
@@ -244,7 +247,9 @@ export function InternalReviewController({
               </div>
               {"requestId" in errorState && errorState.requestId ? (
                 <p className={styles.reference}>
-                  {copy.reference}: {errorState.requestId}
+                  {copy.reference}
+                  {labelColon(locale)}
+                  {errorState.requestId}
                 </p>
               ) : null}
               <div className={styles.actions}>

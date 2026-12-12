@@ -1,4 +1,7 @@
 "use client";
+import { labelColon } from "@/modules/localization/punctuation";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import type { ArtworkView } from "@/repositories/ports/artwork-repository";
 import type { Locale } from "@/modules/localization/config";
 import { artworkApproval, visibleTemplateValues } from "@/modules/trade-templates/domain/template";
@@ -8,7 +11,8 @@ import { useState } from "react";
 import styles from "./artwork.module.css";
 import ui from "@/components/ui/ui.module.css";
 export function ProductionTicket({ view, locale }: { view: ArtworkView; locale: Locale }) {
-  const copy = artworkCopy(locale),
+  const words = useCompanyWords();
+  const copy = words(artworkCopy, locale),
     p = artworkApproval(view.template)!,
     v = view.versions.find((v) => v.approved && !v.removedAt && !v.removalRequestedAt),
     [error, setError] = useState(false);
@@ -18,7 +22,9 @@ export function ProductionTicket({ view, locale }: { view: ArtworkView; locale: 
         {copy.ticket} · {view.reference}
       </h1>
       <p>
-        {copy.client}: {view.clientName}
+        {copy.client}
+        {labelColon(locale)}
+        {view.clientName}
       </p>
       <dl>
         {visibleTemplateValues(view.template, view.values, locale).map((f) => (
@@ -35,7 +41,9 @@ export function ProductionTicket({ view, locale }: { view: ArtworkView; locale: 
             v{v.versionNumber} · {v.fileName}
           </strong>
           <p>
-            {copy.approvedBy}: {v.approvedBy} · {v.approvedAt && artworkDate(v.approvedAt)}
+            {copy.approvedBy}
+            {labelColon(locale)}
+            {v.approvedBy} · {v.approvedAt && artworkDate(v.approvedAt)}
           </p>
           {v.externalUrl && (
             <p>

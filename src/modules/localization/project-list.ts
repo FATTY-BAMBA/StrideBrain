@@ -1,4 +1,3 @@
-import { templateCopy, type TradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { Locale } from "./config";
 const en = {
   context: "{open} open · {closed} closed",
@@ -76,9 +75,6 @@ const zh: typeof en = {
   nextPage: "下一頁",
   loading: "載入中…",
 };
-export function projectListCopy(
-  locale: Locale,
-  catalog?: { tradeTemplate?: TradeTemplate } | null,
-) {
-  return templateCopy(locale === "zh-TW" ? zh : en, locale, catalog);
+export function projectListCopy(locale: Locale) {
+  return locale === "zh-TW" ? zh : en;
 }

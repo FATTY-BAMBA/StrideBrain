@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { Locale } from "@/modules/localization/config";
 import type { HomeDecision } from "@/modules/home-desk/application/decision-sources";
@@ -10,7 +11,7 @@ export function projectNextStep(
 ) {
   if (!item) return null;
   const shared = decisionPresentation(item, locale, [], catalog);
-  const copy = projectListCopy(locale, catalog);
+  const copy = companyWords(catalog)(projectListCopy, locale);
   return {
     ...shared,
     sentence: item.kind === "ISSUE_QUOTE" ? copy.saved : shared.sentence,

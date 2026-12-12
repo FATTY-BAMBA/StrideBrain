@@ -1,4 +1,5 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import { useState, useTransition } from "react";
 import type { Locale } from "@/modules/localization/config";
 import {
@@ -20,10 +21,11 @@ export function ProjectFields({
   template: TradeTemplate;
   values: Readonly<Record<string, string>>;
 }) {
+  const words = useCompanyWords();
   const [pending, start] = useTransition(),
     [result, setResult] = useState<"SAVED" | "INVALID" | "CONFLICT" | "UNAVAILABLE" | null>(null),
     [key, setKey] = useState<string | null>(null),
-    copy = templateCopy(locale);
+    copy = words(templateCopy, locale);
   return (
     <details>
       <summary>{locale === "zh-TW" ? "編輯訂單欄位" : "Edit order fields"}</summary>

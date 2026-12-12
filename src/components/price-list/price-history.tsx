@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -29,7 +31,8 @@ export function PriceHistory({
   suspended?: boolean;
   label: string;
 }) {
-  const c = priceListCopy(locale),
+  const words = useCompanyWords();
+  const c = words(priceListCopy, locale),
     id = useId();
   const [open, setOpen] = useState(false),
     [loaded, setLoaded] = useState<{ key: string; result: PriceReadOutcome } | null>(null);
@@ -89,7 +92,7 @@ export function PriceHistory({
             <ul>
               {result.rows.map((price, index) => (
                 <li key={`${price.versionId}-${index}`}>
-                  <PriceSource price={price} locale={locale} />
+                  <PriceSource words={words} price={price} locale={locale} />
                   <span>
                     {price.issuedOn} · {price.clientName}
                   </span>

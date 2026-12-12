@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { useParams } from "next/navigation";
 import { designSystemCopy } from "@/modules/localization/design-system";
 import { PageHeader } from "./page-header";
@@ -15,14 +17,15 @@ export function RecordsState({
   area: "quotes" | "clients" | "workspace";
   reset?: () => void;
 }) {
+  const words = useCompanyWords();
   const locale = useParams<{ locale: string }>().locale === "en" ? "en" : "zh-TW";
-  const copy = designSystemCopy(locale),
+  const copy = words(designSystemCopy, locale),
     title =
       area === "workspace"
         ? copy.workspace
         : area === "quotes"
-          ? quoteListCopy(locale).title
-          : clientRecordsCopy(locale).title;
+          ? words(quoteListCopy, locale).title
+          : words(clientRecordsCopy, locale).title;
   return (
     <div className={styles.page} aria-busy={reset ? undefined : true}>
       <PageHeader context={copy.workspace} title={title} />

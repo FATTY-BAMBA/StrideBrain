@@ -1,3 +1,4 @@
+import { companyWords } from "@/modules/localization/company-copy";
 import { artworkApproval, tradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
@@ -37,7 +38,7 @@ export function decisionPresentation(
   categories: readonly FirmWorkCategory[],
   catalog?: { tradeTemplate?: TradeTemplate },
 ) {
-  const copy = homeDeskCopy(locale, catalog);
+  const copy = companyWords(catalog)(homeDeskCopy, locale);
   if (item.kind === "ARTWORK") {
     const p = artworkApproval(tradeTemplate(catalog));
     return {

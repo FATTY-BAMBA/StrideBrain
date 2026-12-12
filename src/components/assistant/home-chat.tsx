@@ -1,4 +1,5 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { templateCopy, type TradeTemplate } from "@/modules/trade-templates/domain/template";
 import Link from "next/link";
@@ -56,7 +57,8 @@ function HomeChatSession({
 }: HomeChatProps & { onClear: () => void; focusComposer: boolean }) {
   const home = variant === "home";
   const catalog = template ? { tradeTemplate: template } : undefined;
-  const homeCopy = templateCopy(homeV2Copy(locale), locale, catalog);
+  const words = useCompanyWords(catalog);
+  const homeCopy = words(homeV2Copy, locale);
   const id = useId(),
     formRef = useRef<HTMLFormElement>(null),
     threadRef = useRef<HTMLDivElement>(null);
@@ -179,11 +181,13 @@ function HomeChatSession({
                     ? turn.aiPresentation.blocks.some((b) => b.kind === "CARD")
                     : turn.aiSources?.length
                 )
-                  ? assistantCopy(locale).label
-                  : assistantCopy(locale).labelWithoutSources}
+                  ? words(assistantCopy, locale).label
+                  : words(assistantCopy, locale).labelWithoutSources}
               </small>
             )}
-            {turn.aiFallback && <small role="status">{assistantCopy(locale).fallback}</small>}
+            {turn.aiFallback && (
+              <small role="status">{words(assistantCopy, locale).fallback}</small>
+            )}
             {!turn.draftResult?.form ? (
               <AnswerText
                 text={turn.text}
@@ -218,7 +222,7 @@ function HomeChatSession({
               </div>
             ) : null}
             {turn.aiSources?.length && !turn.aiPresentation ? (
-              <ul aria-label={assistantCopy(locale).sources}>
+              <ul aria-label={words(assistantCopy, locale).sources}>
                 {turn.aiSources.map((source) => (
                   <li key={source.sourceId}>
                     <Link href={source.href}>{source.label}</Link>
@@ -271,7 +275,9 @@ function HomeChatSession({
                 ))}
               </ul>
             ) : null}
-            {turn.ai && <Link href={`/${locale}/ai-data`}>{assistantCopy(locale).data}</Link>}
+            {turn.ai && (
+              <Link href={`/${locale}/ai-data`}>{words(assistantCopy, locale).data}</Link>
+            )}
             {turn.bullets?.length ? (
               <ul>
                 {turn.bullets.map((item) => (
@@ -344,7 +350,7 @@ function HomeChatSession({
 
         {pending ? (
           <p className={styles.thinking}>
-            {drafting ? jobDraftCopy(locale, catalog).pending : copy.thinking}
+            {drafting ? words(jobDraftCopy, locale).pending : copy.thinking}
           </p>
         ) : null}
       </div>
@@ -391,7 +397,7 @@ function HomeChatSession({
               formAction={handleDraftAction}
               disabled={pending}
             >
-              {home ? homeCopy.turnIntoJob : jobDraftCopy(locale, catalog).create}
+              {home ? homeCopy.turnIntoJob : words(jobDraftCopy, locale).create}
             </button>
           ) : null}
         </div>

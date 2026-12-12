@@ -1,3 +1,5 @@
+"use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import type { Route } from "next";
 import Link from "next/link";
 
@@ -19,7 +21,8 @@ export function ActionReceipt({
   receipt,
   locale,
 }: Readonly<{ receipt: ReceiptDTO; locale: Locale }>) {
-  const copy = getInternalReviewCopy(locale);
+  const words = useCompanyWords();
+  const copy = words(getInternalReviewCopy, locale);
   const fields = [
     [copy.actionKey, receipt.businessKey],
     [copy.project, receipt.project.name],

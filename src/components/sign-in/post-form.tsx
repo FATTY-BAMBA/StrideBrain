@@ -1,4 +1,6 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { useState, type ReactNode } from "react";
 import type { Locale } from "@/modules/localization/config";
 import { signInCopy } from "@/modules/localization/sign-in";
@@ -12,6 +14,7 @@ export function PostForm({
   locale: Locale;
   children: ReactNode;
 }) {
+  const words = useCompanyWords();
   const [busy, setBusy] = useState(false);
   return (
     <form
@@ -24,7 +27,7 @@ export function PostForm({
       }}
     >
       {children}
-      {busy && <span role="status">{signInCopy(locale).busy}</span>}
+      {busy && <span role="status">{words(signInCopy, locale).busy}</span>}
     </form>
   );
 }

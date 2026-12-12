@@ -1,4 +1,6 @@
 "use client";
+import { labelColon } from "@/modules/localization/punctuation";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 import { useFormStatus } from "react-dom";
@@ -11,8 +13,9 @@ import type { Locale } from "@/modules/localization/config";
 import styles from "./stale-comparison-notice.module.css";
 
 function RerunButton({ locale }: Readonly<{ locale: Locale }>) {
+  const words = useCompanyWords();
   const { pending } = useFormStatus();
-  const copy = getFreshnessCopy(locale);
+  const copy = words(getFreshnessCopy, locale);
   return (
     <button disabled={pending} type="submit">
       {pending ? copy.pending : copy.rerun}
@@ -33,9 +36,10 @@ export function StaleComparisonNotice({
   locale: Locale;
   projectKey: string;
 }>) {
+  const words = useCompanyWords();
   if (freshness.state === "CURRENT") return null;
-  const copy = getFreshnessCopy(locale);
-  const evidenceCopy = getEvidencePanelCopy(locale);
+  const copy = words(getFreshnessCopy, locale);
+  const evidenceCopy = words(getEvidencePanelCopy, locale);
   return (
     <section
       className={styles.notice}
@@ -64,9 +68,10 @@ export function StaleComparisonNotice({
                 </strong>
                 {source.reasons.includes("AUTHORITY") ? (
                   <p>
-                    {copy.authority}: {copy.previous} —{" "}
-                    {evidenceCopy.authorityLabels[source.previousAuthority]}; {copy.current} —{" "}
-                    {evidenceCopy.authorityLabels[source.currentAuthority]}
+                    {copy.authority}
+                    {labelColon(locale)}
+                    {copy.previous} — {evidenceCopy.authorityLabels[source.previousAuthority]};{" "}
+                    {copy.current} — {evidenceCopy.authorityLabels[source.currentAuthority]}
                   </p>
                 ) : null}
                 {source.reasons

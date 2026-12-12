@@ -1,4 +1,6 @@
 "use client";
+import { labelColon } from "@/modules/localization/punctuation";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { designSystemCopy } from "@/modules/localization/design-system";
 
@@ -258,9 +260,10 @@ function ComparisonResultExperience({
   internalReview,
   closed = false,
 }: ComparisonExperienceClientProps) {
+  const words = useCompanyWords();
   const router = useRouter();
-  const copy = getComparisonCopy(view.locale);
-  const valueCopy = getValueCopy(view.locale);
+  const copy = words(getComparisonCopy, view.locale);
+  const valueCopy = words(getValueCopy, view.locale);
   const [selected, setSelected] = useState<readonly string[]>(view.initialSelectedProjectKeys);
   const [selectionError, setSelectionError] = useState<string | null>(null);
   const selectedSet = useMemo(() => new Set(selected), [selected]);
@@ -546,12 +549,12 @@ function ComparisonResultExperience({
         </div>
 
         <Table
-          caption={designSystemCopy(view.locale).selectableJobs}
+          caption={words(designSystemCopy, view.locale).selectableJobs}
           headings={[
-            { label: designSystemCopy(view.locale).select },
-            { label: designSystemCopy(view.locale).job },
-            { label: designSystemCopy(view.locale).similarityScore, numeric: true },
-            { label: designSystemCopy(view.locale).factors },
+            { label: words(designSystemCopy, view.locale).select },
+            { label: words(designSystemCopy, view.locale).job },
+            { label: words(designSystemCopy, view.locale).similarityScore, numeric: true },
+            { label: words(designSystemCopy, view.locale).factors },
           ]}
         >
           {view.cards.map((card) => (
@@ -584,7 +587,7 @@ function ComparisonResultExperience({
               aria-live="polite"
             >
               {selectionError ??
-                `${copy.selectedProjects}: ${
+                `${copy.selectedProjects}${labelColon(view.locale)}${
                   orderedSelected.length > 0
                     ? view.cards
                         .filter((card) => selectedSet.has(card.projectKey))
@@ -611,7 +614,7 @@ function ComparisonResultExperience({
           className={styles.tableWrap}
           tabIndex={0}
           role="region"
-          aria-label={designSystemCopy(view.locale).comparisonValues}
+          aria-label={words(designSystemCopy, view.locale).comparisonValues}
         >
           <table className={styles.comparisonTable}>
             <thead>

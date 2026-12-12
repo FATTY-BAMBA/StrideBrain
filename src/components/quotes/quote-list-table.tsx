@@ -1,3 +1,4 @@
+import type { CompanyWords } from "@/modules/localization/company-copy";
 import Link from "next/link";
 import type { Route } from "next";
 import type { Locale } from "@/modules/localization/config";
@@ -9,17 +10,19 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Table, NameCell, NumericCell } from "@/components/ui/table";
 import styles from "@/components/ui/ui.module.css";
 export function QuoteListTable({
+  words,
   rows,
   locale,
   emptyMessage,
   jobLabel,
 }: {
   rows: readonly QuoteListRow[];
+  words: CompanyWords;
   locale: Locale;
   emptyMessage?: string;
   jobLabel?: string;
 }) {
-  const c = quoteListCopy(locale);
+  const c = words(quoteListCopy, locale);
   if (!rows.length) return <EmptyState title={emptyMessage ?? c.empty} />;
   return (
     <Table
@@ -43,7 +46,7 @@ export function QuoteListTable({
           </NameCell>
           <td>{row.clientName}</td>
           <td>
-            <Badge status={row.status} locale={locale} />
+            <Badge words={words} status={row.status} locale={locale} />
             {row.revisionInDraft ? <small className={styles.marker}>{c.revision}</small> : null}
           </td>
           <NumericCell>

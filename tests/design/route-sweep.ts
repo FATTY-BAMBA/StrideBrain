@@ -80,3 +80,30 @@ export function pageDefects(html: string): string[] {
   dom.window.close();
   return issues;
 }
+
+/** Inspect visible text and accessible labels; scripts, URLs and stored names are not UI copy. */
+export function companyWordDefects(
+  html: string,
+  locale: string,
+  names: readonly string[] = [],
+): string[] {
+  const dom = new JSDOM(html),
+    doc = dom.window.document;
+  doc
+    .querySelectorAll("script, style, template, [hidden], [aria-hidden=true]")
+    .forEach((node) => node.remove());
+  let text =
+    (doc.body.textContent ?? "") +
+    " " +
+    [...doc.querySelectorAll("[aria-label], [placeholder]")]
+      .map((n) => [n.getAttribute("aria-label"), n.getAttribute("placeholder")].join(" "))
+      .join(" ");
+  for (const name of names.filter(Boolean).toSorted((a, b) => b.length - a.length))
+    text = text.replaceAll(name, "");
+  text = text.replace(/專案經理|\bproject managers?\b/gi, "");
+  const matches = [
+    ...text.matchAll(locale === "zh-TW" ? /專案/g : /\b(?:projects?|jobs?)\b/gi),
+  ].map((m) => text.slice(Math.max(0, m.index - 35), m.index + 60));
+  dom.window.close();
+  return matches.map((m) => `COMPANY_WORD: ${m}`);
+}

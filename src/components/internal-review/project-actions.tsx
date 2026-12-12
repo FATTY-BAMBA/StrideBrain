@@ -1,4 +1,5 @@
 "use client";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import type { Route } from "next";
@@ -35,10 +36,11 @@ export function ProjectActions({
   receiptOutcome?: ReceiptOutcome | undefined;
   route: InternalReviewRouteState;
 }>) {
+  const words = useCompanyWords();
   const router = useRouter();
   const [navigating, startTransition] = useTransition();
   const [openingKey, setOpeningKey] = useState<string | null>(null);
-  const copy = getInternalReviewCopy(locale);
+  const copy = words(getInternalReviewCopy, locale);
   const receipt = receiptOutcome?.kind === "AVAILABLE" ? receiptOutcome.receipt : null;
   const close = useCallback(() => {
     const href = receipt

@@ -1,9 +1,5 @@
-import {
-  artworkApproval,
-  fieldLabel,
-  templateCopy,
-  templateWording,
-} from "@/modules/trade-templates/domain/template";
+import type { CompanyWords } from "@/modules/localization/company-copy";
+import { artworkApproval, fieldLabel } from "@/modules/trade-templates/domain/template";
 import { templateStageGroups } from "@/modules/projects/domain/stage-groups";
 import { formatMoney } from "@/modules/finance/format-money";
 import { getValueCopy, stageLabel, warningLabel } from "@/modules/demo-value/copy";
@@ -30,6 +26,7 @@ import ui from "@/components/ui/ui.module.css";
 import styles from "./project-workspace-overview.module.css";
 
 type ProjectWorkspaceOverviewProps = Readonly<{
+  words: CompanyWords;
   locale: Locale;
   workspace: ProjectWorkspaceDTO;
 }>;
@@ -112,22 +109,22 @@ function formatObservation(
   );
 }
 
-export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspaceOverviewProps) {
+export function ProjectWorkspaceOverview({
+  words,
+  locale,
+  workspace,
+}: ProjectWorkspaceOverviewProps) {
   const stageGroups = templateStageGroups({
     ...(workspace.project.template ? { tradeTemplate: workspace.project.template } : {}),
   });
-  const labels = templateCopy(
-    copy[locale],
-    locale,
-    workspace.project.template ? { tradeTemplate: workspace.project.template } : undefined,
-  );
+  const labels = words((locale: Locale) => copy[locale], locale);
   const fieldName = (key: string, fallback: string) => {
     const f = workspace.project.template?.fields.find((f) => f.key === key);
     return f ? fieldLabel(f, locale) : fallback;
   };
   const printing = workspace.project.template && artworkApproval(workspace.project.template);
-  const valueCopy = getValueCopy(locale);
-  const actionCopy = getInternalReviewCopy(locale);
+  const valueCopy = words(getValueCopy, locale);
+  const actionCopy = words(getInternalReviewCopy, locale);
   const areaUnit =
     workspace.project.area.unit.toLowerCase() === "m2" ? "m²" : workspace.project.area.unit;
   const comparisonUrl = comparisonHref(locale, workspace.project.businessKey) as Route;
@@ -216,15 +213,7 @@ export function ProjectWorkspaceOverview({ locale, workspace }: ProjectWorkspace
           {workspace.warnings.length ? (
             <ul>
               {workspace.warnings.map((warning) => (
-                <li key={warning}>
-                  {templateWording(
-                    warningLabel(locale, warning),
-                    locale,
-                    workspace.project.template
-                      ? { tradeTemplate: workspace.project.template }
-                      : undefined,
-                  )}
-                </li>
+                <li key={warning}>{words(warningLabel, locale, warning)}</li>
               ))}
             </ul>
           ) : (

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { companyWords } from "@/modules/localization/company-copy";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -53,7 +54,9 @@ it.each(["en", "zh-TW"] as const)(
   "renders all five worded quote badges and omits Viewer amounts in %s",
   (locale) => {
     for (const status of QUOTE_LIST_STATUSES)
-      expect(render(h(Badge, { status, locale })).textContent).toBe(quoteListCopy(locale)[status]);
+      expect(render(h(Badge, { words: companyWords(null), status, locale })).textContent).toBe(
+        quoteListCopy(locale)[status],
+      );
     const rows = QUOTE_LIST_STATUSES.map((status, i) => ({
       status,
       quoteKey: `Q${i}`,
@@ -65,16 +68,16 @@ it.each(["en", "zh-TW"] as const)(
       currency: "TWD",
       revisionInDraft: i === 0,
     }));
-    const host = render(h(QuoteListTable, { rows, locale }));
+    const host = render(h(QuoteListTable, { words: companyWords(null), rows, locale }));
     expect(host.querySelectorAll("tbody tr")).toHaveLength(5);
     expect(host.querySelectorAll("tbody a")).toHaveLength(5);
     expect(host.querySelectorAll('th[scope="row"]')).toHaveLength(5);
     expect(host.querySelectorAll("[data-status]")).toHaveLength(5);
     expect(host.textContent).not.toContain("NT$");
     expect(host.querySelector('[role="region"]')?.getAttribute("tabindex")).toBe("0");
-    expect(render(h(QuoteListTable, { rows: [], locale })).textContent).toBe(
-      quoteListCopy(locale).empty,
-    );
+    expect(
+      render(h(QuoteListTable, { words: companyWords(null), rows: [], locale })).textContent,
+    ).toBe(quoteListCopy(locale).empty);
   },
 );
 it("keeps notices and route loading/error states readable in both languages", () => {

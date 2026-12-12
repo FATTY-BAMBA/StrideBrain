@@ -1,4 +1,7 @@
 "use client";
+import { labelColon } from "@/modules/localization/punctuation";
+import { useCompanyWords } from "@/components/localization/company-copy-provider";
+
 import { useState, useTransition } from "react";
 import { updateClientAction } from "@/app/[locale]/clients/actions";
 import { CLIENT_DETAIL_FIELDS, type ClientErrors } from "@/modules/clients/domain/client-input";
@@ -17,7 +20,8 @@ export function ClientDetailsForm({
   clientTypes: readonly FirmListEntry[];
   locale: Locale;
 }) {
-  const c = clientRecordsCopy(locale),
+  const words = useCompanyWords();
+  const c = words(clientRecordsCopy, locale),
     [values, setValues] = useState(client),
     [errors, setErrors] = useState<ClientErrors>({}),
     [pending, start] = useTransition(),
@@ -38,7 +42,9 @@ export function ClientDetailsForm({
     <section className="records-panel">
       <h2>{c.details}</h2>
       <p>
-        {c.reference}：{client.businessKey}
+        {c.reference}
+        {labelColon(locale)}
+        {client.businessKey}
       </p>
       {!canEdit && <p>{c.readonly}</p>}
       <form
@@ -79,7 +85,7 @@ export function ClientDetailsForm({
               <div key={field}>
                 <label htmlFor={common.id}>
                   {c[field]}
-                  {optional ? ` (${c.optional})` : ""}
+                  {optional ? (locale === "zh-TW" ? `（${c.optional}）` : ` (${c.optional})`) : ""}
                 </label>
                 {field === "clientType" ? (
                   <select {...common}>

@@ -39,6 +39,15 @@ describe("AI failure settings", () => {
       const html = renderToStaticMarkup(
         await AssistantSettings({ context: jobContext({ locale }) }),
       );
+      expect(html).toContain(assistantCopy(locale).statusOn);
+      expect(html).toMatch(/<details><summary>[^<]+<\/summary><p>[^<]*configured-model/);
+      expect(html).not.toContain("Google Gemini");
+      expect(html).toContain(`href="/${locale}/ai-data"`);
+      boundary.read.mockResolvedValue({ ...settings, enabled: false });
+      expect(
+        renderToStaticMarkup(await AssistantSettings({ context: jobContext({ locale }) })),
+      ).toContain(assistantCopy(locale).statusOff);
+      boundary.read.mockResolvedValue(settings);
       expect(html).toContain(assistantCopy(locale).failures);
       expect(html).toContain(assistantCopy(locale).turnTimings);
       expect(html).toContain(locale === "en" ? "1.2 s" : "1.2 秒");
@@ -56,6 +65,13 @@ describe("AI failure settings", () => {
       expect(
         renderToStaticMarkup(await AssistantSettings({ context: jobContext({ locale }) })),
       ).toContain(assistantCopy(locale).noFailures);
+      boundary.read.mockResolvedValue(null);
+      const noSettingsAccess = renderToStaticMarkup(
+        await AssistantSettings({ context: jobContext({ locale }) }),
+      );
+      expect(noSettingsAccess).toContain(assistantCopy(locale).unavailable);
+      expect(noSettingsAccess).not.toContain(assistantCopy(locale).statusOff);
+      expect(noSettingsAccess).not.toContain(assistantCopy(locale).statusOn);
       boundary.read.mockRejectedValue(new Error("private database failure"));
       const unavailable = renderToStaticMarkup(
         await AssistantSettings({ context: jobContext({ locale }) }),
