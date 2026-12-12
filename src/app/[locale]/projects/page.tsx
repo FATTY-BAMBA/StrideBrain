@@ -73,9 +73,10 @@ export default async function ProjectsPage({
       return `${base}?${search}` as Route;
     };
     return (
-      <div className={`${ui.page} ${styles.page}`}>
+      <div className={`${ui.page} ${ui.listPage} ${styles.page}`}>
         <PageHeader
-          context={
+          context={locale === "en" ? "Workspace" : "工作區"}
+          description={
             outcome.kind === "AVAILABLE"
               ? copy.context
                   .replace("{open}", String(outcome.open))
@@ -99,7 +100,7 @@ export default async function ProjectsPage({
           <>
             {outcome.kind === "AVAILABLE" ? (
               <>
-                <div className={styles.filters}>
+                <div className={`${styles.filters} ${ui.panel} ${ui.panelBody}`}>
                   <FilterNav
                     label={copy.filter}
                     items={[
@@ -119,7 +120,7 @@ export default async function ProjectsPage({
                     ]}
                   />
                   <div className={styles.search}>
-                    <FilterForm role="search" loadingLabel={copy.loading}>
+                    <FilterForm sheet={false} role="search" loadingLabel={copy.loading}>
                       <div className={styles.searchField}>
                         <label className={ui.srOnly} htmlFor="project-search">
                           {copy.search}

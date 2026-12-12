@@ -42,7 +42,7 @@ export default async function ClientsPage({
     const href = (n: number) =>
       `/${locale}/clients?${new URLSearchParams({ page: String(n), search: typeof search === "string" ? search : "" })}` as Route;
     return (
-      <div className={styles.page}>
+      <div className={`${styles.page} ${styles.listPage}`}>
         <PageHeader
           context={words(designSystemCopy, locale).workspace}
           title={c.title}
@@ -57,7 +57,7 @@ export default async function ClientsPage({
             maxLength={100}
             defaultValue={typeof search === "string" ? search : ""}
           />
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="secondary">
             {c.searchButton}
           </Button>
         </FilterForm>

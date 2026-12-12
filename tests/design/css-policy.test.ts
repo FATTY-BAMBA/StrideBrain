@@ -34,6 +34,10 @@ describe("CSS design-token gate", () => {
     try {
       mkdirSync(join(root, "src/styles"), { recursive: true });
       mkdirSync(join(root, "scripts/design"), { recursive: true });
+      writeFileSync(
+        join(root, "src/styles/tokens.css"),
+        ":root { --list-width: 1280px; --form-width: 720px; --identity-width: 480px; }",
+      );
       writeFileSync(join(root, "src/probe.module.css"), ".probe { color: #123456; }");
       expect(checkDesignTokens(root)[0]).toContain("src/probe.module.css: color");
       writeFileSync(join(root, "src/probe.module.css"), ".probe { color: var(--ink); }");
@@ -56,4 +60,25 @@ describe("CSS design-token gate", () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+});
+
+it("pins width roles in the gate and rejects an accidental identity or form width change", () => {
+  const root = mkdtempSync(join(tmpdir(), "sb113-widths-"));
+  try {
+    mkdirSync(join(root, "src/styles"), { recursive: true });
+    const path = join(root, "src/styles/tokens.css");
+    const tokens = ":root { --list-width: 1280px; --form-width: 720px; --identity-width: 480px; }";
+    writeFileSync(path, tokens);
+    expect(checkDesignTokens(root)).toEqual([]);
+    for (const [from, to] of [
+      ["1280px", "1120px"],
+      ["720px", "480px"],
+      ["480px", "720px"],
+    ]) {
+      writeFileSync(path, tokens.replace(from!, to!));
+      expect(checkDesignTokens(root)).toHaveLength(1);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

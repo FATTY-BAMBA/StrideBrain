@@ -166,7 +166,7 @@ for (const locale of ["en", "zh-TW"] as const) {
       ),
     ).toEqual([example(work)]);
   });
-  it(`${locale}: visible finding tags and strong for review and owner issue rows; DOM order`, () => {
+  it(`${locale}: visible finding tags and outline next steps for review and owner issue rows; DOM order`, () => {
     const d = { ...desk(), closedJobs: [] };
     d.decisions = [
       ...d.decisions,
@@ -178,11 +178,11 @@ for (const locale of ["en", "zh-TW"] as const) {
       createElement(DecisionList, { words: companyWords(null), locale, desk: d }),
     );
     expect(host.querySelectorAll('[class*="attention"]').length).toBe(2);
-    expect(host.querySelectorAll('a[class*="strong"]').length).toBe(2);
+    expect(host.querySelectorAll('a[class*="outline"]').length).toBe(4);
     const ownerAction = host.querySelectorAll("li")[2]!.querySelector("a")!;
     expect(ownerAction.textContent).toBe(locale === "en" ? "Review quote →" : "審查報價 →");
     expect(ownerAction.getAttribute("href")).toBe(`/${locale}/projects/JOB-A/quote`);
-    expect(ownerAction.className).toContain("strong");
+    expect(ownerAction.className).toContain("outline");
     host.innerHTML = renderToStaticMarkup(
       createElement(HomeDeskScreen, { words: companyWords(null), locale, outcome: d }),
     );

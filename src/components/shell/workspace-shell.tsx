@@ -104,7 +104,10 @@ export function WorkspaceShell({
           <>
             <strong>{catalog["app.name"]}</strong>
             <CurrentArea locale={locale} catalog={catalog} canReadClients={canReadClients} />
-            <span>{uiCopy.menu}</span>
+            <span>
+              <Icon name="menu" decorative />
+              {uiCopy.menu}
+            </span>
           </>
         }
       >

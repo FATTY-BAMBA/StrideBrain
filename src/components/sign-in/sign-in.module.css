@@ -160,7 +160,7 @@
   min-width: 0;
 }
 .standalone .identitySheet {
-  width: min(var(--form-width), calc(100% - 2 * var(--space-16)));
+  width: min(var(--identity-width), calc(100% - 2 * var(--space-16)));
   padding: var(--space-40);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -364,4 +364,15 @@ dialog.peopleDialog {
 .jobs label,
 .jobs summary {
   min-height: var(--control-default);
+}
+
+.personName {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: var(--text-lead);
+  font-weight: var(--weight-lead);
+}
+.personName:hover,
+.personName:focus-visible {
+  text-decoration: underline;
 }

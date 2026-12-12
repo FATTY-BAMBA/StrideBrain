@@ -67,6 +67,7 @@ it.each(["en", "zh-TW"] as const)(
     );
     expect(html).toContain("NT$3,800");
     expect(html).toContain("/api/quotes/v2/pdf");
+    expect(html).toMatch(/<a class="[^"]*recordLink[^"]*" href="\/api\/quotes\/v2\/pdf"/);
     expect(html).toContain("2026-11-27");
     expect(html).toContain("page=3");
     expect(html).toContain("page=1");

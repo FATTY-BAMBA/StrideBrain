@@ -7,11 +7,11 @@ StrideBrain is for owners of small firms. Every screen and every answer must be 
 ## Rules
 
 - A design value outside the tokens is a defect. Colour, typography, spacing, radii, control heights and the document shadow come from `src/styles/tokens.css`. Structural CSS (`grid`, `auto`, `0`, percentages, fractions, responsive breakpoints and intrinsic sizing) is not a design value. Never add new legacy tokens.
-- One primary button per view. Its text names the action. Other actions use secondary, outline or quiet; destructive actions use danger.
-- Every page starts with PageHeader: a small context line, the title, and actions on the right. Actions wrap below at narrow widths.
-- Assistant answers use server-built record cards with named titles, quiet references, description-list rows and one source-page link; older answers retain their text view. Comparable record lists are tables directly on the page, without surrounding cards. Home decisions and closed-job lessons use the shared row list described below. Separate sections with space and a rule, not boxes.
+- One primary button per view: the main create, page-form save or issue action. Primary uses accent and only its hover uses accent-strong. Secondary uses canvas, line-control and ink; search and filter are secondary. Outline is for adding while primary is taken, approving, and next-step links. Quiet is for inline actions; danger for removal. A page form saves with primary; a block within a larger page saves with secondary. Full-width buttons belong only in narrow sheets or phone layouts.
+- Every workspace page starts with PageHeader: context, title and actions. Top-level context is Workspace; child context links to its parent. Sibling Quotes and Prices both use Workspace. Record states sit beside the title as worded badges; stale state uses warning. Order tabs follow the header. The job layout owns an identical record header across every tab: parent-list context link, record-name h1, stage and data-warning badges, number · client description, and secondary Ask alone on its own left-aligned row. Tabs follow it. Each tab has its own first body row with an h2 and state badge at left, actions at right. Overview has no second title; the design-firm comparison action is right-aligned. The record header stays at the list width even when the quote body extends to the quote width. Actions wrap at narrow widths.
+- Assistant answers use server-built record cards with named titles, quiet references, description-list rows and one source-page link; older answers retain their text view. Tables, forms and grouped facts use the shared flat Panel sheet. Home decisions and closed-job lessons use RowList on that same surface. Section headings sit above their sheets, separated by space, without a heavy rule.
 - Status is a badge with words: 草稿 / Draft (neutral), 內部審查中 / In internal review (information), 已核發 / Issued (warning), 已接受 / Accepted (accent-soft), 定稿 / Final (ink reversed). The supplied colours vary in lightness and hue; words carry the meaning.
-- Money and other compared figures align right and use tabular numerals. Formatting and permission checks stay in their existing domain/application paths.
+- Money and other compared table figures align right and use tabular numerals. FactsList values all start at the same column, including numeric values. Formatting and permission checks stay in their existing domain/application paths.
 - Interactive elements are real buttons, links or form controls. Every keyboard target has a visible 3px focus ring. Text contrast is at least 4.5:1, control borders and icons at least 3:1. Icons use currentColor and always have adjacent text or an accessible name.
 - Every screen has empty, loading and error states and a role-without-money view. Never hide unauthorized figures with CSS: omit them from the data as before.
 - Filters are ordinary GET forms and work without JavaScript. Do not add live filtering here.
@@ -91,12 +91,14 @@ The following is the v1 token table. The CSS file is authoritative. Legacy token
 | `--page-width`      | `1120px`                                                                            |
 | `--content-width`   | `1500px`                                                                            |
 | `--table-min-width` | `720px`                                                                             |
-| `--form-width`      | `480px`                                                                             |
+| `--form-width`      | `720px`                                                                             |
+| `--list-width`      | `1280px`                                                                            |
+| `--identity-width`  | `480px`                                                                             |
 | `--filter-width`    | `480px`                                                                             |
 
 Type roles: display 32/1.3/700 is reserved for the Home greeting; page title 24/1.4/700; section heading 18/1.5/700; lead 17/1.5/600; body 15/1.6/400; table/document 14/1.6/400; caption 13/1.5/400. Use only weights 400, 600 and 700. No new text is smaller than 13px. Use Inter first, then Noto Sans TC, then system Chinese fonts.
 
-Space steps are 4, 8, 12, 16, 24, 32, 40 and 48px. Radius roles are none (0, for flat rows), cell (6px), control (10px), ask (12px) and pill (999px). Control heights are cell 32px, chip 36px, default 44px and ask 56px. The shadow belongs to the quote document and the standalone identity sheet (confirmed in review 7241467162), not record tables or the workspace shell. Layout dimensions have named tokens too; they are not extra spacing steps. The shared page container uses `--page-width` (1120px), centred and capped at the available width. The shell retains `--content-width` (1500px) for older page bodies.
+Space steps are 4, 8, 12, 16, 24, 32, 40 and 48px. Radius roles are none (0, for flat rows), cell (6px), control (10px), ask (12px) and pill (999px). Control heights are cell 32px, chip 36px, default 44px and ask 56px. The shadow belongs to the quote document and the standalone identity sheet (confirmed in review 7241467162), not record tables or the workspace shell. Layout dimensions have named tokens too; they are not extra spacing steps. The shared workspace page cap is `--page-width` (1120px); record/list pages use `--list-width` (1280px), workspace forms cap at `--form-width` (720px) under their title, and quotes use `--content-width` (1500px). All start at the main area’s left padding: caps extend right, no centred workspace pages. Title, tabs and first content block share that edge. Standalone identity sheets retain their centred `--identity-width` (480px); `/preview` is unchanged.
 
 ## Shared components
 
@@ -104,7 +106,7 @@ All these components are server components by default. URL-aware navigation, err
 
 | Component    | Use                                                                                                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PageHeader` | Required context and title; optional description and actions. It emits the page's h1.                                                                                                         |
+| `PageHeader` | Required context and title; optional description and actions. It emits the page's h1; within a record tab body it emits h2 under the layout's single h1.                                      |
 | `Button`     | A real button, safe default type `button`; forms specify `submit`. Variants: primary, secondary, outline, quiet, danger, strong. Supply action words; never use a clickable div.              |
 | `Field`      | A labelled input by default or `as="select"`. Supply a stable unique id, label and normal control props; hint/error IDs are connected through aria-describedby and errors set aria-invalid.   |
 | `Badge`      | Pass a typed quote status and locale. It supplies the canonical worded status and tone.                                                                                                       |
@@ -115,7 +117,7 @@ All these components are server components by default. URL-aware navigation, err
 
 `RecordsState` provides localized retry states for the Quotes and Clients error boundaries. Its client boundary reads only the URL locale and never fetches business data. `FilterForm` keeps a native GET form and announces a loading notice on submit when JavaScript is available; it does not prevent navigation or fetch data. There is no route-level streaming loading boundary: the list must remain visible on an initial visit with JavaScript disabled. The shared UI module contains list layout, filter and paging styles.
 
-SectionHeading renders an h2 in the section type scale with a strong rule and optional actions. FactsList is a semantic dl: labels use muted table text, values use ink, numeric values align right with tabular figures. Adjacent equal labels may group into one dt above their unchanged values; this is used for answer-card findings. No facts are combined or rewritten.
+SectionHeading renders an h2 in the section type scale without a rule, above its Panel, with optional secondary actions. The shared SectionHeading stylesheet owns 12px from heading to the next block and 32px from a block to the next heading, independent of page grid gaps. Subheadings and fieldset legends use lead type, one size down. FactsList is a semantic dl: labels use muted table text; all values use the same left-aligned value column, numeric values retain tabular figures. Adjacent equal labels may group into one dt above their unchanged values; this is used for answer-card findings. No facts are combined or rewritten.
 
 Dialog uses the native dialog element with showModal, a named heading, Escape dismissal, focus containment and return to the opener. It adds no new colour or shadow. Closing hides it immediately while URL navigation finishes. Route-backed triggers show a busy label until their dialog is ready.
 
@@ -123,27 +125,31 @@ Dialogs close through Close or Escape, never a backdrop click.
 
 Settings diagnostic timing details use a closed disclosure, with durations in one decimal second.
 
+`Panel` is the shared canvas sheet with line hairline, radius-control and no shadow. Table and RowList use its unpadded variant; forms and grouped facts use token padding. Paper alone retains shadow for quote documents and standalone identity sheets. The width gate pins list/form/identity roles to 1280/720/480px.
+
+Part 2 of #113 remains pending: ListToolbar with pick-to-submit, FormGrid, Field optional markers, general Badge tones, read-only forms, shared date/file formatters and empty-state distinctions are not yet delivered by Part 1. Existing native GET filtering remains until Part 2 merges.
+
 ## Document and navigation components
 
 Paper and navigation Tabs:
 
 - **Paper** (`src/components/ui/paper.tsx`): document surface in canvas over surface-subtle, line-strong border and the sole document shadow. Use table/document typography, space tokens, and internal scrolling when necessary. Paper is only for quotes and standalone identity sheets. Do not use Paper as a card around lists.
 - **Tabs** (`src/components/ui/tabs.tsx`): labelled links for navigation, or real buttons with the tab keyboard/ARIA pattern for in-page panels. Active text and the 2px rule use ink; other labels use muted. Never identify selection by colour alone.
-- **SectionHeading**: h2 in the section type role with a full-width 2px ink rule, separated by token space. Optional adjacent actions remain secondary/quiet.
+- **SectionHeading**: h2 in the section type role without a rule, above its Panel by `--space-12`, with `--space-32` between a block and the next heading. Optional adjacent actions remain secondary/quiet.
 
 ## Record rows and links
 
-Home decisions and lessons, and the all-decisions list, use the bordered RowList panel: a semantic ul with canvas background, line hairline, control radius, padded hairline-separated rows and no final divider or shadow. Record lists elsewhere stay tables without cards. Each row contains a name, text, optional labelled figures and at most one action. The action aligns right when space permits and wraps below on narrow screens; text never clips or scrolls. Tables remain tables; a record's name is its link, with no separate Open column. Overview facts and Home closed-job figures use --facts-width (640px) to keep labels and values together.
+Home decisions and lessons, and the all-decisions list, use the bordered RowList panel: a semantic ul with canvas background, line hairline, control radius, padded hairline-separated rows and no final divider or shadow. Record lists elsewhere stay semantic tables on Panel. Each row contains a name, text, optional labelled figures and at most one action. The action aligns right when space permits and wraps below on narrow screens; text never clips or scrolls. Tables remain tables; a record's name is its link, with no separate Open column. Overview facts and Home closed-job figures use --facts-width (640px) to keep labels and values together.
 
-Within main, ordinary sentence links use accent colour and an underline. Linked record names share the NameCell/recordLink/row-list name style: accent, lead weight, a control-default (44px) tap height and the global focus ring. Tabs, stage chips, pagination and button-styled links retain their explicit control styles without underlines. Linked name text aligns with adjacent text; negative start margin retains its hover padding. At 390px, a linked name wraps within the initially visible table area; other columns may scroll. Measure every text rectangle, including populated Actions.
+Within main, ordinary sentence links use accent colour and an underline. Linked record names share the NameCell/recordLink/row-list name style: accent, lead weight, no underline at rest, underline on hover/focus, a control-default (44px) tap height and the global focus ring. People’s dialog-entry names follow this visual rule while retaining button semantics. A name link stretches over its row; other controls stay above its hit area and retain their DOM/tab order. Rows tint surface-subtle on hover. Table headings are muted on surface-subtle with a line hairline; rows use line separators and no final divider. Next-step links use outline buttons on Home and lists. Tabs, stage chips, pagination and button-styled links retain their explicit control styles without underlines. Linked name text aligns with adjacent text; negative start margin retains its hover padding. At 390px, a linked name wraps within the initially visible table area; other columns may scroll. Measure every text rectangle, including populated Actions.
 
 Comparison findings are ordered row lists: an adjacent repeated title appears once above its group, and each unchanged sentence is in ink beside a quiet evidence button. Closest jobs are ranked hairline rows beneath a full-width SectionHeading. Comparison details is a plain disclosure. Use accent for actions; info colours belong to worded information badges. The token gate permits --focus only in outline declarations.
 
 ## Shell and responsive behavior
 
-The shell uses surface-subtle for the sidebar and canvas for the page. Product and firm names are at the top; labelled navigation follows. Navigation links use ink. Planned Knowledge and Customer Care link to their existing pages, remain muted, retain the 規劃中 / Planned tag, and participate in keyboard navigation. Person, language, Settings and sign-out sit at the bottom. The current working area, including Settings, has aria-current. Viewer navigation preserves the existing capability-based omission of Clients.
+The shell uses surface-subtle for both sidebar and page, with a line hairline on the sidebar’s inner edge. White Panel sheets use canvas, a line hairline and radius-control, without shadow. Product and firm names are at the top; labelled navigation follows. Navigation links use ink. Planned Knowledge and Customer Care link to their existing pages, remain muted, retain the 規劃中 / Planned tag, and participate in keyboard navigation. Person, language, Settings and sign-out sit at the bottom. The current working area, including Settings, has aria-current. Viewer navigation preserves the existing capability-based omission of Clients.
 
-Below 900px a native details/summary Menu disclosure replaces the sidebar with a compact product/current-area top bar. Navigation, account and language links remain usable without JavaScript. At 390px, record tables scroll inside their labelled focusable regions; the page itself must not scroll horizontally. Do not turn the table into stacked cards. Keep a skip link and logical DOM/tab order. Keyboard access and zoom must not depend on hover.
+Below 900px a native details/summary Menu disclosure replaces the sidebar with a compact product/current-area top bar. Its control is button-styled with a menu icon and the word Menu / 選單, never an underlined word; native keyboard and no-JavaScript behavior remain. Navigation, account and language links remain usable without JavaScript. At 390px, record tables scroll inside their labelled focusable regions; the page itself must not scroll horizontally. Do not turn the table into stacked cards. Keep a skip link and logical DOM/tab order. Keyboard access and zoom must not depend on hover.
 
 ## Fonts and licences
 
@@ -167,11 +173,11 @@ Quote side controls use --quote-aside-width (320px) above 1100px. The comparison
 
 Quote-reference block titles use lead type and category titles use body type at lead weight. The View all link follows the five visible findings, with a section gap before past-price references. Firm document fields, job address controls and job reader facts cap at --facts-width. Card document-number values do not break internally.
 
-The Quote editor uses --content-width (1500px) and Paper on a subtle backdrop. Editable cells have --line-control borders on --canvas, one-row growing descriptions and remarks, right-aligned tabular numbers, and an end-of-row action menu. Column headings do not wrap; the actions heading is screen-reader-only. Item text takes the flexible width. Desktop remarks fit at least eight full-width characters; the desktop table may scroll inside the paper to preserve readable field widths. The quote body receives the full content-width inside the shell padding, including through the job-chat wrapper. Section titles, subtotals and one right-aligned section menu form a section bar; category selectors appear only when useful. A new quote has one empty item with initial focus. Price history appears only after an item is named. Add item and Add section use the same control size, and More uses the row-menu family. Line, section and More menus float in the native top layer, anchored to the trigger without growing the row; options do not wrap, removal uses danger, and Escape restores trigger focus. Adding any line type focuses its first field. Read-only documents use plain text without field labels or input controls.
+The Quote editor uses --content-width (1500px) and Paper directly on the page background, without a separate grey band or inset around the paper and side column. Editable cells have --line-control borders on --canvas, one-row growing descriptions and remarks, right-aligned tabular numbers, and an end-of-row action menu. Column headings do not wrap; the actions heading is screen-reader-only. Item text takes the flexible width. Desktop remarks fit at least eight full-width characters; the desktop table may scroll inside the paper to preserve readable field widths. The quote body receives the full content-width inside the shell padding, including through the job-chat wrapper. Section titles, subtotals and one right-aligned section menu form a section bar; category selectors appear only when useful. A new quote has one empty item with initial focus. Price history appears only after an item is named. Add item and Add section use the same control size, and More uses the row-menu family. Line, section and More menus float in the native top layer, anchored to the trigger without growing the row; options do not wrap, removal uses danger, and Escape restores trigger focus. Adding any line type focuses its first field. Read-only documents use plain text without field labels or input controls.
 
 The right column holds a sticky server-result summary, a collapsed discount, calculation rules, comparison in its existing position and collapsed issue settings. Held amounts follow stable row IDs and stay muted while incomplete or updating; errors identify fields, and an unavailable preview offers Retry. No browser arithmetic. Below 1100px the column follows the document and a bottom bar keeps the total and next action visible. At phone width each item keeps unit, quantity, price and amount together in one row without horizontal scrolling; this is the quote-document exception to scrolling record tables. Editable phone cells sit edge to edge and reserve room for the native unit picker as well as the text and caret. Short documents have no fixed blank height; long desktop documents retain sticky headings.
 
-Save is primary for an unsaved/changed draft; Prepare is primary for a saved unchanged draft. When an older issued quote coexists with a draft revision, draft actions take priority and acceptance is secondary. Without an editable revision, acceptance is primary. Version headings identify each action group only when issued and draft versions share the view; a single version shows its quote number once; Preview is outline, PDF and Revise are matching secondary controls. Unsaved navigation asks Save/Leave/Cancel; reload/close use the native prompt. No automatic saves. Dirty state compares domain-normalized content with the saved baseline; removing an unused discount returns to Saved. A typing burst has one debounced preview; Save cancels a queued preview and waits for an in-flight preview (bounded), and a saved response does not request another preview. Issue-review comparison warnings and links follow the template comparison capability. All financial previews remain server results and suggestions appear once per pricing category across mapped sections.
+Save is primary for an unsaved/changed draft; Prepare is primary for a saved unchanged draft. When an older issued quote coexists with a draft revision, draft actions take priority and acceptance is secondary. Without an editable revision, acceptance is primary. Version headings identify each action group only when issued and draft versions share the view; a single version shows its quote number once; Preview draft PDF, PDF and Revise are matching secondary controls. Unsaved navigation asks Save/Leave/Cancel; reload/close use the native prompt. No automatic saves. Dirty state compares domain-normalized content with the saved baseline; removing an unused discount returns to Saved. A typing burst has one debounced preview; Save cancels a queued preview and waits for an in-flight preview (bounded), and a saved response does not request another preview. Issue-review comparison warnings and links follow the template comparison capability. All financial previews remain server results and suggestions appear once per pricing category across mapped sections.
 
 The Quotes price list uses the shared table, filter and pagination controls. Item suggestions and history use native buttons and linked source prices; Arrow Down reaches the first suggestion, Escape returns to the description, and Tab reaches every price/source. The quote comparison shares the settings column (below the document on narrow screens), loads independently, and uses the same finding sentences as the full comparison. Pending comparison work never disables the document's save or issue controls.
 
@@ -186,7 +192,7 @@ Check both languages, owner and Viewer, keyboard focus, 390px overflow, filters 
 ## Sign-in and People
 
 Sign-in, no-access and choose-firm are standalone: no workspace navigation, a centred
-column capped at `--form-width`, the StrideBrain wordmark and visible 繁中 / EN links at
+column capped at `--identity-width`, the StrideBrain wordmark and visible 繁中 / EN links at
 every width. Keep the existing sample-data notice. People uses PageHeader with one
 Invite action and RowList with the name as the dialog entry. Status is a worded badge.
 Native Dialog holds invitation or person fields; role and job access have one Save.
@@ -235,15 +241,12 @@ Home orders the header, ask card, decisions, stage counts and lessons in both do
 and keyboard order. At 1200px the decisions and the stage/lesson column use 2:1 columns;
 below that they follow in one column. Header/card/columns use space-24; columns space-32.
 PageHeader's optional display mode uses the display role from 900px and the title role
-below, only on Home. SectionHeading's optional rule=false removes the strong divider;
-Home's three headings use it. Decision headings include a neutral item-count badge.
+below, only on Home. SectionHeading has no strong divider; Home keeps the same heading positions. Decision headings include a neutral item-count badge.
 
 The one primary button on Home is Ask / 提問. New job is outline only here. Decision
-links use the plain button style unless the row shows a visible finding. Every such row
-says Review quote / 審查報價 and uses strong: ink fill/border, on-accent text, neutral-ink
-hover. Its destination stays unchanged, including the quote page for ISSUE_QUOTE rows.
-The dark button never says Issue quote / 核發報價. This revised rule from review
-7301002084 is provisional pending Product Director confirmation.
+links use outline buttons, matching next-step links in lists. A visible-finding row
+says Review quote / 審查報價; its destination stays unchanged, including the quote page
+for ISSUE_QUOTE rows. The former dark-button variant is superseded by #113.
 Finding rows carry a warning-soft/warning-ink Needs attention tag. The Home-only stage
 strip retains the same links and uses caption labels, title-size tabular counts and
 hairline-separated wrapping cells. Projects keeps its existing stage navigation.
@@ -284,3 +287,5 @@ the wording layer. Template stage-group names come from `templateStageGroups`.
 The copy-boundary test rejects direct raw dictionary calls in UI code, and the
 HTTP sweep checks the print owner's visible and accessible text in both languages.
 Use full-width parentheses and colons in zh-TW labels; use ASCII in English.
+
+Until Part 2, order stage chips and search share one Panel in a wrapping row. All Overview sheets use the record page width; upload forms remain capped at form-width. Parent navigation lives only in the header context: no second back link beside Create or below All decisions. Price source quote links use recordLink, including no underline at rest and underline on hover/focus.

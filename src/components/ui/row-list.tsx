@@ -1,7 +1,12 @@
+import { Panel } from "./panel";
 import type { ReactNode } from "react";
 import styles from "./ui.module.css";
 export function RowList({ children, panel = false }: { children: ReactNode; panel?: boolean }) {
-  return <ul className={`${styles.rowList} ${panel ? styles.rowPanel : ""}`}>{children}</ul>;
+  return (
+    <Panel as="ul" padded={false} className={`${styles.rowList} ${panel ? styles.rowPanel : ""}`}>
+      {children}
+    </Panel>
+  );
 }
 export function RecordRow({
   name,

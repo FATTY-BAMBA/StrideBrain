@@ -451,13 +451,6 @@
   height: 1.15rem;
   accent-color: var(--neutral-ink);
 }
-.assistant-control button {
-  padding: 0.5rem 0.85rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
-  background: var(--canvas);
-  color: var(--accent-strong);
-}
 
 .records-panel {
   min-width: 0;
@@ -484,6 +477,7 @@
 .records-fields textarea,
 .records-filter input,
 .records-filter select {
+  min-width: 0;
   width: 100%;
   padding: 0.7rem;
   border: 1px solid var(--line-strong);
@@ -501,16 +495,6 @@
 .records-fields textarea:disabled {
   background: var(--surface-subtle);
   color: var(--neutral-ink);
-}
-.records-panel button,
-.records-filter button {
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--accent-strong);
-  border-radius: var(--radius-control);
-  background: var(--accent-strong);
-  color: var(--canvas);
-  font: inherit;
-  cursor: pointer;
 }
 .records-panel button:disabled {
   opacity: 0.6;
@@ -631,7 +615,7 @@
 @layer components {
   .foundation-page {
     width: min(100%, var(--page-width));
-    margin-inline: auto;
+    margin-inline: 0;
     gap: var(--space-32);
     min-width: 0;
   }
@@ -665,9 +649,9 @@
 .assistant-settings,
 .assistant-data {
   max-width: var(--page-width);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-none);
+  padding: var(--space-24);
+  border: var(--rule-hairline) solid var(--line);
+  border-radius: var(--radius-control);
 }
 .settings-language,
 .settings-planned section {
@@ -677,9 +661,9 @@
   padding: var(--space-16) 0;
 }
 .records-panel {
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-none);
+  padding: var(--space-24);
+  border: var(--rule-hairline) solid var(--line);
+  border-radius: var(--radius-control);
 }
 
 @layer base {
@@ -687,5 +671,60 @@
     color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 0.18em;
+  }
+}
+
+.records-panel,
+.assistant-settings,
+.assistant-data,
+.settings-language,
+.settings-planned section {
+  background: var(--canvas);
+  border: var(--rule-hairline) solid var(--line);
+  border-radius: var(--radius-control);
+  padding: var(--space-24);
+  min-width: 0;
+}
+.records-panel form {
+  max-width: var(--form-width);
+}
+.records-panel h2 {
+  margin-bottom: var(--space-16);
+}
+.records-fields label,
+fieldset legend {
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  font-weight: var(--weight-lead);
+}
+.records-list li {
+  position: relative;
+}
+.records-list li:hover {
+  background: var(--surface-subtle);
+}
+.records-list li > a {
+  font-weight: var(--weight-lead);
+  text-decoration: none;
+}
+.records-list li > a:hover,
+.records-list li > a:focus-visible {
+  text-decoration: underline;
+}
+.records-list li > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.records-list li:last-child {
+  border-bottom: none;
+}
+@media (max-width: 599px) {
+  .records-panel,
+  .assistant-settings,
+  .assistant-data,
+  .settings-language,
+  .settings-planned section {
+    padding: var(--space-16);
   }
 }

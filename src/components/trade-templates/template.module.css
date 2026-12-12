@@ -40,17 +40,3 @@
   color: var(--ink);
   font: inherit;
 }
-.form button {
-  min-height: var(--control-default);
-  border: var(--rule-hairline) solid var(--line-control);
-  border-radius: var(--radius-control);
-  padding: var(--space-8) var(--space-16);
-  background: var(--canvas);
-  color: var(--ink);
-  font: inherit;
-}
-.form .primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  justify-self: start;
-}

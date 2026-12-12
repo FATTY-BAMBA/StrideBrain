@@ -3,7 +3,8 @@ import { PageHeader } from "./page-header";
 import styles from "./ui.module.css";
 
 type FoundationPageProps = {
-  eyebrow: string;
+  eyebrow: ReactNode;
+  wide?: boolean;
   title: string;
   description: string;
   children?: ReactNode;
@@ -16,9 +17,10 @@ export function FoundationPage({
   description,
   children,
   actions,
+  wide = false,
 }: FoundationPageProps) {
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${wide ? styles.listPage : ""}`}>
       <PageHeader context={eyebrow} title={title} description={description} actions={actions} />
       {children}
     </div>

@@ -93,21 +93,24 @@
 }
 
 .primaryButton {
-  border: 1px solid var(--accent-strong);
-  background: var(--accent-strong);
+  border: var(--rule-hairline) solid var(--accent);
+  background: var(--accent);
   color: var(--canvas);
   box-shadow: none;
 }
 
 .secondaryButton {
-  border: 1px solid var(--line-strong);
+  border: var(--rule-hairline) solid var(--line-control);
   background: var(--canvas);
   color: var(--ink);
 }
 
-.primaryButton:hover,
+.primaryButton:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
 .secondaryButton:hover {
-  transform: translateY(-1px);
+  background: var(--accent-soft);
 }
 
 .primaryButton:disabled,
@@ -881,7 +884,7 @@
 /* Flat document hierarchy shared with the record screens. */
 .page {
   width: min(100%, var(--page-width));
-  margin-inline: auto;
+  margin-inline: 0;
   gap: var(--space-32);
   min-width: 0;
 }
@@ -992,4 +995,9 @@
 .evidenceTrigger:hover .cellPrimary,
 .factorEvidenceTrigger:hover span {
   color: var(--accent);
+}
+
+.hero,
+.statePanel {
+  background: transparent;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { PageHeader } from "@/components/ui/page-header";
 import { labelColon } from "@/modules/localization/punctuation";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
@@ -17,10 +18,8 @@ export function ProductionTicket({ view, locale }: { view: ArtworkView; locale: 
     v = view.versions.find((v) => v.approved && !v.removedAt && !v.removalRequestedAt),
     [error, setError] = useState(false);
   return (
-    <article className={styles.ticket}>
-      <h1>
-        {copy.ticket} · {view.reference}
-      </h1>
+    <article className={`${ui.page} ${styles.ticket}`}>
+      <PageHeader context={view.reference} title={`${copy.ticket} · ${view.reference}`} />
       <p>
         {copy.client}
         {labelColon(locale)}

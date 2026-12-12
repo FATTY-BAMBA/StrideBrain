@@ -69,7 +69,9 @@
   --content-width: 1500px;
   --page-width: 1120px;
   --table-min-width: 720px;
-  --form-width: 480px;
+  --form-width: 720px;
+  --identity-width: 480px;
+  --list-width: 1280px;
   --tracking-code: 0.3em;
   --google-fill: #ffffff;
   --google-stroke: #747775;

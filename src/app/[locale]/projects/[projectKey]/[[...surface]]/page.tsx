@@ -77,7 +77,7 @@ export default async function ProjectWorkspacePage({
           ? { kind: "ACTION_NOT_AUTHORIZED" as const, requestId: context?.requestId ?? "" }
           : receiptOutcome;
       return (
-        <div className="foundation-page">
+        <div className={`${ui.page} ${ui.listPage}`}>
           <ProjectActions
             locale={rawLocale}
             projectKey={projectKey}
@@ -121,7 +121,7 @@ export default async function ProjectWorkspacePage({
               ? await artworkServices(context).read({ ...context, locale: rawLocale }, projectKey)
               : null;
           return (
-            <div className="foundation-page">
+            <div className={`${ui.page} ${ui.listPage}`}>
               <ProjectWorkspaceOverview
                 words={words}
                 locale={rawLocale}
@@ -149,7 +149,7 @@ export default async function ProjectWorkspacePage({
                   <SectionHeading id="job-settings-title">
                     {words(designSystemCopy, rawLocale).jobSettings}
                   </SectionHeading>
-                  <div className={ui.factsWidth}>
+                  <div className={`${ui.formWidth} ${ui.panel} ${ui.panelBody}`}>
                     {!context.capabilities.has("project:update") ? (
                       <FactsList
                         rows={[

@@ -1,4 +1,5 @@
 "use client";
+import ui from "@/components/ui/ui.module.css";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import {
@@ -9,7 +10,6 @@ import {
 import { TAIWAN_CITIES, cityLabel } from "@/modules/projects/domain/taiwan-cities";
 
 import { useActionState, useState, useId } from "react";
-import Link from "next/link";
 import { createProjectAction } from "@/app/[locale]/projects/new/actions";
 import { jobsCopy, categoryLabel } from "@/modules/localization/jobs";
 import { projectSubtypeLabel } from "@/modules/localization/project-context";
@@ -219,7 +219,7 @@ export function NewJobForm({
     <form
       action={action}
       noValidate
-      className={styles.form}
+      className={`${styles.form} ${ui.panel} ${ui.panelBody}`}
       aria-busy={pending}
       onReset={(event) => event.preventDefault()}
     >
@@ -427,14 +427,13 @@ export function NewJobForm({
         </div>
         {values.clientMode === "new" ? <p className={styles.hint}>{copy.clientKeyHelp}</p> : null}
         <div className={styles.actions}>
-          <button className={styles.primary} type="submit">
+          <button className={`${ui.button} ${ui.primary}`} type="submit">
             {pending
               ? copy.pending
               : confirmDraft
                 ? words(jobDraftCopy, locale).confirm
                 : copy.submit}
           </button>
-          <Link href={`/${locale}/projects`}>{copy.cancel}</Link>
         </div>
       </fieldset>
     </form>

@@ -494,7 +494,7 @@ export function QuoteDocumentEditor({
           view.canReadAmounts && editable ? (
             <>
               <Button
-                variant="outline"
+                variant="secondary"
                 type="submit"
                 form="quote-document-preview"
                 disabled={!canIssueSaved}

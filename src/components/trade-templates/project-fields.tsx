@@ -1,4 +1,5 @@
 "use client";
+import ui from "@/components/ui/ui.module.css";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import { useState, useTransition } from "react";
 import type { Locale } from "@/modules/localization/config";
@@ -87,7 +88,7 @@ export function ProjectFields({
                 )}
               </label>
             ))}
-          <button type="submit">
+          <button className={`${ui.button} ${ui.secondary}`} type="submit">
             {pending ? copy.saving : locale === "zh-TW" ? "儲存欄位" : "Save fields"}
           </button>
         </fieldset>

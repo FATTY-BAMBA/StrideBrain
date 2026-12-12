@@ -1,3 +1,4 @@
+import ui from "@/components/ui/ui.module.css";
 import type { CompanyWords } from "@/modules/localization/company-copy";
 import type { QuotedItemPrice } from "@/repositories/ports/price-list-repository";
 import { formatMoney } from "@/modules/finance/format-money";
@@ -15,6 +16,7 @@ export function PriceSource({
   const amount = formatMoney(price.unitPrice, price.currency);
   return (
     <a
+      className={ui.recordLink}
       href={`/api/quotes/${encodeURIComponent(price.versionId)}/pdf`}
       target="_blank"
       rel="noreferrer"
