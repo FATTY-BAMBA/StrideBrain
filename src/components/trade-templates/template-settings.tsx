@@ -1,4 +1,7 @@
 "use client";
+import { FactsList } from "@/components/ui/facts-list";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { FormGrid } from "@/components/ui/form-grid";
 import ui from "@/components/ui/ui.module.css";
 import { labelColon } from "@/modules/localization/punctuation";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
@@ -41,6 +44,35 @@ export function TemplateSettings({
       return { ...t, fields };
     });
   };
+  if (!editable)
+    return (
+      <div className={ui.formWidth}>
+        <p>{copy.readonly}</p>
+        <SectionHeading>{copy.fields}</SectionHeading>
+        <FactsList
+          rows={template.fields.map((field) => ({
+            key: field.key,
+            label: fieldLabel(field, locale),
+            value: [
+              field.labelZhTw,
+              field.labelEn,
+              field.required ? copy.required : "",
+              field.hidden ? copy.hidden : "",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          }))}
+        />
+        <SectionHeading>{copy.stages}</SectionHeading>
+        <FactsList
+          rows={template.stages.map((stage) => ({
+            key: stage.key,
+            label: fieldLabel(stage, locale),
+            value: locale === "zh-TW" ? stage.labelEn : stage.labelZhTw,
+          }))}
+        />
+      </div>
+    );
   return (
     <form
       className={`${styles.form} ${ui.formWidth} ${ui.panel} ${ui.panelBody}`}
@@ -67,18 +99,23 @@ export function TemplateSettings({
         {template.fields.map((field, index) => (
           <fieldset key={field.key} className={styles.row}>
             <legend>{fieldLabel(field, locale)}</legend>
-            {(["labelZhTw", "labelEn"] as const).map((language) => (
-              <label key={language} htmlFor={`${id}-${field.key}-${language}`}>
-                {language === "labelEn" ? copy.english : copy.chinese}
-                <input
-                  id={`${id}-${field.key}-${language}`}
-                  value={field[language]}
-                  maxLength={80}
-                  required
-                  onChange={(e) => change(index, { [language]: e.target.value })}
-                />
-              </label>
-            ))}
+            <FormGrid>
+              {(locale === "zh-TW"
+                ? (["labelZhTw", "labelEn"] as const)
+                : (["labelEn", "labelZhTw"] as const)
+              ).map((language) => (
+                <label key={language} htmlFor={`${id}-${field.key}-${language}`}>
+                  {language === "labelEn" ? copy.english : copy.chinese}
+                  <input
+                    id={`${id}-${field.key}-${language}`}
+                    value={field[language]}
+                    maxLength={80}
+                    required
+                    onChange={(e) => change(index, { [language]: e.target.value })}
+                  />
+                </label>
+              ))}
+            </FormGrid>
             <label>
               <input
                 type="checkbox"
@@ -132,26 +169,31 @@ export function TemplateSettings({
         {template.stages.map((stage, index) => (
           <fieldset key={stage.key} className={styles.row}>
             <legend>{fieldLabel(stage, locale)}</legend>
-            {(["labelZhTw", "labelEn"] as const).map((language) => (
-              <label key={language}>
-                {language === "labelEn" ? copy.english : copy.chinese}
-                <input
-                  value={stage[language]}
-                  maxLength={80}
-                  required
-                  onChange={(e) => {
-                    setKey(null);
-                    setResult(null);
-                    setTemplate((t) => ({
-                      ...t,
-                      stages: t.stages.map((s, i) =>
-                        i === index ? { ...s, [language]: e.target.value } : s,
-                      ),
-                    }));
-                  }}
-                />
-              </label>
-            ))}
+            <FormGrid>
+              {(locale === "zh-TW"
+                ? (["labelZhTw", "labelEn"] as const)
+                : (["labelEn", "labelZhTw"] as const)
+              ).map((language) => (
+                <label key={language}>
+                  {language === "labelEn" ? copy.english : copy.chinese}
+                  <input
+                    value={stage[language]}
+                    maxLength={80}
+                    required
+                    onChange={(e) => {
+                      setKey(null);
+                      setResult(null);
+                      setTemplate((t) => ({
+                        ...t,
+                        stages: t.stages.map((s, i) =>
+                          i === index ? { ...s, [language]: e.target.value } : s,
+                        ),
+                      }));
+                    }}
+                  />
+                </label>
+              ))}
+            </FormGrid>
           </fieldset>
         ))}
         {editable && (

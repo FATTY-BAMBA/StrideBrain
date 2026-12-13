@@ -1,4 +1,5 @@
 "use client";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { useCallback, useEffect, useState, useTransition } from "react";
@@ -80,7 +81,7 @@ export function ProjectActions({
           {reviewStateMessage(copy, listOutcome.kind)}
         </p>
       ) : listOutcome.actions.length === 0 ? (
-        <p>{copy.actionsEmpty}</p>
+        <EmptyState title={copy.actionsEmpty} />
       ) : (
         <Table
           caption={copy.actionsTitle}

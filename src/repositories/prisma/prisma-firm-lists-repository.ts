@@ -44,9 +44,11 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
         quoteUnits: Entry[];
         clientTypes: Entry[];
         tradeTemplate: unknown;
+        timezone: string;
       }[]
     >`
-      SELECT (SELECT to_jsonb(o)->'tradeTemplate' FROM "Organization" o WHERE id=${organizationId}) AS "tradeTemplate",
+      SELECT (SELECT o.timezone FROM "Organization" o WHERE id=${organizationId}) AS timezone,
+        (SELECT to_jsonb(o)->'tradeTemplate' FROM "Organization" o WHERE id=${organizationId}) AS "tradeTemplate",
         COALESCE((SELECT jsonb_agg(to_jsonb(j) ORDER BY j."sortOrder", j.key) FROM (
           SELECT j.key, j."nameEn", j."nameZhTw", j."sortOrder", j.active,
             COALESCE((SELECT jsonb_agg(jsonb_build_object('toType', jsonb_build_object('key', t.key)) ORDER BY t.key)
@@ -77,7 +79,7 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
       active: e.active,
     });
     return [
-      { ...organization, tradeTemplate: row.tradeTemplate ?? undefined },
+      { ...organization, timezone: row.timezone, tradeTemplate: row.tradeTemplate ?? undefined },
       row.jobTypes.map((j) => ({ ...entry(j), relatedTo: j.relatedTo })),
       row.categories.map((c) => ({
         id: c.id,
@@ -152,8 +154,10 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
     const load = () =>
       Promise.all([
         identityOrganization ??
-          this.database.$queryRaw<{ areaDisplayUnit: string; tradeTemplate: unknown }[]>`
-            SELECT o."areaDisplayUnit", to_jsonb(o)->'tradeTemplate' AS "tradeTemplate"
+          this.database.$queryRaw<
+            { areaDisplayUnit: string; tradeTemplate: unknown; timezone: string }[]
+          >`
+            SELECT o."areaDisplayUnit", o.timezone, to_jsonb(o)->'tradeTemplate' AS "tradeTemplate"
             FROM "Organization" o WHERE o.id=${organizationId}
           `.then((rows) =>
             rows[0] ? { ...rows[0], tradeTemplate: rows[0].tradeTemplate ?? undefined } : null,
@@ -235,6 +239,12 @@ export class PrismaFirmListsRepository implements FirmListSettingsReader {
       clientTypes,
       ...templateCatalog("tradeTemplate" in organization ? organization.tradeTemplate : undefined),
     };
-    return { ...data, revision: createHash("sha256").update(JSON.stringify(data)).digest("hex") };
+    return {
+      ...data,
+      ...("timezone" in organization && organization.timezone
+        ? { timezone: organization.timezone }
+        : {}),
+      revision: createHash("sha256").update(JSON.stringify(data)).digest("hex"),
+    };
   }
 }

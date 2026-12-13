@@ -8,7 +8,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterNav } from "@/components/ui/filter-nav";
-import { FilterForm } from "@/components/ui/filter-form";
+import { ListToolbar } from "@/components/ui/list-toolbar";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { ProjectList } from "@/components/projects/project-list";
 import { createPagedProjectListService } from "@/lib/server/project-list-services";
@@ -87,20 +88,37 @@ export default async function ProjectsPage({
           actions={canCreate && !empty ? newJob : undefined}
         />
         {empty ? (
-          <section className={styles.emptyState} role="status">
-            <h2>{canCreate ? copy.empty : copy.noAccess}</h2>
-            {canCreate ? (
-              <>
-                <p>{copy.first}</p>
-                {newJob}
-              </>
-            ) : null}
-          </section>
+          <EmptyState
+            title={canCreate ? copy.empty : copy.noAccess}
+            description={canCreate ? copy.first : undefined}
+            action={canCreate ? newJob : undefined}
+          />
         ) : (
           <>
             {outcome.kind === "AVAILABLE" ? (
               <>
-                <div className={`${styles.filters} ${ui.panel} ${ui.panelBody}`}>
+                <ListToolbar role="search" loadingLabel={copy.loading}>
+                  <div className={styles.searchField}>
+                    <label className={ui.srOnly} htmlFor="project-search">
+                      {copy.search}
+                    </label>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <circle cx="10" cy="10" r="7" />
+                      <path d="m15 15 6 6" />
+                    </svg>
+                    <input
+                      key={query.search}
+                      id="project-search"
+                      name="search"
+                      type="search"
+                      maxLength={100}
+                      defaultValue={query.search}
+                      placeholder={copy.placeholder}
+                    />
+                  </div>
+                  <button className={`${ui.button} ${ui.secondary}`} type="submit">
+                    {copy.searchButton}
+                  </button>
                   <FilterNav
                     label={copy.filter}
                     items={[
@@ -119,37 +137,7 @@ export default async function ProjectsPage({
                       })),
                     ]}
                   />
-                  <div className={styles.search}>
-                    <FilterForm sheet={false} role="search" loadingLabel={copy.loading}>
-                      <div className={styles.searchField}>
-                        <label className={ui.srOnly} htmlFor="project-search">
-                          {copy.search}
-                        </label>
-                        <svg
-                          aria-hidden="true"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                        >
-                          <circle cx="10" cy="10" r="7" />
-                          <path d="m15 15 6 6" />
-                        </svg>
-                        <input
-                          key={query.search}
-                          id="project-search"
-                          name="search"
-                          type="search"
-                          maxLength={100}
-                          defaultValue={query.search}
-                          placeholder={copy.placeholder}
-                        />
-                      </div>
-                      <button className={`${ui.button} ${ui.secondary}`} type="submit">
-                        {copy.searchButton}
-                      </button>
-                    </FilterForm>
-                  </div>
-                </div>
+                </ListToolbar>
                 {query.invalidGroup ? <Notice>{copy.invalidGroup}</Notice> : null}
                 {query.search ? (
                   <>
@@ -163,13 +151,15 @@ export default async function ProjectsPage({
                         {copy.clear}
                       </Link>
                     ) : (
-                      <section className={styles.emptyState} role="status">
-                        <h2>{copy.noMatch.replace("{q}", () => query.search)}</h2>
-                        <p>{copy.searchHint}</p>
-                        <Link className={`${ui.button} ${ui.secondary}`} href={base as Route}>
-                          {copy.clear}
-                        </Link>
-                      </section>
+                      <EmptyState
+                        title={copy.noMatch.replace("{q}", () => query.search)}
+                        description={copy.searchHint}
+                        action={
+                          <Link className={`${ui.button} ${ui.secondary}`} href={base as Route}>
+                            {copy.clear}
+                          </Link>
+                        }
+                      />
                     )}
                   </>
                 ) : null}

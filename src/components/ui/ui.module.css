@@ -720,3 +720,35 @@
     flex-basis: 100%;
   }
 }
+
+.filters[data-enhanced="true"] [data-filter-submit] {
+  display: none;
+}
+.formGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+.formGrid > * {
+  min-width: 0;
+}
+.formGrid > :has(textarea),
+.formGrid > [data-full-width] {
+  grid-column: 1 / -1;
+}
+@media (min-width: 720px) {
+  .formGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .stacked .numeric {
+    white-space: normal;
+  }
+  .stacked .recordLink {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+}

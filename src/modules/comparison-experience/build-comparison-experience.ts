@@ -1,3 +1,4 @@
+import { screenDate } from "@/modules/localization/screen-format";
 import { formatQuoteRate } from "@/modules/quote-draft/presentation";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 import {
@@ -112,15 +113,9 @@ function formatArea(locale: Locale, value: string, unit: string, catalog: FirmLi
     : `${formatNumber(locale, value, 2)} ${unit}`;
 }
 
-function formatDate(locale: Locale, value: string): string {
-  const date = new Date(value.includes("T") ? value : `${value}T00:00:00.000Z`);
-  if (!Number.isFinite(date.getTime())) return value;
-  return new Intl.DateTimeFormat(localeCode(locale), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+function formatDate(locale: Locale, value: string, timezone = "UTC"): string {
+  void locale;
+  return Number.isFinite(new Date(value).getTime()) ? screenDate(value, timezone) : value;
 }
 
 function factorFromSummary(
@@ -436,7 +431,7 @@ function comparableCard(
     evidenceCoverageLabel: `${match.displayEvidenceCoverage}%`,
     locationLabel: projectLocationLabel(locale, match.project.location),
     areaLabel: formatArea(locale, match.project.areaValue, match.project.areaUnit, catalog),
-    completionLabel: formatDate(locale, match.project.completedAt),
+    completionLabel: formatDate(locale, match.project.completedAt, catalog.timezone),
     strongestFactors: Object.freeze(
       match.strongestFactors.map((factor) => factorFromSummary(factor, locale, copy)),
     ),
@@ -645,7 +640,7 @@ function contextSections(
         stage4,
         selectedKeys,
         cell("NOT_APPLICABLE", locale === "zh-TW" ? "進行中" : "Active project"),
-        (match) => cell("VALUE", formatDate(locale, match.project.completedAt)),
+        (match) => cell("VALUE", formatDate(locale, match.project.completedAt, catalog.timezone)),
       ),
     }),
     Object.freeze({
@@ -864,7 +859,11 @@ export function buildComparisonExperience(
       description: copy.description,
     }),
     summary: Object.freeze({
-      generatedAtLabel: formatDate(locale, economics?.run.generatedAt ?? stage4.run.generatedAt),
+      generatedAtLabel: formatDate(
+        locale,
+        economics?.run.generatedAt ?? stage4.run.generatedAt,
+        catalog.timezone,
+      ),
       policyLabel: copy.similarityMethod,
       authorizedMatchCountLabel: formatNumber(locale, stage4.summary.primaryMatchCount, 0),
       selectedCountLabel: `${selectedProjectKeys.length}/3`,

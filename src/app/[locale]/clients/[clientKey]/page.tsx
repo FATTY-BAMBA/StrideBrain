@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Panel } from "@/components/ui/panel";
 import { getCompanyWords } from "@/lib/server/company-copy";
@@ -91,7 +92,7 @@ export default async function ClientPage({
                     ))}
                   </ul>
                 ) : (
-                  <p>{c.noJobs}</p>
+                  <EmptyState title={c.noJobs} />
                 )}
                 <nav className="records-pagination" aria-label={c.jobs}>
                   {jobsPage > 1 && <Link href={href("jobsPage", jobsPage - 1)}>{c.previous}</Link>}

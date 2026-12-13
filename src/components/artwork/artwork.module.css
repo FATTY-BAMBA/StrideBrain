@@ -21,9 +21,6 @@
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
-.dim {
-  opacity: 0.65;
-}
 .buttons {
   display: flex;
   flex-wrap: wrap;

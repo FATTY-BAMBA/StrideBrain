@@ -18,6 +18,8 @@ export type FirmWorkCategory = FirmListEntry &
   }>;
 export type FirmLists = Readonly<{
   revision: string;
+  /** Display only; excluded from the category/template revision. */
+  timezone?: string;
   tradeTemplate?: TradeTemplate;
   areaDisplayUnit: AreaDisplayUnit;
   clientTypes: readonly FirmListEntry[];

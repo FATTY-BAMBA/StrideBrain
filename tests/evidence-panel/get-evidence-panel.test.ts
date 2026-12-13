@@ -736,3 +736,22 @@ describe("firm-unit evidence rates", () => {
     },
   );
 });
+
+it.each(["en", "zh-TW"] as const)(
+  "formats evidence dates in the company's zone (%s)",
+  async (locale) => {
+    const outcome = await service().execute(
+      { ...context, firmLists: { ...seededFirmLists, timezone: "America/Los_Angeles" } },
+      {
+        mode: "CLAIM",
+        comparisonRunId: "cmprun-1",
+        enrichmentRunId: "econrun-1",
+        claimKey: "IMPORTED_STONE_FORECAST_ACTUAL_VARIANCE",
+      },
+      locale,
+    );
+    expect(outcome.kind).toBe("READY");
+    if (outcome.kind !== "READY") throw new Error("READY_REQUIRED");
+    expect(outcome.view.sources[0]?.effectiveDateLabel).toBe("2025-06-30");
+  },
+);

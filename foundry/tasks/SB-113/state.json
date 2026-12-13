@@ -1,12 +1,18 @@
 {
   "issue": 113,
   "part": 2,
-  "status": "awaiting-clarification",
+  "status": "awaiting-review",
   "branch": "build/sb-113-one-look-part-two",
   "base": "2ea90ca6c27efff78555d5d298807a385f80303f",
-  "reviewerCommentIds": [7607765461, 7664888927],
+  "reviewerCommentIds": [7607765461, 7664888927, 7665114409, 7665260150],
   "fixRounds": 0,
-  "implementationStarted": false,
+  "implementationStarted": true,
   "hostedAcceptance": "waiting-for-product-director",
-  "next": "Ask clarification questions on the early draft PR and stop."
+  "next": "Owner review and Product Director hosted acceptance; keep draft.",
+  "pullRequest": 118,
+  "verification": {
+    "fullCheck": "passed: 287 files, 2503 tests, build, database-trip and timing gates",
+    "finalCssCheck": "passed: format/design, 10 HTTP/browser tests and build",
+    "screenshots": 96
+  }
 }

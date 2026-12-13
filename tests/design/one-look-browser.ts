@@ -8,7 +8,7 @@ export async function oneLookBrowser(
   cookies: { print: string; manager: string; owner: string },
   client: string,
 ) {
-  const directory = "foundry/tasks/SB-113/screenshots";
+  const directory = "foundry/tasks/SB-113/screenshots-part-two";
   const capture = process.env.SB113_SCREENSHOTS === "1";
   if (capture) await mkdir(directory, { recursive: true });
   const evidence: unknown[] = [];
@@ -54,6 +54,17 @@ export async function oneLookBrowser(
           const response = await page.goto(`${origin}${path}`);
           await page.locator("h1").waitFor();
           await page.evaluate(() => document.fonts.ready);
+          const searchField = page.locator('[class*="searchField"]');
+          if (await searchField.count()) {
+            const input = await searchField.locator("input").boundingBox();
+            const icon = await searchField.locator("svg").boundingBox();
+            expect(input).not.toBeNull();
+            expect(icon).not.toBeNull();
+            expect(icon!.x).toBeGreaterThanOrEqual(input!.x);
+            expect(icon!.x + icon!.width).toBeLessThanOrEqual(input!.x + input!.width);
+            expect(icon!.y).toBeGreaterThanOrEqual(input!.y);
+            expect(icon!.y + icon!.height).toBeLessThanOrEqual(input!.y + input!.height);
+          }
           const metrics = await page.evaluate(() => {
             const title = document.querySelector("main h1"),
               header = title?.closest("header"),
@@ -93,6 +104,22 @@ export async function oneLookBrowser(
                     n.nextElementSibling!.getBoundingClientRect().top -
                     n.getBoundingClientRect().bottom,
                 })),
+              tabsWidth: tabs?.getBoundingClientRect().width,
+              mainWidth: (() => {
+                const main = document.querySelector("main")!;
+                const css = getComputedStyle(main);
+                return (
+                  main.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)
+                );
+              })(),
+              formColumns: [...document.querySelectorAll('[class*="formGrid"]')]
+                .filter((n) => n.getBoundingClientRect().height > 0)
+                .map((n) => getComputedStyle(n).gridTemplateColumns.split(" ").length),
+              priceScroll: location.pathname.endsWith("/quotes/prices")
+                ? [...document.querySelectorAll('[role="region"]')].some(
+                    (n) => n.scrollWidth > n.clientWidth,
+                  )
+                : false,
               tabs: tabs?.getBoundingClientRect().x,
               ask: header?.querySelector("button[aria-expanded]")?.getBoundingClientRect().x,
               block: block?.getBoundingClientRect().x,
@@ -105,6 +132,8 @@ export async function oneLookBrowser(
             metrics.overflow,
             `${role} ${width} ${path} overflow: ${JSON.stringify(metrics.overflowingBlocks)}`,
           ).toBe(false);
+          for (const columns of metrics.formColumns) expect(columns).toBe(width >= 720 ? 2 : 1);
+          if (width === 390) expect(metrics.priceScroll, `${path} prices scroll`).toBe(false);
           if (
             width === 1920 &&
             aligned.some((p) => path === `/zh-TW${p}`) &&
@@ -121,6 +150,11 @@ export async function oneLookBrowser(
                 `${path}: first content block`,
               ).toBeLessThanOrEqual(1);
           }
+          if (metrics.tabsWidth !== undefined && path.startsWith(`/zh-TW/projects/${job}`))
+            expect(
+              Math.abs(metrics.tabsWidth - metrics.mainWidth),
+              `${path} tab rule`,
+            ).toBeLessThanOrEqual(1);
           expect(metrics.h1Count, path).toBe(1);
           for (const spacing of metrics.headingGaps)
             expect(
@@ -263,6 +297,38 @@ export async function oneLookBrowser(
   if (capture)
     await entry.screenshot({ path: `${directory}/identity-zh-TW-1920.png`, fullPage: true });
   await identity.close();
+  const enhanced = await browser.newContext();
+  const [enhancedName, ...enhancedValue] = cookies.owner.split("=");
+  await enhanced.addCookies([
+    {
+      name: enhancedName!,
+      value: enhancedValue.join("="),
+      domain: "localhost",
+      path: "/",
+      secure: true,
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  const enhancedPage = await enhanced.newPage();
+  await enhancedPage.goto(`${origin}/en/quotes`);
+  await enhancedPage.locator('form[data-enhanced="true"]').waitFor();
+  expect(await enhancedPage.locator("[data-filter-submit]").isVisible()).toBe(false);
+  await Promise.all([
+    enhancedPage.waitForURL((url) => url.searchParams.get("status") === "FINAL"),
+    enhancedPage.locator('select[name="status"]').selectOption("FINAL"),
+  ]);
+  await enhancedPage
+    .locator('form[data-enhanced="true"] select[name="status"] option[value="FINAL"][selected]')
+    .waitFor({ state: "attached" });
+  await Promise.all([
+    enhancedPage.waitForURL(
+      (url) => url.pathname === "/en/quotes" && !url.searchParams.has("status"),
+    ),
+    enhancedPage.goBack(),
+  ]);
+  expect(new URL(enhancedPage.url()).searchParams.has("status")).toBe(false);
+  await enhanced.close();
   // Native GET forms remain functional without hydration.
   const nojs = await browser.newContext({ javaScriptEnabled: false });
   const [name, ...value] = cookies.owner.split("=");

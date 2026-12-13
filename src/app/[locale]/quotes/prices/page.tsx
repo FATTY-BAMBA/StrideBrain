@@ -6,8 +6,9 @@ import type { Route } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { Field } from "@/components/ui/field";
-import { FilterForm } from "@/components/ui/filter-form";
+import { ListToolbar } from "@/components/ui/list-toolbar";
 import { Button } from "@/components/ui/button";
+import { designSystemCopy } from "@/modules/localization/design-system";
 import { Notice } from "@/components/ui/notice";
 import { QuoteListNav } from "@/components/quotes/quote-list-nav";
 import { PriceListTable } from "@/components/price-list/price-list-table";
@@ -54,7 +55,7 @@ export default async function PricesPage({
           description={c.description}
         />
         <QuoteListNav words={words} locale={locale} active="prices" canReadPrices />
-        <FilterForm loadingLabel={c.loading}>
+        <ListToolbar loadingLabel={c.loading}>
           <Field
             id="price-search"
             name="search"
@@ -65,10 +66,23 @@ export default async function PricesPage({
           <Button type="submit" variant="secondary">
             {c.searchAction}
           </Button>
-        </FilterForm>
+        </ListToolbar>
         {result.kind === "AVAILABLE" ? (
           <>
-            <PriceListTable words={words} rows={result.rows} locale={locale} />
+            <PriceListTable
+              words={words}
+              rows={result.rows}
+              locale={locale}
+              emptyMessage={words(designSystemCopy, locale)[term ? "emptyFiltered" : "emptyList"]}
+              emptyAction={
+                <Link
+                  className={`${ui.button} ${ui.secondary}`}
+                  href={(term ? `/${locale}/quotes/prices` : `/${locale}/projects`) as Route}
+                >
+                  {words(designSystemCopy, locale)[term ? "clearFilters" : "openJobs"]}
+                </Link>
+              }
+            />
             <nav className={ui.pagination} aria-label={c.title}>
               {page > 1 && <Link href={href(page - 1)}>{c.previous}</Link>}
               {result.hasMore && <Link href={href(page + 1)}>{c.next}</Link>}

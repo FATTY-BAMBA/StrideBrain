@@ -1,3 +1,4 @@
+import { screenDateTime } from "@/modules/localization/screen-format";
 import type { Locale } from "@/modules/localization/config";
 export function artworkCopy(locale: Locale) {
   return locale === "zh-TW"
@@ -74,17 +75,6 @@ export function artworkCopy(locale: Locale) {
       };
 }
 
-/** Explicit Taipei parts avoid Node/browser ICU whitespace differences during hydration. */
-export function artworkDate(value: string) {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Taipei",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date(value));
-  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return `${part("year")}/${part("month")}/${part("day")} ${part("hour")}:${part("minute")}`;
+export function artworkDate(value: string, timezone = "Asia/Taipei") {
+  return screenDateTime(value, timezone);
 }

@@ -1,8 +1,8 @@
 # Build contract — Part 2
 
-Status: early draft; implementation has not started. Stop for clarification.
+Status: implemented and locally verified after owner answers 7665114409 and 7665260150; awaiting review and Product Director hosted acceptance.
 
-1. Settle date/file presentation questions in the draft PR.
+1. Follow the confirmed screen-only date boundary, binary file-size rules and existing-controls-only toolbar scope.
 2. Implement shared ListToolbar/native GET and dropdown enhancement, then
    FormGrid/Field optional markers and locale order, then read-only FactsList.
 3. Apply Badge tones, localization formatters and EmptyState rules.

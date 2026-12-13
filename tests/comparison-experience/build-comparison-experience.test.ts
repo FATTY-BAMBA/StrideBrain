@@ -788,3 +788,17 @@ describe("firm-unit comparison prices", () => {
     },
   );
 });
+
+it.each(["en", "zh-TW"] as const)(
+  "uses company screen dates without shifting date-only history (%s)",
+  (locale) => {
+    const original = stage4();
+    const view = buildComparisonExperience({
+      stage4: { ...original, run: { ...original.run, generatedAt: "2026-12-10T16:49:00Z" } },
+      catalog: { ...seededFirmLists, timezone: "Asia/Taipei" },
+      locale,
+    });
+    expect(view.summary.generatedAtLabel).toBe("2026-12-11");
+    expect(view.cards[0]?.completionLabel).toBe("2025-06-01");
+  },
+);

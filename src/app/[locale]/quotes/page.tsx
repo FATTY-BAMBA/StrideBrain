@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { FilterForm } from "@/components/ui/filter-form";
+import { ListToolbar } from "@/components/ui/list-toolbar";
 import { Notice } from "@/components/ui/notice";
 import { designSystemCopy } from "@/modules/localization/design-system";
 import styles from "@/components/ui/ui.module.css";
@@ -54,7 +54,7 @@ export default async function QuotesPage({
           active="quotes"
           canReadPrices={context?.capabilities.has("quote:read") === true}
         />
-        <FilterForm loadingLabel={words(designSystemCopy, locale).loading}>
+        <ListToolbar loadingLabel={words(designSystemCopy, locale).loading}>
           <Field
             as="select"
             id="quote-status"
@@ -69,14 +69,22 @@ export default async function QuotesPage({
               </option>
             ))}
           </Field>
-          <Button type="submit" variant="secondary">
+          <Button data-filter-submit type="submit" variant="secondary">
             {c.filter}
           </Button>
-        </FilterForm>
+        </ListToolbar>
         {result?.kind === "AVAILABLE" ? (
           <>
             <QuoteListTable
               words={words}
+              emptyAction={
+                <Link
+                  className={`${styles.button} ${styles.secondary}`}
+                  href={(status ? `/${locale}/quotes` : `/${locale}/projects`) as Route}
+                >
+                  {words(designSystemCopy, locale)[status ? "clearFilters" : "openJobs"]}
+                </Link>
+              }
               rows={result.rows}
               locale={locale}
               jobLabel={c.job}

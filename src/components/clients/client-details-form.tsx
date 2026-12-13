@@ -1,5 +1,8 @@
 "use client";
+import { FormGrid } from "@/components/ui/form-grid";
+import { optionalLabel } from "@/components/ui/field";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { FactsList } from "@/components/ui/facts-list";
 import { Panel } from "@/components/ui/panel";
 import ui from "@/components/ui/ui.module.css";
 import { labelColon } from "@/modules/localization/punctuation";
@@ -41,6 +44,30 @@ export function ClientDetailsForm({
     taxId: 8,
     note: 4000,
   };
+  const orderedFields = [...CLIENT_DETAIL_FIELDS].sort((a, b) => {
+    const first = locale === "zh-TW" ? "nameZhTw" : "nameEn";
+    return a === first ? -1 : b === first ? 1 : 0;
+  });
+  if (!canEdit)
+    return (
+      <section className={ui.formWidth}>
+        <SectionHeading>{c.details}</SectionHeading>
+        <p>{c.readonly}</p>
+        <FactsList
+          rows={[
+            { key: "reference", label: c.reference, value: client.businessKey },
+            ...orderedFields.map((field) => ({
+              key: field,
+              label: c[field],
+              value:
+                field === "clientType"
+                  ? firmEntryLabel(clientTypes, client.clientType, locale)
+                  : client[field] || "—",
+            })),
+          ]}
+        />
+      </section>
+    );
   return (
     <section className={ui.formWidth}>
       <SectionHeading>{c.details}</SectionHeading>
@@ -73,8 +100,8 @@ export function ClientDetailsForm({
           }}
           aria-busy={pending}
         >
-          <div className="records-fields">
-            {CLIENT_DETAIL_FIELDS.map((field) => {
+          <FormGrid>
+            {orderedFields.map((field) => {
               const optional = !["nameEn", "nameZhTw", "clientType"].includes(field);
               const common = {
                 id: `client-${field}`,
@@ -88,14 +115,7 @@ export function ClientDetailsForm({
               };
               return (
                 <div key={field}>
-                  <label htmlFor={common.id}>
-                    {c[field]}
-                    {optional
-                      ? locale === "zh-TW"
-                        ? `（${c.optional}）`
-                        : ` (${c.optional})`
-                      : ""}
-                  </label>
+                  <label htmlFor={common.id}>{optionalLabel(c[field], locale, optional)}</label>
                   {field === "clientType" ? (
                     <select {...common}>
                       {clientTypes
@@ -125,7 +145,7 @@ export function ClientDetailsForm({
                 </div>
               );
             })}
-          </div>
+          </FormGrid>
           {message && <p role="status">{message}</p>}
           {canEdit && (
             <button className={`${ui.button} ${ui.primary}`} disabled={pending}>

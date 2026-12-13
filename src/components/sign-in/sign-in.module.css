@@ -87,14 +87,6 @@
 .muted {
   color: var(--muted);
 }
-.activeBadge {
-  color: var(--ink);
-  background: var(--surface-subtle);
-}
-.inactiveBadge {
-  color: var(--muted);
-  background: var(--surface-subtle);
-}
 
 .standalone {
   width: 100%;

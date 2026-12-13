@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { FilterForm } from "@/components/ui/filter-form";
+import { ListToolbar } from "@/components/ui/list-toolbar";
 import { Notice } from "@/components/ui/notice";
 import { designSystemCopy } from "@/modules/localization/design-system";
 import styles from "@/components/ui/ui.module.css";
@@ -48,7 +48,7 @@ export default async function ClientsPage({
           title={c.title}
           description={c.description}
         />
-        <FilterForm loadingLabel={words(designSystemCopy, locale).loading}>
+        <ListToolbar loadingLabel={words(designSystemCopy, locale).loading}>
           <Field
             id="client-search"
             label={c.search}
@@ -60,7 +60,7 @@ export default async function ClientsPage({
           <Button type="submit" variant="secondary">
             {c.searchButton}
           </Button>
-        </FilterForm>
+        </ListToolbar>
         {result.kind === "AVAILABLE" ? (
           <>
             {result.clients.length ? (
@@ -90,7 +90,26 @@ export default async function ClientsPage({
                 })}
               </Table>
             ) : (
-              <EmptyState title={c.empty} />
+              <EmptyState
+                title={search ? words(designSystemCopy, locale).emptyFiltered : c.empty}
+                action={
+                  search ? (
+                    <Link
+                      className={`${styles.button} ${styles.secondary}`}
+                      href={`/${locale}/clients`}
+                    >
+                      {words(designSystemCopy, locale).clearFilters}
+                    </Link>
+                  ) : context.capabilities.has("project:create") ? (
+                    <Link
+                      className={`${styles.button} ${styles.secondary}`}
+                      href={`/${locale}/projects/new`}
+                    >
+                      {words(designSystemCopy, locale).openJobs}
+                    </Link>
+                  ) : undefined
+                }
+              />
             )}
             <nav className={styles.pagination} aria-label={c.title}>
               {page > 1 && <Link href={href(page - 1)}>{c.previous}</Link>}

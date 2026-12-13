@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { CompanyWords } from "@/modules/localization/company-copy";
 import type { Locale } from "@/modules/localization/config";
 import { priceListCopy } from "@/modules/localization/price-list";
@@ -10,15 +11,20 @@ export function PriceListTable({
   words,
   rows,
   locale,
+  emptyAction,
+  emptyMessage,
 }: {
   rows: readonly PriceListRow[];
   words: CompanyWords;
   locale: Locale;
+  emptyAction?: ReactNode;
+  emptyMessage?: string;
 }) {
   const c = words(priceListCopy, locale);
-  if (!rows.length) return <EmptyState title={c.empty} />;
+  if (!rows.length) return <EmptyState title={emptyMessage ?? c.empty} action={emptyAction} />;
   return (
     <Table
+      stacked
       caption={c.title}
       headings={[
         { label: c.item },
