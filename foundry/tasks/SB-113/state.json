@@ -4,15 +4,16 @@
   "status": "awaiting-review",
   "branch": "build/sb-113-one-look-part-two",
   "base": "2ea90ca6c27efff78555d5d298807a385f80303f",
-  "reviewerCommentIds": [7607765461, 7664888927, 7665114409, 7665260150],
-  "fixRounds": 0,
+  "reviewerCommentIds": [7607765461, 7664888927, 7665114409, 7665260150, 7669788559],
+  "fixRounds": 1,
   "implementationStarted": true,
   "hostedAcceptance": "waiting-for-product-director",
-  "next": "Owner review and Product Director hosted acceptance; keep draft.",
+  "next": "Review fix round 1; Product Director hosted acceptance; keep draft.",
   "pullRequest": 118,
   "verification": {
     "fullCheck": "passed: 287 files, 2503 tests, build, database-trip and timing gates",
     "finalCssCheck": "passed: format/design, 10 HTTP/browser tests and build",
-    "screenshots": 96
+    "screenshots": 96,
+    "roundOne": "npm run check passed: 287 files / 2505 tests, build, database-trip and all ten timing budgets; 20 fresh screenshots"
   }
 }

@@ -15,3 +15,7 @@ Status: implemented and locally verified after owner answers 7665114409 and 7665
 
 Any page requiring redesign is left unchanged and explained in the report.
 Hosted acceptance is waiting for the Product Director. Keep the PR draft.
+
+## Fix round 1 — reviewer 7669788559
+
+Only the five requested items: shared client Field controls; URL-authoritative history/empty filtering; one ListToolbar search field; bare optional dictionary labels; paired company fields and read-only labels/role wording. Regression coverage, 20 fresh client/toolbar screenshots and the full check are complete. Post the Builder report and stop. No paid evaluation or hosted work.

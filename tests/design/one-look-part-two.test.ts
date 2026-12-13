@@ -155,6 +155,10 @@ it.each(["en", "zh-TW"] as const)(
       locale === "en" ? "nameEn" : "nameZhTw",
     );
     expect(host.querySelector('textarea[name="note"]')).not.toBeNull();
+    for (const control of host.querySelectorAll("input,select,textarea")) {
+      expect(control.className).toContain("input");
+      expect(host.querySelector(`label[for="${control.id}"]`)).not.toBeNull();
+    }
     host.innerHTML = renderToStaticMarkup(
       h(ClientDetailsForm, { client, clientTypes: [], locale, canEdit: false }),
     );
@@ -171,5 +175,62 @@ it.each(["en", "zh-TW"] as const)(
     );
     expect(host.querySelectorAll("dl")).toHaveLength(2);
     expect(host.querySelector("input,select,textarea")).toBeNull();
+  },
+);
+
+import { JOB_FIELDS } from "@/modules/projects/domain/job-input";
+import { jobsCopy } from "@/modules/localization/jobs";
+import { quoteIssueCopy } from "@/modules/localization/quote-issue";
+it.each(["en", "zh-TW"] as const)(
+  "keeps optional dictionary labels bare and company pairs adjacent in %s",
+  (locale) => {
+    const jobLabels = jobsCopy(locale);
+    // Every dictionary label available to the new-job optional-label path stays bare.
+    for (const key of JOB_FIELDS) {
+      if (!(key in jobLabels)) continue;
+      expect(jobLabels[key as keyof typeof jobLabels]).not.toMatch(/選填|optional/i);
+      const text = renderToStaticMarkup(
+        h(Field, {
+          id: key,
+          label: jobLabels[key as keyof typeof jobLabels],
+          locale,
+          optional: true,
+        }),
+      );
+      expect((text.match(/（選填）|\(optional\)/g) ?? []).length).toBe(1);
+    }
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(
+      h(FirmDetailsForm, { locale, details: emptyFirmDetails, canManage: true }),
+    );
+    const labels = [...host.querySelectorAll("label")].map((n) => n.firstChild!.textContent!);
+    const copy = quoteIssueCopy(locale);
+    for (const [zh, en] of [
+      [copy.legalNameZhTw, copy.legalNameEn],
+      [copy.addressZhTw, copy.addressEn],
+      ["預設條款（繁體中文）", "預設條款（英文）"],
+    ]) {
+      if (locale === "en" && zh!.startsWith("預設")) continue;
+      const first = locale === "zh-TW" ? zh : en,
+        second = locale === "zh-TW" ? en : zh;
+      const i = labels.findIndex((n) => n.startsWith(first!));
+      expect(i).toBeGreaterThanOrEqual(0);
+      expect(labels[i + 1]).toContain(second);
+    }
+    if (locale === "en")
+      expect(labels.slice(-2)).toEqual([
+        "Default terms (English) (optional)",
+        "Default terms (Traditional Chinese) (optional)",
+      ]);
+    for (const label of labels)
+      expect((label.match(/（選填）|\(optional\)/g) ?? []).length).toBeLessThanOrEqual(1);
+    host.innerHTML = renderToStaticMarkup(
+      h(FirmDetailsForm, { locale, details: emptyFirmDetails, canManage: false }),
+    );
+    expect(host.textContent).not.toMatch(/選填|optional/i);
+    if (locale === "zh-TW") {
+      expect(host.textContent).toContain("管理員");
+      expect(host.textContent).not.toContain("擁有者");
+    }
   },
 );

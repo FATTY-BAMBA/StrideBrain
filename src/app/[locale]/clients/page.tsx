@@ -8,7 +8,6 @@ import type { Route } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
 import { ListToolbar } from "@/components/ui/list-toolbar";
 import { Notice } from "@/components/ui/notice";
 import { designSystemCopy } from "@/modules/localization/design-system";
@@ -48,15 +47,17 @@ export default async function ClientsPage({
           title={c.title}
           description={c.description}
         />
-        <ListToolbar loadingLabel={words(designSystemCopy, locale).loading}>
-          <Field
-            id="client-search"
-            label={c.search}
-            type="search"
-            name="search"
-            maxLength={100}
-            defaultValue={typeof search === "string" ? search : ""}
-          />
+        <ListToolbar
+          role="search"
+          loadingLabel={words(designSystemCopy, locale).loading}
+          search={{
+            id: "client-search",
+            label: c.search,
+            placeholder: c.search,
+            value: typeof search === "string" ? search : "",
+            maxLength: 100,
+          }}
+        >
           <Button type="submit" variant="secondary">
             {c.searchButton}
           </Button>

@@ -12,18 +12,6 @@ import type { Locale } from "@/modules/localization/config";
 import { quoteIssueCopy } from "@/modules/localization/quote-issue";
 import ui from "@/components/ui/ui.module.css";
 import styles from "./quote-issue.module.css";
-const fields = [
-  "legalNameZhTw",
-  "legalNameEn",
-  "taxId",
-  "addressZhTw",
-  "phone",
-  "email",
-  "defaultValidityDays",
-  "termsZhTw",
-  "addressEn",
-  "termsEn",
-] as const;
 export function FirmDetailsForm({
   locale,
   details,
@@ -39,19 +27,26 @@ export function FirmDetailsForm({
     [pending, start] = useTransition();
   const [message, setMessage] = useState(""),
     [key, setKey] = useState(() => crypto.randomUUID());
-  const orderedFields = [...fields].sort((a, b) => {
-    const first = locale === "zh-TW" ? "legalNameZhTw" : "legalNameEn";
-    return a === first ? -1 : b === first ? 1 : 0;
-  });
-  const fieldLabel = (field: (typeof fields)[number]) =>
-    optionalLabel(
-      copy[field]
-        .replace(/ \(optional\)|（選填）/g, "")
-        .replace(", optional)", ")")
-        .replace("，選填）", "）"),
-      locale,
-      field === "email" || field.startsWith("terms"),
-    );
+  const pair = <T extends "legalName" | "address" | "terms">(prefix: T) =>
+    locale === "zh-TW"
+      ? ([`${prefix}ZhTw`, `${prefix}En`] as const)
+      : ([`${prefix}En`, `${prefix}ZhTw`] as const);
+  const orderedFields = [
+    ...pair("legalName"),
+    "taxId",
+    ...pair("address"),
+    "phone",
+    "email",
+    "defaultValidityDays",
+    ...pair("terms"),
+  ] as const;
+  const baseLabel = (field: (typeof orderedFields)[number]) =>
+    copy[field]
+      .replace(/ \(optional\)|（選填）/g, "")
+      .replace(", optional)", ")")
+      .replace("，選填）", "）");
+  const fieldLabel = (field: (typeof orderedFields)[number]) =>
+    optionalLabel(baseLabel(field), locale, field === "email" || field.startsWith("terms"));
   if (!canManage)
     return (
       <section className={styles.section}>
@@ -61,7 +56,7 @@ export function FirmDetailsForm({
           <FactsList
             rows={orderedFields.map((field) => ({
               key: field,
-              label: fieldLabel(field),
+              label: baseLabel(field),
               value: details[field] || "—",
             }))}
           />

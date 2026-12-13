@@ -142,7 +142,7 @@ const zh: typeof en = {
   CHANGED: "紀錄已變更，請重新載入並再次準備。",
   CONFLICT: "此請求代碼已使用，請重新載入後再試。",
   pending: "處理中…",
-  readonly: "您可以閱讀這些資料，由擁有者進行修改。",
+  readonly: "您可以閱讀這些資料，由管理員進行修改。",
   acceptedOn: "接受日期",
   end: "已核發文件內容已固定，請選擇「修改報價」建立新草稿。",
   fixedDocument: "已核發文件內容已固定。",

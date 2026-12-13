@@ -292,9 +292,9 @@ Order search and stage chips share one ListToolbar Panel in a wrapping row. All 
 
 ## Lists, forms and states — #113 Part 2
 
-ListToolbar uses the existing native GET controls and preserves URL, paging and permission semantics. No search or filter capabilities are added. Dropdown enhancement never applies to text inputs.
+ListToolbar uses the existing native GET controls and preserves URL, paging and permission semantics. No search or filter capabilities are added. Dropdown enhancement never applies to text inputs. Search is one shared icon-and-placeholder field with a screen-reader-only label; status-only toolbars keep the same single-row height. History restoration takes control values from the URL, and empty filters are omitted.
 
-FormGrid owns two equal columns from 720px viewport width and one below; long text fields span both. New job, client details, company details and template settings share it. Chinese names precede English names in zh-TW; English precedes Chinese in English. Field's optional flag and optionalLabel use exactly （選填） or (optional); required fields have no marker. Existing validation requirements are unchanged, including partial company details saving.
+FormGrid owns two equal columns from 720px viewport width and one below; long text fields span both. New job, client details, company details and template settings share it. Bilingual name, address and terms pairs stay adjacent, with Chinese first in zh-TW and English first in English. Field's optional flag and optionalLabel use exactly （選填） or (optional); required fields have no marker. Existing validation requirements are unchanged, including partial company details saving. Client controls use Field, including textarea. Read-only facts never carry optional markers.
 
 Read-only data uses FactsList, not disabled inputs. Disabled controls remain appropriate for pending actions and locked choices. Badge accepts a worded label and neutral, information, warning, positive, danger or final tone using existing tokens; quote-status labels remain supported. Membership, artwork and production states use badges. No file title is dimmed to communicate its state.
 

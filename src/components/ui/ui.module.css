@@ -752,3 +752,24 @@
     text-align: start;
   }
 }
+
+.filters > .searchField {
+  min-width: 0;
+}
+.searchField {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+.searchField input {
+  padding-left: var(--space-40);
+  width: 100%;
+}
+.searchField svg {
+  position: absolute;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  left: var(--space-12);
+  top: var(--space-12);
+  color: var(--muted);
+}

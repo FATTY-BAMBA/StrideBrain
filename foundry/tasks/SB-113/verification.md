@@ -30,3 +30,19 @@ Focused unit checks passed for toolbar behavior, optional markers, language orde
 - No paid evaluation; the assistant behavior and model instructions did not change.
 - Screenshots and browser behavior were checked in local Chromium, not Safari/Firefox or a physical phone. Not every possible persisted empty/error state has a separate screenshot; component and application tests cover those branches.
 - The on-screen quote paper and generated-document formatting remain outside this screen-format sweep, as confirmed by the owner.
+
+## Fix round 1 — reviewer 7669788559
+
+Five requested fixes only:
+
+1. Client input/select/textarea controls now use shared Field, including error association, optional labels and the existing validation limits. Field supports textarea. The browser scans new-job, client, company and template pages in both companies at 1440px/390px against the existing control height and radius tokens. The first scan also exposed Settings pricing-mapping selects at 43.78px; their existing rule now has the required control-default minimum.
+2. Native GET remains authoritative. ListToolbar restores values from the URL on pageshow/popstate, removes empty form-data entries and clears pending state when restored. Quotes also canonicalizes an empty status on the server for no-JavaScript submissions. Regression: ISSUED → ACCEPTED → Back → Forward, then All statuses without a status parameter; no-JavaScript clearing is covered too.
+3. ListToolbar owns the search icon, placeholder and screen-reader-only label. Orders, Clients and Prices use that field; Quotes retains its status-only control with an accessible hidden label. No new matching/query behavior.
+4. Removed the district optional suffix from both dictionary entries. Tests require bare new-job dictionary field labels and one rendered optional marker, and scan rendered form labels for duplicates.
+5. Company name/address/terms pairs are adjacent with the reader's language first. Read-only facts omit optional markers. The zh-TW role sentence now uses 管理員. Unit tests cover both languages and read-only text.
+
+Final `npm run check` passed on Node 24/PostgreSQL with `VITEST_MAX_WORKERS=1`: format/design checks, lint/typecheck, 287 test files / 2,505 tests, production build, database-trip budgets and all ten request-timing budgets. No test or timing threshold was changed.
+
+[Fresh round-1 screenshot gallery](screenshots-round-one/README.md): 20 synthetic screenshots, both companies’ client pages and all four toolbars at 1440px and 390px. The mobile client forms and one-row search presentation were visually inspected. CI for the upcoming push and hosted acceptance are not yet verified. Safari/Firefox and physical devices were not tested. No hosted work or paid evaluation. Hosted acceptance remains waiting for the Product Director; keep draft.
+
+During verification, the first full run had 2,503 passing tests and two failures: the new form scan caught the pricing-mapping selects, and the unchanged concurrent-confirmation timing check recorded 892ms against its 800ms gate under two workers. The selects were corrected; the final full run uses one worker, without changing any timing threshold. The final browser regression also passed with the one-row search assertion at both widths.

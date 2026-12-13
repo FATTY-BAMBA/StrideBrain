@@ -5,7 +5,6 @@ import Link from "next/link";
 import type { Route } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
-import { Field } from "@/components/ui/field";
 import { ListToolbar } from "@/components/ui/list-toolbar";
 import { Button } from "@/components/ui/button";
 import { designSystemCopy } from "@/modules/localization/design-system";
@@ -55,14 +54,17 @@ export default async function PricesPage({
           description={c.description}
         />
         <QuoteListNav words={words} locale={locale} active="prices" canReadPrices />
-        <ListToolbar loadingLabel={c.loading}>
-          <Field
-            id="price-search"
-            name="search"
-            label={c.search}
-            maxLength={500}
-            defaultValue={typeof term === "string" ? term : ""}
-          />
+        <ListToolbar
+          role="search"
+          loadingLabel={c.loading}
+          search={{
+            id: "price-search",
+            label: c.search,
+            placeholder: c.search,
+            value: typeof term === "string" ? term : "",
+            maxLength: 500,
+          }}
+        >
           <Button type="submit" variant="secondary">
             {c.searchAction}
           </Button>

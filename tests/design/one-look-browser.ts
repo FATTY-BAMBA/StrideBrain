@@ -12,6 +12,95 @@ export async function oneLookBrowser(
   const capture = process.env.SB113_SCREENSHOTS === "1";
   if (capture) await mkdir(directory, { recursive: true });
   const evidence: unknown[] = [];
+  // Round 1: actual control geometry, both companies, and fresh requested evidence.
+  const roundDirectory = "foundry/tasks/SB-113/screenshots-round-one";
+  if (capture) await mkdir(roundDirectory, { recursive: true });
+  for (const role of ["owner", "print"] as const) {
+    const context = await browser.newContext();
+    const [name, ...value] = cookies[role].split("=");
+    await context.addCookies([
+      {
+        name: name!,
+        value: value.join("="),
+        domain: "localhost",
+        path: "/",
+        secure: true,
+        httpOnly: true,
+        sameSite: "Lax",
+      },
+    ]);
+    const page = await context.newPage();
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 1080 });
+      for (const [key, route] of [
+        ["new", "/projects/new"],
+        ["client", `/clients/${role === "print" ? "CG-CLIENT-01" : client}`],
+        ["company", "/settings"],
+        ["template", "/settings/template"],
+        ["orders", "/projects"],
+        ["quotes", "/quotes"],
+        ["prices", "/quotes/prices"],
+        ["clients", "/clients"],
+      ]) {
+        await page.goto(`${origin}/zh-TW${route}`);
+        await page.locator("h1").waitFor();
+        const defects = await page.evaluate(() => {
+          const minimum = parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue("--control-default"),
+          );
+          const radius = parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue("--radius-control"),
+          );
+          return [
+            ...document.querySelectorAll(
+              'main input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), main select, main textarea',
+            ),
+          ]
+            .filter((n) => n.getBoundingClientRect().height > 0)
+            .filter(
+              (n) =>
+                n.getBoundingClientRect().height < minimum ||
+                parseFloat(getComputedStyle(n).borderTopLeftRadius) < radius,
+            )
+            .map((n) => ({
+              name: n.getAttribute("name"),
+              label: n.closest("label")?.textContent,
+              minHeight: getComputedStyle(n).minHeight,
+              html: n.outerHTML.slice(0, 300),
+              id: n.id,
+              height: n.getBoundingClientRect().height,
+              radius: getComputedStyle(n).borderTopLeftRadius,
+            }));
+        });
+        if (["new", "client", "company", "template"].includes(key!))
+          expect(defects, `${role} ${route} ${width}`).toEqual([]);
+        const labels = await page.locator("main label").allTextContents();
+        for (const label of labels)
+          expect(label).not.toMatch(/(?:（選填）.*){2}|(?:\(optional\).*){2}/);
+        if (["orders", "prices", "clients"].includes(key!)) {
+          const input = page.locator('form[method="get"] input[name="search"]');
+          expect(await input.getAttribute("placeholder")).toBeTruthy();
+          const inputBox = await input.boundingBox();
+          const buttonBox = await page
+            .locator('form[method="get"] button[type="submit"]')
+            .boundingBox();
+          expect(inputBox).not.toBeNull();
+          expect(buttonBox).not.toBeNull();
+          expect(Math.abs(inputBox!.y - buttonBox!.y)).toBeLessThanOrEqual(1);
+          expect(await input.locator("..").locator('svg[aria-hidden="true"]').count()).toBe(1);
+          expect(await input.locator("..").locator("label").getAttribute("class")).toContain(
+            "srOnly",
+          );
+        }
+        if (capture && ["client", "orders", "quotes", "prices", "clients"].includes(key!))
+          await page.screenshot({
+            path: `${roundDirectory}/${role}-${key}-${width}.png`,
+            fullPage: true,
+          });
+      }
+    }
+    await context.close();
+  }
   for (const [role, cookie] of Object.entries(cookies)) {
     const context = await browser.newContext();
     const [name, ...value] = cookie.split("=");
@@ -314,20 +403,33 @@ export async function oneLookBrowser(
   await enhancedPage.goto(`${origin}/en/quotes`);
   await enhancedPage.locator('form[data-enhanced="true"]').waitFor();
   expect(await enhancedPage.locator("[data-filter-submit]").isVisible()).toBe(false);
-  await Promise.all([
-    enhancedPage.waitForURL((url) => url.searchParams.get("status") === "FINAL"),
-    enhancedPage.locator('select[name="status"]').selectOption("FINAL"),
-  ]);
-  await enhancedPage
-    .locator('form[data-enhanced="true"] select[name="status"] option[value="FINAL"][selected]')
-    .waitFor({ state: "attached" });
-  await Promise.all([
-    enhancedPage.waitForURL(
-      (url) => url.pathname === "/en/quotes" && !url.searchParams.has("status"),
-    ),
-    enhancedPage.goBack(),
-  ]);
-  expect(new URL(enhancedPage.url()).searchParams.has("status")).toBe(false);
+  const selectStatus = async (value: string) => {
+    await Promise.all([
+      enhancedPage.waitForURL((url) =>
+        value ? url.searchParams.get("status") === value : !url.searchParams.has("status"),
+      ),
+      enhancedPage.locator('select[name="status"]').selectOption(value),
+    ]);
+    await enhancedPage
+      .locator(
+        `form[data-enhanced="true"] select[name="status"] option[value="${value}"][selected]`,
+      )
+      .waitFor({ state: "attached" });
+    await expect.poll(() => enhancedPage.locator('select[name="status"]').inputValue()).toBe(value);
+  };
+  await selectStatus("ISSUED");
+  await selectStatus("ACCEPTED");
+  await enhancedPage.goBack();
+  await enhancedPage.waitForURL((url) => url.searchParams.get("status") === "ISSUED");
+  await expect
+    .poll(() => enhancedPage.locator('select[name="status"]').inputValue())
+    .toBe("ISSUED");
+  await enhancedPage.goForward();
+  await enhancedPage.waitForURL((url) => url.searchParams.get("status") === "ACCEPTED");
+  await expect
+    .poll(() => enhancedPage.locator('select[name="status"]').inputValue())
+    .toBe("ACCEPTED");
+  await selectStatus("");
   await enhanced.close();
   // Native GET forms remain functional without hydration.
   const nojs = await browser.newContext({ javaScriptEnabled: false });
@@ -359,6 +461,13 @@ export async function oneLookBrowser(
       ),
       form.locator('button[type="submit"]').click(),
     ]);
+    if (path === "/quotes") {
+      await page.locator('select[name="status"]').selectOption("");
+      await Promise.all([
+        page.waitForURL((url) => url.pathname === "/en/quotes" && !url.searchParams.has("status")),
+        page.locator('form[method="get"] button[type="submit"]').click(),
+      ]);
+    }
   }
   await nojs.close();
   if (capture) await writeFile(`${directory}/index.json`, JSON.stringify(evidence, null, 2) + "\n");

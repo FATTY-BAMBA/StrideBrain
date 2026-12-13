@@ -1,6 +1,6 @@
 "use client";
 import { FormGrid } from "@/components/ui/form-grid";
-import { optionalLabel } from "@/components/ui/field";
+import { Field } from "@/components/ui/field";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { FactsList } from "@/components/ui/facts-list";
 import { Panel } from "@/components/ui/panel";
@@ -109,40 +109,39 @@ export function ClientDetailsForm({
                 value: values[field],
                 disabled: pending || !canEdit,
                 "aria-invalid": !!errors[field],
-                "aria-describedby": errors[field] ? `client-error-${field}` : undefined,
                 onChange: (e: { target: { value: string } }) =>
                   setValues((v) => ({ ...v, [field]: e.target.value })),
               };
-              return (
-                <div key={field}>
-                  <label htmlFor={common.id}>{optionalLabel(c[field], locale, optional)}</label>
-                  {field === "clientType" ? (
-                    <select {...common}>
-                      {clientTypes
-                        .filter((type) => type.active || type.key === client.clientType)
-                        .map((type) => (
-                          <option key={type.key} value={type.key}>
-                            {firmEntryLabel(clientTypes, type.key, locale)}
-                          </option>
-                        ))}
-                    </select>
-                  ) : field === "address" || field === "note" ? (
-                    <textarea {...common} maxLength={limits[field]} />
-                  ) : (
-                    <input
-                      {...common}
-                      required={!optional}
-                      type={field === "email" ? "email" : "text"}
-                      inputMode={field === "taxId" ? "numeric" : undefined}
-                      maxLength={limits[field]}
-                    />
-                  )}
-                  {errors[field] && (
-                    <small id={`client-error-${field}`} role="alert">
-                      {field === "taxId" ? c.taxError : c[errors[field]!]}
-                    </small>
-                  )}
-                </div>
+              const props = {
+                ...common,
+                label: c[field],
+                locale,
+                optional,
+                ...(errors[field]
+                  ? { error: field === "taxId" ? c.taxError : c[errors[field]!] }
+                  : {}),
+              };
+              return field === "clientType" ? (
+                <Field key={field} {...props} as="select">
+                  {clientTypes
+                    .filter((type) => type.active || type.key === client.clientType)
+                    .map((type) => (
+                      <option key={type.key} value={type.key}>
+                        {firmEntryLabel(clientTypes, type.key, locale)}
+                      </option>
+                    ))}
+                </Field>
+              ) : field === "address" || field === "note" ? (
+                <Field key={field} {...props} as="textarea" maxLength={limits[field]} />
+              ) : (
+                <Field
+                  key={field}
+                  {...props}
+                  required={!optional}
+                  type={field === "email" ? "email" : "text"}
+                  inputMode={field === "taxId" ? "numeric" : undefined}
+                  maxLength={limits[field]}
+                />
               );
             })}
           </FormGrid>

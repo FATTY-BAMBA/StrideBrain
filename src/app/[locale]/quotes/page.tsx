@@ -3,7 +3,7 @@ import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import Link from "next/link";
 import type { Route } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -32,6 +32,14 @@ export default async function QuotesPage({
     const words = await getCompanyWords();
     const search = await searchParams,
       context = await resolveServerRuntimeContext();
+    if (search.status === "") {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(search)) {
+        if (key === "status" || value === undefined) continue;
+        for (const item of Array.isArray(value) ? value : [value]) query.append(key, item);
+      }
+      redirect(`/${locale}/quotes${query.size ? `?${query}` : ""}`);
+    }
     const c = words(quoteListCopy, locale);
     const emptyMessage = c.firstQuote;
     const status = search.status || null,
@@ -59,6 +67,7 @@ export default async function QuotesPage({
             as="select"
             id="quote-status"
             label={c.status}
+            hideLabel
             name="status"
             defaultValue={typeof status === "string" ? status : ""}
           >

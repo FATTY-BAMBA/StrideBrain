@@ -97,25 +97,17 @@ export default async function ProjectsPage({
           <>
             {outcome.kind === "AVAILABLE" ? (
               <>
-                <ListToolbar role="search" loadingLabel={copy.loading}>
-                  <div className={styles.searchField}>
-                    <label className={ui.srOnly} htmlFor="project-search">
-                      {copy.search}
-                    </label>
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <circle cx="10" cy="10" r="7" />
-                      <path d="m15 15 6 6" />
-                    </svg>
-                    <input
-                      key={query.search}
-                      id="project-search"
-                      name="search"
-                      type="search"
-                      maxLength={100}
-                      defaultValue={query.search}
-                      placeholder={copy.placeholder}
-                    />
-                  </div>
+                <ListToolbar
+                  role="search"
+                  loadingLabel={copy.loading}
+                  search={{
+                    id: "project-search",
+                    label: copy.search,
+                    placeholder: copy.placeholder,
+                    value: query.search,
+                    maxLength: 100,
+                  }}
+                >
                   <button className={`${ui.button} ${ui.secondary}`} type="submit">
                     {copy.searchButton}
                   </button>

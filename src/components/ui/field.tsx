@@ -6,6 +6,7 @@ export function optionalLabel(label: string, locale: "en" | "zh-TW", optional = 
 type Base = {
   id: string;
   label: string;
+  hideLabel?: boolean;
   hint?: string;
   error?: string;
   optional?: boolean;
@@ -14,10 +15,20 @@ type Base = {
 type FieldProps = Base &
   (
     | ({ as?: "input" } & Omit<ComponentPropsWithoutRef<"input">, "id">)
+    | ({ as: "textarea" } & Omit<ComponentPropsWithoutRef<"textarea">, "id">)
     | ({ as: "select" } & Omit<ComponentPropsWithoutRef<"select">, "id">)
   );
 export function Field(props: FieldProps) {
-  const { id, label, hint, error, optional = false, locale = "zh-TW", ...controlProps } = props;
+  const {
+    id,
+    label,
+    hideLabel = false,
+    hint,
+    error,
+    optional = false,
+    locale = "zh-TW",
+    ...controlProps
+  } = props;
   const describedBy =
     [props["aria-describedby"], hint ? `${id}-hint` : null, error ? `${id}-error` : null]
       .filter(Boolean)
@@ -33,6 +44,10 @@ export function Field(props: FieldProps) {
     const { as, ...rest } = controlProps;
     void as;
     control = <select {...rest} {...common} />;
+  } else if (controlProps.as === "textarea") {
+    const { as, ...rest } = controlProps;
+    void as;
+    control = <textarea {...rest} {...common} />;
   } else {
     const { as, ...rest } = controlProps;
     void as;
@@ -40,7 +55,9 @@ export function Field(props: FieldProps) {
   }
   return (
     <div className={styles.field}>
-      <label htmlFor={id}>{optionalLabel(label, locale, optional)}</label>
+      <label className={hideLabel ? styles.srOnly : undefined} htmlFor={id}>
+        {optionalLabel(label, locale, optional)}
+      </label>
       {control}
       {hint ? (
         <p id={`${id}-hint`} className={styles.hint}>

@@ -605,6 +605,7 @@
   margin-block: 1rem;
 }
 .firm-list-mapping select {
+  min-height: var(--control-default);
   padding: 0.65rem;
   font: inherit;
   max-width: 30rem;
