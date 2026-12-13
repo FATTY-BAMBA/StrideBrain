@@ -1,10 +1,10 @@
 .form {
-  max-width: 880px;
+  max-width: var(--form-width);
 }
 .draftBox {
   display: grid;
   gap: 12px;
-  max-width: 880px;
+  max-width: var(--form-width);
   margin-bottom: 24px;
 }
 .draftBox textarea {
@@ -108,24 +108,6 @@
   .grid {
     grid-template-columns: 1fr;
   }
-}
-.primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 11px 18px;
-  border: 1px solid var(--accent-strong);
-  border-radius: var(--radius-control);
-  background: var(--accent-strong);
-  color: var(--on-accent);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-.primary:hover {
-  filter: brightness(1.1);
 }
 .primary:focus-visible,
 .field input:focus-visible,

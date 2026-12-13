@@ -62,6 +62,17 @@ export function ComparisonState({
         context={copy.eyebrow}
         title={title}
         description={description}
+        actions={
+          !sessionRequired && !closed ? (
+            <form action={runComparisonAction} className={styles.startActions}>
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="projectKey" value={projectKey} />
+              <button className={styles.secondaryButton} type="submit">
+                {copy.rerunComparison}
+              </button>
+            </form>
+          ) : null
+        }
       />
 
       {missingFields.length > 0 ? (
@@ -80,16 +91,6 @@ export function ComparisonState({
           </strong>{" "}
           <code>{requestId}</code>
         </p>
-      ) : null}
-
-      {!sessionRequired && !closed ? (
-        <form action={runComparisonAction} className={styles.startActions}>
-          <input type="hidden" name="locale" value={locale} />
-          <input type="hidden" name="projectKey" value={projectKey} />
-          <button className={styles.secondaryButton} type="submit">
-            {copy.rerunComparison}
-          </button>
-        </form>
       ) : null}
     </section>
   );

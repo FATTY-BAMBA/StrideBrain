@@ -1,3 +1,4 @@
+import { Panel } from "./panel";
 import type { ReactNode } from "react";
 import styles from "./ui.module.css";
 export type Fact = { key: string; label: string; value: ReactNode; numeric?: boolean };
@@ -17,17 +18,19 @@ export function FactsList({
     else groups.push([row]);
   }
   return (
-    <dl className={`${styles.facts} ${alignValues ? styles.cardFacts : ""}`}>
-      {groups.map((group) => (
-        <div className={group.length > 1 ? styles.factGroup : styles.fact} key={group[0]!.key}>
-          <dt>{group[0]!.label}</dt>
-          {group.map((row) => (
-            <dd key={row.key} className={row.numeric ? styles.numeric : undefined}>
-              {row.value}
-            </dd>
-          ))}
-        </div>
-      ))}
-    </dl>
+    <Panel>
+      <dl className={`${styles.facts} ${alignValues ? styles.cardFacts : ""}`}>
+        {groups.map((group) => (
+          <div className={group.length > 1 ? styles.factGroup : styles.fact} key={group[0]!.key}>
+            <dt>{group[0]!.label}</dt>
+            {group.map((row) => (
+              <dd key={row.key} className={row.numeric ? styles.numeric : undefined}>
+                {row.value}
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+    </Panel>
   );
 }

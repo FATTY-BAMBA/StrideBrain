@@ -14,7 +14,11 @@ export default async function AiDataPage({ params }: { params: Promise<{ locale:
     const words = await getCompanyWords();
     const c = words(assistantCopy, locale);
     return (
-      <FoundationPage eyebrow="StrideBrain" title={c.data} description={c.dataIntro}>
+      <FoundationPage
+        eyebrow={<Link href={`/${locale}/settings`}>{locale === "en" ? "Settings" : "設定"}</Link>}
+        title={c.data}
+        description={c.dataIntro}
+      >
         <div className="assistant-data">
           <p>{c.dataSent}</p>
           <p>{c.dataNever}</p>

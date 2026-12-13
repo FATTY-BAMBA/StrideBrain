@@ -24,7 +24,7 @@ export default async function People({ params }: { params: Promise<{ locale: str
       stage: j.stage,
     }));
     return (
-      <section className={styles.page}>
+      <section className={`${styles.page} ${styles.listPage}`}>
         <PeopleList
           locale={locale}
           jobs={jobs}

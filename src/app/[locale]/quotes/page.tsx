@@ -42,7 +42,7 @@ export default async function QuotesPage({
     const href = (n: number) =>
       `/${locale}/quotes?${new URLSearchParams({ page: String(n), ...(typeof status === "string" ? { status } : {}) })}` as Route;
     return (
-      <div className={styles.page}>
+      <div className={`${styles.page} ${styles.listPage}`}>
         <PageHeader
           context={words(designSystemCopy, locale).workspace}
           title={c.title}
@@ -69,7 +69,7 @@ export default async function QuotesPage({
               </option>
             ))}
           </Field>
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="secondary">
             {c.filter}
           </Button>
         </FilterForm>

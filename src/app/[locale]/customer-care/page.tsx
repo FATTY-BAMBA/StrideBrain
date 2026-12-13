@@ -17,7 +17,11 @@ export default async function CustomerCarePage({
     const words = await getCompanyWords();
     const c = words(assistantCopy, locale);
     return (
-      <FoundationPage eyebrow={c.planned} title={c.customerCare} description={c.careDescription} />
+      <FoundationPage
+        eyebrow={locale === "en" ? "Workspace" : "工作區"}
+        title={c.customerCare}
+        description={c.careDescription}
+      />
     );
   });
 }

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRoot, type Root } from "react-dom/client";
 import { beforeEach, afterEach, it, expect, vi } from "vitest";
 import { projectNavigation, projectSurfaceHref } from "@/modules/navigation/project-navigation";
+import { JobChatStateProvider } from "@/components/assistant/job-chat-state";
 import { JobChatPanel } from "@/components/assistant/job-chat-panel";
 import { HomeChat } from "@/components/assistant/home-chat";
 import styles from "@/components/demo-value/home-chat.module.css";
@@ -274,3 +275,35 @@ it.each(["home", "job"] as const)(
     );
   },
 );
+
+it("keeps saved replies when the header slot remounts on another job tab, and clears when the job layout leaves", async () => {
+  async function tab(key: string) {
+    boundary.path = `/en/projects/J${key === "overview" ? "" : "/quote"}`;
+    await act(() =>
+      root.render(
+        createElement(
+          JobChatStateProvider,
+          null,
+          createElement(JobChatPanel, { key, locale: "en", projectKey: "J" }),
+        ),
+      ),
+    );
+  }
+  await tab("overview");
+  await act(() => host.querySelector<HTMLButtonElement>("button[aria-controls]")!.click());
+  host.querySelector<HTMLTextAreaElement>("textarea")!.value = "Saved findings?";
+  await act(() => host.querySelector<HTMLFormElement>("form")!.requestSubmit());
+  expect(host.textContent).toContain("Saved finding one.");
+  await tab("quote");
+  expect(host.querySelector("button")?.getAttribute("aria-expanded")).toBe("false");
+  await act(() => host.querySelector<HTMLButtonElement>("button[aria-controls]")!.click());
+  expect(host.textContent).toContain("Saved finding one.");
+  await act(() => root.render(createElement("p", {}, "Home")));
+  await tab("overview");
+  expect(host.querySelector("article")).toBeNull();
+});
+
+it("keys the shared job conversation by the authorized membership", () => {
+  const layout = readFileSync("src/app/[locale]/projects/[projectKey]/layout.tsx", "utf8");
+  expect(layout).toContain("key={`${locale}:${projectKey}:${member.id}`}");
+});

@@ -1,4 +1,6 @@
 "use client";
+import { Panel } from "@/components/ui/panel";
+import ui from "@/components/ui/ui.module.css";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { tradeTemplate } from "@/modules/trade-templates/domain/template";
@@ -37,59 +39,61 @@ export function FirmListSettings({ initial, locale }: { initial: Settings; local
     });
   }
   return (
-    <section className="records-panel" aria-busy={pending}>
+    <section aria-busy={pending}>
       <SectionHeading>{c.title}</SectionHeading>
-      <p>{c.description}</p>
-      {message && <p role="status">{message}</p>}
-      {tradeTemplate(lists).usesArea && (
-        <AreaSetting
-          key={lists.revision}
-          unit={lists.areaDisplayUnit}
-          locale={locale}
-          pending={pending}
-          save={save}
-        />
-      )}
-      {(["JOB_TYPE", "WORK_CATEGORY", "QUOTE_UNIT", "CLIENT_TYPE"] as const)
-        .filter(
-          (kind) =>
-            !tradeTemplate(lists).defaultSubtype || !["JOB_TYPE", "WORK_CATEGORY"].includes(kind),
-        )
-        .map((kind) => {
-          const entries =
-            kind === "JOB_TYPE"
-              ? lists.jobTypes
-              : kind === "WORK_CATEGORY"
-                ? lists.workCategories
-                : kind === "CLIENT_TYPE"
-                  ? lists.clientTypes
-                  : lists.quoteUnits;
-          return (
-            <section key={kind} className="firm-list-group">
-              <h3>{c[kind]}</h3>
-              {[...entries, null].map((entry) => (
-                <details
-                  key={`${lists.revision}-${entry?.key ?? "new"}`}
-                  className="firm-list-entry"
-                >
-                  <summary>
-                    {entry ? (locale === "zh-TW" ? entry.nameZhTw : entry.nameEn) : c.add}
-                    {entry && !entry.active && ` · ${c.retired}`}
-                  </summary>
-                  <EntryForm
-                    kind={kind}
-                    entry={entry}
-                    lists={lists}
-                    locked={!!entry && settings.mappingLockedKeys.includes(entry.key)}
-                    locale={locale}
-                    pending={pending}
-                    save={save}
-                  />
-                </details>
-              ))}
-            </section>
-          );
-        })}
+      <Panel className="records-panel">
+        <p>{c.description}</p>
+        {message && <p role="status">{message}</p>}
+        {tradeTemplate(lists).usesArea && (
+          <AreaSetting
+            key={lists.revision}
+            unit={lists.areaDisplayUnit}
+            locale={locale}
+            pending={pending}
+            save={save}
+          />
+        )}
+        {(["JOB_TYPE", "WORK_CATEGORY", "QUOTE_UNIT", "CLIENT_TYPE"] as const)
+          .filter(
+            (kind) =>
+              !tradeTemplate(lists).defaultSubtype || !["JOB_TYPE", "WORK_CATEGORY"].includes(kind),
+          )
+          .map((kind) => {
+            const entries =
+              kind === "JOB_TYPE"
+                ? lists.jobTypes
+                : kind === "WORK_CATEGORY"
+                  ? lists.workCategories
+                  : kind === "CLIENT_TYPE"
+                    ? lists.clientTypes
+                    : lists.quoteUnits;
+            return (
+              <section key={kind} className="firm-list-group">
+                <h3>{c[kind]}</h3>
+                {[...entries, null].map((entry) => (
+                  <details
+                    key={`${lists.revision}-${entry?.key ?? "new"}`}
+                    className="firm-list-entry"
+                  >
+                    <summary>
+                      {entry ? (locale === "zh-TW" ? entry.nameZhTw : entry.nameEn) : c.add}
+                      {entry && !entry.active && ` · ${c.retired}`}
+                    </summary>
+                    <EntryForm
+                      kind={kind}
+                      entry={entry}
+                      lists={lists}
+                      locked={!!entry && settings.mappingLockedKeys.includes(entry.key)}
+                      locale={locale}
+                      pending={pending}
+                      save={save}
+                    />
+                  </details>
+                ))}
+              </section>
+            );
+          })}
+      </Panel>
     </section>
   );
 }
@@ -127,7 +131,9 @@ function AreaSetting({
           <option value="ping">坪</option>
         </select>
       </label>
-      <button disabled={pending || value === unit}>{pending ? c.saving : c.save}</button>
+      <button className={`${ui.button} ${ui.secondary}`} disabled={pending || value === unit}>
+        {pending ? c.saving : c.save}
+      </button>
     </form>
   );
 }
@@ -264,7 +270,9 @@ function EntryForm({
             ))}
         </fieldset>
       )}
-      <button disabled={pending}>{pending ? c.saving : c.save}</button>
+      <button className={`${ui.button} ${ui.secondary}`} disabled={pending}>
+        {pending ? c.saving : c.save}
+      </button>
     </form>
   );
 }

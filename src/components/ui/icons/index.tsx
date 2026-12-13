@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 // Lucide 0.468.0. Original geometry, rendered at 18px / 1.6px. See LICENSE.
 const paths: Record<IconName, ReactNode> = {
+  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   lock: (
     <>
       <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
@@ -100,6 +101,7 @@ const paths: Record<IconName, ReactNode> = {
   ),
 };
 export type IconName =
+  | "menu"
   | "lock"
   | "home"
   | "projects"

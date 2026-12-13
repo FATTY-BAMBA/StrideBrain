@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getCompanyWords } from "@/lib/server/company-copy";
 import { notFound } from "next/navigation";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
@@ -18,7 +19,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ local
   const copy = words(templateCopy, locale);
   return (
     <FoundationPage
-      eyebrow={locale === "zh-TW" ? "設定" : "Settings"}
+      eyebrow={<Link href={`/${locale}/settings`}>{locale === "zh-TW" ? "設定" : "Settings"}</Link>}
       title={copy.title}
       description={copy.description}
     >

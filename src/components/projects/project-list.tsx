@@ -179,7 +179,7 @@ export function ProjectList({
                       </td>
                       <td role="cell" className={styles.nextAction}>
                         {next ? (
-                          <Link href={next.href as Route}>
+                          <Link className={`${ui.button} ${ui.outline}`} href={next.href as Route}>
                             {next.label}
                             <span aria-hidden="true"> →</span>
                           </Link>

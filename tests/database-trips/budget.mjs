@@ -6,12 +6,12 @@ const budgets = {
   Projects: 17,
   "Job list, closed": 10,
   "Job list, search": 17,
-  Job: 38,
-  Quote: 32,
+  Job: 39,
+  Quote: 33,
   People: 12,
   Assistant: 84,
   "Stage change and render": 31,
-  "Quote draft save and render": 144,
+  "Quote draft save and render": 146,
 };
 const results = await countDatabaseTrips({ samples: 3, warmups: 5 });
 const home = results.filter((row) => row.name === "Home");

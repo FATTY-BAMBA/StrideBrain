@@ -838,7 +838,7 @@ it("renders read-only document cells as text without labels or input controls", 
   expect(host.textContent).toContain("Read-only");
 });
 
-it("makes Save primary while dirty, Prepare primary when saved, and keeps preview outline", async () => {
+it("makes Save primary while dirty, Prepare primary when saved, and keeps preview secondary", async () => {
   await act(() =>
     root.render(
       createElement(QuoteDocumentEditor, {
@@ -855,7 +855,7 @@ it("makes Save primary while dirty, Prepare primary when saved, and keeps previe
     "primary",
   );
   expect(host.querySelector('header button[form="quote-document-preview"]')?.className).toContain(
-    "outline",
+    "secondary",
   );
   await inputValue("Unit price 1.1", "20");
   expect(host.querySelector('header button[form="quote-document-save"]')?.className).toContain(

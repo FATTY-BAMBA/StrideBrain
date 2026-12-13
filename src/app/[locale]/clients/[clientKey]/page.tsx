@@ -1,3 +1,5 @@
+import { SectionHeading } from "@/components/ui/section-heading";
+import { Panel } from "@/components/ui/panel";
 import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
@@ -48,70 +50,78 @@ export default async function ClientPage({
       `/${locale}/clients/${encodeURIComponent(clientKey)}?${new URLSearchParams({ jobsPage: String(jobsPage), quotesPage: String(quotesPage), [kind]: String(page) })}` as Route;
     return (
       <FoundationPage
-        eyebrow={c.title}
+        wide
+        eyebrow={<Link href={`/${locale}/clients` as Route}>{c.title}</Link>}
         title={locale === "zh-TW" ? result.client.nameZhTw : result.client.nameEn}
         description={result.client.businessKey}
       >
-        <Link href={`/${locale}/clients` as Route}>{c.title}</Link>
         <ClientDetailsForm
           client={result.client}
           canEdit={result.canEdit}
           locale={locale}
           clientTypes={context.firmLists?.clientTypes ?? []}
         />
-        <section className="records-panel">
-          <h2>{c.jobs}</h2>
-          {jobs.kind === "AVAILABLE" ? (
-            <>
-              {jobs.jobs.length ? (
-                <ul className="records-list">
-                  {jobs.jobs.map((job) => (
-                    <li key={job.businessKey}>
-                      <Link
-                        href={`/${locale}/projects/${encodeURIComponent(job.businessKey)}` as Route}
-                      >
-                        {job.name}
-                      </Link>
-                      <span>
-                        {job.businessKey} ·{" "}
-                        {PROJECT_STAGES.includes(job.stage as (typeof PROJECT_STAGES)[number])
-                          ? templateStageGroups(context.firmLists).find(
-                              (group) =>
-                                group.key ===
-                                stageGroup(job.stage as (typeof PROJECT_STAGES)[number]).key,
-                            )![locale]
-                          : job.stage}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>{c.noJobs}</p>
-              )}
-              <nav className="records-pagination" aria-label={c.jobs}>
-                {jobsPage > 1 && <Link href={href("jobsPage", jobsPage - 1)}>{c.previous}</Link>}
-                {jobs.hasMore && <Link href={href("jobsPage", jobsPage + 1)}>{c.next}</Link>}
-              </nav>
-            </>
-          ) : (
-            <p>{c.FAILED}</p>
-          )}
-        </section>
-        <section className="records-panel">
-          <h2>{c.quotes}</h2>
-          {quotes.kind === "AVAILABLE" ? (
-            <>
-              <QuoteListTable words={words} rows={quotes.rows} locale={locale} />
-              <nav className="records-pagination" aria-label={c.quotes}>
-                {quotesPage > 1 && (
-                  <Link href={href("quotesPage", quotesPage - 1)}>{c.previous}</Link>
+        <section>
+          <SectionHeading>{c.jobs}</SectionHeading>
+          <Panel>
+            {jobs.kind === "AVAILABLE" ? (
+              <>
+                {jobs.jobs.length ? (
+                  <ul className="records-list">
+                    {jobs.jobs.map((job) => (
+                      <li key={job.businessKey}>
+                        <Link
+                          href={
+                            `/${locale}/projects/${encodeURIComponent(job.businessKey)}` as Route
+                          }
+                        >
+                          {job.name}
+                        </Link>
+                        <span>
+                          {job.businessKey} ·{" "}
+                          {PROJECT_STAGES.includes(job.stage as (typeof PROJECT_STAGES)[number])
+                            ? templateStageGroups(context.firmLists).find(
+                                (group) =>
+                                  group.key ===
+                                  stageGroup(job.stage as (typeof PROJECT_STAGES)[number]).key,
+                              )![locale]
+                            : job.stage}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{c.noJobs}</p>
                 )}
-                {quotes.hasMore && <Link href={href("quotesPage", quotesPage + 1)}>{c.next}</Link>}
-              </nav>
-            </>
-          ) : (
-            <p>{c.FAILED}</p>
-          )}
+                <nav className="records-pagination" aria-label={c.jobs}>
+                  {jobsPage > 1 && <Link href={href("jobsPage", jobsPage - 1)}>{c.previous}</Link>}
+                  {jobs.hasMore && <Link href={href("jobsPage", jobsPage + 1)}>{c.next}</Link>}
+                </nav>
+              </>
+            ) : (
+              <p>{c.FAILED}</p>
+            )}
+          </Panel>
+        </section>
+        <section>
+          <SectionHeading>{c.quotes}</SectionHeading>
+          <>
+            {quotes.kind === "AVAILABLE" ? (
+              <>
+                <QuoteListTable words={words} rows={quotes.rows} locale={locale} />
+                <nav className="records-pagination" aria-label={c.quotes}>
+                  {quotesPage > 1 && (
+                    <Link href={href("quotesPage", quotesPage - 1)}>{c.previous}</Link>
+                  )}
+                  {quotes.hasMore && (
+                    <Link href={href("quotesPage", quotesPage + 1)}>{c.next}</Link>
+                  )}
+                </nav>
+              </>
+            ) : (
+              <p>{c.FAILED}</p>
+            )}
+          </>
         </section>
       </FoundationPage>
     );
