@@ -1,4 +1,8 @@
 "use client";
+import { screenDateTime } from "@/modules/localization/screen-format";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { screenFileSize, screenFileType } from "@/modules/localization/screen-format";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
@@ -10,20 +14,23 @@ import { artworkAction } from "@/app/[locale]/projects/[projectKey]/artwork/acti
 import type { ArtworkView } from "@/repositories/ports/artwork-repository";
 import type { Locale } from "@/modules/localization/config";
 import { artworkApproval } from "@/modules/trade-templates/domain/template";
-import { artworkCopy, artworkDate } from "@/modules/artwork/domain/copy";
+import { artworkCopy } from "@/modules/artwork/domain/copy";
 import ui from "@/components/ui/ui.module.css";
 import styles from "./artwork.module.css";
 export function ArtworkPanel({
   view,
   locale,
+  timezone = "Asia/Taipei",
   maxBytes,
   storageConfigured = true,
 }: {
   view: ArtworkView;
   locale: Locale;
+  timezone?: string;
   maxBytes: number;
   storageConfigured?: boolean;
 }) {
+  const artworkDate = (value: string) => screenDateTime(value, timezone);
   const words = useCompanyWords();
   const text = words(artworkCopy, locale),
     policy = artworkApproval(view.template)!;
@@ -201,17 +208,24 @@ export function ArtworkPanel({
       <div className={`${styles.statuses} ${ui.panel} ${ui.panelBody}`}>
         <div>
           <h3>{text.artwork}</h3>
-          <p>{current ? `v${current.versionNumber} · ${current.fileName}` : text.pending}</p>
+          <Badge
+            tone={current ? "positive" : "warning"}
+            label={current ? approvedLabel : text.pending}
+          />
+          {current && <p>{`v${current.versionNumber} · ${current.fileName}`}</p>}
         </div>
         <div>
           <h3>{text.production}</h3>
-          <p>
-            {current
-              ? locale === "zh-TW"
-                ? policy.readyZhTw
-                : policy.readyEn
-              : `${text.noFile} — ${blocked}`}
-          </p>
+          <Badge
+            tone={current ? "positive" : "danger"}
+            label={
+              current
+                ? locale === "zh-TW"
+                  ? policy.readyZhTw
+                  : policy.readyEn
+                : `${text.noFile} — ${blocked}`
+            }
+          />
         </div>
       </div>
       <a
@@ -223,7 +237,7 @@ export function ArtworkPanel({
       {!storageConfigured && <p role="status">{text.storageNotConfigured}</p>}
       {view.canWrite && (
         <>
-          <div className={`${ui.formWidth} ${ui.panel} ${ui.panelBody}`}>
+          <div id="artwork-upload" className={`${ui.formWidth} ${ui.panel} ${ui.panelBody}`}>
             <p>{text.size.replace("{n}", String(maxBytes / 1048576))}</p>
             <label>
               {text.choose}
@@ -263,6 +277,7 @@ export function ArtworkPanel({
             )}
           </div>
           <form
+            id="artwork-link"
             className={`${styles.linkForm} ${ui.formWidth} ${ui.panel} ${ui.panelBody}`}
             onSubmit={(e) => {
               e.preventDefault();
@@ -294,32 +309,50 @@ export function ArtworkPanel({
       <p role="status" className={message ? undefined : ui.srOnly}>
         {message}
       </p>
-      {!view.versions.length && <p>{text.empty}</p>}
+      {!view.versions.length && (
+        <EmptyState
+          title={text.empty}
+          action={
+            view.canWrite ? (
+              <a
+                className={`${ui.button} ${ui.secondary}`}
+                href={storageConfigured ? "#artwork-upload" : "#artwork-link"}
+              >
+                {storageConfigured ? text.upload : text.link}
+              </a>
+            ) : undefined
+          }
+        />
+      )}
       <ol className={styles.versions}>
         {view.versions.map((v) => (
-          <li key={v.id} className={current && !v.approved ? styles.dim : undefined}>
+          <li key={v.id}>
             <h3>
               <span aria-hidden="true">▤ </span>v{v.versionNumber} · {v.fileName}
             </h3>
             <p>
-              {v.mimeType ?? (v.externalUrl ? new URL(v.externalUrl).host : "")}{" "}
-              {v.sizeBytes ? `${v.sizeBytes.toLocaleString(locale)} bytes` : ""}
+              {v.externalUrl
+                ? new URL(v.externalUrl).host
+                : `${screenFileType(v.mimeType, v.fileName)} · ${screenFileSize(v.sizeBytes)}`}
             </p>
             <p>
               {text.uploadedBy}
               {locale === "zh-TW" ? "：" : ": "}
               {v.uploadedBy} · {artworkDate(v.createdAt)}
             </p>
+            {!v.approved && !v.removedAt && !v.removalRequestedAt && (
+              <Badge tone="warning" label={text.pending} />
+            )}
             {v.approved && (
               <p>
-                <strong>{approvedLabel}</strong> · {v.approvedBy} ·{" "}
+                <Badge tone="positive" label={approvedLabel} /> · {v.approvedBy} ·{" "}
                 {v.approvedAt && artworkDate(v.approvedAt)}
               </p>
             )}
             {v.externalUrl && <p>{text.external}</p>}
             {v.removedAt || v.removalRequestedAt ? (
               <>
-                <p>{v.removedAt ? text.removed : text.removing}</p>
+                <Badge tone="neutral" label={v.removedAt ? text.removed : text.removing} />
                 {!v.removedAt && view.canRemove && (
                   <button
                     className={`${ui.button} ${ui.danger}`}

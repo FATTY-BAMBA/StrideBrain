@@ -8,10 +8,99 @@ export async function oneLookBrowser(
   cookies: { print: string; manager: string; owner: string },
   client: string,
 ) {
-  const directory = "foundry/tasks/SB-113/screenshots";
+  const directory = "foundry/tasks/SB-113/screenshots-part-two";
   const capture = process.env.SB113_SCREENSHOTS === "1";
   if (capture) await mkdir(directory, { recursive: true });
   const evidence: unknown[] = [];
+  // Round 1: actual control geometry, both companies, and fresh requested evidence.
+  const roundDirectory = "foundry/tasks/SB-113/screenshots-round-one";
+  if (capture) await mkdir(roundDirectory, { recursive: true });
+  for (const role of ["owner", "print"] as const) {
+    const context = await browser.newContext();
+    const [name, ...value] = cookies[role].split("=");
+    await context.addCookies([
+      {
+        name: name!,
+        value: value.join("="),
+        domain: "localhost",
+        path: "/",
+        secure: true,
+        httpOnly: true,
+        sameSite: "Lax",
+      },
+    ]);
+    const page = await context.newPage();
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 1080 });
+      for (const [key, route] of [
+        ["new", "/projects/new"],
+        ["client", `/clients/${role === "print" ? "CG-CLIENT-01" : client}`],
+        ["company", "/settings"],
+        ["template", "/settings/template"],
+        ["orders", "/projects"],
+        ["quotes", "/quotes"],
+        ["prices", "/quotes/prices"],
+        ["clients", "/clients"],
+      ]) {
+        await page.goto(`${origin}/zh-TW${route}`);
+        await page.locator("h1").waitFor();
+        const defects = await page.evaluate(() => {
+          const minimum = parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue("--control-default"),
+          );
+          const radius = parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue("--radius-control"),
+          );
+          return [
+            ...document.querySelectorAll(
+              'main input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), main select, main textarea',
+            ),
+          ]
+            .filter((n) => n.getBoundingClientRect().height > 0)
+            .filter(
+              (n) =>
+                n.getBoundingClientRect().height < minimum ||
+                parseFloat(getComputedStyle(n).borderTopLeftRadius) < radius,
+            )
+            .map((n) => ({
+              name: n.getAttribute("name"),
+              label: n.closest("label")?.textContent,
+              minHeight: getComputedStyle(n).minHeight,
+              html: n.outerHTML.slice(0, 300),
+              id: n.id,
+              height: n.getBoundingClientRect().height,
+              radius: getComputedStyle(n).borderTopLeftRadius,
+            }));
+        });
+        if (["new", "client", "company", "template"].includes(key!))
+          expect(defects, `${role} ${route} ${width}`).toEqual([]);
+        const labels = await page.locator("main label").allTextContents();
+        for (const label of labels)
+          expect(label).not.toMatch(/(?:（選填）.*){2}|(?:\(optional\).*){2}/);
+        if (["orders", "prices", "clients"].includes(key!)) {
+          const input = page.locator('form[method="get"] input[name="search"]');
+          expect(await input.getAttribute("placeholder")).toBeTruthy();
+          const inputBox = await input.boundingBox();
+          const buttonBox = await page
+            .locator('form[method="get"] button[type="submit"]')
+            .boundingBox();
+          expect(inputBox).not.toBeNull();
+          expect(buttonBox).not.toBeNull();
+          expect(Math.abs(inputBox!.y - buttonBox!.y)).toBeLessThanOrEqual(1);
+          expect(await input.locator("..").locator('svg[aria-hidden="true"]').count()).toBe(1);
+          expect(await input.locator("..").locator("label").getAttribute("class")).toContain(
+            "srOnly",
+          );
+        }
+        if (capture && ["client", "orders", "quotes", "prices", "clients"].includes(key!))
+          await page.screenshot({
+            path: `${roundDirectory}/${role}-${key}-${width}.png`,
+            fullPage: true,
+          });
+      }
+    }
+    await context.close();
+  }
   for (const [role, cookie] of Object.entries(cookies)) {
     const context = await browser.newContext();
     const [name, ...value] = cookie.split("=");
@@ -54,6 +143,17 @@ export async function oneLookBrowser(
           const response = await page.goto(`${origin}${path}`);
           await page.locator("h1").waitFor();
           await page.evaluate(() => document.fonts.ready);
+          const searchField = page.locator('[class*="searchField"]');
+          if (await searchField.count()) {
+            const input = await searchField.locator("input").boundingBox();
+            const icon = await searchField.locator("svg").boundingBox();
+            expect(input).not.toBeNull();
+            expect(icon).not.toBeNull();
+            expect(icon!.x).toBeGreaterThanOrEqual(input!.x);
+            expect(icon!.x + icon!.width).toBeLessThanOrEqual(input!.x + input!.width);
+            expect(icon!.y).toBeGreaterThanOrEqual(input!.y);
+            expect(icon!.y + icon!.height).toBeLessThanOrEqual(input!.y + input!.height);
+          }
           const metrics = await page.evaluate(() => {
             const title = document.querySelector("main h1"),
               header = title?.closest("header"),
@@ -93,6 +193,22 @@ export async function oneLookBrowser(
                     n.nextElementSibling!.getBoundingClientRect().top -
                     n.getBoundingClientRect().bottom,
                 })),
+              tabsWidth: tabs?.getBoundingClientRect().width,
+              mainWidth: (() => {
+                const main = document.querySelector("main")!;
+                const css = getComputedStyle(main);
+                return (
+                  main.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)
+                );
+              })(),
+              formColumns: [...document.querySelectorAll('[class*="formGrid"]')]
+                .filter((n) => n.getBoundingClientRect().height > 0)
+                .map((n) => getComputedStyle(n).gridTemplateColumns.split(" ").length),
+              priceScroll: location.pathname.endsWith("/quotes/prices")
+                ? [...document.querySelectorAll('[role="region"]')].some(
+                    (n) => n.scrollWidth > n.clientWidth,
+                  )
+                : false,
               tabs: tabs?.getBoundingClientRect().x,
               ask: header?.querySelector("button[aria-expanded]")?.getBoundingClientRect().x,
               block: block?.getBoundingClientRect().x,
@@ -105,6 +221,8 @@ export async function oneLookBrowser(
             metrics.overflow,
             `${role} ${width} ${path} overflow: ${JSON.stringify(metrics.overflowingBlocks)}`,
           ).toBe(false);
+          for (const columns of metrics.formColumns) expect(columns).toBe(width >= 720 ? 2 : 1);
+          if (width === 390) expect(metrics.priceScroll, `${path} prices scroll`).toBe(false);
           if (
             width === 1920 &&
             aligned.some((p) => path === `/zh-TW${p}`) &&
@@ -121,6 +239,11 @@ export async function oneLookBrowser(
                 `${path}: first content block`,
               ).toBeLessThanOrEqual(1);
           }
+          if (metrics.tabsWidth !== undefined && path.startsWith(`/zh-TW/projects/${job}`))
+            expect(
+              Math.abs(metrics.tabsWidth - metrics.mainWidth),
+              `${path} tab rule`,
+            ).toBeLessThanOrEqual(1);
           expect(metrics.h1Count, path).toBe(1);
           for (const spacing of metrics.headingGaps)
             expect(
@@ -263,6 +386,51 @@ export async function oneLookBrowser(
   if (capture)
     await entry.screenshot({ path: `${directory}/identity-zh-TW-1920.png`, fullPage: true });
   await identity.close();
+  const enhanced = await browser.newContext();
+  const [enhancedName, ...enhancedValue] = cookies.owner.split("=");
+  await enhanced.addCookies([
+    {
+      name: enhancedName!,
+      value: enhancedValue.join("="),
+      domain: "localhost",
+      path: "/",
+      secure: true,
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  const enhancedPage = await enhanced.newPage();
+  await enhancedPage.goto(`${origin}/en/quotes`);
+  await enhancedPage.locator('form[data-enhanced="true"]').waitFor();
+  expect(await enhancedPage.locator("[data-filter-submit]").isVisible()).toBe(false);
+  const selectStatus = async (value: string) => {
+    await Promise.all([
+      enhancedPage.waitForURL((url) =>
+        value ? url.searchParams.get("status") === value : !url.searchParams.has("status"),
+      ),
+      enhancedPage.locator('select[name="status"]').selectOption(value),
+    ]);
+    await enhancedPage
+      .locator(
+        `form[data-enhanced="true"] select[name="status"] option[value="${value}"][selected]`,
+      )
+      .waitFor({ state: "attached" });
+    await expect.poll(() => enhancedPage.locator('select[name="status"]').inputValue()).toBe(value);
+  };
+  await selectStatus("ISSUED");
+  await selectStatus("ACCEPTED");
+  await enhancedPage.goBack();
+  await enhancedPage.waitForURL((url) => url.searchParams.get("status") === "ISSUED");
+  await expect
+    .poll(() => enhancedPage.locator('select[name="status"]').inputValue())
+    .toBe("ISSUED");
+  await enhancedPage.goForward();
+  await enhancedPage.waitForURL((url) => url.searchParams.get("status") === "ACCEPTED");
+  await expect
+    .poll(() => enhancedPage.locator('select[name="status"]').inputValue())
+    .toBe("ACCEPTED");
+  await selectStatus("");
+  await enhanced.close();
   // Native GET forms remain functional without hydration.
   const nojs = await browser.newContext({ javaScriptEnabled: false });
   const [name, ...value] = cookies.owner.split("=");
@@ -293,6 +461,13 @@ export async function oneLookBrowser(
       ),
       form.locator('button[type="submit"]').click(),
     ]);
+    if (path === "/quotes") {
+      await page.locator('select[name="status"]').selectOption("");
+      await Promise.all([
+        page.waitForURL((url) => url.pathname === "/en/quotes" && !url.searchParams.has("status")),
+        page.locator('form[method="get"] button[type="submit"]').click(),
+      ]);
+    }
   }
   await nojs.close();
   if (capture) await writeFile(`${directory}/index.json`, JSON.stringify(evidence, null, 2) + "\n");

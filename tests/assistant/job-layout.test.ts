@@ -164,7 +164,7 @@ it.each([false, true])(
   async (uiLast) => {
     boundary.path = "/en/projects/J";
     const bodyRule = rule("src/components/assistant/job-chat-panel.module.css", "body");
-    expect(bodyRule).toMatch(/width:\s*min\(100%, var\(--list-width\)\)/);
+    expect(bodyRule).toMatch(/width:\s*100%/);
     expect(bodyRule).toMatch(/margin-inline:\s*0/);
     expect(bodyRule).not.toMatch(/(?:font|gap|padding|line-height):/);
     const panelRules = `.${styles.body} {${bodyRule}}`;

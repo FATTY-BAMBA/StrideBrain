@@ -10,18 +10,27 @@ const variants: Record<QuoteListStatus, string> = {
   ACCEPTED: "accepted",
   FINAL: "final",
 };
-export function Badge({
-  words,
-  status,
-  locale,
-}: {
-  status: QuoteListStatus;
-  locale: Locale;
-  words: CompanyWords;
-}) {
+export type BadgeTone = "neutral" | "information" | "warning" | "positive" | "danger" | "final";
+const tones: Record<BadgeTone, string> = {
+  neutral: "draft",
+  information: "review",
+  warning: "issued",
+  positive: "accepted",
+  danger: "errorNotice",
+  final: "final",
+};
+export function Badge(
+  props:
+    | { status: QuoteListStatus; locale: Locale; words: CompanyWords }
+    | { tone: BadgeTone; label: string },
+) {
+  const variant = "tone" in props ? tones[props.tone] : variants[props.status];
   return (
-    <span className={`${styles.badge} ${styles[variants[status]!]}`} data-status={status}>
-      {words(quoteListCopy, locale)[status]}
+    <span
+      className={`${styles.badge} ${styles[variant]}`}
+      data-status={"status" in props ? props.status : undefined}
+    >
+      {"label" in props ? props.label : props.words(quoteListCopy, props.locale)[props.status]}
     </span>
   );
 }

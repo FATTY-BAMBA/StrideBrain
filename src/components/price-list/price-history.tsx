@@ -1,4 +1,5 @@
 "use client";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
 import { useEffect, useId, useState } from "react";
@@ -87,7 +88,7 @@ export function PriceHistory({
           ) : result.kind !== "AVAILABLE" ? (
             <p role="status">{c.unavailable}</p>
           ) : !result.rows.length ? (
-            <p role="status">{c.empty}</p>
+            <EmptyState title={c.empty} />
           ) : (
             <ul>
               {result.rows.map((price, index) => (

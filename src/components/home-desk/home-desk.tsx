@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import type { CompanyWords } from "@/modules/localization/company-copy";
 import { isVisibleFinding } from "@/modules/economics/domain/claim-selection";
 import { homeContext, homeItemCount, homeV2Copy } from "@/modules/localization/home-v2";
@@ -40,7 +41,7 @@ export function DecisionList({
     <>
       {desk.decisionsUnavailable ? <p role="status">{copy.partial}</p> : null}
       {!items.length && !desk.decisionsUnavailable && !desk.findingsNotices.length ? (
-        <p className={styles.muted}>{copy.noDecisions}</p>
+        <EmptyState title={copy.noDecisions} />
       ) : null}
       {items.length || desk.findingsNotices.length ? (
         <RowList panel>
@@ -195,7 +196,16 @@ export function HomeDeskScreen({
       />
       {!desk.projects.length ? (
         <>
-          <p>{copy.empty}</p>
+          <EmptyState
+            title={copy.empty}
+            action={
+              desk.canCreate ? (
+                <Link className={`${ui.button} ${ui.secondary}`} href={`/${locale}/projects/new`}>
+                  {copy.newJob}
+                </Link>
+              ) : undefined
+            }
+          />
           {desk.canCreate && canDraftJob ? (
             <HomeChat
               template={desk.catalog.tradeTemplate}

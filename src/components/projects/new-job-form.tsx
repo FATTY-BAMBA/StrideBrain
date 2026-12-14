@@ -1,4 +1,6 @@
 "use client";
+import { FormGrid } from "@/components/ui/form-grid";
+import { optionalLabel } from "@/components/ui/field";
 import ui from "@/components/ui/ui.module.css";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
@@ -123,7 +125,7 @@ export function NewJobForm({
             ? locale === "zh-TW"
               ? `面積（${areaUnitLabel(catalog.areaDisplayUnit)}）`
               : `Area (${areaUnitLabel(catalog.areaDisplayUnit)})`
-            : labelFor(key)}
+            : optionalLabel(labelFor(key), locale, optional)}
         </label>
         <input
           id={`${formId}-${key}`}
@@ -240,15 +242,15 @@ export function NewJobForm({
         </div>
       ) : null}
       <fieldset disabled={pending} className={styles.body}>
-        <div className={styles.grid}>
+        <FormGrid>
           {field("businessKey", 128)}
           {!customizedInterior && field("name", 200, !!template.defaultSubtype)}
-        </div>
+        </FormGrid>
         <p className={styles.hint}>
           {copy.keyHelp} {copy.nameHelp}
         </p>
         {template.defaultSubtype ? (
-          <div className={styles.grid}>
+          <FormGrid>
             {visibleFields(template)
               .filter((f) => !f.binding)
               .map((f) => {
@@ -266,8 +268,7 @@ export function NewJobForm({
                 return (
                   <div key={f.key} className={styles.field}>
                     <label htmlFor={inputId}>
-                      {fieldLabel(f, locale)}
-                      {!f.required ? (locale === "zh-TW" ? "（選填）" : " (optional)") : ""}
+                      {optionalLabel(fieldLabel(f, locale), locale, !f.required)}
                     </label>
                     {f.type === "choice" ? (
                       <select {...props}>
@@ -304,9 +305,9 @@ export function NewJobForm({
                   </div>
                 );
               })}
-          </div>
+          </FormGrid>
         ) : customizedInterior ? (
-          <div className={styles.grid}>
+          <FormGrid>
             {visibleFields(template).map((f) => {
               switch (f.binding) {
                 case "name":
@@ -344,10 +345,10 @@ export function NewJobForm({
                   return null;
               }
             })}
-          </div>
+          </FormGrid>
         ) : (
           <>
-            <div className={styles.grid}>
+            <FormGrid>
               {select(
                 "subtype",
                 catalog.jobTypes
@@ -363,7 +364,7 @@ export function NewJobForm({
                 TAIWAN_CITIES.map((city) => [city.key, cityLabel(locale, city.key)] as const),
               )}
               {field("locationDistrict", 120, true)}
-            </div>
+            </FormGrid>
             <p className={styles.hint}>
               {copy.commercialClass} · {copy.taiwanDollar}
             </p>
@@ -375,7 +376,7 @@ export function NewJobForm({
             )}
           </>
         )}
-        <div className={styles.grid}>
+        <FormGrid>
           {select("clientMode", [
             ["new", copy.new],
             ["existing", copy.existing],
@@ -424,7 +425,7 @@ export function NewJobForm({
               )}
             </>
           ) : null}
-        </div>
+        </FormGrid>
         {values.clientMode === "new" ? <p className={styles.hint}>{copy.clientKeyHelp}</p> : null}
         <div className={styles.actions}>
           <button className={`${ui.button} ${ui.primary}`} type="submit">

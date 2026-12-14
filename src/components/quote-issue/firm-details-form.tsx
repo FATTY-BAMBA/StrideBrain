@@ -1,6 +1,9 @@
 "use client";
+import { FormGrid } from "@/components/ui/form-grid";
+import { optionalLabel } from "@/components/ui/field";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
+import { FactsList } from "@/components/ui/facts-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { useState, useTransition } from "react";
 import { quoteIssueMutationAction } from "@/app/[locale]/projects/[projectKey]/quote/issue-actions";
@@ -9,18 +12,6 @@ import type { Locale } from "@/modules/localization/config";
 import { quoteIssueCopy } from "@/modules/localization/quote-issue";
 import ui from "@/components/ui/ui.module.css";
 import styles from "./quote-issue.module.css";
-const fields = [
-  "legalNameZhTw",
-  "taxId",
-  "addressZhTw",
-  "phone",
-  "email",
-  "defaultValidityDays",
-  "termsZhTw",
-  "legalNameEn",
-  "addressEn",
-  "termsEn",
-] as const;
 export function FirmDetailsForm({
   locale,
   details,
@@ -36,6 +27,42 @@ export function FirmDetailsForm({
     [pending, start] = useTransition();
   const [message, setMessage] = useState(""),
     [key, setKey] = useState(() => crypto.randomUUID());
+  const pair = <T extends "legalName" | "address" | "terms">(prefix: T) =>
+    locale === "zh-TW"
+      ? ([`${prefix}ZhTw`, `${prefix}En`] as const)
+      : ([`${prefix}En`, `${prefix}ZhTw`] as const);
+  const orderedFields = [
+    ...pair("legalName"),
+    "taxId",
+    ...pair("address"),
+    "phone",
+    "email",
+    "defaultValidityDays",
+    ...pair("terms"),
+  ] as const;
+  const baseLabel = (field: (typeof orderedFields)[number]) =>
+    copy[field]
+      .replace(/ \(optional\)|（選填）/g, "")
+      .replace(", optional)", ")")
+      .replace("，選填）", "）");
+  const fieldLabel = (field: (typeof orderedFields)[number]) =>
+    optionalLabel(baseLabel(field), locale, field === "email" || field.startsWith("terms"));
+  if (!canManage)
+    return (
+      <section className={styles.section}>
+        <SectionHeading>{copy.firm}</SectionHeading>
+        <p>{copy.readonly}</p>
+        <div className={ui.formWidth}>
+          <FactsList
+            rows={orderedFields.map((field) => ({
+              key: field,
+              label: baseLabel(field),
+              value: details[field] || "—",
+            }))}
+          />
+        </div>
+      </section>
+    );
   return (
     <section className={styles.section} aria-busy={pending}>
       <SectionHeading>{copy.firm}</SectionHeading>
@@ -54,10 +81,10 @@ export function FirmDetailsForm({
           });
         }}
       >
-        <div className={styles.fields}>
-          {fields.map((field) => (
+        <FormGrid>
+          {orderedFields.map((field) => (
             <label key={field}>
-              {copy[field]}
+              {fieldLabel(field)}
               {field.startsWith("terms") || field.startsWith("address") ? (
                 <textarea
                   value={values[field]}
@@ -95,7 +122,7 @@ export function FirmDetailsForm({
               )}
             </label>
           ))}
-        </div>
+        </FormGrid>
         {message && (
           <p role="status" className={styles.notice}>
             {message}

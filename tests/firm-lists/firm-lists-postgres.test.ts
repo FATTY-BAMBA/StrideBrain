@@ -29,6 +29,34 @@ suite("tenant-owned lists", () => {
   async function revision() {
     return (await reader().read(await db.actor()))!.revision;
   }
+  it("carries the tenant display timezone without changing the catalog revision", async () => {
+    const actor = await db.actor();
+    const before = await reader().read(actor);
+    const original = await getPrismaClient().organization.findUniqueOrThrow({
+      where: { id: actor.organizationId },
+      select: { timezone: true },
+    });
+    try {
+      await getPrismaClient().organization.update({
+        where: { id: actor.organizationId },
+        data: { timezone: "America/Los_Angeles" },
+      });
+      const after = await reader().read(actor);
+      const identityRead = await reader().read(actor, {
+        id: actor.organizationId,
+        areaDisplayUnit: before!.areaDisplayUnit,
+      });
+      expect(after?.timezone).toBe("America/Los_Angeles");
+      expect(identityRead?.timezone).toBe(after?.timezone);
+      expect(after?.revision).toBe(before?.revision);
+      expect(identityRead?.revision).toBe(before?.revision);
+    } finally {
+      await getPrismaClient().organization.update({
+        where: { id: actor.organizationId },
+        data: { timezone: original.timezone },
+      });
+    }
+  });
   async function input(
     kind: "JOB_TYPE" | "QUOTE_UNIT" | "CLIENT_TYPE" = "JOB_TYPE",
   ): Promise<FirmListChange> {

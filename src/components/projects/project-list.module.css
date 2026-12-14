@@ -17,7 +17,7 @@
   flex: 1;
   min-width: min(100%, var(--quote-aside-width));
 }
-.search form > .searchField {
+.searchField {
   position: relative;
   max-width: var(--quote-aside-width);
   flex: 1;
@@ -70,7 +70,7 @@
   .search form {
     flex-wrap: nowrap;
   }
-  .search form > .searchField {
+  .searchField {
     max-width: none;
     flex-basis: 0;
   }

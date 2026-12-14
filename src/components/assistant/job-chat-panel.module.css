@@ -1,5 +1,5 @@
 .body {
-  width: min(100%, var(--list-width));
+  width: 100%;
   margin-inline: 0;
   min-width: 0;
 }
@@ -22,12 +22,12 @@
 }
 
 .body:has([data-quote-page]) {
-  width: min(100%, var(--content-width));
+  width: 100%;
 }
 
 .recordFrame {
   display: grid;
-  width: min(100%, var(--list-width));
+  width: 100%;
   gap: var(--space-32);
   margin-bottom: var(--space-32);
 }

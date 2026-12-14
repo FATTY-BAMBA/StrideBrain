@@ -26,7 +26,7 @@ it("bounds file metadata without excluding print formats and accepts HTTPS links
 });
 
 it("renders stable Taipei dates across midnight", () =>
-  expect(artworkDate("2026-12-07T17:02:00Z")).toBe("2026/12/08 01:02"));
+  expect(artworkDate("2026-12-07T17:02:00Z")).toBe("2026-12-08 01:02"));
 
 it("keeps Chinese file names in metadata but uses an ASCII object key", () => {
   const fileName = "山嵐咖啡海報 v2.PDF";

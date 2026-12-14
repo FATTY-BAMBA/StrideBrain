@@ -16,5 +16,11 @@ export default async function TicketPage({
   if (!c) notFound();
   const view = await artworkServices(c).read({ ...c, locale }, projectKey);
   if (!view) notFound();
-  return <ProductionTicket view={view} locale={locale} />;
+  return (
+    <ProductionTicket
+      timezone={c.firmLists?.timezone ?? "Asia/Taipei"}
+      view={view}
+      locale={locale}
+    />
+  );
 }

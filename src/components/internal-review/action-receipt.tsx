@@ -1,4 +1,5 @@
 "use client";
+import { screenDateTime } from "@/modules/localization/screen-format";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 import type { Route } from "next";
 import Link from "next/link";
@@ -10,11 +11,8 @@ import type { Locale } from "@/modules/localization/config";
 import styles from "./internal-review.module.css";
 
 export function displayReviewTimestamp(value: string, locale: Locale, timezone: string): string {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "zh-TW", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: timezone,
-  }).format(new Date(value));
+  void locale;
+  return screenDateTime(value, timezone);
 }
 
 export function ActionReceipt({

@@ -130,6 +130,7 @@ export default async function ProjectWorkspacePage({
               {artwork && (
                 <ArtworkPanel
                   view={artwork}
+                  timezone={context.firmLists?.timezone ?? "Asia/Taipei"}
                   locale={rawLocale}
                   maxBytes={artworkServices(context).maxBytes}
                   storageConfigured={artworkStorageConfigured()}

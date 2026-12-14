@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { CompanyWords } from "@/modules/localization/company-copy";
 import Link from "next/link";
 import type { Route } from "next";
@@ -13,17 +14,19 @@ export function QuoteListTable({
   words,
   rows,
   locale,
+  emptyAction,
   emptyMessage,
   jobLabel,
 }: {
   rows: readonly QuoteListRow[];
   words: CompanyWords;
   locale: Locale;
+  emptyAction?: ReactNode;
   emptyMessage?: string;
   jobLabel?: string;
 }) {
   const c = words(quoteListCopy, locale);
-  if (!rows.length) return <EmptyState title={emptyMessage ?? c.empty} />;
+  if (!rows.length) return <EmptyState title={emptyMessage ?? c.empty} action={emptyAction} />;
   return (
     <Table
       caption={c.title}

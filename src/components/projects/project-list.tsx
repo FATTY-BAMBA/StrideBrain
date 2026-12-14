@@ -18,6 +18,8 @@ import {
 import { projectNextStep } from "@/modules/projects/presentation";
 import { ProjectStageForm } from "./project-stage-form";
 import { Table, NameCell } from "@/components/ui/table";
+import { EmptyState } from "@/components/ui/empty-state";
+import { designSystemCopy } from "@/modules/localization/design-system";
 import { Notice } from "@/components/ui/notice";
 import ui from "@/components/ui/ui.module.css";
 import styles from "./project-list.module.css";
@@ -219,7 +221,14 @@ export function ProjectList({
           })}
         </Table>
       ) : !outcome.query.search ? (
-        <Notice>{copy.emptyStage}</Notice>
+        <EmptyState
+          title={copy.emptyStage}
+          action={
+            <Link className={`${ui.button} ${ui.secondary}`} href={`/${locale}/projects`}>
+              {words(designSystemCopy, locale).clearFilters}
+            </Link>
+          }
+        />
       ) : null}
     </div>
   );

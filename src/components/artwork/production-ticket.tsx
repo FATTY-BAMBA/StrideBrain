@@ -1,4 +1,6 @@
 "use client";
+import { screenDateTime } from "@/modules/localization/screen-format";
+import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { labelColon } from "@/modules/localization/punctuation";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
@@ -6,12 +8,21 @@ import { useCompanyWords } from "@/components/localization/company-copy-provider
 import type { ArtworkView } from "@/repositories/ports/artwork-repository";
 import type { Locale } from "@/modules/localization/config";
 import { artworkApproval, visibleTemplateValues } from "@/modules/trade-templates/domain/template";
-import { artworkCopy, artworkDate } from "@/modules/artwork/domain/copy";
+import { artworkCopy } from "@/modules/artwork/domain/copy";
 import { artworkAction } from "@/app/[locale]/projects/[projectKey]/artwork/actions";
 import { useState } from "react";
 import styles from "./artwork.module.css";
 import ui from "@/components/ui/ui.module.css";
-export function ProductionTicket({ view, locale }: { view: ArtworkView; locale: Locale }) {
+export function ProductionTicket({
+  view,
+  locale,
+  timezone = "Asia/Taipei",
+}: {
+  view: ArtworkView;
+  locale: Locale;
+  timezone?: string;
+}) {
+  const artworkDate = (value: string) => screenDateTime(value, timezone);
   const words = useCompanyWords();
   const copy = words(artworkCopy, locale),
     p = artworkApproval(view.template)!,
@@ -35,7 +46,9 @@ export function ProductionTicket({ view, locale }: { view: ArtworkView; locale: 
       </dl>
       {v ? (
         <section>
-          <h2>{locale === "zh-TW" ? p.approvedZhTw : p.approvedEn}</h2>
+          <h2>
+            <Badge tone="positive" label={locale === "zh-TW" ? p.approvedZhTw : p.approvedEn} />
+          </h2>
           <strong>
             v{v.versionNumber} · {v.fileName}
           </strong>
@@ -71,7 +84,10 @@ export function ProductionTicket({ view, locale }: { view: ArtworkView; locale: 
         </section>
       ) : (
         <h2>
-          {copy.noFile} — {locale === "zh-TW" ? p.blockedZhTw : p.blockedEn}
+          <Badge
+            tone="danger"
+            label={`${copy.noFile} — ${locale === "zh-TW" ? p.blockedZhTw : p.blockedEn}`}
+          />
         </h2>
       )}
       {error && <p role="alert">{copy.failed}</p>}

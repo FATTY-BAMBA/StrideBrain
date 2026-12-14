@@ -1,0 +1,21 @@
+{
+  "issue": 113,
+  "part": 1,
+  "status": "in-review",
+  "branch": "build/sb-113-one-look-part-one",
+  "base": "13268afb46d34acb51191abcdba4416446bef61d",
+  "reviewerCommentIds": [7607765461, 7653643983, 7656168211],
+  "fixRounds": 1,
+  "implementationStarted": true,
+  "hostedAcceptance": "waiting-for-product-director",
+  "next": "Await fix round 1 review and Product Director hosted acceptance. Part 2 remains held until this PR merges.",
+  "pullRequest": 116,
+  "verification": {
+    "fullCheck": "passed",
+    "tests": 2480,
+    "testFiles": 286,
+    "screenshots": 96,
+    "localDate": "2026-12-13",
+    "ci": "reported-on-pull-request"
+  }
+}

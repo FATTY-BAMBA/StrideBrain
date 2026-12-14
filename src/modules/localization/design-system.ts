@@ -21,6 +21,10 @@ const en = {
   loading: "Loading records…",
   failed: "Records are unavailable. Try again.",
   retry: "Try again",
+  emptyFiltered: "No records match these filters.",
+  emptyList: "No records yet.",
+  clearFilters: "Clear filters",
+  openJobs: "Open jobs",
 };
 const zh: Record<keyof typeof en, string> = {
   workspace: "工作區",
@@ -44,5 +48,9 @@ const zh: Record<keyof typeof en, string> = {
   loading: "正在載入紀錄…",
   failed: "目前無法取得紀錄，請再試一次。",
   retry: "再試一次",
+  emptyFiltered: "沒有符合篩選的紀錄。",
+  emptyList: "還沒有紀錄。",
+  clearFilters: "清除篩選",
+  openJobs: "開啟專案",
 };
 export const designSystemCopy = (locale: Locale) => (locale === "zh-TW" ? zh : en);

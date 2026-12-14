@@ -3,11 +3,11 @@ import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import Link from "next/link";
 import type { Route } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { FilterForm } from "@/components/ui/filter-form";
+import { ListToolbar } from "@/components/ui/list-toolbar";
 import { Notice } from "@/components/ui/notice";
 import { designSystemCopy } from "@/modules/localization/design-system";
 import styles from "@/components/ui/ui.module.css";
@@ -32,6 +32,14 @@ export default async function QuotesPage({
     const words = await getCompanyWords();
     const search = await searchParams,
       context = await resolveServerRuntimeContext();
+    if (search.status === "") {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(search)) {
+        if (key === "status" || value === undefined) continue;
+        for (const item of Array.isArray(value) ? value : [value]) query.append(key, item);
+      }
+      redirect(`/${locale}/quotes${query.size ? `?${query}` : ""}`);
+    }
     const c = words(quoteListCopy, locale);
     const emptyMessage = c.firstQuote;
     const status = search.status || null,
@@ -54,11 +62,12 @@ export default async function QuotesPage({
           active="quotes"
           canReadPrices={context?.capabilities.has("quote:read") === true}
         />
-        <FilterForm loadingLabel={words(designSystemCopy, locale).loading}>
+        <ListToolbar loadingLabel={words(designSystemCopy, locale).loading}>
           <Field
             as="select"
             id="quote-status"
             label={c.status}
+            hideLabel
             name="status"
             defaultValue={typeof status === "string" ? status : ""}
           >
@@ -69,14 +78,22 @@ export default async function QuotesPage({
               </option>
             ))}
           </Field>
-          <Button type="submit" variant="secondary">
+          <Button data-filter-submit type="submit" variant="secondary">
             {c.filter}
           </Button>
-        </FilterForm>
+        </ListToolbar>
         {result?.kind === "AVAILABLE" ? (
           <>
             <QuoteListTable
               words={words}
+              emptyAction={
+                <Link
+                  className={`${styles.button} ${styles.secondary}`}
+                  href={(status ? `/${locale}/quotes` : `/${locale}/projects`) as Route}
+                >
+                  {words(designSystemCopy, locale)[status ? "clearFilters" : "openJobs"]}
+                </Link>
+              }
               rows={result.rows}
               locale={locale}
               jobLabel={c.job}

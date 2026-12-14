@@ -1,124 +1,48 @@
-# Verification — Part 1
+# Verification — Part 2
 
-Started from merged main `13268af`. Owner authorship was checked for issue addition
-7607765461 and PR answer 7653643983. The answer confirms centred 480px identity
-sheets; it is not provisional and does not use a fix round. `/preview` is unchanged.
+## Scope and decisions — 13 December 2026
 
-## Initial build — 9af34b0
+Built from merged main `2ea90ca` on `build/sb-113-one-look-part-two`, draft PR #118. Part 1 evidence remains in `part-one-verification.md` and the original screenshot folder.
 
-### Changes
+Owner answers 7665114409 and 7665260150 resolve the clarification questions; neither is provisional or a fix round. This is the initial Part 2 build, with zero fix rounds used.
 
-- Shared flat Panel surface for tables, row lists, forms and facts; subtle workspace
-  background and sidebar divider. Quote Paper and identity shadows remain.
-- Lists/records cap at 1280px, workspace forms at 720px, ordinary pages at 1120px,
-  quote at 1500px. Workspace containers share the main-area left edge; identity
-  sheets retain their separate 480px token. The token gate pins the new sizes.
-- Light table headings and row dividers, stretched record links, aligned FactsList
-  values, outline next steps, secondary search/filter and consistently styled buttons.
-- PageHeader precedes job tabs; its authorized layout supplies the parent link and
-  Ask action at the same left edge on every tab. Job chat state stays in the job layout across tab changes and resets
-  on membership/job/locale changes. No server action, model or financial rule changes.
-- Removed the Prices route loading boundary: it left the native GET list hidden
-  without JavaScript. Submission still uses the existing GET form and pending notice.
-- Section headings sit above sheets without a heavy divider. DESIGN_SYSTEM.md
-  records these Part 1 rules and explicitly leaves Part 2 pending.
+- Shared native-GET ListToolbar standardizes existing controls only: orders search then stage chips, Quotes status, Prices/Clients search, no Members toolbar. Dropdowns submit when selected; without JavaScript the Filter button remains. Text search uses Enter/Search only.
+- FormGrid gives two columns from 720px and one below, full-width long text, language-first names and consistent optional markers. Read-only client/company/template details use FactsList.
+- Shared worded Badge tones cover membership, artwork and production states; artwork names remain full opacity. EmptyState distinguishes initial and filtered lists and uses existing actions only.
+- Screen dates use numeric date/24-hour time in the firm's timezone; date-only strings remain unchanged. File sizes follow the confirmed binary units and half-up rounding, including all nine requested fixtures.
+- Every record tab rule spans the same main-area width. Prices stack at 390px with the latest price visible.
+- Company timezone is projected in the existing catalog read, without another database command, and excluded from the catalog revision. A regression test verifies this for both read paths.
+- No migrations, seed changes, new dependencies, routes, search contracts, financial logic or AI instructions. Generated PDFs, quote paper and issued snapshots are unchanged.
 
-### Initial local verification
+## Local verification
 
-Final local screenshot/interaction sweep passed (Playwright, Chromium, synthetic local PostgreSQL).
-`npm run check` passed on 13 December 2026 (Asia/Taipei), Node 24 in the local
-Docker test environment: formatting, design-token gate, lint, TypeScript, all
-2,468 tests across 284 files, production build, database-trip checks and
-request-timing/diagnostics parity checks. The existing Prisma default-export lint
-warning remains non-fatal. No tests were skipped in the complete suite.
-`git diff --check` passed. Initial GitHub CI passed, confirmed in reviewer comment 7656168211.
+`npm run check` passed in the local Node 24/PostgreSQL container: format, design-token gate, lint, typecheck, 287 test files / 2,503 tests, production build, database-trip budgets and all ten request-timing budgets. The existing Prisma configuration lint warning remains.
 
-Evidence: [initial 83 screenshots and route index](https://github.com/FATTY-BAMBA/StrideBrain/blob/9af34b086c819d70b39e5f9faceb3e8dc0c23ad8/foundry/tasks/SB-113/screenshots/README.md), with measured
-[manifest](screenshots/index.json). At 1920px all six requested views for both the
-print owner and design-firm manager have title, tabs when present, Ask when present,
-and first block at x=288 (zero difference). Identity is 480px wide at x=720.
-All 78 繁中 captures at 1920/390px passed the page-overflow assertion. Four English
-captures cover Home, orders, an order and Quotes. Native GET filtering passed with
-JavaScript disabled on Orders, Quotes, Prices and Clients. The record-row click,
-phone menu keyboard control and typed-question retention across job tabs passed.
+After the full check, visual inspection found a search icon positioned against the old wrapper. The final change is two CSS selectors plus a browser bounding-box regression assertion. Format/design checks passed again; the HTTP/browser suite (10/10 tests) and production build passed again. No application or database behavior changed after the full check.
 
-Visually reviewed the client form at 390px, quote at 390px, Actions at 1920px and
-identity at 1920px, plus the desktop orders/overview during the preceding sweep.
-Development-server indicators are visible in some screenshots.
+Focused unit checks passed for toolbar behavior, optional markers, language order, readonly facts, badge tones, file/date formatting and unchanged catalog revision. Browser verification completed the full inventory sweep, dropdown auto-submit and Back, no-JavaScript GET forms, row links, keyboard disclosure, stable headers/tabs, two/one-column forms and mobile overflow assertions.
 
-Regressions cover header slot order/context, shared sheet semantics, facts alignment,
-width-token rejection, chat reply persistence and membership isolation. The local
-Playwright sweep exercises print-shop owner and design-firm manager alignment,
-the route inventory as design-firm owner, native list filtering without JavaScript,
-row hit area, phone menu keyboard operation and unsent chat retention across tabs.
+[Local screenshot gallery](screenshots-part-two/README.md): 96 synthetic Chromium captures (91 indexed zh-TW route/viewport captures, four English pages and standalone identity). The index records routes, final URLs, HTTP status and layout measurements. Representative mobile Prices, company form full-width quote tabs and English Orders were visually inspected.
 
-Screenshots are synthetic local data. The manifest records requested routes, final
-routes after redirects, HTTP status, viewport and alignment/overflow measurements.
-Redirect-only and denied routes show their actual destination/state, not an invented
-successful page. Representative screenshots were visually inspected; the capture
-inventory is broader than the manual visual review.
+## Not verified / limits
 
-### Initial boundaries / not verified
+- Hosted acceptance is waiting for the Product Director; PR stays draft. No hosted deployment, migration, seeding, settings change or Test site workflow.
+- No paid evaluation; the assistant behavior and model instructions did not change.
+- Screenshots and browser behavior were checked in local Chromium, not Safari/Firefox or a physical phone. Not every possible persisted empty/error state has a separate screenshot; component and application tests cover those branches.
+- The on-screen quote paper and generated-document formatting remain outside this screen-format sweep, as confirmed by the owner.
 
-- Hosted acceptance is waiting for the Product Director; PR remains draft. No
-  deployment, hosted migration, seed, setting change or Test site workflow was run.
-- No paid evaluation; assistant instructions, model path and server actions are unchanged.
-- No Part 2 toolbar autosubmit, FormGrid, read-only conversion, generic state badges,
-  date/file formatting or empty-state sweep. Part 2 starts only after Part 1 merges.
-- Existing quote-editor, Home and order-page composition is retained, receiving only
-  shared presentation rules. Identity layout and `/preview` retain their explicit exceptions.
-- No exhaustive assistive-technology, browser-engine or production-data review.
+## Fix round 1 — reviewer 7669788559
 
-## Fix round 1 — reviewer comment 7656168211
+Five requested fixes only:
 
-Owner authorship was checked on GitHub. Items 1–7 only; no provisional decision.
+1. Client input/select/textarea controls now use shared Field, including error association, optional labels and the existing validation limits. Field supports textarea. The browser scans new-job, client, company and template pages in both companies at 1440px/390px against the existing control height and radius tokens. The first scan also exposed Settings pricing-mapping selects at 43.78px; their existing rule now has the required control-default minimum.
+2. Native GET remains authoritative. ListToolbar restores values from the URL on pageshow/popstate, removes empty form-data entries and clears pending state when restored. Quotes also canonicalizes an empty status on the server for no-JavaScript submissions. Regression: ISSUED → ACCEPTED → Back → Forward, then All statuses without a status parameter; no-JavaScript clearing is covered too.
+3. ListToolbar owns the search icon, placeholder and screen-reader-only label. Orders, Clients and Prices use that field; Quotes retains its status-only control with an accessible hidden label. No new matching/query behavior.
+4. Removed the district optional suffix from both dictionary entries. Tests require bare new-job dictionary field labels and one rendered optional marker, and scan rendered form labels for duplicates.
+5. Company name/address/terms pairs are adjacent with the reader's language first. Read-only facts omit optional markers. The zh-TW role sentence now uses 管理員. Unit tests cover both languages and read-only text.
 
-- The job layout now owns one identical record header on every tab: parent link,
-  record-name h1, stage/data warning, number · client and Ask alone. The tab body
-  owns its h2, description, state and actions. Overview omits a second title;
-  design-firm comparison stays right-aligned. Run/retry stays in Compare's heading.
-- One scoped metadata SQL projection provides name/client/stage and the same warning
-  as Overview, with permission-gated quote/cost/evidence metadata. It selects no
-  amounts or document bodies. Existing authorization and tenant boundaries remain.
-- SectionHeading owns 12px to its next block and 32px between blocks/headings,
-  overriding legacy per-page grid gaps and margins. Overview artwork sheets span
-  the record width; upload forms retain their 720px cap.
-- Orders chips/search share one wrapping sheet. Draft PDF preview is secondary.
-  New-job and All decisions retain only their parent context links. Price source
-  links use record-name styling, including hover/focus underlines.
+Final `npm run check` passed on Node 24/PostgreSQL with `VITEST_MAX_WORKERS=1`: format/design checks, lint/typecheck, 287 test files / 2,505 tests, production build, database-trip budgets and all ten request-timing budgets. No test or timing threshold was changed.
 
-### Round 1 checks and evidence
+[Fresh round-1 screenshot gallery](screenshots-round-one/README.md): 20 synthetic screenshots, both companies’ client pages and all four toolbars at 1440px and 390px. The mobile client forms and one-row search presentation were visually inspected. CI for the upcoming push and hosted acceptance are not yet verified. Safari/Firefox and physical devices were not tested. No hosted work or paid evaluation. Hosted acceptance remains waiting for the Product Director; keep draft.
 
-`npm run check` passed on 13 December 2026 (Asia/Taipei), Node 24: format, design-token gate, lint, TypeScript, 2,480 tests in 286 files with no skips, production build, exact database-trip budgets and request-timing/diagnostics parity. The existing Prisma default-export lint warning is unchanged and non-fatal. `git diff --check` passed. GitHub CI for this fix is reported in the Builder comment and PR checks. The scoped header projection adds one SQL command per record render. Measured 3 samples after 5 warmups; only these exact budgets change in both the ordinary and timing-enabled gates:
-
-| Flow                        | Before | After |                  Added |
-| --------------------------- | -----: | ----: | ---------------------: |
-| Job GET                     |     38 |    39 |                      1 |
-| Quote GET                   |     32 |    33 |                      1 |
-| Quote draft save and render |    144 |   146 | 2 (two record renders) |
-
-Home 29 (0/1/3/10 compared jobs), Projects 17, closed list 10, search 17,
-People 12, Assistant 84 and stage change/render 31 remain unchanged.
-
-Local header parity passed for owner, assigned manager, finance, Viewer and print
-owner. Unknown, foreign and unassigned jobs are hidden; Viewer receives no financial
-metadata. Unit tests cover permission denial, warning precedence and expiry boundaries.
-Browser tests cover every visible SectionHeading's 12px gap, full-width artwork,
-720px forms, one filter sheet, single parent links, native GET, phone keyboard,
-chat retention and header positions. Preview-button and price-link regressions retain
-existing behavior assertions.
-
-[96 fresh local screenshots](screenshots/README.md) and [measurements](screenshots/index.json)
-cover both firms. At 1440px, tabs top = 286.5px and Ask top = 210.5px across every tab;
-at 390px, tabs top = 331.5px and Ask top = 255.5px. Each record has identical h1 text
-across tabs, with exactly one h1. Design project includes Compare. Difference: 0px.
-
-Visually inspected print Quote at 1440px and 390px, print Overview at 390px and design Compare
-at 1440px, including the final right-aligned comparison action.
-
-### Round 1 not verified / held
-
-Hosted acceptance awaits the Product Director. No hosted changes, Test site workflow
-or paid evaluation. No Part 2 or #114 inner-layout/permission work. The print-owner
-Actions permission state and test-site Settings card remain as recorded in review.
-No exhaustive screen-reader or additional browser-engine testing.
+During verification, the first full run had 2,503 passing tests and two failures: the new form scan caught the pricing-mapping selects, and the unchanged concurrent-confirmation timing check recorded 892ms against its 800ms gate under two workers. The selects were corrected; the final full run uses one worker, without changing any timing threshold. The final browser regression also passed with the one-row search assertion at both widths.

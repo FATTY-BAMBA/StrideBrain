@@ -1,4 +1,5 @@
 "use client";
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
@@ -541,15 +542,22 @@ export function PeopleList({
             <p className={styles.email}>{row.email}</p>
             <div className={styles.meta}>
               <span>{roleLabel(locale, row.role)}</span>
-              <span
-                className={`${ui.badge} ${row.active ? styles.activeBadge : styles.inactiveBadge}`}
-              >
-                {!row.active
-                  ? c.deactivated
-                  : row.invitationStatus === "INVITED"
-                    ? c.invited
-                    : c.joined}
-              </span>
+              <Badge
+                tone={
+                  !row.active
+                    ? "neutral"
+                    : row.invitationStatus === "INVITED"
+                      ? "information"
+                      : "positive"
+                }
+                label={
+                  !row.active
+                    ? c.deactivated
+                    : row.invitationStatus === "INVITED"
+                      ? c.invited
+                      : c.joined
+                }
+              />
               {row.invitationStatus === "INVITED" && row.invitationEmailStatus !== "SENT" && (
                 <span className={`${ui.badge} ${ui.warning}`}>{c.mailNotSent}</span>
               )}

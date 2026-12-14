@@ -1,3 +1,4 @@
+import { screenDate } from "@/modules/localization/screen-format";
 import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
 import { areaUnitLabel } from "@/modules/firm-lists/domain/area-unit";
 import { formatQuoteRate, formatAreaRateNumber } from "@/modules/quote-draft/presentation";
@@ -45,15 +46,9 @@ function localeCode(locale: Locale): string {
   return locale === "zh-TW" ? "zh-TW" : "en-US";
 }
 
-function formatDate(locale: Locale, value: string): string {
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return value;
-  return new Intl.DateTimeFormat(localeCode(locale), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+function formatDate(locale: Locale, value: string, timezone = "UTC"): string {
+  void locale;
+  return Number.isFinite(new Date(value).getTime()) ? screenDate(value, timezone) : value;
 }
 
 function formatNumber(locale: Locale, value: unknown, digits = 2): string {
@@ -256,7 +251,9 @@ export function sourceView(
     objectTypeLabel: copy.subjectLabels[source.subjectType] ?? copy.structuredRecord,
     ...(source.versionLabel ? { versionLabel: source.versionLabel } : {}),
     projectLabel: locale === "zh-TW" ? source.projectNameZhTw : source.projectNameEn,
-    ...(source.effectiveAt ? { effectiveDateLabel: formatDate(locale, source.effectiveAt) } : {}),
+    ...(source.effectiveAt
+      ? { effectiveDateLabel: formatDate(locale, source.effectiveAt, catalog.timezone) }
+      : {}),
     locatorLabel: locatorLabel(source.locator, locale, copy, catalog),
     authorityState: source.authorityState,
     authorityLabel: copy.authorityLabels[source.authorityState],
@@ -300,7 +297,7 @@ function financialTrace(
     calculationVersion: trace.calculationVersion,
     aggregation: trace.aggregation,
     rounding: trace.rounding,
-    generatedAtLabel: formatDate(locale, trace.generatedAt),
+    generatedAtLabel: formatDate(locale, trace.generatedAt, catalog.timezone),
     inputs: Object.freeze(
       trace.inputs.map((input) =>
         Object.freeze({
@@ -392,13 +389,18 @@ function context(
   economics: Stage5EconomicsResult | null,
   locale: Locale,
   freshness: ComparisonFreshness,
+  timezone: string | undefined,
 ): EvidencePanelView["context"] {
   return Object.freeze({
     projectKey: stage4.activeContext.projectKey,
     projectName: locale === "zh-TW" ? stage4.activeContext.nameZhTw : stage4.activeContext.nameEn,
     comparisonRunId: stage4.run.id,
     ...(economics ? { enrichmentRunId: economics.run.id } : {}),
-    snapshotLabel: formatDate(locale, economics?.run.generatedAt ?? stage4.run.generatedAt),
+    snapshotLabel: formatDate(
+      locale,
+      economics?.run.generatedAt ?? stage4.run.generatedAt,
+      timezone,
+    ),
     stale: freshness.state === "STALE",
     freshness,
   });
@@ -538,7 +540,7 @@ export class GetEvidencePanel {
           version: EVIDENCE_PANEL_VERSION,
           locale,
           mode: "CLAIM",
-          context: context(stage4, stage5, locale, freshness),
+          context: context(stage4, stage5, locale, freshness, catalog.timezone),
           heading: headingFor(
             "CLAIM",
             evidenceTitle(
@@ -639,7 +641,7 @@ export class GetEvidencePanel {
           version: EVIDENCE_PANEL_VERSION,
           locale,
           mode: "FACTOR",
-          context: context(stage4, null, locale, freshness),
+          context: context(stage4, null, locale, freshness, catalog.timezone),
           heading: headingFor(
             "FACTOR",
             `${copy.factorLabels[factor.factorKey]} · ${candidateName}`,
@@ -743,7 +745,7 @@ export class GetEvidencePanel {
           version: EVIDENCE_PANEL_VERSION,
           locale,
           mode: "SOURCE",
-          context: context(stage4, stage5, locale, freshness),
+          context: context(stage4, stage5, locale, freshness, catalog.timezone),
           heading: headingFor("SOURCE", source.title || selectedTitle, copy),
           selectedSourceKey: selection.sourceKey,
           ...(relatedClaims.length > 0 ? { relatedClaims } : {}),
@@ -832,7 +834,7 @@ export class GetEvidencePanel {
         version: EVIDENCE_PANEL_VERSION,
         locale,
         mode: "CONFLICT",
-        context: context(stage4, null, locale, freshness),
+        context: context(stage4, null, locale, freshness, catalog.timezone),
         heading: headingFor("CONFLICT", copy.conflicts, copy),
         sources: sourceViews,
         conflict: Object.freeze({
