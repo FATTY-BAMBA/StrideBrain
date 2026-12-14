@@ -1,0 +1,10 @@
+{
+  "issue": 117,
+  "status": "building",
+  "branch": "build/sb-117-company-words",
+  "base": "7394873ab37f0838e157c0e535f0eecf1a87b718",
+  "reviewerCommentIds": [
+    7686208128
+  ],
+  "fixRounds": 0
+}
