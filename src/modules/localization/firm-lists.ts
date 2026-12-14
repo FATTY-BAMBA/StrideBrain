@@ -1,7 +1,7 @@
 import type { Locale } from "./config";
 const en = {
-  title: "Firm lists",
-  description: "Names and choices used by this firm’s jobs and quotes.",
+  title: "Choice lists",
+  description: "Names and choices used by this company’s jobs and quotes.",
   area: "Area unit",
   JOB_TYPE: "Job types",
   CLIENT_TYPE: "Client types",
@@ -32,8 +32,8 @@ const en = {
   MAPPING_IN_USE: "This category is already used. Its pricing mapping cannot change.",
 };
 const zh: Record<keyof typeof en, string> = {
-  title: "事務所清單",
-  description: "本事務所專案與報價使用的名稱及選項。",
+  title: "選項清單",
+  description: "本公司專案與報價使用的名稱及選項。",
   area: "面積單位",
   JOB_TYPE: "專案類型",
   CLIENT_TYPE: "客戶類型",

@@ -76,6 +76,10 @@ export function pageDefects(html: string): string[] {
   if (new Set(names).size !== names.length) issues.push("REGION_NAME");
   const visible = doc.body.textContent ?? "";
   if (/[A-Z]{3,}_[A-Z_]{2,}/.test(visible)) issues.push("RAW_CODE");
+  const textNodes = doc.createTreeWalker(doc.body, 4);
+  const words: string[] = [];
+  while (textNodes.nextNode()) words.push(textNodes.currentNode.textContent ?? "");
+  if (/事務所|\bfirm\b/i.test(words.join(" "))) issues.push("BUSINESS_WORD");
   if (visible.includes("NT$-0")) issues.push("NEGATIVE_ZERO");
   dom.window.close();
   return issues;

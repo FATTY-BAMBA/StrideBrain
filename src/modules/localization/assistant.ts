@@ -39,7 +39,7 @@ const en = {
   careDescription:
     "Planned: LINE first, with other channels later. Staff review and approve drafted replies before sending.",
   dataIntro:
-    "StrideBrain can use Google Gemini, on its paid API service, to answer questions from your firm's records and fill new-job forms for you to confirm.",
+    "StrideBrain can use Google Gemini, on its paid API service, to answer questions from your company's records and fill new-job forms for you to confirm.",
   dataSent:
     "When AI is enabled, Google receives your question, bounded recent questions for context, and only the authorized record details needed for this turn. Each tool call checks your access again. For job drafts, only your redacted text and the fixed form choices are sent; client matching stays on the server.",
   dataNever:

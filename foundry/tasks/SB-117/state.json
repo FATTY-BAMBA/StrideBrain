@@ -1,10 +1,16 @@
 {
   "issue": 117,
-  "status": "building",
+  "status": "awaiting-review",
   "branch": "build/sb-117-company-words",
   "base": "7394873ab37f0838e157c0e535f0eecf1a87b718",
   "reviewerCommentIds": [
     7686208128
   ],
-  "fixRounds": 0
+  "fixRounds": 0,
+  "pullRequest": 119,
+  "verification": {
+    "fullCheck": "passed: 288 files / 2526 tests, build, database-trip and all ten timing budgets",
+    "hostedAcceptance": "waiting-for-product-director"
+  },
+  "next": "Review and Product Director hosted acceptance; keep draft."
 }

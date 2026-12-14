@@ -1,3 +1,4 @@
+import { projectListCopy } from "@/modules/localization/project-list";
 import { getCompanyWords } from "@/lib/server/company-copy";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
@@ -93,6 +94,7 @@ export default async function ClientsPage({
             ) : (
               <EmptyState
                 title={search ? words(designSystemCopy, locale).emptyFiltered : c.empty}
+                description={search ? undefined : c.emptyDescription}
                 action={
                   search ? (
                     <Link
@@ -106,7 +108,7 @@ export default async function ClientsPage({
                       className={`${styles.button} ${styles.secondary}`}
                       href={`/${locale}/projects/new`}
                     >
-                      {words(designSystemCopy, locale).openJobs}
+                      {words(projectListCopy, locale).newJob}
                     </Link>
                   ) : undefined
                 }
