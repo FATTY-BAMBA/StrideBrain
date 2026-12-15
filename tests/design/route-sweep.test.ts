@@ -28,3 +28,17 @@ it("inspects a completed streamed page, not its loading fallback", () => {
     ),
   ).toEqual([]);
 });
+
+it.each(["firm", "Firm", "FIRM", "事務所"])(
+  "rejects obsolete business wording %s in the page sweep",
+  (word) => {
+    expect(pageDefects(`<main><h1>Settings</h1><p>${word}</p></main>`)).toEqual(["BUSINESS_WORD"]);
+  },
+);
+it("ignores firm identifiers and longer words in the business wording check", () => {
+  expect(
+    pageDefects(
+      '<main><h1>Confirm</h1><a href="/en/choose-firm">Choose a company</a><script>firm</script></main>',
+    ),
+  ).toEqual([]);
+});

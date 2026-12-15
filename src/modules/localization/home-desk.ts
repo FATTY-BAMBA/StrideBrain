@@ -7,7 +7,7 @@ const en = {
   start: "Start",
   newJob: "New job",
   learned: "Learned from closed jobs",
-  empty: "Your firm has no jobs yet.",
+  empty: "Your company has no jobs yet.",
   unavailable: "Home is unavailable. Please try again.",
   noDecisions: "No decisions need your attention right now.",
   partial: "Some decisions are unavailable. Please try again.",

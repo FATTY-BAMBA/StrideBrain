@@ -190,10 +190,10 @@ it("only offers firm switching with multiple firm choices", () => {
   };
   expect(
     renderToStaticMarkup(createElement(WorkspaceShell, { ...props, canSwitchFirm: false })),
-  ).not.toContain("Switch firm");
+  ).not.toContain("Switch company");
   expect(
     renderToStaticMarkup(createElement(WorkspaceShell, { ...props, canSwitchFirm: true })),
-  ).toContain("Switch firm");
+  ).toContain("Switch company");
 });
 it("shows invalid-email copy, allows changing address after sending, and routes uninvited correct codes to no-access", async () => {
   const fetch = vi.fn(async () => Response.json({ code: "INVALID" }, { status: 400 }));

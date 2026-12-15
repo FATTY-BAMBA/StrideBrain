@@ -47,7 +47,7 @@ export function peopleCopy(locale: Locale) {
         limited: "Too many tries. Please try again later.",
         lastOwner: "Keep at least one active owner.",
         self: "You cannot deactivate yourself.",
-        duplicate: "This person is already in this firm.",
+        duplicate: "This person is already in this company.",
         mailFailed: "The invitation is saved, but the email was not sent. Choose Send again.",
         noJobs: "No job selected yet. This person will see no jobs after signing in.",
         allJobs: "Owners can open every job.",
