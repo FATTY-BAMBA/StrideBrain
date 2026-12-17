@@ -1,0 +1,11 @@
+{
+  "issue": 107,
+  "branch": "build/sb-107-industrial-showcase",
+  "base": "79bb593",
+  "status": "awaiting-clarification",
+  "handledReviewCommentIds": [],
+  "fixRounds": 0,
+  "hostedAcceptance": "waiting for Product Director",
+  "pullRequest": 109,
+  "automationId": "b820910e-2309-4e3e-8013-3fff67fa93ac"
+}
