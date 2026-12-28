@@ -32,6 +32,22 @@ export async function oneLookBrowser(
     const page = await context.newPage();
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 1080 });
+      if (role === "print") {
+        await page.goto(`${origin}/zh-TW/projects/CG-ORDER-001`);
+        const artwork = page.locator('[aria-labelledby="artwork-title"]');
+        for (const name of ["移除檔案", "取消確認"]) {
+          await artwork.getByRole("button", { name, exact: true }).click();
+          const dialog = artwork.getByRole("dialog");
+          await dialog.waitFor();
+          const difference = await dialog.evaluate((element) => {
+            const { top, bottom } = element.getBoundingClientRect();
+            return Math.abs(top - (window.innerHeight - bottom));
+          });
+          expect(difference, `${name} at ${width}px`).toBeLessThanOrEqual(2);
+          await page.keyboard.press("Escape");
+          await dialog.waitFor({ state: "hidden" });
+        }
+      }
       for (const [key, route] of [
         ["new", "/projects/new"],
         ["client", `/clients/${role === "print" ? "CG-CLIENT-01" : client}`],

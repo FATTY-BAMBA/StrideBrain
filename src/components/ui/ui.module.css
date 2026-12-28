@@ -711,7 +711,7 @@
 .sectionHeading {
   margin-block: 0 calc(var(--space-12) - var(--space-32));
 }
-:global(*):has(> .sectionHeading.sectionHeading) > :not(.sectionHeading) {
+:global(*):has(> .sectionHeading.sectionHeading) > :not(.sectionHeading, dialog) {
   margin-block: 0;
 }
 
