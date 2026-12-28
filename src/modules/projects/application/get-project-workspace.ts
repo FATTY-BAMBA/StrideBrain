@@ -550,12 +550,9 @@ export class GetProjectWorkspace {
         dataClassification: base.dataClassification,
       }),
       commercial: Object.freeze({
-        ...(base.quoteStatus !== undefined
+        ...(base.decisionSources && allowed(quoteDecision)
           ? {
-              quoteStatus:
-                QUOTE_LIST_STATUSES.find(
-                  (status) => status === (quote?.status ?? base.quoteStatus),
-                ) ?? null,
+              quoteStatus: QUOTE_LIST_STATUSES.find((status) => status === quote?.status) ?? null,
             }
           : {}),
         activeQuote,

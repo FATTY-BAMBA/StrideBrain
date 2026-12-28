@@ -93,13 +93,15 @@ export function ArtworkPanel({
       setMessage(text.size.replace("{n}", String(maxBytes / 1048576)));
       return;
     }
+    setChosen(file.name);
     const attempt = ++generation.current;
     setBusy(true);
     setRetry(false);
     setFinalizePending(false);
     setMessage("");
     setProgress(0);
-    setResumable(file.size > 6 * 1024 * 1024);
+    const useTus = file.size > 6 * 1024 * 1024;
+    setResumable(useTus);
     cancelled.current = false;
     const grant = await artworkAction(locale, view.reference, {
       operation: "prepare",
@@ -118,6 +120,7 @@ export function ArtworkPanel({
       return;
     }
     if (grant.kind !== "UPLOAD") {
+      setChosen("");
       setMessage(text.failed);
       setBusy(false);
       return;
@@ -132,6 +135,7 @@ export function ArtworkPanel({
         return;
       }
       setFinalizePending(false);
+      setChosen("");
       setProgress(null);
       setRetry(false);
       pending.current = null;
@@ -139,11 +143,12 @@ export function ArtworkPanel({
     retryFinalize.current = done;
     const failed = () => {
       if (cancelled.current || attempt !== generation.current) return;
+      if (!useTus) setChosen("");
       setMessage(text.incomplete);
       setBusy(false);
       setRetry(true);
     };
-    if (file.size > 6 * 1024 * 1024) {
+    if (useTus) {
       const transfer = new Upload(file, {
         endpoint: grant.tusEndpoint,
         headers: { "x-signature": grant.token },
@@ -191,6 +196,7 @@ export function ArtworkPanel({
   }
   async function cancel() {
     generation.current++;
+    setChosen("");
     cancelled.current = true;
     setBusy(true);
     const cancelledVersion = pending.current;
@@ -340,7 +346,6 @@ export function ArtworkPanel({
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) {
-                  setChosen(file.name);
                   void upload(file);
                 }
                 e.target.value = "";

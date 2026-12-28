@@ -242,3 +242,30 @@ it.each(["en", "zh-TW"] as const)(
     }
   },
 );
+
+it.each(["en", "zh-TW"] as const)(
+  "renders only the restricted quote message for a Viewer in %s",
+  (locale) => {
+    const host = render(
+      {
+        ...workspace,
+        permissions: { ...workspace.permissions, role: "VIEWER", canReadQuote: false },
+        commercial: {
+          ...workspace.commercial,
+          activeQuote: {
+            state: "RESTRICTED",
+            observationType: "QUOTED_PRICE",
+            warningCodes: ["QUOTE_RESTRICTED"],
+          },
+        },
+      },
+      locale,
+    );
+    const block = host.querySelector("#commercial-position")!;
+    expect(block.textContent).toContain(
+      locale === "en" ? "Restricted for this role" : "目前角色無權查看",
+    );
+    expect(block.querySelector("[data-status]")).toBeNull();
+    expect(host.querySelector('a[href$="/quote"]')).toBeNull();
+  },
+);

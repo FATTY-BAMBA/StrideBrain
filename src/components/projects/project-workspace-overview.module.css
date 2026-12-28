@@ -112,8 +112,13 @@
   font-size: var(--text-section);
   font-variant-numeric: tabular-nums;
 }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
 @media (width < 600px) {
-  .nextStep {
+  .actions > a {
     width: 100%;
   }
 }

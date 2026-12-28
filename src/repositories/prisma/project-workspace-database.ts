@@ -27,16 +27,14 @@ export function projectWorkspaceDatabase(
       )
         return null;
       const template = tradeTemplate(overview?.firmLists);
+      const canReadQuote = overview && auth.canReadCommercial(overview, where.id, "QUOTE").allowed;
       const fields = overview
         ? Prisma.sql`
-        (SELECT v.status FROM "QuoteVersion" v JOIN "Quote" q ON q.id=v."quoteId" AND q."organizationId"=p."organizationId"
-          WHERE q."projectId"=p.id AND v."organizationId"=p."organizationId" AND v."supersededById" IS NULL AND v."authorityState"<>'SUPERSEDED'
-          ORDER BY v."versionNumber" DESC, v."createdAt" DESC LIMIT 1) AS "quoteStatus",
-        NOT EXISTS(SELECT 1 FROM "Quote" q JOIN "QuoteVersion" v ON v."quoteId"=q.id AND v."organizationId"=q."organizationId"
-          WHERE q."organizationId"=p."organizationId" AND q."projectId"=p.id) AS "noVersions",
-        (${!!artworkApproval(template)} AND (p.stage IN ('CONSTRUCTION','HANDOVER') OR EXISTS(
+        (${canReadQuote} AND NOT EXISTS(SELECT 1 FROM "Quote" q JOIN "QuoteVersion" v ON v."quoteId"=q.id AND v."organizationId"=q."organizationId"
+          WHERE q."organizationId"=p."organizationId" AND q."projectId"=p.id)) AS "noVersions",
+        (${!!artworkApproval(template)} AND (p.stage IN ('CONSTRUCTION','HANDOVER') OR (${canReadQuote} AND EXISTS(
           SELECT 1 FROM "Quote" q JOIN "QuoteVersion" v ON v."quoteId"=q.id AND v."organizationId"=q."organizationId"
-          WHERE q."organizationId"=p."organizationId" AND q."projectId"=p.id AND v.status='ACCEPTED'))
+          WHERE q."organizationId"=p."organizationId" AND q."projectId"=p.id AND v.status='ACCEPTED')))
           AND NOT EXISTS(SELECT 1 FROM "ArtworkVersion" a WHERE a."projectId"=p.id AND a."organizationId"=p."organizationId" AND a.approved)) AS "needsArtwork",
         (SELECT jsonb_build_object('key',a."businessKey",'comparisonRunId',a."comparisonRunId",'enrichmentRunId',a."enrichmentRunId",'expiresAt',a."expiresAt",'membershipId',a."preparedByMembershipId")
           FROM "ProposedAction" a WHERE ${!!template.comparisonType && auth.canCreateInternalReview(overview, where.id).allowed}
@@ -44,11 +42,11 @@ export function projectWorkspaceDatabase(
           AND a.status='PREPARED' AND a."consumedAt" IS NULL AND a."expiresAt">CURRENT_TIMESTAMP
           AND a."businessKey" IS NOT NULL AND a."enrichmentRunId" IS NOT NULL ORDER BY a."businessKey" LIMIT 1) AS review,
         (SELECT jsonb_build_object('id',v.id,'status',v.status) FROM "QuoteVersion" v JOIN "Quote" q ON q.id=v."quoteId" AND q."organizationId"=p."organizationId"
-          WHERE ${auth.canReadCommercial(overview, where.id, "QUOTE").allowed} AND q."projectId"=p.id AND v."organizationId"=p."organizationId" AND v."supersededById" IS NULL
+          WHERE ${canReadQuote} AND q."projectId"=p.id AND v."organizationId"=p."organizationId" AND v."supersededById" IS NULL
           ORDER BY v."createdAt" DESC,v."versionNumber" DESC,v.id LIMIT 1) AS latest,
         (SELECT jsonb_build_object('id',v.id,'documentNumber',v."documentNumber",'validUntil',v."validUntil")
           FROM "QuoteVersion" v JOIN "Quote" q ON q.id=v."quoteId" AND q."organizationId"=p."organizationId"
-          WHERE ${auth.canReadCommercial(overview, where.id, "QUOTE").allowed} AND q."projectId"=p.id AND v."organizationId"=p."organizationId" AND v."supersededById" IS NULL
+          WHERE ${canReadQuote} AND q."projectId"=p.id AND v."organizationId"=p."organizationId" AND v."supersededById" IS NULL
           AND v.status='ISSUED' AND v."issuedAt" IS NOT NULL AND v."documentNumber" IS NOT NULL AND v."validUntil" IS NOT NULL
           ORDER BY v.id LIMIT 1) AS awaiting,
       `

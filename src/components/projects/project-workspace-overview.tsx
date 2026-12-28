@@ -162,21 +162,23 @@ export function ProjectWorkspaceOverview({
 
   return (
     <div className={styles.page}>
-      {step || openDraft ? (
-        <Link
-          className={`${ui.button} ${ui.primary} ${styles.nextStep}`}
-          href={step ? (step.href as Route) : quoteUrl}
-        >
-          {nextStep?.kind === "ISSUE_QUOTE" ? home.ISSUE_QUOTE : (step?.label ?? openQuote)}
-        </Link>
-      ) : null}
-      {workspace.permissions.canRunComparison ? (
-        <div className={ui.tabActions}>
-          <Link className={`${ui.button} ${ui.secondary}`} href={comparisonUrl}>
-            {valueCopy.compare} →
-          </Link>
+      {(step || openDraft || workspace.permissions.canRunComparison) && (
+        <div className={styles.actions}>
+          {step || openDraft ? (
+            <Link
+              className={`${ui.button} ${ui.primary}`}
+              href={step ? (step.href as Route) : quoteUrl}
+            >
+              {nextStep?.kind === "ISSUE_QUOTE" ? home.ISSUE_QUOTE : (step?.label ?? openQuote)}
+            </Link>
+          ) : null}
+          {workspace.permissions.canRunComparison ? (
+            <Link className={`${ui.button} ${ui.secondary}`} href={comparisonUrl}>
+              {valueCopy.compare} →
+            </Link>
+          ) : null}
         </div>
-      ) : null}
+      )}
       <div className={styles.facts}>
         <FactsList
           rows={[
@@ -224,7 +226,9 @@ export function ProjectWorkspaceOverview({
         <div
           className={`${printing ? styles.single : styles.commercialSummary} ${ui.panel} ${ui.panelBody}`}
         >
-          {empty ? (
+          {activeQuote.state === "RESTRICTED" || !workspace.permissions.canReadQuote ? (
+            <p className={styles.restricted}>{labels.restricted}</p>
+          ) : empty ? (
             <EmptyState
               title={labels.noQuote}
               action={
@@ -249,9 +253,7 @@ export function ProjectWorkspaceOverview({
               {activeQuote.state === "VALUE" && activeQuote.freshness === "STALE" && (
                 <p className={styles.stale}>{labels.stale}</p>
               )}
-              {activeQuote.state !== "VALUE" &&
-                (activeQuote.state !== "RESTRICTED" || !quoteStatus) &&
-                formatObservation(locale, activeQuote, labels)}
+              {activeQuote.state !== "VALUE" && formatObservation(locale, activeQuote, labels)}
               <Link className={`${ui.button} ${ui.secondary}`} href={quoteUrl}>
                 {openQuote}
               </Link>

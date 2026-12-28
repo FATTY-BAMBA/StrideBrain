@@ -88,6 +88,7 @@ it("shows progress, leaves interrupted transfer unrecorded, and resumes before f
   await act(async () => mock.options!.onProgress!(300, 700));
   expect(host.querySelector("progress")!.value).toBe(43);
   await act(async () => mock.options!.onError!(new Error("synthetic dropped connection")));
+  expect(host.textContent).toContain("synthetic.pdf");
   expect(mock.action.mock.calls.some((c) => c[2].operation === "complete")).toBe(false);
   await act(async () =>
     [...host.querySelectorAll("button")].find((b) => b.textContent === "Resume upload")!.click(),
@@ -104,12 +105,14 @@ it("shows progress, leaves interrupted transfer unrecorded, and resumes before f
     }),
   );
   expect(mock.action.mock.calls.some((c) => c[2].operation === "complete")).toBe(true);
+  expect(host.textContent).not.toContain("synthetic.pdf");
 });
 it("cancel terminates TUS and blocks a late success callback", async () => {
   await selectFile();
   await act(async () =>
     [...host.querySelectorAll("button")].find((b) => b.textContent === "Cancel")!.click(),
   );
+  expect(host.textContent).not.toContain("synthetic.pdf");
   expect(mock.abort).toHaveBeenCalledWith(true);
   expect(mock.action.mock.calls.some((c) => c[2].operation === "cancel")).toBe(true);
   await act(async () =>
@@ -218,6 +221,7 @@ it("sends the chosen small PDF by signed PUT and finalizes only after success", 
     );
     expect(mock.action.mock.calls.some((c) => c[2].operation === "complete")).toBe(false);
     await act(async () => req.onload!());
+    expect(host.textContent).not.toContain("synthetic.pdf");
     expect(
       mock.action.mock.calls.some(
         (c) => c[2].operation === "complete" && c[2].versionId === "small",

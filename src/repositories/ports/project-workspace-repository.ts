@@ -11,7 +11,6 @@ export type ProjectWorkspaceBaseRecord = Readonly<{
   nameZhTw: string;
   status: string;
   stage: string;
-  quoteStatus?: string | null;
   decisionSources?: readonly HomeDecisionSource[];
   comparisonClass: string;
   subtype: string;

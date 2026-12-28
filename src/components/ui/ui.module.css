@@ -307,6 +307,10 @@
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
+.panel .empty {
+  border-top: 0;
+  padding-block: 0;
+}
 .empty h2 {
   margin: 0;
   color: var(--ink);

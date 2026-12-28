@@ -16,7 +16,6 @@ import type {
 type DecimalLike = { toString(): string } | string;
 
 type ProjectContextRow = {
-  quoteStatus?: string | null;
   noVersions?: boolean;
   needsArtwork?: boolean;
   latest?: { id: string; status: string } | null;
@@ -327,9 +326,7 @@ export class PrismaProjectWorkspaceRepository implements ProjectWorkspaceReposit
     }
     const manager = row.assignments[0]?.membership.person ?? null;
     return Object.freeze({
-      ...(row.quoteStatus !== undefined
-        ? { quoteStatus: row.quoteStatus, decisionSources: overviewSources(row) }
-        : {}),
+      ...(row.noVersions !== undefined ? { decisionSources: overviewSources(row) } : {}),
       id: row.id,
       organizationId: row.organizationId,
       businessKey: row.businessKey,

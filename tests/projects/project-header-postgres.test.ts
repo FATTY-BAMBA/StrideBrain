@@ -74,12 +74,12 @@ suite("record header metadata matches Overview with the same access", () => {
       expect((await readProjectHeader(c, key))?.deliveryDate).toBe("2026-12-1" + n);
     }
   });
-  it("returns a status without money for the Viewer and nothing for another company", async () => {
+  it("returns neither status nor money for the Viewer and nothing for another company", async () => {
     const viewer = await db.actor("membership_horizon_viewer");
     const service = createProjectWorkspaceService(viewer, "overview");
     const result = await service.execute(viewer, "PRJ-XINYI-026");
     if (result.kind !== "AVAILABLE") throw Error("Job unavailable");
-    expect(result.workspace.commercial.quoteStatus).toBeTruthy();
+    expect(result.workspace.commercial).not.toHaveProperty("quoteStatus");
     expect(result.workspace.commercial.activeQuote.state).toBe("RESTRICTED");
     expect(result.nextStep).toBeNull();
     expect((await service.execute(viewer, "CG-ORDER-001")).kind).toBe("UNAVAILABLE");

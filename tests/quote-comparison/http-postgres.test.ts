@@ -207,6 +207,22 @@ suite("private quote routes through a running Next HTTP server", () => {
               const artwork = page.locator('[aria-labelledby="artwork-title"]');
               expect(await artwork.locator("input[type=file]").isVisible()).toBe(false);
               expect(await artwork.locator("details").getAttribute("open")).toBeNull();
+              if (key === "approved" || key === "blocked") {
+                const positions = await artwork
+                  .locator('[class*="statuses"] > div')
+                  .evaluateAll((groups) =>
+                    groups.map((group) => ({
+                      heading: group.querySelector("h3")!.getBoundingClientRect().top,
+                      badge: group.querySelector("span")!.getBoundingClientRect().top,
+                    })),
+                  );
+                expect(positions).toHaveLength(2);
+                for (const part of ["heading", "badge"] as const)
+                  expect(
+                    Math.abs(positions[0]![part] - positions[1]![part]),
+                    key + " " + part + " " + width,
+                  ).toBeLessThanOrEqual(1);
+              }
               if (key === "approved") {
                 const titles = await artwork.locator("li h3").allTextContents();
                 expect(titles[0]).toContain("synthetic-v2.pdf");
@@ -220,6 +236,20 @@ suite("private quote routes through a running Next HTTP server", () => {
                 expect(await page.locator("#commercial-position").innerText()).toContain(
                   locale === "en" ? "No quote yet" : "尚無報價",
                 );
+                const emptyStyles = await page
+                  .locator(
+                    '#commercial-position section[class*="empty"], [aria-labelledby="artwork-title"] section[class*="empty"]',
+                  )
+                  .evaluateAll((nodes) =>
+                    nodes.map((node) => {
+                      const css = getComputedStyle(node);
+                      return [css.borderTopWidth, css.paddingTop, css.paddingBottom];
+                    }),
+                  );
+                expect(emptyStyles).toHaveLength(2);
+                expect(emptyStyles[0]).toEqual(["0px", "0px", "0px"]);
+                expect(parseFloat(emptyStyles[1]![0]!)).toBeGreaterThan(0);
+                expect(parseFloat(emptyStyles[1]![1]!)).toBeGreaterThan(0);
                 const primary = page.locator('main a[class*="primary"]');
                 expect(await primary.innerText()).toBe(
                   locale === "en" ? "Draft quote" : "草擬報價",
@@ -241,6 +271,36 @@ suite("private quote routes through a running Next HTTP server", () => {
                 style: "nextjs-portal { display:none; }",
                 fullPage: true,
               });
+            if (key === "empty") {
+              const edit = page.getByText(locale === "en" ? "Edit order details" : "編輯訂單資料", {
+                exact: true,
+              });
+              await edit.click();
+              const form = page.locator('form:has(input[name="deliveryDate"])');
+              const panel = form.locator("..");
+              const dimensions = await panel.evaluate((node) => ({
+                width: node.getBoundingClientRect().width,
+                max: parseFloat(getComputedStyle(node).getPropertyValue("--form-width")),
+                top: node.getBoundingClientRect().top,
+                columns: getComputedStyle(
+                  node.querySelector('[class*="formGrid"]')!,
+                ).gridTemplateColumns.split(" ").length,
+                overflow: document.documentElement.scrollWidth > innerWidth,
+              }));
+              const button = (await edit.boundingBox())!;
+              expect(dimensions.width).toBeLessThanOrEqual(dimensions.max);
+              expect(dimensions.columns).toBe(width === 1440 ? 2 : 1);
+              expect(Math.abs(dimensions.top - button.y - button.height - 16)).toBeLessThanOrEqual(
+                1,
+              );
+              expect(dimensions.overflow).toBe(false);
+              if (capture)
+                await page.screenshot({
+                  path: `${directory}/${locale}-edit-${width}.png`,
+                  style: "nextjs-portal {display:none;}",
+                  fullPage: true,
+                });
+            }
           }
         }
       await page.goto(origin + "/en/projects/CG-ORDER-003");
@@ -271,6 +331,46 @@ suite("private quote routes through a running Next HTTP server", () => {
           .filter({ has: page.locator('a[href="/en/projects/CG-ORDER-003"]') });
         expect(await row.getByRole("button", { name: "Change stage: " + to }).count()).toBe(1);
         await page.goto(origin + "/en/projects/CG-ORDER-003");
+      }
+      const [ownerName, ...ownerValue] = ownerCookie.split("=");
+      await context.addCookies([
+        {
+          name: ownerName!,
+          value: ownerValue.join("="),
+          domain: "localhost",
+          path: "/",
+          secure: true,
+          httpOnly: true,
+          sameSite: "Lax",
+        },
+      ]);
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+        await page.goto(origin + "/en/projects/" + projectKey);
+        await page.locator("main h1").waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        const primary = page.locator('main a[class*="primary"]');
+        const compare = page.locator('main a[href$="/compare"][class*="secondary"]');
+        expect(await primary.innerText()).toBe("Issue quote");
+        const first = (await primary.boundingBox())!,
+          second = (await compare.boundingBox())!;
+        const tabs = (await page.locator("main header + nav").first().boundingBox())!;
+        expect(Math.abs(first.x - tabs.x)).toBeLessThanOrEqual(1);
+        if (width === 1440) {
+          expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
+          expect(second.x).toBeGreaterThan(first.x + first.width);
+        } else {
+          expect(Math.abs(first.x - second.x)).toBeLessThanOrEqual(1);
+          expect(Math.abs(first.width - second.width)).toBeLessThanOrEqual(1);
+          expect(Math.abs(first.width - tabs.width)).toBeLessThanOrEqual(1);
+          expect(second.y).toBeGreaterThan(first.y + first.height);
+        }
+        if (capture)
+          await page.screenshot({
+            path: `${directory}/en-actions-${width}.png`,
+            style: "nextjs-portal {display:none;}",
+            fullPage: true,
+          });
       }
     } finally {
       await browser.close();
