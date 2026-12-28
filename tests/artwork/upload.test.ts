@@ -231,3 +231,169 @@ it("sends the chosen small PDF by signed PUT and finalizes only after success", 
     vi.unstubAllGlobals();
   }
 });
+
+async function removalPanel(locale: "en" | "zh-TW", retry = false, canRemove = true) {
+  const version = {
+    id: "proof",
+    versionNumber: 2,
+    fileName: "proof.pdf",
+    mimeType: "application/pdf",
+    sizeBytes: 613,
+    externalUrl: null,
+    objectPath: "synthetic/proof.pdf",
+    uploadedBy: "Owner",
+    createdAt: "2026-12-01T00:00:00Z",
+    approved: false,
+    approvedBy: null,
+    approvedAt: null,
+    removalRequestedAt: retry ? "2026-12-02T00:00:00Z" : null,
+    removedAt: null,
+  };
+  await act(async () =>
+    root.render(
+      createElement(ArtworkPanel, {
+        locale,
+        maxBytes: 50 * 1048576,
+        view: {
+          projectId: "order",
+          reference: "SYN-001",
+          stage: "APPROVED",
+          clientName: "Synthetic",
+          template: printTemplate,
+          values: {},
+          versions: [
+            {
+              ...version,
+              id: "approved",
+              versionNumber: 3,
+              fileName: "approved.pdf",
+              approved: true,
+              removalRequestedAt: null,
+            },
+            version,
+          ],
+          canWrite: true,
+          canRemove,
+        },
+      }),
+    ),
+  );
+  return [...host.querySelectorAll("li button")].filter(
+    (button) => button.textContent === (locale === "en" ? "Remove file" : "移除檔案"),
+  ) as HTMLButtonElement[];
+}
+it.each(["en", "zh-TW"] as const)(
+  "confirms only the selected artwork removal in %s, initially focusing Cancel",
+  async (locale) => {
+    const buttons = await removalPanel(locale);
+    expect(buttons).toHaveLength(1);
+    const open = async () => {
+      await act(() => buttons[0]!.click());
+      const dialog = host.querySelector("dialog")!;
+      expect(dialog.open).toBe(true);
+      expect(dialog.querySelector("h2")!.textContent).toBe(
+        locale === "en" ? "Remove this file?" : "移除這個檔案？",
+      );
+      expect(dialog.querySelector("strong")!.textContent).toBe("v2 · proof.pdf");
+      expect(dialog.querySelector("p")!.textContent).toBe(
+        locale === "en"
+          ? "The file will be deleted and cannot be restored. The version stays in the list, marked as removed."
+          : "檔案會被刪除，無法復原。這個版本會保留在清單中，標示為已移除。",
+      );
+      const [confirm, cancel] = dialog.querySelectorAll("button");
+      expect(confirm!.textContent).toBe(buttons[0]!.textContent);
+      expect(confirm!.className).toContain("danger");
+      expect(cancel!.textContent).toBe(locale === "en" ? "Cancel" : "取消");
+      expect(cancel!.className).toContain("secondary");
+      expect(document.activeElement).toBe(cancel);
+      expect(mock.action).not.toHaveBeenCalled();
+      return { confirm: confirm!, cancel: cancel! };
+    };
+    const first = await open();
+    await act(() => first.cancel.click());
+    expect(host.querySelector("dialog")).toBeNull();
+    await open();
+    const escape = () =>
+      act(() => {
+        document.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+        );
+      });
+    await escape();
+    expect(host.querySelector("dialog")).toBeNull();
+    const { confirm, cancel } = await open();
+    let finish!: () => void;
+    mock.action.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = () => resolve({ kind: "SAVED" });
+      }),
+    );
+    await act(() => confirm.click());
+    expect(confirm.disabled).toBe(true);
+    expect(cancel.disabled).toBe(true);
+    await escape();
+    expect(host.querySelector("dialog")!.open).toBe(true);
+    await act(() => confirm.click());
+    expect(mock.action).toHaveBeenCalledExactlyOnceWith(
+      locale,
+      "SYN-001",
+      expect.objectContaining({ operation: "remove", versionId: "proof" }),
+    );
+    await act(async () => finish());
+    expect(host.querySelector("dialog")).toBeNull();
+  },
+);
+it("retries an already requested removal without another prompt", async () => {
+  mock.action.mockResolvedValueOnce({ kind: "SAVED" });
+  const [retry] = await removalPanel("en", true);
+  await act(async () => retry!.click());
+  expect(host.querySelector("dialog")).toBeNull();
+  expect(mock.action).toHaveBeenCalledExactlyOnceWith(
+    "en",
+    "SYN-001",
+    expect.objectContaining({ operation: "remove", versionId: "proof" }),
+  );
+});
+it("offers no removal without permission", async () => {
+  expect(await removalPanel("en", false, false)).toHaveLength(0);
+});
+
+it("keeps the required withdrawal reason and failure inside the approval dialog", async () => {
+  await removalPanel("en");
+  const opener = [...host.querySelectorAll("li button")].find(
+    (button) => button.textContent === "Remove approval",
+  ) as HTMLButtonElement;
+  await act(() => opener.click());
+  const dialog = host.querySelector("dialog")!;
+  const reason = dialog.querySelector("textarea")!;
+  expect(reason.required).toBe(true);
+  expect(reason.maxLength).toBe(1000);
+  expect(reason.checkValidity()).toBe(false);
+  const [confirm, back] = dialog.querySelectorAll("button");
+  reason.value = "Replace the artwork";
+  let finish!: () => void;
+  mock.action.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = () => resolve({ kind: "UNAVAILABLE" });
+    }),
+  );
+  await act(() => confirm!.click());
+  expect(confirm!.disabled).toBe(true);
+  expect(back!.disabled).toBe(true);
+  expect(mock.action).toHaveBeenCalledWith(
+    "en",
+    "SYN-001",
+    expect.objectContaining({
+      operation: "unapprove",
+      versionId: "approved",
+      reason: reason.value,
+    }),
+  );
+  await act(async () => finish());
+  expect(dialog.querySelector('[role="alert"]')?.textContent).toBe(
+    "Could not complete. Try again.",
+  );
+  expect(reason.value).toBe("Replace the artwork");
+  expect(confirm!.disabled).toBe(false);
+  expect(back!.disabled).toBe(false);
+});
