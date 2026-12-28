@@ -1,1 +1,14 @@
-{"issue":114,"base":"58efa28","branch":"build/sb-114-order-page","status":"scoping","reviewerCommentIds":[7653330023]}
+{
+  "issue": 114,
+  "branch": "build/sb-114-order-page",
+  "base": "58efa28",
+  "pullRequest": 120,
+  "status": "awaiting-review",
+  "reviewerCommentIds": [7653330023, 8140221114],
+  "fixRounds": 0,
+  "verification": {
+    "fullCheck": "passed, 288 files and 2533 tests, build and all ten trip and timing budgets",
+    "screenshots": 16,
+    "hostedAcceptance": "waiting-for-product-director"
+  }
+}

@@ -44,6 +44,8 @@ export function ArtworkPanel({
     [resumable, setResumable] = useState(false),
     [finalizePending, setFinalizePending] = useState(false),
     [unapprove, setUnapprove] = useState<string | null>(null);
+  const picker = useRef<HTMLInputElement>(null),
+    [chosen, setChosen] = useState("");
   const task = useRef<Upload | null>(null),
     xhr = useRef<XMLHttpRequest | null>(null),
     pending = useRef<string | null>(null),
@@ -201,7 +203,7 @@ export function ArtworkPanel({
     setRetry(false);
     setProgress(null);
   }
-  const current = view.versions.find((v) => v.approved);
+  const current = view.versions.find((v) => v.approved && !v.removedAt && !v.removalRequestedAt);
   return (
     <section className={`${ui.page} ${ui.listPage}`} aria-labelledby="artwork-title">
       <SectionHeading id="artwork-title">{text.title}</SectionHeading>
@@ -210,125 +212,34 @@ export function ArtworkPanel({
           <h3>{text.artwork}</h3>
           <Badge
             tone={current ? "positive" : "warning"}
-            label={current ? approvedLabel : text.pending}
+            label={current ? `v${current.versionNumber} · ${current.fileName}` : text.pending}
           />
-          {current && <p>{`v${current.versionNumber} · ${current.fileName}`}</p>}
         </div>
         <div>
           <h3>{text.production}</h3>
           <Badge
             tone={current ? "positive" : "danger"}
-            label={
-              current
-                ? locale === "zh-TW"
-                  ? policy.readyZhTw
-                  : policy.readyEn
-                : `${text.noFile} — ${blocked}`
-            }
+            label={current ? (locale === "zh-TW" ? policy.readyZhTw : policy.readyEn) : blocked}
           />
+          {!current && <p>{text.noFile}</p>}
         </div>
+        <a
+          className={`${ui.button} ${ui.secondary}`}
+          href={`/${locale}/projects/${encodeURIComponent(view.reference)}/ticket`}
+        >
+          {text.ticket}
+        </a>
       </div>
-      <a
-        className={ui.button}
-        href={`/${locale}/projects/${encodeURIComponent(view.reference)}/ticket`}
-      >
-        {text.ticket}
-      </a>
       {!storageConfigured && <p role="status">{text.storageNotConfigured}</p>}
-      {view.canWrite && (
-        <>
-          <div id="artwork-upload" className={`${ui.formWidth} ${ui.panel} ${ui.panelBody}`}>
-            <p>{text.size.replace("{n}", String(maxBytes / 1048576))}</p>
-            <label>
-              {text.choose}
-              <input
-                className={ui.input}
-                type="file"
-                disabled={busy || !storageConfigured}
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void upload(f);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            {progress !== null && (
-              <div>
-                <progress max={100} value={progress} aria-label={text.upload} />
-                <span>{progress}%</span>
-                <button type="button" className={ui.button} onClick={() => void cancel()}>
-                  {text.cancel}
-                </button>
-                {retry && (resumable || finalizePending) && (
-                  <button
-                    type="button"
-                    className={ui.button}
-                    onClick={() => {
-                      setBusy(true);
-                      setRetry(false);
-                      if (finalizePending) void retryFinalize.current?.();
-                      else task.current?.start();
-                    }}
-                  >
-                    {text.resume}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-          <form
-            id="artwork-link"
-            className={`${styles.linkForm} ${ui.formWidth} ${ui.panel} ${ui.panelBody}`}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              void action("link", { fileName: f.get("name"), externalUrl: f.get("url") });
-            }}
-          >
-            <label>
-              {text.name}
-              <input className={ui.input} name="name" required maxLength={200} />
-            </label>
-            <label>
-              {text.url}
-              <input
-                className={ui.input}
-                name="url"
-                type="url"
-                required
-                maxLength={2048}
-                pattern="https://.*"
-              />
-            </label>
-            <button className={ui.button} disabled={busy}>
-              {text.link}
-            </button>
-          </form>
-        </>
-      )}
       <p role="status" className={message ? undefined : ui.srOnly}>
         {message}
       </p>
-      {!view.versions.length && (
-        <EmptyState
-          title={text.empty}
-          action={
-            view.canWrite ? (
-              <a
-                className={`${ui.button} ${ui.secondary}`}
-                href={storageConfigured ? "#artwork-upload" : "#artwork-link"}
-              >
-                {storageConfigured ? text.upload : text.link}
-              </a>
-            ) : undefined
-          }
-        />
-      )}
+      {!view.versions.length && <EmptyState title={text.empty} />}
       <ol className={styles.versions}>
         {view.versions.map((v) => (
           <li key={v.id}>
             <h3>
-              <span aria-hidden="true">▤ </span>v{v.versionNumber} · {v.fileName}
+              v{v.versionNumber} · {v.fileName}
             </h3>
             <p>
               {v.externalUrl
@@ -367,7 +278,7 @@ export function ArtworkPanel({
               <div className={styles.buttons}>
                 {v.externalUrl ? (
                   <a
-                    className={ui.button}
+                    className={`${ui.button} ${ui.secondary}`}
                     href={v.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -376,7 +287,7 @@ export function ArtworkPanel({
                   </a>
                 ) : (
                   <button
-                    className={ui.button}
+                    className={`${ui.button} ${ui.secondary}`}
                     disabled={busy}
                     onClick={() => void action("download", { versionId: v.id })}
                   >
@@ -408,6 +319,91 @@ export function ArtworkPanel({
           </li>
         ))}
       </ol>
+      {view.canWrite && (
+        <div className={`${styles.add} ${ui.panel} ${ui.panelBody}`}>
+          <div className={`${styles.upload} ${ui.formWidth}`}>
+            <button
+              type="button"
+              className={`${ui.button} ${ui.secondary}`}
+              disabled={busy || !storageConfigured}
+              onClick={() => picker.current?.click()}
+            >
+              {text.upload}
+            </button>
+            <span>{text.size.replace("{n}", String(maxBytes / 1048576))}</span>
+            <input
+              type="file"
+              hidden
+              ref={picker}
+              aria-label={text.choose}
+              disabled={busy || !storageConfigured}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  setChosen(file.name);
+                  void upload(file);
+                }
+                e.target.value = "";
+              }}
+            />
+            {chosen && <span role="status">{chosen}</span>}
+            {progress !== null && (
+              <div>
+                <progress max={100} value={progress} aria-label={text.upload} />
+                <span>{progress}%</span>
+                <button type="button" className={ui.button} onClick={() => void cancel()}>
+                  {text.cancel}
+                </button>
+                {retry && (resumable || finalizePending) && (
+                  <button
+                    type="button"
+                    className={ui.button}
+                    onClick={() => {
+                      setBusy(true);
+                      setRetry(false);
+                      if (finalizePending) void retryFinalize.current?.();
+                      else task.current?.start();
+                    }}
+                  >
+                    {text.resume}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          <details>
+            <summary>{text.cloud}</summary>
+            <form
+              id="artwork-link"
+              className={`${styles.linkForm} ${ui.formWidth}`}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                void action("link", { fileName: f.get("name"), externalUrl: f.get("url") });
+              }}
+            >
+              <label>
+                {text.name}
+                <input className={ui.input} name="name" required maxLength={200} />
+              </label>
+              <label>
+                {text.url} <span className={ui.hint}>{text.urlHint}</span>
+                <input
+                  className={ui.input}
+                  name="url"
+                  type="url"
+                  required
+                  maxLength={2048}
+                  pattern="https://.*"
+                />
+              </label>
+              <button className={`${ui.button} ${ui.secondary}`} disabled={busy}>
+                {text.link}
+              </button>
+            </form>
+          </details>
+        </div>
+      )}
       {unapprove && (
         <Dialog labelledBy="unapprove-title" onClose={() => setUnapprove(null)} pending={busy}>
           <form
@@ -439,10 +435,14 @@ export function ArtworkPanel({
               {text.reason}
               <textarea className={ui.input} name="reason" required maxLength={1000} />
             </label>
-            <button className={ui.button} disabled={busy}>
+            <button className={`${ui.button} ${ui.secondary}`} disabled={busy}>
               {text.confirm}
             </button>
-            <button type="button" className={ui.button} onClick={() => setUnapprove(null)}>
+            <button
+              type="button"
+              className={`${ui.button} ${ui.secondary}`}
+              onClick={() => setUnapprove(null)}
+            >
               {text.close}
             </button>
           </form>

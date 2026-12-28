@@ -45,6 +45,7 @@ export default async function JobLayout({
           <ProjectRecordHeader
             locale={locale}
             record={record}
+            canUpdate={record.status === "ACTIVE" && context.capabilities.has("project:update")}
             template={template}
             parentLabel={words(getCatalog, locale)["nav.projects"]}
             actions={

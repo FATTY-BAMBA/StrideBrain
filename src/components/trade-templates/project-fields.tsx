@@ -29,7 +29,11 @@ export function ProjectFields({
     copy = words(templateCopy, locale);
   return (
     <details>
-      <summary>{locale === "zh-TW" ? "編輯訂單欄位" : "Edit order fields"}</summary>
+      <summary className={`${ui.button} ${ui.secondary}`}>
+        {locale === "zh-TW"
+          ? `編輯${template.jobNameZhTw}資料`
+          : `Edit ${template.jobNameEn.toLowerCase()} details`}
+      </summary>
       <form
         className={styles.form}
         onChange={() => setKey(null)}

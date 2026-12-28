@@ -1,3 +1,10 @@
+import type { HomeDecision } from "@/modules/home-desk/application/decision-sources";
+import {
+  decisionsFromSources,
+  decisionPriority,
+} from "@/modules/home-desk/application/decision-sources";
+import { PROJECT_STAGES } from "../domain/job-input";
+import { QUOTE_LIST_STATUSES } from "@/modules/quotes/domain/quote-list";
 import {
   tradeTemplate,
   finishedTemplate,
@@ -20,7 +27,7 @@ import {
   type LocalizedNameDTO,
   type ObservationType,
   type ProjectWorkspaceDTO,
-  type ProjectWorkspaceOutcome,
+  type ProjectWorkspaceOutcome as WorkspaceResult,
   type ProjectWorkspacePermissionDTO,
   type ProjectWorkspaceWarningCode,
   type SupplierOfferSummaryDTO,
@@ -38,6 +45,9 @@ import type {
   ProjectWorkspaceRepositoryPort,
 } from "@/repositories/ports/project-workspace-repository";
 
+type ProjectWorkspaceOutcome = WorkspaceResult & {
+  readonly nextStep?: HomeDecision | null;
+};
 const DAY_MS = 86_400_000;
 const STALE_SUPPLIER_OFFER_DAYS = 90;
 
@@ -540,6 +550,14 @@ export class GetProjectWorkspace {
         dataClassification: base.dataClassification,
       }),
       commercial: Object.freeze({
+        ...(base.quoteStatus !== undefined
+          ? {
+              quoteStatus:
+                QUOTE_LIST_STATUSES.find(
+                  (status) => status === (quote?.status ?? base.quoteStatus),
+                ) ?? null,
+            }
+          : {}),
         activeQuote,
         activeForecast,
         reconciledActual,
@@ -618,6 +636,20 @@ export class GetProjectWorkspace {
       ]),
     });
 
+    const stage = PROJECT_STAGES.find((s) => s === base.stage);
+    if (stage && stage !== "COMPLETE" && base.decisionSources) {
+      const decisions = decisionsFromSources(
+        context,
+        [{ ...base, stage }],
+        base.decisionSources,
+        now,
+        this.authorization,
+      );
+      decisions.sort(
+        (a, b) => decisionPriority[a.kind] - decisionPriority[b.kind] || a.key.localeCompare(b.key),
+      );
+      return Object.freeze({ kind: "AVAILABLE", workspace, nextStep: decisions[0] ?? null });
+    }
     return Object.freeze({ kind: "AVAILABLE", workspace });
   }
 }

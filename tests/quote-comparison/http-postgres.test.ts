@@ -150,6 +150,132 @@ suite("private quote routes through a running Next HTTP server", () => {
     await mail?.close();
     await db?.close();
   });
+  it("shows the order overview, artwork, ticket and a working header stage control", async () => {
+    const browser = await chromium.launch({ headless: true });
+    try {
+      const context = await browser.newContext();
+      const [name, ...value] = printCookie.split("=");
+      await context.addCookies([
+        {
+          name: name!,
+          value: value.join("="),
+          domain: "localhost",
+          path: "/",
+          secure: true,
+          httpOnly: true,
+          sameSite: "Lax",
+        },
+      ]);
+      const page = await context.newPage();
+      const directory = "foundry/tasks/SB-114/screenshots";
+      const capture = process.env.SB114_SCREENSHOTS === "1";
+      if (capture) await mkdir(directory, { recursive: true });
+      for (const locale of ["en", "zh-TW"])
+        for (const width of [1440, 390]) {
+          await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+          for (const [key, suffix] of [
+            ["empty", "003"],
+            ["approved", "001"],
+            ["blocked", "006"],
+            ["ticket", "001/ticket"],
+          ] as const) {
+            const base = `/${locale}/projects/CG-ORDER-`;
+            const response = await page.goto(origin + base + suffix);
+            expect(response?.status()).toBe(200);
+            await page.locator("main h1").waitFor();
+            await page.evaluate(() => document.fonts.ready);
+            const header = page.locator("main header").first();
+            expect(await header.innerText()).toContain("CG-ORDER-" + suffix.slice(0, 3));
+            expect(await header.innerText()).toContain(
+              locale === "en" ? "Delivery date" : "交貨日期",
+            );
+            const tabs = page.locator("main header + nav").first();
+            expect(await tabs.locator("a").count()).toBe(2);
+            expect(await tabs.locator('[aria-current="page"]').getAttribute("href")).toBe(
+              base + suffix.slice(0, 3),
+            );
+            expect(
+              await page.evaluate(() => document.documentElement.scrollWidth),
+            ).toBeLessThanOrEqual(width);
+            expect(await page.locator("main").innerText()).not.toMatch(
+              /unavailable with your current access|依您目前的權限|目前角色無權查看|Restricted for this role/,
+            );
+            if (key === "ticket") {
+              expect(await header.locator("a").first().getAttribute("href")).toBe(base + "001");
+              expect(await page.locator("article").innerText()).not.toContain("NT$");
+            } else {
+              const artwork = page.locator('[aria-labelledby="artwork-title"]');
+              expect(await artwork.locator("input[type=file]").isVisible()).toBe(false);
+              expect(await artwork.locator("details").getAttribute("open")).toBeNull();
+              if (key === "approved") {
+                const titles = await artwork.locator("li h3").allTextContents();
+                expect(titles[0]).toContain("synthetic-v2.pdf");
+                expect(titles[1]).toContain("synthetic-v1.pdf");
+                expect(await artwork.innerText()).toContain("PDF · 1 KB");
+                expect(await artwork.innerText()).toContain("2026-12-08 08:00");
+                expect(await artwork.locator('li [class*="danger"]').count()).toBe(1);
+                expect(await artwork.locator('li [class*="outline"]').count()).toBe(1);
+              }
+              if (key === "empty") {
+                expect(await page.locator("#commercial-position").innerText()).toContain(
+                  locale === "en" ? "No quote yet" : "尚無報價",
+                );
+                const primary = page.locator('main a[class*="primary"]');
+                expect(await primary.innerText()).toBe(
+                  locale === "en" ? "Draft quote" : "草擬報價",
+                );
+                expect(await primary.getAttribute("href")).toBe(base + "003/quote");
+                if (width === 390)
+                  expect((await primary.boundingBox())!.width).toBe(
+                    (await tabs.boundingBox())!.width,
+                  );
+              }
+              if (key === "blocked")
+                expect(await page.locator('main a[class*="primary"]').getAttribute("href")).toBe(
+                  base + "006#artwork-title",
+                );
+            }
+            if (capture)
+              await page.screenshot({
+                path: `${directory}/${locale}-${key}-${width}.png`,
+                style: "nextjs-portal { display:none; }",
+                fullPage: true,
+              });
+          }
+        }
+      await page.goto(origin + "/en/projects/CG-ORDER-003");
+      await page.getByText("Edit order details", { exact: true }).click();
+      expect(await page.locator("input[name=deliveryDate]").isVisible()).toBe(true);
+      await page.getByText("Use a cloud link instead", { exact: true }).click();
+      expect(await page.locator("input[name=url]").getAttribute("pattern")).toBe("https://.*");
+      await page.locator("#artwork-link input[name=name]").fill("Synthetic proof");
+      await page
+        .locator("#artwork-link input[name=url]")
+        .fill("https://example.invalid/order-proof");
+      await page.getByRole("button", { name: "Add link", exact: true }).click();
+      await page.getByText("External link: contents may change", { exact: true }).waitFor();
+      expect(
+        await page.locator('[aria-labelledby="artwork-title"] li h3').first().innerText(),
+      ).toContain("Synthetic proof");
+      for (const [from, to, value] of [
+        ["Quote", "Inquiry", "DISCOVERY"],
+        ["Inquiry", "Quote", "QUOTE_REVIEW"],
+      ] as const) {
+        await page.getByRole("button", { name: "Change stage: " + from }).click();
+        await page.locator("dialog select").selectOption(value);
+        await page.getByRole("button", { name: "Save stage" }).click();
+        await page.getByRole("button", { name: "Change stage: " + to }).waitFor();
+        await page.goto(origin + "/en/projects");
+        const row = page
+          .locator("tr")
+          .filter({ has: page.locator('a[href="/en/projects/CG-ORDER-003"]') });
+        expect(await row.getByRole("button", { name: "Change stage: " + to }).count()).toBe(1);
+        await page.goto(origin + "/en/projects/CG-ORDER-003");
+      }
+    } finally {
+      await browser.close();
+    }
+  }, 180000);
   it("sweeps every page as owner and Viewer in both languages over HTTP", async () => {
     const client = await getPrismaClient().client.findFirstOrThrow({
       where: { organizationId: "org_horizon" },
@@ -214,6 +340,10 @@ suite("private quote routes through a running Next HTTP server", () => {
             expect(html).not.toContain("synthetic-v2.pdf");
             continue;
           }
+          if (role === "print" && path.endsWith("/actions")) {
+            expect(response.status, path).toBe(404);
+            continue;
+          }
           const denied =
             role === "viewer" && (/\/clients(?:\/|$)/.test(path) || path.endsWith("/projects/new"));
           // Real-sign-in pages are deliberately absent in default demo mode.
@@ -264,7 +394,7 @@ suite("private quote routes through a running Next HTTP server", () => {
           ["quotes", "/quotes"],
           ["client", "/clients/CG-CLIENT-01"],
           ["settings", "/settings"],
-          ["actions", "/projects/CG-ORDER-001/actions"],
+          ["quote", "/projects/CG-ORDER-001/quote"],
           ["order", "/projects/CG-ORDER-001"],
           ["people", "/settings/people"],
         ]) {

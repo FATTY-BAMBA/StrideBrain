@@ -773,3 +773,19 @@
   top: var(--space-12);
   color: var(--muted);
 }
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.titleRow > * {
+  min-width: 0;
+}
+@media (width < 600px) {
+  .titleRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

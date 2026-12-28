@@ -1,7 +1,7 @@
 "use client";
 import { useCompanyWords } from "@/components/localization/company-copy-provider";
 
-import type { FirmLists } from "@/modules/firm-lists/domain/contracts";
+import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 
 import { useActionState, useId, useState } from "react";
 import { updateProjectStageAction } from "@/app/[locale]/projects/actions";
@@ -27,7 +27,7 @@ export function ProjectStageForm({
   onSaved,
   firmLists,
 }: {
-  firmLists?: FirmLists | undefined;
+  firmLists?: { tradeTemplate?: TradeTemplate } | undefined;
   locale: Locale;
   businessKey: string;
   name: string;

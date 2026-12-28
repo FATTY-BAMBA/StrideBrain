@@ -1,3 +1,4 @@
+import type { HomeDecisionSource } from "./home-desk-repository";
 import type { AuthorityState, ObservationType } from "@/modules/projects/domain/project-workspace";
 
 export type EvidenceAccessLevel = "NON_SENSITIVE" | "AUTHORIZED";
@@ -10,6 +11,8 @@ export type ProjectWorkspaceBaseRecord = Readonly<{
   nameZhTw: string;
   status: string;
   stage: string;
+  quoteStatus?: string | null;
+  decisionSources?: readonly HomeDecisionSource[];
   comparisonClass: string;
   subtype: string;
   locationCity: string | null;

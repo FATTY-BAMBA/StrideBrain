@@ -17,7 +17,7 @@ export class PrismaProjectHeaderRepository implements ProjectHeaderRepositoryPor
             WHERE v.id=e."documentVersionId" AND v."organizationId"=${org} AND d."projectId"=${projectId}))
         ORDER BY e."effectiveAt" DESC, e.id ASC LIMIT 100
       )
-      SELECT p."businessKey", p."nameEn", p."nameZhTw", p.stage::text, p.status::text, p."templateSnapshot",
+      SELECT p."businessKey", p."nameEn", p."nameZhTw", p.stage::text, p.status::text, p."templateSnapshot", p."templateValues"->>'deliveryDate' AS "deliveryDate",
         client."nameEn" AS "clientEn", client."nameZhTw" AS "clientZhTw",
         EXISTS (SELECT 1 FROM "ProjectAssignment" assignment
           JOIN "Membership" m ON m.id=assignment."membershipId" AND m."organizationId"=${org}

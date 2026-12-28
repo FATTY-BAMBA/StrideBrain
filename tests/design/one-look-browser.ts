@@ -123,7 +123,7 @@ export async function oneLookBrowser(
       "/projects",
       `/projects/${job}`,
       `/projects/${job}/quote`,
-      `/projects/${job}/actions`,
+      ...(role === "print" ? [`/projects/${job}/ticket`] : [`/projects/${job}/actions`]),
       "/quotes",
       "/settings",
       ...(role === "print" ? [] : [`/projects/${job}/compare`]),
@@ -179,7 +179,9 @@ export async function oneLookBrowser(
               titleText: title?.textContent,
               h1Count: document.querySelectorAll("main h1").length,
               tabsTop: tabs?.getBoundingClientRect().top,
-              askTop: header?.querySelector("button[aria-expanded]")?.getBoundingClientRect().top,
+              askTop: header
+                ?.querySelector('[class*="jobHeaderActions"] button[aria-expanded]')
+                ?.getBoundingClientRect().top,
               headingGaps: [...document.querySelectorAll('[class*="sectionHeading"]')]
                 .filter(
                   (n) =>
@@ -230,7 +232,7 @@ export async function oneLookBrowser(
           ) {
             expect(metrics.headerBeforeTabs).toBe(true);
             if (metrics.ask !== undefined)
-              expect(Math.abs(metrics.ask - metrics.title!)).toBeLessThanOrEqual(1);
+              expect(Math.abs(metrics.ask - metrics.title!), path).toBeLessThanOrEqual(1);
             if (metrics.tabs !== undefined)
               expect(Math.abs(metrics.tabs - metrics.title!)).toBeLessThanOrEqual(1);
             if (metrics.block !== undefined)

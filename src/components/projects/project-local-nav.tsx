@@ -8,6 +8,7 @@ import type { Catalog } from "@/modules/localization/catalog";
 import type { Locale } from "@/modules/localization/config";
 import {
   projectNavigation,
+  isProjectSurface,
   projectSurfaceHref,
   type ProjectSurfaceKey,
 } from "@/modules/navigation/project-navigation";
@@ -37,13 +38,13 @@ export function ProjectLocalNav({
           : `${jobNoun ?? "Project"} workspace navigation`
       }
       items={projectNavigation
-        .filter((item) => comparisonEnabled || item.key !== "compare")
+        .filter((item) => comparisonEnabled || (item.key !== "compare" && item.key !== "actions"))
         .map((item) => {
           const href = projectSurfaceHref(locale, projectKey, item);
           return {
             href: href as Route,
             label: labels[item.labelKey as keyof typeof labels],
-            active: pathname === href,
+            active: isProjectSurface(pathname, item.key, href),
           };
         })}
     />

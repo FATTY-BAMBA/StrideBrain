@@ -34,13 +34,18 @@ export function createProjectListService(context: RuntimeContext): ListAuthorize
 /** Creates the Stage 3 project workspace use case from server-only adapters. */
 export function createProjectWorkspaceService(
   context: RuntimeContext,
-  includeActions = true,
+  mode: boolean | "overview" = true,
   useRequestRecords = true,
 ): Pick<GetProjectWorkspace, "execute"> {
   const database = getFirmPrismaClient(context) as unknown as ProjectWorkspaceDatabase;
   const reads = new GetProjectWorkspace(
     new PrismaProjectRepository(database, useRequestRecords ? requestReads(context) : undefined),
-    new PrismaProjectWorkspaceRepository(projectWorkspaceDatabase(getFirmPrismaClient(context))),
+    new PrismaProjectWorkspaceRepository(
+      projectWorkspaceDatabase(
+        getFirmPrismaClient(context),
+        mode === "overview" ? context : undefined,
+      ),
+    ),
     undefined,
     undefined,
     undefined,
@@ -49,7 +54,12 @@ export function createProjectWorkspaceService(
   return {
     async execute(actor, projectKey) {
       const result = await reads.execute(actor, projectKey);
-      if (result.kind !== "AVAILABLE" || !includeActions) return result;
+      if (
+        result.kind !== "AVAILABLE" ||
+        !mode ||
+        (result.workspace.project.template && !result.workspace.project.template.comparisonType)
+      )
+        return result;
       // Internal review keeps its existing explicit transaction and lock boundary.
       const actions = await createInternalReviewServices(actor).listProjectActions(
         actor,

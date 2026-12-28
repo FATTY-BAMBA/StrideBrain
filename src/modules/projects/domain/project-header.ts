@@ -17,6 +17,7 @@ export type HeaderRecords = {
   clientEn: string;
   clientZhTw: string;
   templateSnapshot: unknown;
+  deliveryDate?: string | null;
   manager: boolean;
   scopes: number;
   quote: { authorityState: string; validUntil: string | null } | null;

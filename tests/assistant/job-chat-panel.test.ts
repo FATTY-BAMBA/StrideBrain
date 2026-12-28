@@ -85,6 +85,9 @@ it.each(["en", "zh-TW"] as const)(
       await act(() => toggle().click());
       expect(host.querySelector("article p")).toBe(answer);
     }
+    await page(`${base}/ticket`);
+    expect(host.querySelector("section")!.hidden).toBe(false);
+    expect(toggle().getAttribute("aria-expanded")).toBe("false");
     await page(`${base}/evidence`);
     expect(host.querySelector("section")!.hidden).toBe(true);
     await act(() => root.render(createElement("p", {}, "Home")));

@@ -3,7 +3,11 @@ import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import { useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/modules/localization/config";
-import { projectNavigation, projectSurfaceHref } from "@/modules/navigation/project-navigation";
+import {
+  projectNavigation,
+  projectSurfaceHref,
+  isProjectSurface,
+} from "@/modules/navigation/project-navigation";
 import { useQuoteUnsavedChanges } from "./job-chat-state";
 import { HomeChat } from "./home-chat";
 import styles from "./job-chat-panel.module.css";
@@ -26,8 +30,8 @@ export function JobChatPanel({
     id = useId();
   const [disclosure, setDisclosure] = useState({ path: pathname, open: false });
   if (disclosure.path !== pathname) setDisclosure({ path: pathname, open: false });
-  const visible = projectNavigation.some(
-    (item) => projectSurfaceHref(locale, projectKey, item) === pathname,
+  const visible = projectNavigation.some((item) =>
+    isProjectSurface(pathname, item.key, projectSurfaceHref(locale, projectKey, item)),
   );
   const unsaved = useQuoteUnsavedChanges();
   const open = disclosure.path === pathname && disclosure.open;

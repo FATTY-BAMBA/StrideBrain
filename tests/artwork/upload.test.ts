@@ -33,7 +33,7 @@ afterEach(async () => {
   host.replaceChildren();
   root = createRoot(host);
 });
-async function selectFile(delayed?: Promise<Record<string, unknown>>) {
+async function selectFile(delayed?: Promise<Record<string, unknown>>, bytes = 7 * 1048576) {
   mock.action.mockImplementation(async (_locale, _key, input) =>
     input.operation === "prepare"
       ? (delayed ?? {
@@ -66,13 +66,20 @@ async function selectFile(delayed?: Promise<Record<string, unknown>>) {
     ),
   );
   const input = host.querySelector<HTMLInputElement>("input[type=file]")!;
+  expect(input.hidden).toBe(true);
+  const picked = vi.spyOn(input, "click");
+  await act(async () =>
+    [...host.querySelectorAll("button")].find((b) => b.textContent === "Upload file")!.click(),
+  );
+  expect(picked).toHaveBeenCalledOnce();
   Object.defineProperty(input, "files", {
-    value: [new File([new Uint8Array(7 * 1048576)], "synthetic.pdf", { type: "application/pdf" })],
+    value: [new File([new Uint8Array(bytes)], "synthetic.pdf", { type: "application/pdf" })],
   });
   await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
 }
 it("shows progress, leaves interrupted transfer unrecorded, and resumes before finalizing", async () => {
-  await selectFile();
+  await selectFile(undefined, 40 * 1048576);
+  expect(host.textContent).toContain("synthetic.pdf");
   expect(mock.options).toMatchObject({
     headers: { "x-signature": "synthetic-token" },
     chunkSize: 6 * 1048576,
@@ -175,3 +182,48 @@ it.each(["en", "zh-TW"] as const)(
     expect(host.querySelector<HTMLInputElement>("input[type=file]")!.disabled).toBe(true);
   },
 );
+
+it("sends the chosen small PDF by signed PUT and finalizes only after success", async () => {
+  const open = vi.fn(),
+    send = vi.fn();
+  const req = {
+    open,
+    send,
+    upload: {},
+    abort: vi.fn(),
+    setRequestHeader: vi.fn(),
+    status: 200,
+    onload: null as (() => void) | null,
+  };
+  vi.stubGlobal(
+    "XMLHttpRequest",
+    class {
+      constructor() {
+        return req;
+      }
+    },
+  );
+  try {
+    await selectFile(
+      Promise.resolve({
+        kind: "UPLOAD",
+        versionId: "small",
+        url: "https://example.invalid/upload",
+      }),
+      604,
+    );
+    expect(open).toHaveBeenCalledWith("PUT", "https://example.invalid/upload");
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "synthetic.pdf", size: 604 }),
+    );
+    expect(mock.action.mock.calls.some((c) => c[2].operation === "complete")).toBe(false);
+    await act(async () => req.onload!());
+    expect(
+      mock.action.mock.calls.some(
+        (c) => c[2].operation === "complete" && c[2].versionId === "small",
+      ),
+    ).toBe(true);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

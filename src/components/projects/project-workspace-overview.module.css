@@ -96,3 +96,24 @@
   width: 100%;
   max-width: var(--facts-width);
 }
+
+.single,
+.facts {
+  display: grid;
+  gap: var(--space-16);
+}
+.quote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+.quote strong {
+  font-size: var(--text-section);
+  font-variant-numeric: tabular-nums;
+}
+@media (width < 600px) {
+  .nextStep {
+    width: 100%;
+  }
+}
