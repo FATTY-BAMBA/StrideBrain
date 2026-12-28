@@ -491,6 +491,7 @@ export class GetProjectWorkspace {
                 ),
                 base.templateValues,
                 context.locale,
+                "order",
               ),
             }
           : {}),

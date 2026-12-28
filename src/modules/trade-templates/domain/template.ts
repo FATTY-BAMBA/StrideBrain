@@ -48,16 +48,31 @@ export function fieldLabel(field: { labelEn: string; labelZhTw: string }, locale
 export function visibleFields(template: TradeTemplate) {
   return template.fields.filter((f) => !f.hidden).toSorted((a, b) => a.order - b.order);
 }
+export function isOrderStatus(key: string) {
+  return key === "paymentStatus" || key === "invoiceStatus";
+}
 export function finishedTemplate(
   current: TradeTemplate,
   snapshot: unknown,
   status: string,
   stage: string,
 ): TradeTemplate {
-  return (stage === "COMPLETE" || ["COMPLETED", "CLOSED", "ARCHIVED"].includes(status)) &&
-    isTemplate(snapshot)
-    ? snapshot
-    : current;
+  if (
+    !(stage === "COMPLETE" || ["COMPLETED", "CLOSED", "ARCHIVED"].includes(status)) ||
+    !isTemplate(snapshot)
+  )
+    return current;
+  // Orders delivered before SB-123 can still be paid. Never apply live Settings to them.
+  if (
+    !["industrial-print", "print-shop"].includes(snapshot.key) ||
+    snapshot.fields.some((f) => isOrderStatus(f.key))
+  )
+    return snapshot;
+  const fields = snapshot.fields.toSorted((a, b) => a.order - b.order);
+  const delivery = fields.findIndex((f) => f.key === "deliveryMethod");
+  const starter = templateCatalogue.find((t) => t.key === snapshot.key)!;
+  fields.splice(delivery + 1, 0, ...starter.fields.filter((f) => isOrderStatus(f.key)));
+  return { ...snapshot, fields: fields.map((field, order) => ({ ...field, order })) };
 }
 export function isTemplate(value: unknown): value is TradeTemplate {
   if (!value || typeof value !== "object") return false;
@@ -169,10 +184,21 @@ export function validateTemplateValues(
   }
   return { values, errors };
 }
-export function visibleTemplateValues(template: TradeTemplate, values: unknown, locale: Locale) {
+export function visibleTemplateValues(
+  template: TradeTemplate,
+  values: unknown,
+  locale: Locale,
+  surface: "order" | "summary" = "summary",
+) {
   const record = values && typeof values === "object" ? (values as Record<string, unknown>) : {};
   return visibleFields(template)
-    .filter((f) => !f.binding && typeof record[f.key] === "string" && record[f.key])
+    .filter(
+      (f) =>
+        !f.binding &&
+        (isOrderStatus(f.key)
+          ? surface === "order"
+          : typeof record[f.key] === "string" && record[f.key]),
+    )
     .map((f) => ({
       key: f.key,
       label: fieldLabel(f, locale),
@@ -181,7 +207,7 @@ export function visibleTemplateValues(template: TradeTemplate, values: unknown, 
             f.choices.find((c) => c.key === record[f.key])!,
             locale,
           )
-        : (record[f.key] as string),
+        : (record[f.key] as string) || "—",
     }));
 }
 

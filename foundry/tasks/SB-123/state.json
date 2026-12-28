@@ -1,1 +1,14 @@
-{"issue":123,"branch":"build/sb-123-payment-invoice","base":"e079661","status":"building"}
+{
+  "issue": 123,
+  "branch": "build/sb-123-payment-invoice",
+  "base": "e079661",
+  "pullRequest": 124,
+  "status": "awaiting-review",
+  "reviewerCommentIds": [8156002041],
+  "fixRounds": 0,
+  "verification": {
+    "fullCheck": "passed, 289 files and 2546 tests, production build and all ten trip and timing budgets",
+    "screenshots": 8,
+    "hostedAcceptance": "waiting-for-product-director"
+  }
+}
