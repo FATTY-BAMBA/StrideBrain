@@ -87,6 +87,11 @@
   color: var(--muted);
   font-size: var(--text-table);
 }
+.removal {
+  display: grid;
+  gap: var(--space-16);
+  overflow-wrap: anywhere;
+}
 .buttons {
   margin-top: var(--space-8);
   display: flex;

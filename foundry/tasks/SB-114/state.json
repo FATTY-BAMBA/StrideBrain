@@ -4,10 +4,10 @@
   "base": "58efa28",
   "pullRequest": 120,
   "status": "awaiting-review",
-  "reviewerCommentIds": [7653330023, 8140221114, 8142039113],
+  "reviewerCommentIds": [7653330023, 8140221114, 8142039113, 8142144205, 8143511207],
   "fixRounds": 1,
   "verification": {
-    "fullCheck": "passed, 288 files and 2535 tests, build and all ten trip and timing budgets",
+    "fullCheck": "passed, 288 files and 2539 tests, build and all ten trip and timing budgets",
     "screenshots": 22,
     "hostedAcceptance": "waiting-for-product-director"
   }

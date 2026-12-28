@@ -43,6 +43,7 @@ export function ArtworkPanel({
     [retry, setRetry] = useState(false),
     [resumable, setResumable] = useState(false),
     [finalizePending, setFinalizePending] = useState(false),
+    [removeId, setRemoveId] = useState<string | null>(null),
     [unapprove, setUnapprove] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null),
     [chosen, setChosen] = useState("");
@@ -209,6 +210,12 @@ export function ArtworkPanel({
     setRetry(false);
     setProgress(null);
   }
+  const removal =
+    view.canRemove &&
+    view.versions.find(
+      (v) =>
+        v.id === removeId && v.objectPath && !v.approved && !v.removedAt && !v.removalRequestedAt,
+    );
   const current = view.versions.find((v) => v.approved && !v.removedAt && !v.removalRequestedAt);
   return (
     <section className={`${ui.page} ${ui.listPage}`} aria-labelledby="artwork-title">
@@ -313,9 +320,14 @@ export function ArtworkPanel({
                 )}
                 {view.canRemove && !v.approved && v.objectPath && (
                   <button
+                    type="button"
+                    aria-haspopup="dialog"
                     className={`${ui.button} ${ui.danger}`}
                     disabled={busy}
-                    onClick={() => void action("remove", { versionId: v.id })}
+                    onClick={() => {
+                      setMessage("");
+                      setRemoveId(v.id);
+                    }}
                   >
                     {text.remove}
                   </button>
@@ -408,6 +420,47 @@ export function ArtworkPanel({
             </form>
           </details>
         </div>
+      )}
+      {removal && (
+        <Dialog
+          labelledBy="remove-title"
+          describedBy="remove-version remove-warning"
+          pending={busy}
+          onClose={() => setRemoveId(null)}
+          resolveInitialFocus={(panel) => panel.querySelector<HTMLButtonElement>("[data-cancel]")}
+        >
+          <div className={styles.removal}>
+            <h2 id="remove-title">{text.removeTitle}</h2>
+            <strong id="remove-version">
+              v{removal.versionNumber} · {removal.fileName}
+            </strong>
+            <p id="remove-warning">{text.removeWarning}</p>
+            {message && <p role="alert">{message}</p>}
+            <div className={ui.actions}>
+              <button
+                type="button"
+                className={`${ui.button} ${ui.danger}`}
+                disabled={busy}
+                onClick={() =>
+                  void action("remove", { versionId: removal.id }).then((result) => {
+                    if (result.kind === "SAVED") setRemoveId(null);
+                  })
+                }
+              >
+                {text.remove}
+              </button>
+              <button
+                type="button"
+                data-cancel
+                className={`${ui.button} ${ui.secondary}`}
+                disabled={busy}
+                onClick={() => setRemoveId(null)}
+              >
+                {text.cancel}
+              </button>
+            </div>
+          </div>
+        </Dialog>
       )}
       {unapprove && (
         <Dialog labelledBy="unapprove-title" onClose={() => setUnapprove(null)} pending={busy}>

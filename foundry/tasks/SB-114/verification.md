@@ -36,6 +36,14 @@ The 13 focused checks passed. Full `npm run check` passed locally with Node 24, 
 - Both artwork headings and both badges must align to within 1px in approved and blocked orders. The shared empty state inside a panel leaves spacing to the panel. Chromium checks that the standalone artwork empty state retains its border and padding.
 - Upload tests check that the chosen name survives a resumable interruption and disappears after save or cancellation.
 
+### Item 7 · same fix round
+
+[Reviewer confirmation](https://github.com/FATTY-BAMBA/StrideBrain/pull/120#issuecomment-8143511207) adds the [removal confirmation](https://github.com/FATTY-BAMBA/StrideBrain/pull/120#issuecomment-8142144205) to round 1. The shared dialog identifies the version and warns that deletion is irreversible. Permissions, approved-file protection, server action and audit are unchanged.
+
+- Chromium checked the version, focus on Cancel and Escape dismissal in English and 繁中 at 1440px and 390px.
+- Component tests checked both translations, no request on open, Cancel or Escape, one request for the selected version on confirmation, disabled controls while pending, direct retry and permission denial. The component tests simulate the server action. No hosted files were removed.
+- `npm run check` passed with 2,539 tests in 288 files, the production build and all ten trip and timing budgets.
+
 ## What the checks cover
 
 - Header stage change from Quote to Inquiry and back, including the list after both saves. Delivery date and decision parity across the seven sample print orders. Viewers get restricted text without the quote status, amount or Open quote link. A foreign order is unavailable.
