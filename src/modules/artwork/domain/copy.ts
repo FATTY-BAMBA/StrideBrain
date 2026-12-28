@@ -31,7 +31,7 @@ export function artworkCopy(locale: Locale) {
         artwork: "稿件",
         production: "生產",
         size: "每個檔案上限 {n} MB",
-        confirm: "確認取消",
+        unapproveTitle: "取消這個版本的確認？",
         close: "返回",
         productionWarning: "此訂單已在{stage}，取消後票券將顯示{blocked}",
         client: "客戶",
@@ -71,7 +71,7 @@ export function artworkCopy(locale: Locale) {
         artwork: "Artwork",
         production: "Production",
         size: "Maximum {n} MB per file",
-        confirm: "Confirm removal",
+        unapproveTitle: "Remove approval for this version?",
         close: "Back",
         productionWarning:
           "This order is already in {stage}. Removing approval will show {blocked} on the ticket.",

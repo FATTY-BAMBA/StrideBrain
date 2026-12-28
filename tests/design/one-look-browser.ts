@@ -33,19 +33,54 @@ export async function oneLookBrowser(
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 1080 });
       if (role === "print") {
-        await page.goto(`${origin}/zh-TW/projects/CG-ORDER-001`);
-        const artwork = page.locator('[aria-labelledby="artwork-title"]');
-        for (const name of ["移除檔案", "取消確認"]) {
-          await artwork.getByRole("button", { name, exact: true }).click();
-          const dialog = artwork.getByRole("dialog");
-          await dialog.waitFor();
-          const difference = await dialog.evaluate((element) => {
-            const { top, bottom } = element.getBoundingClientRect();
-            return Math.abs(top - (window.innerHeight - bottom));
-          });
-          expect(difference, `${name} at ${width}px`).toBeLessThanOrEqual(2);
-          await page.keyboard.press("Escape");
-          await dialog.waitFor({ state: "hidden" });
+        for (const locale of ["zh-TW", "en"]) {
+          const zh = locale === "zh-TW";
+          await page.goto(`${origin}/${locale}/projects/CG-ORDER-001`);
+          const artwork = page.locator('[aria-labelledby="artwork-title"]');
+          const withdraw = zh ? "取消確認" : "Remove approval";
+          for (const name of [zh ? "移除檔案" : "Remove file", withdraw]) {
+            const opener = artwork.getByRole("button", { name, exact: true });
+            await opener.click();
+            const dialog = artwork.getByRole("dialog");
+            await dialog.waitFor();
+            if (name === withdraw) {
+              expect(await dialog.locator("h2").innerText()).toBe(
+                zh ? "取消這個版本的確認？" : "Remove approval for this version?",
+              );
+              expect(await dialog.locator("strong").innerText()).toBe("v2 · synthetic-v2.pdf");
+              const reason = dialog.getByLabel(zh ? "取消原因" : "Reason");
+              expect(await reason.evaluate((e) => e === document.activeElement)).toBe(true);
+              expect(
+                await dialog.locator("form").evaluate((e) => getComputedStyle(e).borderTopWidth),
+              ).toBe("0px");
+              const confirm = await dialog
+                .getByRole("button", { name: withdraw, exact: true })
+                .boundingBox();
+              const back = await dialog
+                .getByRole("button", { name: zh ? "返回" : "Back", exact: true })
+                .boundingBox();
+              expect(back!.x - confirm!.x - confirm!.width).toBeGreaterThanOrEqual(8);
+              expect(back!.y).toBe(confirm!.y);
+              expect([confirm!.height, back!.height]).toEqual([44, 44]);
+              expect(await dialog.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+            }
+            const difference = await dialog.evaluate((element) => {
+              const { top, bottom } = element.getBoundingClientRect();
+              return Math.abs(top - (window.innerHeight - bottom));
+            });
+            expect(difference, `${name} at ${width}px`).toBeLessThanOrEqual(2);
+            await page.keyboard.press("Escape");
+            await dialog.waitFor({ state: "hidden" });
+            expect(await opener.evaluate((e) => e === document.activeElement)).toBe(true);
+            if (name === withdraw) {
+              expect(
+                await artwork.locator("li").filter({ hasText: "synthetic-v2.pdf" }).innerText(),
+              ).toContain(zh ? "可印刷" : "Approved for printing");
+              await opener.click();
+              await dialog.getByRole("button", { name: zh ? "返回" : "Back", exact: true }).click();
+              expect(await opener.evaluate((e) => e === document.activeElement)).toBe(true);
+            }
+          }
         }
       }
       for (const [key, route] of [
@@ -488,5 +523,29 @@ export async function oneLookBrowser(
     }
   }
   await nojs.close();
+  // Withdraw only after all read-only checks of the approved fixture.
+  const approval = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const [printName, ...printValue] = cookies.print.split("=");
+  await approval.context().addCookies([
+    {
+      name: printName!,
+      value: printValue.join("="),
+      domain: "localhost",
+      path: "/",
+      secure: true,
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  await approval.goto(`${origin}/en/projects/CG-ORDER-001`);
+  const approved = approval
+    .locator('[aria-labelledby="artwork-title"] li')
+    .filter({ hasText: "synthetic-v2.pdf" });
+  await approved.getByRole("button", { name: "Remove approval" }).click();
+  const prompt = approval.getByRole("dialog");
+  await prompt.getByLabel("Reason").fill("Synthetic approval withdrawn");
+  await prompt.getByRole("button", { name: "Remove approval" }).click();
+  await approved.getByText("Awaiting approval").waitFor();
+  await approval.close();
   if (capture) await writeFile(`${directory}/index.json`, JSON.stringify(evidence, null, 2) + "\n");
 }

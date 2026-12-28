@@ -8,6 +8,7 @@ import { useCompanyWords } from "@/components/localization/company-copy-provider
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Field } from "@/components/ui/field";
 import { Dialog } from "@/components/ui/dialog";
 import { Upload } from "tus-js-client";
 import { artworkAction } from "@/app/[locale]/projects/[projectKey]/artwork/actions";
@@ -311,9 +312,12 @@ export function ArtworkPanel({
                   <button
                     className={`${ui.button} ${v.approved ? ui.secondary : ui.outline}`}
                     disabled={busy}
-                    onClick={() =>
-                      v.approved ? setUnapprove(v.id) : void action("approve", { versionId: v.id })
-                    }
+                    onClick={() => {
+                      if (v.approved) {
+                        setMessage("");
+                        setUnapprove(v.id);
+                      } else void action("approve", { versionId: v.id });
+                    }}
                   >
                     {v.approved ? text.unapprove : approvedLabel}
                   </button>
@@ -462,10 +466,16 @@ export function ArtworkPanel({
           </div>
         </Dialog>
       )}
-      {unapprove && (
-        <Dialog labelledBy="unapprove-title" onClose={() => setUnapprove(null)} pending={busy}>
+      {view.canWrite && current && current.id === unapprove && (
+        <Dialog
+          labelledBy="unapprove-title"
+          describedBy="unapprove-version"
+          onClose={() => setUnapprove(null)}
+          pending={busy}
+          resolveInitialFocus={(panel) => panel.querySelector("textarea")}
+        >
           <form
-            className={`${ui.formWidth} ${ui.panel} ${ui.panelBody}`}
+            className={styles.removal}
             onSubmit={(e) => {
               e.preventDefault();
               const reason = new FormData(e.currentTarget).get("reason");
@@ -474,9 +484,10 @@ export function ArtworkPanel({
               });
             }}
           >
-            <h2 id="unapprove-title" tabIndex={-1}>
-              {text.unapprove}
-            </h2>
+            <h2 id="unapprove-title">{text.unapproveTitle}</h2>
+            <strong id="unapprove-version">
+              v{current.versionNumber} · {current.fileName}
+            </strong>
             {["CONSTRUCTION", "HANDOVER"].includes(view.stage) && (
               <p>
                 {text.productionWarning
@@ -489,20 +500,28 @@ export function ArtworkPanel({
                   .replace("{blocked}", blocked)}
               </p>
             )}
-            <label>
-              {text.reason}
-              <textarea className={ui.input} name="reason" required maxLength={1000} />
-            </label>
-            <button className={`${ui.button} ${ui.secondary}`} disabled={busy}>
-              {text.confirm}
-            </button>
-            <button
-              type="button"
-              className={`${ui.button} ${ui.secondary}`}
-              onClick={() => setUnapprove(null)}
-            >
-              {text.close}
-            </button>
+            <Field
+              as="textarea"
+              id="unapprove-reason"
+              label={text.reason}
+              name="reason"
+              required
+              maxLength={1000}
+            />
+            {message && <p role="alert">{message}</p>}
+            <div className={ui.actions}>
+              <button type="submit" className={`${ui.button} ${ui.secondary}`} disabled={busy}>
+                {text.unapprove}
+              </button>
+              <button
+                type="button"
+                className={`${ui.button} ${ui.secondary}`}
+                disabled={busy}
+                onClick={() => setUnapprove(null)}
+              >
+                {text.close}
+              </button>
+            </div>
           </form>
         </Dialog>
       )}

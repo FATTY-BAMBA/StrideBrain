@@ -357,3 +357,43 @@ it("retries an already requested removal without another prompt", async () => {
 it("offers no removal without permission", async () => {
   expect(await removalPanel("en", false, false)).toHaveLength(0);
 });
+
+it("keeps the required withdrawal reason and failure inside the approval dialog", async () => {
+  await removalPanel("en");
+  const opener = [...host.querySelectorAll("li button")].find(
+    (button) => button.textContent === "Remove approval",
+  ) as HTMLButtonElement;
+  await act(() => opener.click());
+  const dialog = host.querySelector("dialog")!;
+  const reason = dialog.querySelector("textarea")!;
+  expect(reason.required).toBe(true);
+  expect(reason.maxLength).toBe(1000);
+  expect(reason.checkValidity()).toBe(false);
+  const [confirm, back] = dialog.querySelectorAll("button");
+  reason.value = "Replace the artwork";
+  let finish!: () => void;
+  mock.action.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = () => resolve({ kind: "UNAVAILABLE" });
+    }),
+  );
+  await act(() => confirm!.click());
+  expect(confirm!.disabled).toBe(true);
+  expect(back!.disabled).toBe(true);
+  expect(mock.action).toHaveBeenCalledWith(
+    "en",
+    "SYN-001",
+    expect.objectContaining({
+      operation: "unapprove",
+      versionId: "approved",
+      reason: reason.value,
+    }),
+  );
+  await act(async () => finish());
+  expect(dialog.querySelector('[role="alert"]')?.textContent).toBe(
+    "Could not complete. Try again.",
+  );
+  expect(reason.value).toBe("Replace the artwork");
+  expect(confirm!.disabled).toBe(false);
+  expect(back!.disabled).toBe(false);
+});
