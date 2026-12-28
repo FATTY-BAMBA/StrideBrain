@@ -40,3 +40,7 @@
   color: var(--ink);
   font: inherit;
 }
+
+.editPanel {
+  margin-top: var(--space-16);
+}

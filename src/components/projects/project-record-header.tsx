@@ -1,4 +1,7 @@
-import Link from "next/link";
+import { RecordContext, StageControl } from "./record-controls";
+import { Badge } from "@/components/ui/badge";
+import { visibleFields, fieldLabel } from "@/modules/trade-templates/domain/template";
+import { EDITABLE_PROJECT_STAGES } from "@/modules/projects/domain/job-input";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import ui from "@/components/ui/ui.module.css";
@@ -17,33 +20,58 @@ export function ProjectRecordHeader({
   template,
   parentLabel,
   actions,
+  canUpdate = false,
 }: {
   locale: Locale;
   record: Pick<
     HeaderRecords,
-    "businessKey" | "nameEn" | "nameZhTw" | "stage" | "clientEn" | "clientZhTw"
+    "deliveryDate" | "businessKey" | "nameEn" | "nameZhTw" | "stage" | "clientEn" | "clientZhTw"
   > & { state: ProjectWorkspaceDTO["state"] };
   template: TradeTemplate;
   parentLabel: string;
   actions: ReactNode;
+  canUpdate?: boolean;
 }) {
   const groups = templateStageGroups({ tradeTemplate: template });
+  const name = locale === "zh-TW" ? record.nameZhTw : record.nameEn;
+  const stage =
+    groups.find((g) => (g.stages as readonly string[]).includes(record.stage))?.[locale] ??
+    stageLabel(locale, record.stage);
+  const editable = canUpdate && EDITABLE_PROJECT_STAGES.find((s) => s === record.stage);
+  const due = visibleFields(template).find((f) => f.key === "deliveryDate");
   return (
     <PageHeader
-      context={<Link href={`/${locale}/projects`}>{parentLabel}</Link>}
-      title={locale === "zh-TW" ? record.nameZhTw : record.nameEn}
-      description={`${record.businessKey} · ${locale === "zh-TW" ? record.clientZhTw : record.clientEn}`}
-      badge={
-        <>
-          <span className={`${ui.badge} ${ui.draft}`}>
-            {groups.find((group) => (group.stages as readonly string[]).includes(record.stage))?.[
-              locale
-            ] ?? stageLabel(locale, record.stage)}
-          </span>{" "}
-          <span className={`${ui.badge} ${record.state === "STALE" ? ui.issued : ui.draft}`}>
-            {workspaceStateCopies[locale].workspace[record.state]}
-          </span>
-        </>
+      context={
+        <RecordContext locale={locale} parentLabel={parentLabel} businessKey={record.businessKey} />
+      }
+      title={name}
+      description={locale === "zh-TW" ? record.clientZhTw : record.clientEn}
+      besideTitle={
+        <div className={ui.actions}>
+          {editable ? (
+            <StageControl
+              locale={locale}
+              stage={editable}
+              label={stage}
+              template={template}
+              name={name}
+              businessKey={record.businessKey}
+            />
+          ) : (
+            <Badge tone="neutral" label={stage} />
+          )}
+          <Badge
+            tone={record.state === "READY" ? "positive" : "warning"}
+            label={workspaceStateCopies[locale].workspace[record.state]}
+          />
+        </div>
+      }
+      detail={
+        due && (
+          <p>
+            {fieldLabel(due, locale)} <strong>{record.deliveryDate || "—"}</strong>
+          </p>
+        )
       }
       actionRow
       actions={actions}

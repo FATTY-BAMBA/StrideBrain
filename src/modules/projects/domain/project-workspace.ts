@@ -1,3 +1,4 @@
+import type { QuoteListStatus } from "@/modules/quotes/domain/quote-list";
 import type { TradeTemplate } from "@/modules/trade-templates/domain/template";
 import type { DataMode, Role } from "@/modules/runtime-context/contracts";
 
@@ -190,6 +191,7 @@ export type ProjectWorkspaceDTO = Readonly<{
     dataClassification: string;
   }>;
   commercial: Readonly<{
+    quoteStatus?: QuoteListStatus | null;
     activeQuote: CommercialObservationDTO;
     activeForecast: CommercialObservationDTO;
     reconciledActual: CommercialObservationDTO;

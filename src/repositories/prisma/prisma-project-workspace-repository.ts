@@ -1,3 +1,4 @@
+import type { HomeDecisionSource } from "@/repositories/ports/home-desk-repository";
 import type { AuthorityState, ObservationType } from "@/modules/projects/domain/project-workspace";
 import type {
   CurrentActualRecord,
@@ -15,6 +16,14 @@ import type {
 type DecimalLike = { toString(): string } | string;
 
 type ProjectContextRow = {
+  noVersions?: boolean;
+  needsArtwork?: boolean;
+  latest?: { id: string; status: string } | null;
+  awaiting?: { id: string; documentNumber: string; validUntil: string } | null;
+  review?: Omit<
+    Extract<HomeDecisionSource, { kind: "PREPARED_REVIEW" }>,
+    "organizationId" | "projectId" | "kind"
+  > | null;
   id: string;
   organizationId: string;
   businessKey: string;
@@ -317,6 +326,7 @@ export class PrismaProjectWorkspaceRepository implements ProjectWorkspaceReposit
     }
     const manager = row.assignments[0]?.membership.person ?? null;
     return Object.freeze({
+      ...(row.noVersions !== undefined ? { decisionSources: overviewSources(row) } : {}),
       id: row.id,
       organizationId: row.organizationId,
       businessKey: row.businessKey,
@@ -640,4 +650,25 @@ export class PrismaProjectWorkspaceRepository implements ProjectWorkspaceReposit
     });
     return Object.freeze(rows.map((row) => Object.freeze(row)));
   }
+}
+
+function overviewSources(row: ProjectContextRow): HomeDecisionSource[] {
+  const ref = { organizationId: row.organizationId, projectId: row.id };
+  const sources: HomeDecisionSource[] = [];
+  if (row.needsArtwork)
+    sources.push({ ...ref, kind: "ARTWORK", key: "artwork:" + row.businessKey });
+  if (row.review) sources.push({ ...ref, ...row.review, kind: "PREPARED_REVIEW" });
+  if (row.noVersions)
+    sources.push({ ...ref, kind: "DRAFT_QUOTE", key: "draft:" + row.businessKey });
+  if (row.latest?.status === "DRAFT")
+    sources.push({ ...ref, kind: "ISSUE_QUOTE", key: "issue:" + row.latest.id });
+  if (row.awaiting)
+    sources.push({
+      ...ref,
+      kind: "AWAITING_CLIENT",
+      key: "awaiting:" + row.awaiting.id,
+      documentNumber: row.awaiting.documentNumber,
+      validUntil: row.awaiting.validUntil.slice(0, 10),
+    });
+  return sources;
 }

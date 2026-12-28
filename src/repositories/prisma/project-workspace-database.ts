@@ -1,9 +1,15 @@
+import type { RuntimeContext } from "@/modules/runtime-context/contracts";
+import { AuthorizationService } from "@/modules/authorization/authorization-service";
+import { artworkApproval, tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { Prisma, type PrismaClient } from "../../../.generated/prisma/client";
 import type { PrismaProjectWorkspaceDatabase } from "./prisma-project-workspace-repository";
 
 type Row = NonNullable<Awaited<ReturnType<PrismaProjectWorkspaceDatabase["project"]["findFirst"]>>>;
 /** Database implementation of the workspace projection. Its relations are one SQL read. */
-export function projectWorkspaceDatabase(db: PrismaClient): PrismaProjectWorkspaceDatabase {
+export function projectWorkspaceDatabase(
+  db: PrismaClient,
+  overview?: RuntimeContext,
+): PrismaProjectWorkspaceDatabase {
   const project = {
     async findFirst(args: unknown): Promise<Row | null> {
       const { where } = args as { where: { id: string; organizationId: string; deletedAt: null } };
@@ -12,8 +18,41 @@ export function projectWorkspaceDatabase(db: PrismaClient): PrismaProjectWorkspa
       if (!where.id || !where.organizationId || where.deletedAt !== null)
         throw new Error("PROJECT_SCOPE_REQUIRED");
       const organizationId = where.organizationId;
+      // Overview adds only the bounded inputs to the list decision, in the same scoped read.
+      const auth = new AuthorizationService();
+      if (
+        overview &&
+        (overview.organizationId !== organizationId ||
+          !auth.canReadProject(overview, where.id).allowed)
+      )
+        return null;
+      const template = tradeTemplate(overview?.firmLists);
+      const canReadQuote = overview && auth.canReadCommercial(overview, where.id, "QUOTE").allowed;
+      const fields = overview
+        ? Prisma.sql`
+        (${canReadQuote} AND NOT EXISTS(SELECT 1 FROM "Quote" q JOIN "QuoteVersion" v ON v."quoteId"=q.id AND v."organizationId"=q."organizationId"
+          WHERE q."organizationId"=p."organizationId" AND q."projectId"=p.id)) AS "noVersions",
+        (${!!artworkApproval(template)} AND (p.stage IN ('CONSTRUCTION','HANDOVER') OR (${canReadQuote} AND EXISTS(
+          SELECT 1 FROM "Quote" q JOIN "QuoteVersion" v ON v."quoteId"=q.id AND v."organizationId"=q."organizationId"
+          WHERE q."organizationId"=p."organizationId" AND q."projectId"=p.id AND v.status='ACCEPTED')))
+          AND NOT EXISTS(SELECT 1 FROM "ArtworkVersion" a WHERE a."projectId"=p.id AND a."organizationId"=p."organizationId" AND a.approved)) AS "needsArtwork",
+        (SELECT jsonb_build_object('key',a."businessKey",'comparisonRunId',a."comparisonRunId",'enrichmentRunId',a."enrichmentRunId",'expiresAt',a."expiresAt",'membershipId',a."preparedByMembershipId")
+          FROM "ProposedAction" a WHERE ${!!template.comparisonType && auth.canCreateInternalReview(overview, where.id).allowed}
+          AND a."organizationId"=p."organizationId" AND a."projectId"=p.id AND a."preparedByMembershipId"=${overview.membershipId}
+          AND a.status='PREPARED' AND a."consumedAt" IS NULL AND a."expiresAt">CURRENT_TIMESTAMP
+          AND a."businessKey" IS NOT NULL AND a."enrichmentRunId" IS NOT NULL ORDER BY a."businessKey" LIMIT 1) AS review,
+        (SELECT jsonb_build_object('id',v.id,'status',v.status) FROM "QuoteVersion" v JOIN "Quote" q ON q.id=v."quoteId" AND q."organizationId"=p."organizationId"
+          WHERE ${canReadQuote} AND q."projectId"=p.id AND v."organizationId"=p."organizationId" AND v."supersededById" IS NULL
+          ORDER BY v."createdAt" DESC,v."versionNumber" DESC,v.id LIMIT 1) AS latest,
+        (SELECT jsonb_build_object('id',v.id,'documentNumber',v."documentNumber",'validUntil',v."validUntil")
+          FROM "QuoteVersion" v JOIN "Quote" q ON q.id=v."quoteId" AND q."organizationId"=p."organizationId"
+          WHERE ${canReadQuote} AND q."projectId"=p.id AND v."organizationId"=p."organizationId" AND v."supersededById" IS NULL
+          AND v.status='ISSUED' AND v."issuedAt" IS NOT NULL AND v."documentNumber" IS NOT NULL AND v."validUntil" IS NOT NULL
+          ORDER BY v.id LIMIT 1) AS awaiting,
+      `
+        : Prisma.empty;
       const [row] = await db.$queryRaw<Row[]>`
-        SELECT p.id, p."organizationId", p."businessKey", p."nameEn", p."nameZhTw", p.status, p.stage,
+        SELECT ${fields} p.id, p."organizationId", p."businessKey", p."nameEn", p."nameZhTw", p.status, p.stage,
           p."templateValues", p."templateSnapshot", p."comparisonClass", p.subtype, p."locationCity", p."locationDistrict", p."areaQuantity"::text,
           p."areaUnit", p.currency, p."programmeWeeks"::text, p."targetCompletionAt", p."metadataAuthority", p."dataClassification",
           jsonb_build_object('businessKey',c."businessKey",'nameEn',c."nameEn",'nameZhTw',c."nameZhTw") AS client,

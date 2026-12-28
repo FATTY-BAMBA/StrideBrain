@@ -12,7 +12,10 @@ import type {
 import type { Locale } from "@/modules/localization/config";
 import { workspaceStateCopies } from "@/modules/localization/workspace-state-copy";
 const route = vi.hoisted(() => ({ locale: "en" }));
-vi.mock("next/navigation", () => ({ useParams: () => route }));
+vi.mock("next/navigation", () => ({
+  useParams: () => route,
+  usePathname: () => "/en/projects/PROJECT",
+}));
 import ComparisonLoading from "@/app/[locale]/projects/[projectKey]/compare/loading";
 import { ProjectRecordHeader } from "@/components/projects/project-record-header";
 import { tradeTemplate } from "@/modules/trade-templates/domain/template";
@@ -176,5 +179,93 @@ it.each(["en", "zh-TW"] as const)(
       expect(host.querySelector("header")?.textContent).toContain(stageGroup(stage)[locale]);
       expect(value.project.stage).toBe(stage);
     }
+  },
+);
+
+it.each(["en", "zh-TW"] as const)(
+  "uses the saved-draft action label and a secondary comparison link in %s",
+  (locale) => {
+    const value = {
+      ...workspace,
+      commercial: {
+        ...workspace.commercial,
+        quoteStatus: "DRAFT" as const,
+        activeQuote: {
+          state: "VALUE" as const,
+          recordKey: "test",
+          versionNumber: 1,
+          observationType: "QUOTED_PRICE" as const,
+          authorityState: "OBSERVED" as const,
+          money: { amount: "3600", currency: "TWD" },
+          freshness: "CURRENT" as const,
+          warningCodes: [],
+        },
+      },
+    };
+    for (const issue of [true, false]) {
+      const host = document.createElement("div");
+      host.innerHTML = renderToStaticMarkup(
+        createElement(ProjectWorkspaceOverview, {
+          locale,
+          workspace: value,
+          words: companyWords(null),
+          nextStep: issue
+            ? {
+                kind: "ISSUE_QUOTE",
+                key: "issue",
+                project: {
+                  businessKey: "PROJECT",
+                  stage: "QUOTE_REVIEW",
+                  name: "Example",
+                  active: true,
+                },
+              }
+            : null,
+        }),
+      );
+      const link = host.querySelector("a")!;
+      expect(link.textContent).toBe(
+        issue
+          ? locale === "en"
+            ? "Issue quote"
+            : "核發報價"
+          : locale === "en"
+            ? "Open quote"
+            : "開啟報價",
+      );
+      expect(link.getAttribute("href")).toBe("/" + locale + "/projects/PROJECT/quote");
+      expect(host.querySelector('a[href$="/compare"]')?.className).toContain("secondary");
+      expect(host.querySelector('[data-status="DRAFT"]')?.textContent).toBe(
+        locale === "en" ? "Draft" : "草稿",
+      );
+      expect(host.textContent).toContain("NT$3,600");
+    }
+  },
+);
+
+it.each(["en", "zh-TW"] as const)(
+  "renders only the restricted quote message for a Viewer in %s",
+  (locale) => {
+    const host = render(
+      {
+        ...workspace,
+        permissions: { ...workspace.permissions, role: "VIEWER", canReadQuote: false },
+        commercial: {
+          ...workspace.commercial,
+          activeQuote: {
+            state: "RESTRICTED",
+            observationType: "QUOTED_PRICE",
+            warningCodes: ["QUOTE_RESTRICTED"],
+          },
+        },
+      },
+      locale,
+    );
+    const block = host.querySelector("#commercial-position")!;
+    expect(block.textContent).toContain(
+      locale === "en" ? "Restricted for this role" : "目前角色無權查看",
+    );
+    expect(block.querySelector("[data-status]")).toBeNull();
+    expect(host.querySelector('a[href$="/quote"]')).toBeNull();
   },
 );

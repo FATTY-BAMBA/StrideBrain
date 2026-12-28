@@ -2,7 +2,7 @@ import { getCompanyWords } from "@/lib/server/company-copy";
 import { artworkStorageConfigured } from "@/lib/storage/artwork-storage-configuration";
 import { ArtworkPanel } from "@/components/artwork/artwork-panel";
 import { artworkServices } from "@/lib/server/artwork-services";
-import { artworkApproval } from "@/modules/trade-templates/domain/template";
+import { artworkApproval, tradeTemplate } from "@/modules/trade-templates/domain/template";
 import { ProjectFields } from "@/components/trade-templates/project-fields";
 import { withRequestTiming } from "@/lib/server/request-timing";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
@@ -60,6 +60,7 @@ export default async function ProjectWorkspacePage({
 
     if (surface === "actions") {
       const context = await resolveServerRuntimeContext();
+      if (!context || !tradeTemplate(context.firmLists).comparisonType) notFound();
       const route = parseInternalReviewRoute(await searchParams);
       const services = context ? createInternalReviewServices(context) : null;
       const [listOutcome, receiptOutcome] =
@@ -102,7 +103,7 @@ export default async function ProjectWorkspacePage({
         );
       }
       if (context) {
-        const outcome = await createProjectWorkspaceService(context).execute(
+        const outcome = await createProjectWorkspaceService(context, "overview").execute(
           { ...context, locale: rawLocale },
           projectKey,
         );
@@ -126,6 +127,22 @@ export default async function ProjectWorkspacePage({
                 words={words}
                 locale={rawLocale}
                 workspace={outcome.workspace}
+                nextStep={outcome.nextStep}
+                canDraft={
+                  outcome.workspace.permissions?.canReadQuote &&
+                  context.capabilities.has("quote:draft")
+                }
+                editFields={
+                  outcome.workspace.project?.template?.fields.some((f) => !f.binding) &&
+                  context.capabilities.has("project:update") && (
+                    <ProjectFields
+                      locale={rawLocale}
+                      projectKey={projectKey}
+                      template={outcome.workspace.project.template}
+                      values={outcome.workspace.project.templateEditValues ?? {}}
+                    />
+                  )
+                }
               />
               {artwork && (
                 <ArtworkPanel
@@ -136,15 +153,6 @@ export default async function ProjectWorkspacePage({
                   storageConfigured={artworkStorageConfigured()}
                 />
               )}
-              {outcome.workspace.project?.template?.fields.some((f) => !f.binding) &&
-                context.capabilities.has("project:update") && (
-                  <ProjectFields
-                    locale={rawLocale}
-                    projectKey={projectKey}
-                    template={outcome.workspace.project.template}
-                    values={outcome.workspace.project.templateEditValues ?? {}}
-                  />
-                )}
               {(address || policy) && (
                 <section className={ui.page} aria-labelledby="job-settings-title">
                   <SectionHeading id="job-settings-title">

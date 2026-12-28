@@ -1,3 +1,10 @@
+import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { projectNextStep } from "@/modules/projects/presentation";
+import { projectListCopy } from "@/modules/localization/project-list";
+import { homeDeskCopy } from "@/modules/localization/home-desk";
+import type { HomeDecision } from "@/modules/home-desk/application/decision-sources";
 import { workspaceStateCopies } from "@/modules/localization/workspace-state-copy";
 import type { CompanyWords } from "@/modules/localization/company-copy";
 import { artworkApproval, fieldLabel } from "@/modules/trade-templates/domain/template";
@@ -27,6 +34,9 @@ type ProjectWorkspaceOverviewProps = Readonly<{
   words: CompanyWords;
   locale: Locale;
   workspace: ProjectWorkspaceDTO;
+  nextStep?: HomeDecision | null | undefined;
+  canDraft?: boolean;
+  editFields?: ReactNode;
 }>;
 
 const copy = {
@@ -34,6 +44,8 @@ const copy = {
     eyebrow: "PROJECT INTELLIGENCE WORKSPACE",
     projectContext: "Project context",
     currentCommercial: "Current commercial position",
+    noQuote: "No quote yet",
+    quoteTitle: "Quote",
     quote: "Quotation before tax",
     forecast: "Forecast direct cost",
     actual: "Reconciled actual cost",
@@ -58,6 +70,8 @@ const copy = {
     eyebrow: "專案智慧工作區",
     projectContext: "專案脈絡",
     currentCommercial: "目前商務狀況",
+    noQuote: "尚無報價",
+    quoteTitle: "報價",
     quote: "未稅報價",
     forecast: "預估直接成本",
     actual: "已核對實際成本",
@@ -111,6 +125,9 @@ export function ProjectWorkspaceOverview({
   words,
   locale,
   workspace,
+  nextStep,
+  canDraft,
+  editFields,
 }: ProjectWorkspaceOverviewProps) {
   const labels = words((locale: Locale) => copy[locale], locale);
   const fieldName = (key: string, fallback: string) => {
@@ -118,6 +135,25 @@ export function ProjectWorkspaceOverview({
     return f ? fieldLabel(f, locale) : fallback;
   };
   const printing = workspace.project.template && artworkApproval(workspace.project.template);
+  const step = projectNextStep(
+    nextStep,
+    locale,
+    workspace.project.template ? { tradeTemplate: workspace.project.template } : undefined,
+  );
+  const quoteUrl =
+    `/${locale}/projects/${encodeURIComponent(workspace.project.businessKey)}/quote` as Route;
+  const home = words(homeDeskCopy, locale);
+  const openQuote = words(projectListCopy, locale).openQuote;
+  const { activeQuote, quoteStatus } = workspace.commercial;
+  const empty =
+    quoteStatus === null || (quoteStatus === undefined && activeQuote.state === "UNAVAILABLE");
+  const draft = empty && canDraft;
+  const openDraft =
+    !step &&
+    quoteStatus === "DRAFT" &&
+    workspace.permissions.canReadQuote &&
+    workspace.project.status === "ACTIVE" &&
+    workspace.project.stage !== "COMPLETE";
   const valueCopy = words(getValueCopy, locale);
   const actionCopy = words(getInternalReviewCopy, locale);
   const areaUnit =
@@ -126,59 +162,103 @@ export function ProjectWorkspaceOverview({
 
   return (
     <div className={styles.page}>
-      {workspace.permissions.canRunComparison ? (
-        <div className={ui.tabActions}>
-          <Link className={`${ui.button} ${ui.primary}`} href={comparisonUrl}>
-            {valueCopy.compare} →
-          </Link>
+      {(step || openDraft || workspace.permissions.canRunComparison) && (
+        <div className={styles.actions}>
+          {step || openDraft ? (
+            <Link
+              className={`${ui.button} ${ui.primary}`}
+              href={step ? (step.href as Route) : quoteUrl}
+            >
+              {nextStep?.kind === "ISSUE_QUOTE" ? home.ISSUE_QUOTE : (step?.label ?? openQuote)}
+            </Link>
+          ) : null}
+          {workspace.permissions.canRunComparison ? (
+            <Link className={`${ui.button} ${ui.secondary}`} href={comparisonUrl}>
+              {valueCopy.compare} →
+            </Link>
+          ) : null}
         </div>
-      ) : null}
-      <FactsList
-        rows={[
-          ...(workspace.project.location.city
-            ? [
-                {
-                  key: "location",
-                  label: fieldName("locationCity", labels.location),
-                  value: projectLocationLabel(locale, workspace.project.location),
-                },
-              ]
-            : []),
-          ...(workspace.project.area.value
-            ? [
-                {
-                  key: "area",
-                  label: fieldName("areaQuantity", labels.area),
-                  value: `${workspace.project.area.displayValue ?? workspace.project.area.value} ${workspace.project.area.displayUnit ?? areaUnit}`,
-                  numeric: true,
-                },
-              ]
-            : []),
-          ...(workspace.project.templateFields ?? []),
-          ...(workspace.project.programmeWeeks
-            ? [
-                {
-                  key: "programme",
-                  label: labels.programme,
-                  value: `${workspace.project.programmeWeeks} ${locale === "en" ? "weeks" : "週"}`,
-                  numeric: true,
-                },
-              ]
-            : []),
-        ]}
-      />
+      )}
+      <div className={styles.facts}>
+        <FactsList
+          rows={[
+            ...(workspace.project.location.city
+              ? [
+                  {
+                    key: "location",
+                    label: fieldName("locationCity", labels.location),
+                    value: projectLocationLabel(locale, workspace.project.location),
+                  },
+                ]
+              : []),
+            ...(workspace.project.area.value
+              ? [
+                  {
+                    key: "area",
+                    label: fieldName("areaQuantity", labels.area),
+                    value: `${workspace.project.area.displayValue ?? workspace.project.area.value} ${workspace.project.area.displayUnit ?? areaUnit}`,
+                    numeric: true,
+                  },
+                ]
+              : []),
+            ...(workspace.project.templateFields ?? []),
+            ...(workspace.project.programmeWeeks
+              ? [
+                  {
+                    key: "programme",
+                    label: labels.programme,
+                    value: `${workspace.project.programmeWeeks} ${locale === "en" ? "weeks" : "週"}`,
+                    numeric: true,
+                  },
+                ]
+              : []),
+          ]}
+        />
+        {editFields}
+      </div>
       {workspace.project.demoData ? (
         <p>{labels.demo.replace("{job}", workspace.project.name.display)}</p>
       ) : null}
       <section className={styles.panel} id="commercial-position" aria-labelledby="commercial-title">
         <SectionHeading id="commercial-title">
-          {printing ? labels.quote : labels.currentCommercial}
+          {printing ? labels.quoteTitle : labels.currentCommercial}
         </SectionHeading>
-        <div className={`${styles.commercialSummary} ${ui.panel} ${ui.panelBody}`}>
-          <div>
-            <p className={styles.eyebrow}>{labels.quote}</p>
-            {formatObservation(locale, workspace.commercial.activeQuote, labels)}
-          </div>
+        <div
+          className={`${printing ? styles.single : styles.commercialSummary} ${ui.panel} ${ui.panelBody}`}
+        >
+          {activeQuote.state === "RESTRICTED" || !workspace.permissions.canReadQuote ? (
+            <p className={styles.restricted}>{labels.restricted}</p>
+          ) : empty ? (
+            <EmptyState
+              title={labels.noQuote}
+              action={
+                draft ? (
+                  <Link className={`${ui.button} ${ui.secondary}`} href={quoteUrl}>
+                    {home.DRAFT_QUOTE}
+                  </Link>
+                ) : undefined
+              }
+            />
+          ) : (
+            <div className={styles.quote}>
+              {quoteStatus && <Badge status={quoteStatus} locale={locale} words={words} />}
+              {activeQuote.state === "VALUE" && (
+                <p>
+                  {labels.quote}{" "}
+                  <strong>
+                    {formatMoney(activeQuote.money.amount, activeQuote.money.currency)}
+                  </strong>
+                </p>
+              )}
+              {activeQuote.state === "VALUE" && activeQuote.freshness === "STALE" && (
+                <p className={styles.stale}>{labels.stale}</p>
+              )}
+              {activeQuote.state !== "VALUE" && formatObservation(locale, activeQuote, labels)}
+              <Link className={`${ui.button} ${ui.secondary}`} href={quoteUrl}>
+                {openQuote}
+              </Link>
+            </div>
+          )}
           {!printing && (
             <div>
               <p className={styles.eyebrow}>{labels.forecast}</p>

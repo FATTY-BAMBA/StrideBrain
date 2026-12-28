@@ -25,3 +25,8 @@ export function projectSurfaceHref(
   const base = `/${locale}/projects/${encodeURIComponent(projectKey)}`;
   return item.segment ? `${base}/${item.segment}` : base;
 }
+
+/** The production ticket is a child of Overview and shares its record controls. */
+export function isProjectSurface(pathname: string, key: ProjectSurfaceKey, href: string) {
+  return pathname === href || (key === "overview" && pathname === href + "/ticket");
+}
