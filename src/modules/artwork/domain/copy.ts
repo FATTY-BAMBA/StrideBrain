@@ -15,6 +15,8 @@ export function artworkCopy(locale: Locale) {
         view: "檢視／下載",
         unapprove: "取消確認",
         remove: "移除檔案",
+        removeTitle: "移除這個檔案？",
+        removeWarning: "檔案會被刪除，無法復原。這個版本會保留在清單中，標示為已移除。",
         reason: "取消原因",
         cancel: "取消",
         resume: "繼續上傳",
@@ -52,6 +54,9 @@ export function artworkCopy(locale: Locale) {
         view: "View / download",
         unapprove: "Remove approval",
         remove: "Remove file",
+        removeTitle: "Remove this file?",
+        removeWarning:
+          "The file will be deleted and cannot be restored. The version stays in the list, marked as removed.",
         reason: "Reason",
         cancel: "Cancel",
         resume: "Resume upload",

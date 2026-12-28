@@ -227,6 +227,22 @@ suite("private quote routes through a running Next HTTP server", () => {
                 const titles = await artwork.locator("li h3").allTextContents();
                 expect(titles[0]).toContain("synthetic-v2.pdf");
                 expect(titles[1]).toContain("synthetic-v1.pdf");
+                const remove = artwork.getByRole("button", {
+                  name: locale === "en" ? "Remove file" : "移除檔案",
+                  exact: true,
+                });
+                await remove.click();
+                const dialog = page.getByRole("dialog", {
+                  name: locale === "en" ? "Remove this file?" : "移除這個檔案？",
+                });
+                await dialog.waitFor();
+                expect(await dialog.innerText()).toContain("v1 · synthetic-v1.pdf");
+                expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(
+                  locale === "en" ? "Cancel" : "取消",
+                );
+                await page.keyboard.press("Escape");
+                await dialog.waitFor({ state: "hidden" });
+                expect(await remove.isVisible()).toBe(true);
                 expect(await artwork.innerText()).toContain("PDF · 1 KB");
                 expect(await artwork.innerText()).toContain("2026-12-08 08:00");
                 expect(await artwork.locator('li [class*="danger"]').count()).toBe(1);
