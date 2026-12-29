@@ -1,1 +1,13 @@
-{"issue":125,"branch":"build/sb-125-list-filter","base":"e079661","status":"building"}
+{
+  "issue": 125,
+  "branch": "build/sb-125-list-filter",
+  "base": "e079661",
+  "pullRequest": 126,
+  "status": "awaiting-review",
+  "fixRounds": 0,
+  "verification": {
+    "fullCheck": "passed, 288 files and 2541 tests, production build and all ten trip and timing budgets",
+    "consecutiveHistoryRuns": 20,
+    "hostedAcceptance": "waiting-for-product-director"
+  }
+}

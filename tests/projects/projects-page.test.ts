@@ -220,7 +220,20 @@ describe("Projects page", () => {
       }),
     );
     expect(host.querySelector("nav [aria-current]")).toBeNull();
-    expect(host.querySelector("script")).toBeNull();
+    // Only the static pre-hydration listener from a toolbar with no user input is allowed.
+    boundary.execute.mockResolvedValue(page());
+    const clean = render(
+      await ProjectsPage({
+        params: Promise.resolve({ locale: "en" }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    const listener = clean.querySelector("form > script")!;
+    expect(listener.textContent).not.toContain("bad");
+    expect(Array.from(host.querySelectorAll("script"), (script) => script.outerHTML)).toEqual([
+      listener.outerHTML,
+    ]);
+    expect(host.querySelector<HTMLInputElement>('input[name="search"]')?.value).toBe(search);
     expect(host.textContent).toContain(search);
     expect(host.textContent).toContain("No job matches");
     expect(host.querySelector('a[href*="page=1"]')?.getAttribute("href")).toContain(
