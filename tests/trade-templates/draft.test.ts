@@ -71,20 +71,23 @@ describe("print message draft and display facts", () => {
       ),
     ).toBeNull();
   });
-  it.each(["deliveryMethod", "notes"])("refuses assistant-private %s in draft output", (key) => {
-    expect(
-      supportJobDraft(
-        "Cards private",
-        {
-          name: null,
-          clientName: null,
-          clientType: null,
-          templateValues: { item: pair("Cards"), [key]: pair("private") },
-        },
-        catalog,
-      ),
-    ).toBeNull();
-  });
+  it.each(["deliveryMethod", "notes", "paymentStatus", "invoiceStatus"])(
+    "refuses assistant-private %s in draft output",
+    (key) => {
+      expect(
+        supportJobDraft(
+          "Cards private",
+          {
+            name: null,
+            clientName: null,
+            clientType: null,
+            templateValues: { item: pair("Cards"), [key]: pair("private") },
+          },
+          catalog,
+        ),
+      ).toBeNull();
+    },
+  );
   it("server labels reach the fact registry and free text is still redacted", () => {
     const source = redactSource(
       {

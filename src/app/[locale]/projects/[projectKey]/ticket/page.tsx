@@ -1,3 +1,4 @@
+import { isOrderStatus } from "@/modules/trade-templates/domain/template";
 import { notFound } from "next/navigation";
 import { requirePageIdentity } from "@/lib/server/require-page-identity";
 import { resolveServerRuntimeContext } from "@/lib/server/runtime-context";
@@ -19,7 +20,16 @@ export default async function TicketPage({
   return (
     <ProductionTicket
       timezone={c.firmLists?.timezone ?? "Asia/Taipei"}
-      view={view}
+      view={{
+        ...view,
+        template: {
+          ...view.template,
+          fields: view.template.fields.filter((f) => !isOrderStatus(f.key)),
+        },
+        values: Object.fromEntries(
+          Object.entries(view.values).filter(([key]) => !isOrderStatus(key)),
+        ),
+      }}
       locale={locale}
     />
   );

@@ -285,6 +285,8 @@ suite("synthetic artwork transaction and disclosure", () => {
     expect(template.key).toBe("industrial-print");
     expect(template.fields.filter((f) => !f.assistant).map((f) => f.key)).toEqual([
       "deliveryMethod",
+      "paymentStatus",
+      "invoiceStatus",
       "notes",
     ]);
     // A newly created firm uses the third starter; no third seed firm is shipped.
@@ -336,6 +338,11 @@ suite("synthetic artwork transaction and disclosure", () => {
     expect(
       renderToStaticMarkup(createElement(ProductionTicket, { view, locale: "zh-TW" })),
     ).toContain("不可量產");
+    expect(view.values).toMatchObject({ paymentStatus: "deposit", invoiceStatus: "issued" });
+    for (const locale of ["en", "zh-TW"] as const)
+      expect(renderToStaticMarkup(createElement(ProductionTicket, { view, locale }))).not.toMatch(
+        /Payment|Invoice|Deposit received|Issued|收款狀態|發票|已收訂金|已開/,
+      );
     const frozen = {
       ...template,
       fields: template.fields.map((f) =>

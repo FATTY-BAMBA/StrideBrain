@@ -221,13 +221,64 @@
         "assistant": false
       },
       {
+        "key": "paymentStatus",
+        "labelEn": "Payment",
+        "labelZhTw": "收款狀態",
+        "type": "choice",
+        "required": false,
+        "hidden": false,
+        "locked": false,
+        "assistant": false,
+        "choices": [
+          {
+            "key": "unpaid",
+            "labelEn": "Unpaid",
+            "labelZhTw": "未收款"
+          },
+          {
+            "key": "deposit",
+            "labelEn": "Deposit received",
+            "labelZhTw": "已收訂金"
+          },
+          {
+            "key": "paid",
+            "labelEn": "Paid",
+            "labelZhTw": "已收款"
+          }
+        ],
+        "order": 8
+      },
+      {
+        "key": "invoiceStatus",
+        "labelEn": "Invoice",
+        "labelZhTw": "發票",
+        "type": "choice",
+        "required": false,
+        "hidden": false,
+        "locked": false,
+        "assistant": false,
+        "choices": [
+          {
+            "key": "not-issued",
+            "labelEn": "Not issued",
+            "labelZhTw": "未開"
+          },
+          {
+            "key": "issued",
+            "labelEn": "Issued",
+            "labelZhTw": "已開"
+          }
+        ],
+        "order": 9
+      },
+      {
         "key": "artwork",
         "labelEn": "Artwork",
         "labelZhTw": "稿件",
         "type": "choice",
         "required": false,
         "hidden": false,
-        "order": 8,
+        "order": 10,
         "locked": false,
         "choices": [
           {
@@ -250,7 +301,7 @@
         "type": "textarea",
         "required": false,
         "hidden": false,
-        "order": 9,
+        "order": 11,
         "locked": false,
         "assistant": false
       }
@@ -460,13 +511,64 @@
         "assistant": false
       },
       {
+        "key": "paymentStatus",
+        "labelEn": "Payment",
+        "labelZhTw": "收款狀態",
+        "type": "choice",
+        "required": false,
+        "hidden": false,
+        "locked": false,
+        "assistant": false,
+        "choices": [
+          {
+            "key": "unpaid",
+            "labelEn": "Unpaid",
+            "labelZhTw": "未收款"
+          },
+          {
+            "key": "deposit",
+            "labelEn": "Deposit received",
+            "labelZhTw": "已收訂金"
+          },
+          {
+            "key": "paid",
+            "labelEn": "Paid",
+            "labelZhTw": "已收款"
+          }
+        ],
+        "order": 12
+      },
+      {
+        "key": "invoiceStatus",
+        "labelEn": "Invoice",
+        "labelZhTw": "發票",
+        "type": "choice",
+        "required": false,
+        "hidden": false,
+        "locked": false,
+        "assistant": false,
+        "choices": [
+          {
+            "key": "not-issued",
+            "labelEn": "Not issued",
+            "labelZhTw": "未開"
+          },
+          {
+            "key": "issued",
+            "labelEn": "Issued",
+            "labelZhTw": "已開"
+          }
+        ],
+        "order": 13
+      },
+      {
         "key": "artwork",
         "labelEn": "Artwork",
         "labelZhTw": "稿件",
         "type": "choice",
         "required": false,
         "hidden": false,
-        "order": 12,
+        "order": 14,
         "locked": false,
         "assistant": true,
         "choices": [
@@ -489,7 +591,7 @@
         "type": "textarea",
         "required": false,
         "hidden": false,
-        "order": 13,
+        "order": 15,
         "locked": false,
         "assistant": false
       }

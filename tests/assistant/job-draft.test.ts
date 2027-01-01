@@ -348,7 +348,9 @@ describe("DraftJob fake-model use case", () => {
     await f.service.execute(context, "Cards alice@example.invalid");
     expect(f.model.draftJob).toHaveBeenCalledOnce();
     const sent = JSON.stringify(f.model.draftJob.mock.calls[0]);
-    expect(sent).not.toMatch(/deliveryMethod|Delivery method|notes|Notes|alice@example/);
+    expect(sent).not.toMatch(
+      /paymentStatus|invoiceStatus|Payment|Invoice|deliveryMethod|Delivery method|notes|Notes|alice@example/,
+    );
     expect(sent).toContain("[removed]");
   });
   it("makes one redacted call, matches clients afterwards, meters without retaining text", async () => {

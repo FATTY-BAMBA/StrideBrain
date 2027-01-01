@@ -168,12 +168,38 @@ suite("private quote routes through a running Next HTTP server", () => {
         },
       ]);
       const page = await context.newPage();
+      const statusDirectory = "foundry/tasks/SB-123/screenshots";
+      const captureStatus = process.env.SB123_SCREENSHOTS === "1";
+      if (captureStatus) await mkdir(statusDirectory, { recursive: true });
       const directory = "foundry/tasks/SB-114/screenshots";
       const capture = process.env.SB114_SCREENSHOTS === "1";
       if (capture) await mkdir(directory, { recursive: true });
       for (const locale of ["en", "zh-TW"])
         for (const width of [1440, 390]) {
           await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+          await page.goto(origin + "/" + locale + "/projects/new");
+          await page.locator('select[name="template.paymentStatus"]').waitFor();
+          await page.evaluate(() => document.fonts.ready);
+          for (const key of ["paymentStatus", "invoiceStatus"]) {
+            const choice = page.locator(`select[name="template.${key}"]`);
+            expect(await choice.inputValue()).toBe("");
+            expect(await choice.evaluate((e) => e.hasAttribute("required"))).toBe(false);
+            if (width === 390)
+              expect(
+                await choice.evaluate(
+                  (e) => e.getBoundingClientRect().width >= e.parentElement!.clientWidth - 1,
+                ),
+              ).toBe(true);
+          }
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth),
+          ).toBeLessThanOrEqual(width);
+          if (captureStatus)
+            await page.screenshot({
+              path: `${statusDirectory}/${locale}-new-${width}.png`,
+              fullPage: true,
+              style: "nextjs-portal {display:none;}",
+            });
           for (const [key, suffix] of [
             ["empty", "003"],
             ["approved", "001"],
@@ -185,6 +211,21 @@ suite("private quote routes through a running Next HTTP server", () => {
             expect(response?.status()).toBe(200);
             await page.locator("main h1").waitFor();
             await page.evaluate(() => document.fonts.ready);
+            if (key === "approved") {
+              const facts = await page.locator("main dl").allInnerTexts();
+              expect(facts.join(" ")).toContain(locale === "en" ? "Deposit received" : "已收訂金");
+              expect(facts.join(" ")).toContain(locale === "en" ? "Issued" : "已開");
+              if (captureStatus)
+                await page.screenshot({
+                  path: `${statusDirectory}/${locale}-order-${width}.png`,
+                  fullPage: true,
+                  style: "nextjs-portal {display:none;}",
+                });
+            }
+            if (key === "ticket")
+              expect(await page.locator("main").innerText()).not.toMatch(
+                /收款狀態|發票|已收訂金|Payment|Invoice|Deposit received/,
+              );
             const header = page.locator("main header").first();
             expect(await header.innerText()).toContain("CG-ORDER-" + suffix.slice(0, 3));
             expect(await header.innerText()).toContain(
@@ -294,6 +335,16 @@ suite("private quote routes through a running Next HTTP server", () => {
               });
               await edit.click();
               const form = page.locator('form:has(input[name="deliveryDate"])');
+              for (const key of ["paymentStatus", "invoiceStatus"]) {
+                const select = form.locator(`select[name="${key}"]`);
+                expect(await select.inputValue()).toBe("");
+                if (width === 390)
+                  expect(
+                    await select.evaluate(
+                      (e) => e.getBoundingClientRect().width >= e.parentElement!.clientWidth - 1,
+                    ),
+                  ).toBe(true);
+              }
               const panel = form.locator("..");
               const dimensions = await panel.evaluate((node) => ({
                 width: node.getBoundingClientRect().width,
@@ -323,6 +374,12 @@ suite("private quote routes through a running Next HTTP server", () => {
       await page.goto(origin + "/en/projects/CG-ORDER-003");
       await page.getByText("Edit order details", { exact: true }).click();
       expect(await page.locator("input[name=deliveryDate]").isVisible()).toBe(true);
+      await page.locator('select[name="paymentStatus"]').selectOption("deposit");
+      await page.locator('select[name="invoiceStatus"]').selectOption("issued");
+      await page.getByRole("button", { name: "Save fields", exact: true }).click();
+      await page.locator("main dd").filter({ hasText: "Deposit received" }).waitFor();
+      await page.reload();
+      await page.locator("main dd").filter({ hasText: "Issued" }).waitFor();
       await page.getByText("Use a cloud link instead", { exact: true }).click();
       expect(await page.locator("input[name=url]").getAttribute("pattern")).toBe("https://.*");
       await page.locator("#artwork-link input[name=name]").fill("Synthetic proof");

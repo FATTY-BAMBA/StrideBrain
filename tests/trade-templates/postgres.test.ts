@@ -229,7 +229,7 @@ suite("trade template tenant-bound writes", () => {
     });
     expect(job.status).toBe("OK");
     expect(JSON.stringify(job)).not.toMatch(
-      /template_deliveryMethod|template_notes|Example Lane|alice@example/,
+      /paymentStatus|invoiceStatus|收款狀態|發票|template_deliveryMethod|template_notes|Example Lane|alice@example/,
     );
     const closedTool = await tools.execute(c, {
       name: "get_job",
