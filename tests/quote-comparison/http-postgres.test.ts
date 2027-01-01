@@ -1,3 +1,4 @@
+import { listFilterLoading } from "../design/list-filter-loading";
 import { oneLookBrowser } from "../design/one-look-browser";
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
@@ -562,6 +563,14 @@ suite("private quote routes through a running Next HTTP server", () => {
       await startServer();
     }
   }, 180_000);
+  it("preserves list choices and typing while scripts are delayed", async () => {
+    const browser = await chromium.launch({ headless: true });
+    try {
+      await listFilterLoading(browser, origin, { owner: ownerCookie, print: printCookie });
+    } finally {
+      await browser.close();
+    }
+  }, 120_000);
   it("applies the shared frame at desktop and phone widths, preserving identity, keyboard and native GET lists", async () => {
     await stopServer();
     await startServer("both");
